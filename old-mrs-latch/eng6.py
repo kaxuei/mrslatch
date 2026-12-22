@@ -26,14 +26,15 @@ def say(lines_,t,a,b=99,lag=2):
 class Plates:
     def __init__(s,keep=6):s.c={};s.keep=keep
     def room(s,fn,clean):
-        if fn not in s.c:w,h=load(fn,clean);n=w*h;s.c[fn]=np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))/(np.ctypeslib.as_array(L.ptr(5),shape=(n*3,))+.02)
+        if fn not in s.c:w,h=load(fn,clean);n=w*h;AL=np.ctypeslib.as_array(L.ptr(5),shape=(n*3,));s.c[fn]=(np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))/(AL+.02),AL.copy())
         return s.c[fn]
     def use(s,fn,clean=4,mix=None):
         """light buffers back into the finisher, with the bounce light already cleaned once"""
         if s.c.get('cur')==fn:return s.wh
         s.wh=load(fn,0 if mix else clean);s.c['cur']=fn;w,h=s.wh;n=w*h
         if mix:                                                                # a quick drawing has lamp light only; the light in the room comes from the two finished ones
-            a,b,q=mix;E=s.room(a,clean)*(1-q)+s.room(b,clean)*q;load(fn,0);AL=np.ctypeslib.as_array(L.ptr(5),shape=(n*3,));np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=E*(AL+.02)
+            a,b,q=mix;(Ea,Aa),(Eb,Ab)=s.room(a,clean),s.room(b,clean);load(fn,0);AL=np.ctypeslib.as_array(L.ptr(5),shape=(n*3,))
+            f=lambda A,k:((k+.02)*np.exp(-14*np.abs(A-AL).reshape(-1,3).sum(1))+1e-5)[:,None];wa,wb=f(Aa,1-q),f(Ab,q);np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=((Ea.reshape(-1,3)*wa+Eb.reshape(-1,3)*wb)/(wa+wb)).ravel()*(AL+.02)     # a point borrows light only from a picture that shows the same thing there
         PS=np.ctypeslib.as_array(L.ptr(3),shape=(n*4,)).reshape(h,w,4);PO=np.ctypeslib.as_array(L.ptr(4),shape=(n*4,)).reshape(h,w,4)
         ws,wo=PS[...,3:],PO[...,3:];P=(PS[...,:3]*ws+PO[...,:3]*wo)/np.maximum(ws+wo,1e-4);s.D=((P-CAM.astype(np.float32))@FW.astype(np.float32)).astype(np.float32);return s.wh
 def travel(img,D,dolly,truck,rise=0.):

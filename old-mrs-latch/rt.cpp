@@ -429,7 +429,7 @@ static void book(float x,float z,float ry,float w,float h,float t,V col,const ch
 static void key(float x,float z,float ry,int seed){Obj o=mk(1,{x,.036f,z},ry,1.22f,{-.19f,-.06f,-.18f},{.76f,.06f,.20f});o.seed=seed;o.step=.8f;o.prep();objs.push_back(std::move(o));}
 int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[4]);string out=a[5];
  Lp={c>7?(float)atof(a[7]):-1.7f,2.35f,9.6f};bool direct=c>8&&atoi(a[8]);envBoxD=norm(V{-.55f,.75f,.62f});V cam{0,4.9f,17},tgt{0,2.03f,-1};float fov=29.5f;float focZ=.1f,ap=.05f;wx0=-3;wx1=3;wy0=0;wy1=10;
- FILE*f=fopen(("cards_"+sc+".txt").c_str(),"r");if(f){float z,x0,x1,y0,y1;char fn[256];while(fscanf(f,"%f %f %f %f %f %255s",&z,&x0,&x1,&y0,&y1,fn)==6){Card k{z,x0,x1,y0,y1,{}};k.m.load(fn);cards.push_back(std::move(k));}fclose(f);}
+ const char*cf=getenv("CARDS");FILE*f=fopen(cf?cf:("cards_"+sc+".txt").c_str(),"r");if(f){float z,x0,x1,y0,y1;char fn[256];while(fscanf(f,"%f %f %f %f %f %255s",&z,&x0,&x1,&y0,&y1,fn)==6){Card k{z,x0,x1,y0,y1,{}};k.m.load(fn);cards.push_back(std::move(k));}fclose(f);}
  wallTex.load(("tex/wall_"+sc+".tex").c_str());HQ=sc[0]=='f'||getenv("HQ");if(HQ&&!(wall6.load("tex/wall6.tex")&&tab6.load("tex/table6.tex")&&wall6.c==6&&tab6.c==6)){fprintf(stderr,"run: python3 surf6.py\n");return 2;}
  if(sc[0]!='t'){wallCol={.87f,.090f,.050f};tabCol={.76f,.070f,.042f};Lc={1.0f,.93f,.82f};}
  if(sc=="knew"||sc=="knew0"){book(-1.42f,.10f,.26f,1.06f,1.60f,.34f,{.040f,.085f,.135f},"tex/currer.tex");book(-.02f,-.02f,-.08f,1.12f,1.83f,.40f,{.92f,.775f,.54f},"tex/ellis.tex");objs.back().seed=1;book(1.38f,.12f,-.30f,.98f,1.50f,.28f,{.055f,.12f,.075f},"tex/acton.tex");}

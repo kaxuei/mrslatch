@@ -2,7 +2,7 @@
 python3 ep6.py stills 540            one picture from every part, small and quick
 python3 ep6.py scene 720 2           one whole scene, drawn and filmed
 python3 ep6.py all 1080              every scene, then join them with ep6mix.py and fin.py"""
-import hashlib,glob
+import hashlib,glob,studio
 from eng6 import *
 from mixlib import layout
 import dress6 as d6
@@ -19,7 +19,7 @@ CUT=[0,E[1]+.42,E[3]+.48,E[7]+.62,E[10]+.62,END]
 KK=[V[2]+1.80,V[2]+2.52];KEYV=E[15]+2.55                                         # Elsie's key, Frances's key, yours
 LAND=[V[3]+a for a in(.30,.66,1.02,1.42,1.86)]                                  # the five photographs
 FALL=[V[14]+a for a in(.62,1.10,1.60,2.16)];ROCK=V[14]+2.62                       # four fall, the fifth only rocks
-OPEN=V[9]+.50;TURN=V[4]+1.30;LIFT=V[6]-.10;NEAR=V[7]-.42;SINK=V[9]-.42;BOW=V[12]+.75;AWAY=V[15]+1.36
+OPEN=V[9]+.50;TURN=V[4]+1.30;LIFT=V[6]-.10;NEAR=V[7]-.42;SINK=V[9]-.42;BOW=V[12]+.30;GONE=V[12]+.98;LOOKS=V[11]+1.72;MEET=V[13]+2.72;AWAY=V[15]+1.36
 def lx(t):
     if t<CUT[1]:return lamp(t,SW[0],-1.2,1.2)
     if t<CUT[2]:return -1.2
@@ -79,7 +79,7 @@ FAN=[(-1.80,4.32,.30),(-.92,4.90,.13),(.04,4.58,.0),(.98,4.90,-.13),(1.62,4.32,-
 def camshade(s,cx=.0,foot=-1.52,fw=.62):
     """box, strap, winding key: the same camera, seen by the lamp"""
     base(s,cx,1.78,2.02,foot,fw,r=.13);c=np.array([(cx-1.0,1.96),(cx-.95,2.20),(cx-.56,2.38),(cx,2.43),(cx+.56,2.38),(cx+.95,2.20),(cx+1.0,1.96)]);s.solid([ribbon(cr(c,False,8),np.full(len(cr(c,False,8)),.052))]);s.solid([ell(cx-1.0,2.03,.085,.065),ell(cx+1.0,2.03,.085,.065),np.array([(cx+1.76,1.34),(cx+1.90,1.34),(cx+1.90,1.50),(cx+1.76,1.50)]),cr([(cx+1.88,1.18),(cx+1.96,1.18),(cx+1.98,1.42),(cx+1.96,1.66),(cx+1.88,1.66),(cx+1.90,1.42)],n=5)])
-def drop(t,t0,h=1.9):
+def drop(t,t0,h=1.15):
     """a thing falls the last bit and lands: height, tip, roll, spin"""
     x=t-t0
     if x<-.26:return None
@@ -108,7 +108,7 @@ class S2:
             if G.amb is not None:am=cv2.warpAffine(G.amb,M,(W*SS,H*SS));B.amb=am if B.amb is None else np.maximum(B.amb,am)
         d6.frances(F,-.88,y,u,1,nod=.02+nf,sway=sf);d6.elsie(F,.94,y+.02,u*.97,-1,nod=.02+ne,sway=se);cutlow(F);return [P,B,F,N],d6.keyhole6(None,-.88,y,u,1,kh[1],cx=6,cy=156,z=.70)+d6.keyhole6(None,.94,y+.02,u*.97,-1,kh[0],cx=30,cy=156,z=.70)
 # ---------------------------------------------------------------- scene 3: the photograph, a father, Conan Doyle and his lens
-LC0,LC1,LR1=(-1.20,4.22),(-.66,3.74),1.40
+LC0,LC1,LR1=(-1.13,4.22),(-.64,3.76),1.30
 def photoshade(s,cx=.46):base(s,cx,1.68,2.08,-1.34,.84,r=.035,skew=.045)
 def strokes():
     """her head in pencil, one line at a time: outline first, then the hair"""
@@ -134,7 +134,7 @@ class S3:
     def draw(s,st):
         who,w,k,nod,dn,up,z,stu,ln,hr=st;P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.12);photoshade(P)
         if who=='father':d6.wright(F,.50,-1.66-3.2*dn,.0121,(-1 if w==0 else 1)*k,nod=nod);cutlow(F);return [P,B,F,N],[]
-        u=.0118;x0=.86+.96*z;d6.doyle(F,x0,-1.60,u,-k,nod=nod+.05*z);cutlow(F)
+        u=.0118;x0=.90+.90*z;d6.doyle(F,x0,-1.60,u,-k,nod=nod+.05*z);cutlow(F)
         if up<=0:return [P,B,F,N],[]
         ua=u*(1+z*(LR1/.735-1));cx,cy=LC0[0]*(1-z)+LC1[0]*z+.07*stu,LC0[1]*(1-z)+LC1[1]*z-(1-up)*3.1;xa=cx+168*ua;ya=cy-(510-14)*ua;A=Sh(.12);o=d6.On(A,xa,ya,ua,-1);d6.glasshand(o,(168,14),(152,122));d6.lensring(o,(168,14))
         g=[]
@@ -167,25 +167,25 @@ class S4:
         if x>1.3:q=2.2
         return '%.3f,%.3f'%(max(q,0),p)
     def state(s,t):
-        up=step(t,CUT[3]+.06,5);dn=step(t,SINK,5);q=round(step(t,OPEN+.04,5),2);lens=round((on2(t)-V[8]-1.75)/2.5,3) if V[8]+1.70<t<SINK else -1;x=t-SW[2];fa=tuple(round(pop(t-OPEN-a),2) for a in(.30,.52,.70));w,k=turn(t,SW[2]+.02,.42)
-        if x<.02:return (round(ss(0,1,up)*(1-ss(0,1,dn)),3),q,lens,fa,1.,0,0,0.,round(shiver(t-OPEN-.5,.08,2.2,3.),3) if t<OPEN+1.6 else 0.)
-        return (0.,1.,-1,(1.,1.,1.) if w==0 else (0,0,0),round(k,3),w,round(k,3) if w else 0,round(.02+.15*ss(V[10]+.62,V[10]+.95,on2(t)),3),0.)
+        up=step(t,CUT[3]+.06,5);dn=step(t,SINK,5);q=round(step(t,OPEN+.04,5),2);lens=round((on2(t)-V[8]-1.75)/2.5,3) if V[8]+1.70<t<SINK else -1;bh=round(min(1,up*1.2)*(1-step(t,OPEN+.20,3)),3);x=t-SW[2];fa=tuple(round(pop(t-OPEN-a),2) for a in(.30,.52,.70));w,k=turn(t,SW[2]+.02,.42)
+        if x<.02:return (round(ss(0,1,up)*(1-ss(0,1,dn)),3),q,lens,fa,1.,0,0,0.,round(shiver(t-OPEN-.5,.08,2.2,3.),3) if t<OPEN+1.6 else 0.,bh)
+        return (0.,1.,-1,(1.,1.,1.) if w==0 else (0,0,0),round(k,3),w,round(k,3) if w else 0,round(.02+.15*ss(V[10]+.62,V[10]+.95,on2(t)),3),0.,0.)
     def draw(s,st):
-        row,q,lens,fa,fk,w,dk,nod,r=st;P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.10);ourbook(P,q)
+        row,q,lens,fa,fk,w,dk,nod,r,bh=st;P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.10);ourbook(P,q)
+        if bh>.2:P.solid([np.array([(-1.82,.42),(-1.82,2.02*bh),(2.04,2.02*bh),(2.04,.42)])])
         if row>0:
             for i,(x,hw,y1) in enumerate(ROW):bookblock(B,x,hw,y1-(1-row)*4.6 if y1-(1-row)*4.6>.6 else .6)
-            P.solid([np.array([(-1.82,.42),(-1.82,2.02*min(1,row*1.2)),(2.04,2.02*min(1,row*1.2)),(2.04,.42)])]) if row>.2 else None
         if lens>=0:                                                               # a circle of lamplight looks along the shelf and passes ours by
             v=np.clip(lens,0,1);xs=np.interp(v,[0,.16,.24,.38,.46,.62,.66,.80,.88,1],[-2.5,-1.60,-1.60,-.86,-.86,.44,.44,1.38,1.38,3.2]);c=(xs,3.32+.10*math.sin(v*9));rr=.60;ring=np.stack([c[0]+(rr+.03)*np.cos(np.linspace(0,2*np.pi,90)),c[1]+(rr+.03)*np.sin(np.linspace(0,2*np.pi,90))],1)
             for l in(P,B):l.open([ell(c[0],c[1],rr,rr,0,80)],.74)
             N.solid([ribbon(ring,np.full(90,.040)),limb([(c[0]+.44,c[1]-.46),(c[0]+.60,c[1]-.64)],[.05,.05]),limb([(c[0]+.60,c[1]-.64),(c[0]+.84,c[1]-.92),(c[0]+1.06,c[1]-1.18)],[.055,.085,.07])])
         y=2.06
-        for (x,u,f,l),k in zip(((.34,.0036,1,F),(-.80,.0024,1,B),(1.30,.0024,-1,B)),fa):
+        for (x,u,f,l),k in zip(((.29,.0036,1,F),(-.84,.0024,1,B),(1.21,.0024,-1,B)),fa):
             if k>0:fairy6(l,x,y-(1-min(k,1))*1.2+(k-1 if k>1 else 0)*.5,u,f*(fk if fk>.04 else .04)*(1 if k>=.9 else .6),1.+r)
         if w and dk>0:d6.doyle(F,.48,-1.62,.0121,-dk,nod=nod);cutlow(F)
         return [P,B,F,N],[]
 # ---------------------------------------------------------------- scene 5: the wait, the confession, the empty table
-PR=[(-1.90,.56,1.86,.03),(-.92,.44,2.10,-.02),(-.06,.44,2.04,.02),(.82,.44,2.11,-.02),(1.68,.44,2.06,.02)]
+PR=[(-1.90,.53,1.86,.03),(-.88,.43,2.10,-.02),(-.06,.44,2.04,.02),(.80,.44,2.11,-.02),(1.72,.41,2.06,.02)]
 PX5=[-1.80,-.84,-.03,.80,1.62]
 def printshade(s,f,dx=0.):
     """five photographs, five shadows. One falls and its shadow goes with it"""
@@ -207,20 +207,22 @@ class S5:
         if t>=SW[4]+.12:return ('end',round(.86+.14*math.cos(2*math.pi*(on2(t)-SW[4])/1.25),3) if t>SW[4]+1.0 else 1.,round(1-ss(0,1,step(t,KEYV-1.10,9)),3),pop(t-KEYV-.07))
         fl=tuple(round(max(0.,math.cos(min(1.57,max(0.,float(a))))),2) for a in s.pose(t).split(',')[1:5])+(1.,)
         if x<.18:
-            up=round(1-ss(0,1,step(t,CUT[4]+.06,5)),2);ag=V[11]+.55;wt=ss(V[11]+1.6,V[11]+1.9,t);return ('young',up,round(.02+nods(t,ag,.13)-.03*wt,3),round(.02+nods(t,ag+.18,.13)-.03*wt,3),round(.02+.06*ss(V[11]+1.7,V[11]+3.2,on2(t))+.24*ss(BOW,BOW+.75,on2(t)),3),round(1.-min(1,max(0,x/.18)),2),fl)
-        g=round(min(1,(x-.10)/.30),2);sp=.55*abs(math.sin((on2(t)-V[14])*8.2)) if V[14]<t<E[14] and int((t-V[14])*12)%5!=4 else 0.;w,k=turn(t,AWAY);return ('old',g,round(sp,2),w,round(k,3),round(nods(t,V[13]+.7,.05),3),round(nods(t,ROCK+.35,.09)-.02,3),fl)
+            up=round(1-ss(0,1,step(t,CUT[4]+.06,5)),2);ag=V[11]+.50;w,k=turn(t,LOOKS);bw=ss(BOW,BOW+.55,on2(t));dn=round(ss(0,1,step(t,GONE,7)),3);af=ss(GONE+.70,GONE+.95,on2(t))      # the girls nod behind him, he looks from one to the other, then he bows and is gone
+            fn=lambda a,b:round(.02+nods(t,a,.14)+nods(t,b,.10)+.13*bw-.10*af,3);return ('young',up,fn(ag,V[11]+3.05),fn(ag+.22,LOOKS+.42),round(.02+.20*bw,3),w,round(k*(1.-min(1,max(0,x/.18))),2),dn,fl)
+        g=round(min(1,(x-.10)/.30),2);sp=.55*abs(math.sin((on2(t)-V[14])*8.2)) if V[14]<t<E[14] and int((t-V[14])*12)%5!=4 else 0.;w,k=turn(t,AWAY);m,q=turn(t,MEET);e,z=turn(t,MEET+.14)            # fifty years back to back, then they face each other, then Frances turns away
+        return ('old',g,round(sp,2),-1 if m==0 or w else 1,round(q if t<AWAY-.1 else k,3),-1 if e else 1,round(z,3),round(nods(t,V[13]+.62,.11)+nods(t,V[14]+.9,.07),3),round(nods(t,V[13]+1.45,.11)+nods(t,ROCK+.35,.10)-.02,3),fl)
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.05)
         if st[0]=='end':fairy6(F,.10,.50,.0053,1.,st[1]);return [P,B,F,N],[]
         if st[0]=='young':
-            _,up,nf,ne,nd,k,fl=st;y=-4.8*up;u=.0083;printshade(P,fl)
-            if k>.06:d6.doyle(B,C5+.02,-4.8*up*1.1,.0092,k,nod=nd)
-            d6.frances(F,-1.62,y,u,1,nod=nf);d6.elsie(F,1.22,y,u*.98,-1,nod=ne);cutlow(F,B);return [P,B,F,N],(d6.keyhole6(None,-1.62,y,u,1,1.,cx=8,cy=184,z=.80)+d6.keyhole6(None,1.22,y,u*.98,-1,1.,cx=30,cy=190,z=.80) if up<.1 else [])
-        _,g,sp,w,k,nf,ne,fl=st;u=.0097;y=-.30;xa,xb=-.66,1.06;import cut as _c;_c.MOUTH['oldelsie']=sp;f=(1 if w==0 else -1)*k*g;printshade(P,fl,.34);d6.oldfrances(F,xa,y,u,f,nod=nf);d6.oldelsie(F,xb,y,u,-g,nod=ne);_c.MOUTH.pop('oldelsie',None);cutlow(F,y=1.99)
+            _,up,nf,ne,nd,w,k,dn,fl=st;y=-4.8*up;u=.0083;printshade(P,fl)
+            if k>.06 and dn<1:d6.doyle(B,C5-.04,-4.8*up*1.1-3.6*dn,.0090,(1 if w==0 else -1)*k,nod=nd)
+            d6.frances(F,-1.62,y,u,1,nod=nf);d6.elsie(F,1.12,y,u*.98,-1,nod=ne);cutlow(F,B);return [P,B,F,N],(d6.keyhole6(None,-1.62,y,u,1,1.,cx=8,cy=184,z=.80)+d6.keyhole6(None,1.12,y,u*.98,-1,1.,cx=30,cy=190,z=.80) if up<.1 else [])
+        _,g,sp,fw,fk,ew,ek,nf,ne,fl=st;u=.0097;y=-.30;xa,xb=-.66,1.06;import cut as _c;_c.MOUTH['oldelsie']=sp;printshade(P,fl,.34);d6.oldfrances(F,xa,y,u,fw*fk*g,nod=nf);d6.oldelsie(F,xb,y,u,ew*ek*g,nod=ne);_c.MOUTH.pop('oldelsie',None);cutlow(F,y=1.99)
         for x,s in((xa,-1),(xb,1)):                                               # long coats, so there is always something dark behind her words
             q=np.linspace(0,1,12);a=.70*g+.17*g*q**1.4;yy=2.02-1.60*q;F.solid([np.concatenate([np.stack([x-a,yy],1),np.stack([x+a,yy],1)[::-1]])],.90);F.solid([ribbon(np.stack([x+c*(a),yy],1),np.linspace(.010,.020,12)) for c in(-.72,-.38,.30,.66)],.99)
         F.solid([np.array([(xa+.4,2.02),((xa+xb)/2-.10,2.10),((xa+xb)/2,2.34),((xa+xb)/2+.10,2.10),(xb-.4,2.02),(xb-.4,.42),(xa+.4,.42)])],.90) if g>=1 else None
-        return [P,B,F,N],((d6.keyhole6(None,xa,y,u,1 if w==0 else -1,k,cx=6,cy=218,z=.72) if k>.3 else [])+d6.keyhole6(None,xb,y,u,-1,1.,cx=18,cy=218,z=.72) if g>=1 else [])
+        return [P,B,F,N],((d6.keyhole6(None,xa,y,u,fw,fk,cx=6,cy=218,z=.72) if fk>.3 else [])+(d6.keyhole6(None,xb,y,u,ew,ek,cx=18,cy=218,z=.72) if ek>.3 else []) if g>=1 else [])
 SC=[S1(),S2(),S3(),S4(),S5()]
 def which(t):return min(4,int(np.searchsorted(CUT,t+1e-6,'right'))-1)
 # ---------------------------------------------------------------- light: which pictures of the room each drawing needs
@@ -243,6 +245,10 @@ def plan(i):
     return D
 VER=dict(fpot=1,fcam=2,fbig=2,fbook=1,ffive=3,fend=1)                            # raise a number when that set changes in rt.cpp, so its pictures are drawn again
 def buf(w,s):return f'buf/e6_{w}_{hashlib.md5(repr((s,VER[s[0]])).encode()).hexdigest()[:12]}.buf'
+def proxy(s,fn):
+    """tell the room where the big shadow is, so the light that bounces back is right"""
+    i=next(i for i in range(5) if SC[i].id==s[0]) if s[0]!='fend' else 4;K=[k/12 for k in range(int(math.ceil(CUT[i]*12-1e-6)),int(math.ceil(CUT[i+1]*12-1e-6))) if spec(i,k/12)==s];K=K or [CUT[i]+.5];st=SC[i].state(K[len(K)//2]);a=np.max([c.a for c in SC[i].draw(st)[0]],0)
+    m=(cv2.resize(a.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)*255).clip(0,255).astype(np.uint8);import struct;open(fn+'.tex','wb').write(struct.pack('<3i',W,H,1)+m.tobytes());open(fn+'.cards','w').write(f'{Z} {X0} {X1} 0 {TOP} {fn}.tex\n');return fn+'.cards'
 def render(w,todo,spp=(25,16),jobs=4):
     """todo: {spec: None for finished, else quick}. Big ones first, one core each"""
     J=sorted([(s,m) for s,m in todo.items() if not os.path.exists(buf(w,s))],key=lambda j:j[1] is not None);n=len(J);R_=[];t0=time.time();env=dict(os.environ,THREADS=str(max(1,(os.cpu_count() or 4)//min(jobs,max(1,n)))))
@@ -250,10 +256,21 @@ def render(w,todo,spp=(25,16),jobs=4):
         for r in R_[:]:
             if r[0].poll() is not None:
                 assert r[0].returncode==0,r[1];os.replace(r[1]+'.part',r[1]);R_.remove(r)
-        while J and len(R_)<jobs:s,m=J.pop(0);f=buf(w,s);R_.append((subprocess.Popen(['./rt',s[0],str(w),str(w*16//9),str(spp[m is not None]),f+'.part','.05',s[1],str(int(m is not None)),s[2]],env=env,stderr=subprocess.DEVNULL),f))
+        while J and len(R_)<jobs:
+            s,m=J.pop(0);f=buf(w,s);env=dict(env,CARDS=proxy(s,f) if m is None else 'none');R_.append((subprocess.Popen(['./rt',s[0],str(w),str(w*16//9),str(spp[m is not None]),f+'.part','.05',s[1],str(int(m is not None)),s[2]],env=env,stderr=subprocess.DEVNULL),f))
         time.sleep(.03)
     print('plates',n,round(time.time()-t0,1),flush=True)
 def card(sh):return sh.card()
+YOU=[(0,-.50),(.21,-.47),(.37,-.36),(.46,-.16),(.485,.08),(.49,.22),(.535,.28),(.54,.42),(.49,.54),(.455,.60),(.40,.80),(.30,.98),(.27,1.14),(.31,1.30),(.62,1.44),(1.08,1.58),(1.48,1.80),(1.74,2.2),(1.90,3.0),(2.02,6.2)]
+def you(LP,key=1.,dz=0.,k=1.72,z0=.55,zc=5.2):
+    """the viewer: head, ears, neck and shoulders on the table. This camera sits low, so everything is drawn longer"""
+    from cut import cr;from figs import keyhole
+    px=200;xo,zf=-3.2,-1.6;w,h=int(6.4*px),int(7.0*px);out=[];Q=np.array(YOU+[(-x,y) for x,y in YOU[:0:-1]],float);Q[:,1]=(Q[:,1]-z0)*k+z0
+    for part in(0,1):
+        T=np.zeros((h*2,w*2),np.uint8);S=[cr([tuple(q) for q in Q],n=10)] if part==0 else [np.stack([s[:,0]*.0078,s[:,1]*.0125*k*.92+2.92],1) for s in keyhole(0,0,key)] if key>0 else []
+        for s in S:cv2.fillPoly(T,[np.round(np.stack([(s[:,0]-xo)*px*2,(s[:,1]+dz-zf)*px*2],1)*16).astype(np.int32)],255,cv2.LINE_AA,4)
+        out.append(studio.bend(cv2.resize(T,(w,h),interpolation=cv2.INTER_AREA),LP,px,xo,zf,zc))
+    return out
 class One:
     def __init__(s,w):s.w=w;s.P=Plates();s.key=None;s.st=None;s.i=None
     def frame(s,n,sp=None):
@@ -271,7 +288,7 @@ class One:
                 u=t2+(j/(q-1)-.5)*1.1/FPS if q>1 else t2;cd=s.cd
                 if q>1 and i==0 and j!=q//2 and abs(facing(u)-facing(t2))>.10:cd=[c.card() for c in S.draw((u,))[0]]
                 L_=lx(u);dk,li=list(cd),[(Z,X0,X1,0,TOP,lt)]
-                if st[0]=='end' and st[2]<.999:vw=viewer((L_,2.35,9.6),st[3],-2.9*st[2],x=.0);dk.append(vw[0]);li.append(vw[1])
+                if st[0]=='end' and st[2]<.999:vw=you((L_,2.35,9.6),st[3],5.2*st[2]);dk.append(vw[0]);li.append(vw[1])
                 acc=acc+shade((dk,li+[(Z,X0,X1,0,TOP,s.am)]),prm(L_,seed=n//2+1),w,h).astype(np.float32)
             s.img=(acc/q+.5).clip(0,255).astype(np.uint8);s.key=key
         a,b=CUT[i],CUT[i+1];q=(t-a)/(b-a);q=.35*ss(0,1,q)+.65*q;c=S.cam;return travel(s.img,s.P.D,*[x[0]+(x[1]-x[0])*q for x in c])
