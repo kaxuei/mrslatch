@@ -52,11 +52,11 @@ static float udTri(V p,V a,V b,V c){V ba=b-a,pa=p-a,cb=c-b,pb=p-b,ac=a-c,pc=p-c;
   return sqrtf(min(min(d2(ba*clampf(dot(ba,pa)/d2(ba),0,1)-pa),d2(cb*clampf(dot(cb,pb)/d2(cb),0,1)-pb)),d2(ac*clampf(dot(ac,pc)/d2(ac),0,1)-pc)));
  return fabsf(dot(n,pa))/sqrtf(d2(n));}
 struct Mat{V alb{.8,.8,.8};float rough=1,metal=0,spec=0;};
-struct Obj{int type;V pos;float ry=0,rz=0;V bmin,bmax;bool liar=false;float a=0,b=0,c=0,scale=1;V col{.5,.5,.5};Tex tex;float cy=1,sy=0,cz=1,sz=0;float step=1;int seed=0;float reach=1.1f;
+struct Obj{int type;V pos;float ry=0,rz=0;V bmin,bmax;bool liar=false;float a=0,b=0,c=0,scale=1;V col{.5,.5,.5};Tex tex;float cy=1,sy=0,cz=1,sz=0;float step=1;int seed=0;float reach=1.1f;float rx=0,cx=1,sx=0,ox=0,th=.012f,leg=0;Tex tex2; // rx: tipped forward (+) or back (-) on its lower edge. ox: moves the hinge
  V toL(V p)const{p=p-pos;return dirL(p)*(1/scale);}
- V dirL(V p)const{V q{cy*p.x-sy*p.z,p.y,sy*p.x+cy*p.z};return V{cz*q.x+sz*q.y,-sz*q.x+cz*q.y,q.z};}
- V dirW(V q)const{V p{cz*q.x-sz*q.y,sz*q.x+cz*q.y,q.z};return V{cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z};}
- void prep(){cy=cosf(ry);sy=sinf(ry);cz=cosf(rz);sz=sinf(rz);}
+ V dirL(V p)const{V q{cy*p.x-sy*p.z,p.y,sy*p.x+cy*p.z};V r{cz*q.x+sz*q.y,-sz*q.x+cz*q.y,q.z};return V{r.x,cx*r.y+sx*r.z,-sx*r.y+cx*r.z};}
+ V dirW(V r)const{V q{r.x,cx*r.y-sx*r.z,sx*r.y+cx*r.z};V p{cz*q.x-sz*q.y,sz*q.x+cz*q.y,q.z};return V{cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z};}
+ void prep(){cy=cosf(ry);sy=sinf(ry);cz=cosf(rz);sz=sinf(rz);cx=cosf(rx);sx=sinf(rx);}
 };
 static vector<Obj> objs;
 static vector<V> rockN;static vector<float> rockD;
@@ -202,7 +202,34 @@ static float plantD(const Obj&o,V p,int&part){part=1;float d=1e9f;const float y6
   else{V ax=t-b;float L2=dot(ax,ax);float h=clampf(dot(p-b,ax)/L2,0,1);V c=b+ax*h;c.y+=.34f*sqrtf(L2)*4*h*(1-h)*.55f;V s=norm(cross(ax,V{0,1,0})),nn=norm(cross(s,ax));V e=p-c;float w=q[6]*powf(max(sinf(3.14159f*powf(h,.72f)),0.f),.8f);float l=dot(e,s),z=dot(e,nn)-.9f*l*l*3.f,al=dot(e,norm(ax));float ex=max(fabsf(l)-w,0.f);float g=(sqrtf(ex*ex+z*z+(h<=0||h>=1?al*al:0.f))-.0034f)*.62f;if(g<d){d=g;part=5;}}}
  return d;}
 // a sheet lying flat, with a hole cut where the fairy was. a width, b depth
-static float sheetD(const Obj&o,V p){float u=p.x/o.a+.5f,v=p.z/o.b+.5f;float s=clampf(u,0,1)+clampf(1-v,0,1),q=max(s-1.46f,0.f),q2=max(.40f-s,0.f);float y=p.y-.012f-.018f*noise(V{p.x*1.9f+3,p.z*1.9f,4})-q*q*.62f-q2*q2*.35f;
+// a card, a photograph or a page standing on its lower edge. a width, b height, c curl, th thickness, leg: a cardboard strut behind it
+static float panelD(const Obj&o,V p,int&part){part=1;float x=p.x-o.ox,w=o.a,h=o.b;float bx=x/(w*.5f),by=(p.y-h*.5f)/(h*.5f);float z=p.z-o.c*(bx*bx*.16f+max(by*bx,0.f)*.05f)-o.c*.05f*max(by,0.f)*max(by,0.f)-.004f*(noise(V{x*2.4f,p.y*2.4f,o.pos.x*3+7})-.5f);
+ float d=box({x,p.y-h*.5f,z},{w*.5f,h*.5f,o.th*.5f},min(o.th*.45f,.010f));
+ if(o.leg>0){float L=h*.52f,a=atan2f(o.leg,L);float c=cosf(a),s=sinf(a);V q{x,p.y-L,p.z+o.th*.5f};V k{q.x,c*q.y+s*q.z,-s*q.y+c*q.z};float e=box({k.x,k.y+L*.5f/c,k.z},{w*.085f*(1.f-.4f*k.y/L),L*.5f/c,.007f},.004f);if(e<d){d=e;part=2;}}
+ return d*(o.c>0?.80f:.92f);}
+// a quarter-plate box camera in black leather. Its lens looks at us
+static float camD(V p,int&part){part=1;V q{p.x,p.y-.47f,p.z};float d=box(q,{.62f,.46f,.44f},.045f);
+ {float s=box({p.x,p.y-.47f,p.z-.445f},{.53f,.375f,.028f},.018f);if(s<d){d=s;part=6;}}
+ float r=sqrtf(p.x*p.x+(p.y-.50f)*(p.y-.50f));float l=cyl2(r,p.z,.232f,.40f,.545f,.012f);l=smin(l,sqrtf((r-.212f)*(r-.212f)+(p.z-.560f)*(p.z-.560f))-.030f,.014f);l=min(l,sqrtf((r-.262f)*(r-.262f)+(p.z-.478f)*(p.z-.478f))-.016f);l=max(l,-cyl2(r,p.z,.176f,.485f,.80f,.006f));if(l<d){d=l;part=3;}
+ {float g=max(len(V{p.x,p.y-.50f,p.z-.20f})-.325f,r-.180f);if(g<d){d=g;part=4;}}
+ for(int i=0;i<2;i++){float s=i?1.f:-1.f;V v{p.x-s*.395f,p.y-.775f,p.z-.470f};float f=box(v,{.098f,.070f,.018f},.008f);f=max(f,-box({v.x,v.y,v.z-.016f},{.074f,.047f,.012f},.004f));if(f<d){d=f;part=3;}float g=box({v.x,v.y,v.z+.004f},{.078f,.050f,.006f},.004f);if(g<d){d=g;part=4;}}
+ {V v{p.x,p.y-.160f,p.z-.476f};float f=box(v,{.205f,.073f,.008f},.005f);if(f<d){d=f;part=5;}}
+ for(int i=0;i<4;i++){V v{p.x-(i&1?1:-1)*.485f,p.y-(i&2?.150f:.640f),p.z-.468f};float f=len(V{v.x,v.y,v.z*2.f})-.017f;if(f<d){d=f*.6f;part=3;}}
+ {static const float A[7][2]={{-.36f,.930f},{-.34f,1.012f},{-.20f,1.072f},{0,1.090f},{.20f,1.072f},{.34f,1.012f},{.36f,.930f}};float f=1e9f;for(int i=0;i<6;i++){V a{A[i][0],A[i][1],0},b{A[i+1][0],A[i+1][1],0};V pa=p-a,ba=b-a;float h=clampf((pa.x*ba.x+pa.y*ba.y)/(ba.x*ba.x+ba.y*ba.y),0,1);float dx=pa.x-ba.x*h,dy=pa.y-ba.y*h;float rr=sqrtf(dx*dx+dy*dy)-.016f,zz=fabsf(p.z)-.066f;f=min(f,min(max(rr,zz),0.f)+sqrtf(max(rr,0.f)*max(rr,0.f)+max(zz,0.f)*max(zz,0.f))-.006f);}if(f<d){d=f;part=2;}
+  for(int i=0;i<2;i++){float g=len(V{p.x-(i?.36f:-.36f),(p.y-.962f)*1.0f,fabsf(p.z)-.030f})-.026f;if(g<d){d=g;part=3;}}}
+ {float rr=sqrtf((p.y-.62f)*(p.y-.62f)+(p.z-.06f)*(p.z-.06f));float f=cyl2(rr,p.x,.036f,.60f,.70f,.006f);f=min(f,box({p.x-.735f,p.y-.62f,p.z-.06f},{.022f,.105f,.034f},.016f));if(f<d){d=f;part=3;}}
+ return d*.86f;}
+// a reading glass. Middle of the lens at 0, handle down
+static float magD(const Obj&o,V p,int&part){float R=o.a;part=1;float r=sqrtf(p.x*p.x+p.y*p.y);float qx=fabsf(r-R)-.020f,qz=fabsf(p.z)-.040f;float d=min(max(qx,qz),0.f)+sqrtf(max(qx,0.f)*max(qx,0.f)+max(qz,0.f)*max(qz,0.f))-.010f;
+ float h=-p.y,ra=sqrtf(p.x*p.x+p.z*p.z);d=smin(d,cyl2(ra,h,.040f,R,R+.16f,.008f),.012f);d=min(d,sqrtf((ra-.046f)*(ra-.046f)+(h-R-.17f)*(h-R-.17f))-.014f);float y0=R+.17f,y1=R+.17f+o.b;float u=clampf((h-y0)/(y1-y0),0,1);
+ float w=cyl2(ra,h,.052f+.030f*sinf(3.0f*powf(u,.80f)),y0,y1,.022f)*.85f;if(w<d){d=w;part=2;}float cp=len(V{p.x,(h-y1)*1.3f,p.z})-.036f;if(cp<d){d=cp;part=1;}
+ {float zz=fabsf(p.z)-.024f*(1-.8f*(r/R)*(r/R));float g=max(r-R+.012f,zz);if(g<d){d=g*.9f;part=3;}}return d*.88f;}
+// the body of a book standing up, seen from its first page. Hinge at x 0, pages to +x. a width, b height, c thickness
+static float blockD(const Obj&o,V p,int&part){float w=o.a,h=o.b,t=o.c,tb=.030f;part=1;V q{p.x-w*.5f,p.y-h*.5f,p.z};float d=box({q.x,q.y,q.z+t*.5f-tb*.5f},{w*.5f,h*.5f,tb*.5f},.011f);
+ {float ex=(p.x+.004f)/.070f,ez=p.z/(t*.5f);float el=(sqrtf(ex*ex+ez*ez)-1)*.070f;float sp=max(max(el,p.x-.016f),fabsf(q.y)-h*.5f+.003f);d=smin(d,sp,.012f);}
+ float pw=w-.045f;float gut=.014f*expf(-p.x/.10f);float pg=box({p.x-pw*.5f,q.y,p.z+gut},{pw*.5f,h*.5f-.032f,t*.5f-tb-.002f},.004f);float cr=t*1.1f;float fx=p.x-pw,cc=sqrtf((fx-cr*.86f)*(fx-cr*.86f)+p.z*p.z)-cr;pg=max(pg,-cc);if(pg<d){d=pg;part=2;}return d*.88f;}
+static float sheetD(const Obj&o,V p){if(o.c>0){float u=p.x/o.a+.5f,v=p.z/o.b+.5f;float bx=2*u-1,bz=2*v-1;float y=p.y-.006f-o.c*(.050f*bx*bx+.020f*bz*bz)-.008f*noise(V{p.x*2.f+o.pos.x*5,p.z*2.f,4});float d=box({p.x,y,p.z},{o.a*.5f,.0042f,o.b*.5f},.004f);return d*.8f;}
+ float u=p.x/o.a+.5f,v=p.z/o.b+.5f;float s=clampf(u,0,1)+clampf(1-v,0,1),q=max(s-1.46f,0.f),q2=max(.40f-s,0.f);float y=p.y-.012f-.018f*noise(V{p.x*1.9f+3,p.z*1.9f,4})-q*q*.62f-q2*q2*.35f;
  float e=(.5f-o.tex.s(clampf(u,.004f,.996f),clampf(v,.004f,.996f),3))*2.f*60.f/936.f*o.b;float ox=max(fabsf(p.x)-o.a*.5f,0.f),oz=max(fabsf(p.z)-o.b*.5f,0.f);e=max(e,sqrtf(ox*ox+oz*oz));float k=fabsf(y)-.0040f;float d=min(max(e,k),0.f)+sqrtf(max(e,0.f)*max(e,0.f)+max(k,0.f)*max(k,0.f));return d*.66f;}
 // old steel scissors lying open. c = half the opening angle
 static float scisD(const Obj&o,V p,int&part){part=1;float d=1e9f;for(int i=0;i<2;i++){float s=i?1.f:-1.f,a=o.c*s;float c=cosf(a),k=sinf(a);float x=c*p.x+k*p.z,z=(-k*p.x+c*p.z)*s,y=p.y-.024f-.010f*s;
@@ -221,7 +248,7 @@ static float brushD(V p,int&part){part=1;float r=sqrtf(p.y*p.y+p.z*p.z),x=p.x;fl
  float u=clampf((-.150f-x)/.150f,0,1);float b=max(r-(.0165f+.006f*sinf(3.1416f*min(u*1.6f,1.f)))*powf(1-u,.55f),max(-.305f-x,x+.150f))*.6f;if(b<d){d=b;part=3;}return d*.82f;}
 // a curl of paper the scissors dropped. a length, b width, c how tightly it rolled
 static float curlD(const Obj&o,V p){float R0=o.c;V q{p.x,p.y-R0,p.z};float an=atan2f(q.x,-q.y);float lim=o.a/(2*R0);float ca=clampf(an,-lim,lim);V c{R0*sinf(ca),-R0*cosf(ca),0};float r=sqrtf((q.x-c.x)*(q.x-c.x)+(q.y-c.y)*(q.y-c.y));float w=max(fabsf(p.z+.02f*sinf(an*3))-o.b*(.6f+.4f*cosf(ca/lim*1.3f)),0.f);return (sqrtf(r*r+w*w)-.0036f)*.8f;}
-static float sdf(const Obj&o,V p,int&part){part=1;switch(o.type){case 20:return sheetD(o,p);case 21:return scisD(o,p,part);case 22:return tinD(p,part);case 23:return brushD(p,part);case 24:return plantD(o,p,part);case 25:return curlD(o,p);case 17:return cutD(o,p);case 18:return pinD(o,p,part);case 19:return potD(p,part);case 9:return bowlD(o,p,part);case 10:return spoonD(p);case 11:return bellD(o,p,part);case 12:return cabD(p,part);case 13:return boardD(p,part);case 14:return pieceD(p,(int)o.a);case 15:return stickD(p,part);case 16:return pencilD(p,part);case 7:return letterD(o,p,part);case 8:return inkD(p,part);case 0:return bookPart(o,p,part);case 1:return keyD(p);case 2:return rockSdf(p);case 3:return boatD(p);case 4:return jarD(p,part);case 6:return pbox(p,part);
+static float sdf(const Obj&o,V p,int&part){part=1;switch(o.type){case 26:return panelD(o,p,part);case 27:return camD(p,part);case 28:return magD(o,p,part);case 29:return blockD(o,p,part);case 20:return sheetD(o,p);case 21:return scisD(o,p,part);case 22:return tinD(p,part);case 23:return brushD(p,part);case 24:return plantD(o,p,part);case 25:return curlD(o,p);case 17:return cutD(o,p);case 18:return pinD(o,p,part);case 19:return potD(p,part);case 9:return bowlD(o,p,part);case 10:return spoonD(p);case 11:return bellD(o,p,part);case 12:return cabD(p,part);case 13:return boardD(p,part);case 14:return pieceD(p,(int)o.a);case 15:return stickD(p,part);case 16:return pencilD(p,part);case 7:return letterD(o,p,part);case 8:return inkD(p,part);case 0:return bookPart(o,p,part);case 1:return keyD(p);case 2:return rockSdf(p);case 3:return boatD(p);case 4:return jarD(p,part);case 6:return pbox(p,part);
  case 5:{float r=len(V{p.x,p.y*1.7f,p.z*1.15f})-1;return (r+ (noise(p*2.f+V{(float)o.seed,0,0})-.5f)*.35f)*.55f;}
  }return 1e9;}
 static bool bbox(const Obj&o,V ro,V rd,float&t0,float&t1){t0=0;t1=1e9;const float*r=&ro.x,*d=&rd.x,*a=&o.bmin.x,*b=&o.bmax.x;for(int i=0;i<3;i++){float iv=1/(fabsf(d[i])<1e-9f?1e-9f:d[i]);float x=(a[i]-r[i])*iv,y=(b[i]-r[i])*iv;if(x>y)swap(x,y);t0=max(t0,x);t1=min(t1,y);}return t0<t1;}
@@ -297,6 +324,22 @@ static void objMat(const Obj&o,V lp,V ln,Hit&h,V&nl){int part;sdf(o,lp,part);Mat
   if(part==3){m.alb=V{.80f,.70f,.50f}*(.8f+.3f*n2);if(lp.y<.95f)m.alb=mixv(V{.03f,.025f,.035f},m.alb,sstep(.58f,.80f,lp.y+.06f*n));m.spec=.045f;m.rough=.3f;return;}
   float b=noise(V{(lp.x*.40f+lp.y*.92f)*62.f+fabsf(lp.x*.92f-lp.y*.40f+.24f)*40.f,2,2});m.alb=V{.83f,.80f,.72f}*(.62f+.42f*b)*(.88f+.2f*n);m.spec=.02f;m.rough=.7f;return;}
 
+ {auto T3=[&](const Tex&t,float u,float v){return V{powf(t.s(u,v,0),2.2f),powf(t.s(u,v,1),2.2f),powf(t.s(u,v,2),2.2f)};};auto brass=[&](float k){float n=fbm(lp*17.f+V{3,0,(float)o.seed},4);m.metal=1;m.spec=1;m.alb=mixv(V{.93f,.68f,.30f},V{.40f,.25f,.11f},sstep(.42f,.70f,n)*k);m.rough=.24f+.30f*sstep(.40f,.70f,n);};
+  auto edge=[&](float e){int q;return clampf((sdf(o,lp-ln*e,q)+e*.86f)/e,0,1);};
+  if(o.type==26){float x=lp.x-o.ox,u=x/o.a+.5f,v=1-lp.y/o.b;float fi=noise(V{x*90.f,lp.y*14.f,1})*.5f+noise(V{x*12.f,lp.y*95.f,2})*.5f;m.rough=.62f;m.spec=.022f;m.alb=V{.80f,.70f,.52f}*(.86f+.20f*fi);if(part==2){m.alb=V{.42f,.33f,.22f}*(.8f+.3f*fi);return;}
+   if(ln.z>.45f&&o.tex.w){m.alb=T3(o.tex,clampf(u,.004f,.996f),clampf(v,.004f,.996f));if(o.seed==7){float g=o.tex.c>3?o.tex.s(u,v,3):0;float w=noise(V{x*150.f,lp.y*150.f,3});m.alb=m.alb*(.84f+.30f*w);m.rough=.72f;if(g>.4f){m.metal=1;m.spec=1;m.alb=V{.95f,.72f,.34f}*(.75f+.4f*w);m.rough=.34f;}nl=norm(ln+V{(w-.5f)*.12f,(noise(V{x*150.f,lp.y*150.f,8})-.5f)*.12f,0});}else{m.alb=m.alb*(.96f+.07f*fi);m.spec=.045f;m.rough=.30f+.10f*fi;nl=norm(ln+V{(noise(V{x*7.f,lp.y*7.f,1})-.5f)*.05f,(noise(V{x*7.f,lp.y*7.f,5})-.5f)*.05f,0});}}
+   else if(ln.z<-.45f&&o.tex2.w){m.alb=T3(o.tex2,clampf(1-u,.004f,.996f),clampf(v,.004f,.996f))*(.92f+.12f*fi);m.rough=.7f;m.spec=.018f;}
+   else if(o.seed==7)m.alb=V{.030f,.082f,.10f}*(.8f+.4f*fi);return;}
+  if(o.type==27){if(part==1||part==6){float g=noise(lp*(part==6?120.f:64.f)),g2=noise(lp*150.f);float e=edge(.030f),wr=sstep(.10f,.62f,e*(.55f+.9f*fbm(lp*9.f,3)));float sc=sstep(.70f,.76f,noise(V{lp.x*2.6f+lp.y*1.7f,lp.y*34.f-lp.x*20.f,lp.z*5.f+3}))*sstep(.50f,.66f,noise(lp*4.2f+V{5,1,2}));m.alb=mixv(V{.030f,.026f,.024f}*(.6f+.8f*g),V{.30f,.165f,.080f},max(wr,sc*.40f));m.spec=.05f;m.rough=mixf(.42f,.72f,wr);float dust=sstep(.80f,1.f,ln.y)*(.3f+.7f*fbm(lp*7.f,3));m.alb=mixv(m.alb,V{.30f,.20f,.15f},dust*.28f);nl=norm(ln+V{(g-.5f)*.34f,(noise(lp*64.f+V{5,5,5})-.5f)*.34f,(g2-.5f)*.20f}*(part==6?.35f:1.f));
+     if(part==1){float s=min(fabsf(fabsf(lp.x)-.575f),fabsf(fabsf(lp.y-.47f)-.415f));if(fabsf(ln.z)>.7f&&s<.0075f){float k=sinf((fabsf(fabsf(lp.x)-.575f)<fabsf(fabsf(lp.y-.47f)-.415f)?lp.y:lp.x)*150.f);if(k>-.1f){m.alb=V{.165f,.120f,.078f};m.rough=.8f;}else m.alb=m.alb*.4f;}}return;}
+   if(part==2){float g=noise(lp*70.f);float ez=sstep(.050f,.066f,fabsf(lp.z));m.alb=mixv(V{.13f,.055f,.026f},V{.33f,.18f,.09f},sstep(.35f,.8f,fbm(lp*11.f,3)))*(.7f+.5f*g)*(1-.45f*ez);m.spec=.045f;m.rough=.45f;return;}
+   if(part==4){m.alb=V{.012f,.016f,.022f};m.spec=.10f;m.rough=.04f;return;}
+   brass(part==5?.25f:.60f);if(part==5){float g=o.tex.s((lp.x+.205f)/.41f,1-(lp.y-.087f)/.146f,0);if(g>.35f&&ln.z>.5f){m.metal=0;m.spec=.03f;m.rough=.5f;m.alb=V{.030f,.022f,.018f};}}return;}
+  if(o.type==28){if(part==1){brass(.70f);return;}if(part==2){float g=noise(V{lp.x*46.f,lp.y*3.2f,lp.z*46.f}),g2=fbm(V{lp.x*20.f,lp.y*2.f,lp.z*20.f},3);m.alb=mixv(V{.105f,.032f,.016f},V{.30f,.110f,.045f},g*.6f+g2*.4f);m.spec=.06f;m.rough=.20f+.15f*g;return;}
+   float R=o.a,u=.5f+lp.x/(2*R)*.92f,v=.5f-lp.y/(2*R)*.92f;float rr=sqrtf(lp.x*lp.x+lp.y*lp.y)/R;float c=cosf(o.rz),s=sinf(o.rz);float a=u-.5f,b=v-.5f;float k=1.f-.16f*rr*rr;u=.5f+(c*a+s*b)*k;v=.5f+(-s*a+c*b)*k;m.alb=T3(o.tex,u,v)*(1.08f-.55f*sstep(.80f,1.f,rr));m.spec=.075f;m.rough=.05f;nl=norm(ln+V{lp.x,lp.y,0}*.22f);return;}
+  if(o.type==29){if(part==1){float w=noise(lp*150.f);float e=edge(.026f),wr=sstep(.14f,.60f,e*(.5f+fbm(lp*11.f,3)));m.alb=mixv(V{.018f,.075f,.095f}*(.75f+.45f*w),V{.44f,.34f,.22f},wr);m.rough=.72f;m.spec=.02f;return;}
+   if(ln.z>.6f&&o.tex.w){float pw=o.a-.045f;m.alb=T3(o.tex,clampf(lp.x/pw,.004f,.996f),clampf(1-(lp.y-.032f)/(o.b-.064f),.004f,.996f));float fi=noise(V{lp.x*80.f,lp.y*16.f,1});m.alb=m.alb*(.95f+.08f*fi)*(1-.42f*expf(-lp.x/.055f));m.rough=.6f;m.spec=.03f;return;}
+   float s=noise(V{lp.z*250.f,lp.y*.8f,lp.x*.8f});if(fabsf(ln.y)>.6f)s=noise(V{lp.z*250.f,lp.x*.8f,3});m.alb=V{.86f,.75f,.55f}*(.50f+.58f*s)*(.86f+.28f*noise(lp*3.f));m.rough=.8f;return;}}
  if(o.type==17){float u=lp.x/o.a+.5f,v=1-lp.y/o.b;float fi=noise(V{lp.x*90.f,lp.y*14.f,1})*.5f+noise(V{lp.x*12.f,lp.y*95.f,2})*.5f;V paper=V{.87f,.80f,.66f}*(.92f+.12f*fi);m.rough=.62f;m.spec=.022f;m.alb=paper;
   if(fabsf(ln.z)>.45f){if(ln.z>0){m.alb=V{powf(o.tex.s(u,v,0),2.2f),powf(o.tex.s(u,v,1),2.2f),powf(o.tex.s(u,v,2),2.2f)}*(.95f+.09f*fi);}else m.alb=paper*(.90f+.12f*fbm(lp*5.f,3));nl=norm(ln+V{(noise(lp*16.f)-.5f)*.12f,(noise(lp*16.f+V{3,3,3})-.5f)*.12f,0});}return;}
  if(o.type==18){m.metal=1;m.spec=1;if(part==2){m.metal=0;m.alb=V{.86f,.80f,.70f};m.spec=.06f;m.rough=.12f;return;}m.alb=V{.86f,.84f,.80f}*(.8f+.25f*noise(lp*30.f));m.rough=.20f;return;}
@@ -433,6 +476,30 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
   Obj s=mk(20,{.80f,0,1.90f},1.30f,1,{-.80f,-.01f,-.98f},{.80f,.24f,.98f});s.a=1.50f;s.b=1.846f;s.tex.load("tex/sheet.tex");s.step=.8f;s.prep();objs.push_back(std::move(s));
   put(21,{-1.10f,.0f,2.62f},.30f,0,1.42f,{-.62f,-.03f,-.34f},{.70f,.12f,.34f},0,0,.5f,.8f,false);objs.back().c=.27f;put(22,{1.60f,0,.50f},-.22f,0,1.02f,{-.48f,-.01f,-.40f},{.48f,.52f,.24f},0,0,.5f,.85f,false);put(23,{.22f,.027f,.74f},.16f,0,1.12f,{-.32f,-.04f,-.04f},{1.0f,.05f,.04f},0,0,.5f,.85f,false);
   static const float Z[5][6]={{-.42f,1.42f,.7f,.20f,.028f,.075f},{-.16f,3.02f,2.2f,.26f,.022f,.105f},{1.92f,1.50f,.3f,.17f,.030f,.060f},{-1.72f,2.30f,1.3f,.15f,.024f,.085f},{.06f,1.18f,2.8f,.12f,.026f,.050f}};for(auto&z:Z){Obj o=mk(25,{z[0],.004f,z[1]},z[2],1,{-.16f,-.01f,-.05f},{.16f,.22f,.05f});o.a=z[3];o.b=z[4];o.c=z[5];o.step=.85f;o.prep();objs.push_back(std::move(o));}}
+ // the rest of episode 6. ks holds the pose: numbers with commas between them
+ vector<float> q;{const char*s=ks.c_str();char*e;while(*s){float v=strtof(s,&e);if(e==s)break;q.push_back(v);s=*e==','?e+1:e;}}auto Q=[&](size_t i,float d=0){return i<q.size()?q[i]:d;};
+ auto panel=[&](V pos,float ry,float rz,float rx,float w,float h,float th,float curl,float leg,const char*front,const char*back,float reach,float ox=0){Obj o=mk(26,pos,ry,1,{ox-w/2-.03f,-.03f,-max(leg,.0f)-.09f},{ox+w/2+.03f,h+.03f,.09f+curl*.30f});o.rz=rz;o.rx=rx;o.a=w;o.b=h;o.c=curl;o.th=th;o.leg=leg;o.ox=ox;o.seed=(int)objs.size()%5;o.reach=reach;o.liar=true;o.step=.85f;if(front)o.tex.load(front);if(back)o.tex2.load(back);o.prep();objs.push_back(std::move(o));};
+ auto flat=[&](V pos,float ry,float w,float h,float curl,const char*tx,float rx=0,float rz=0){Obj o=mk(20,pos,ry,1,{-w/2-.03f,-.03f,-h/2-.03f},{w/2+.03f,.10f+(curl>0?0:.22f),h/2+.03f});o.rx=rx;o.rz=rz;o.a=w;o.b=h;o.c=curl;o.tex.load(tx);o.step=.8f;o.prep();objs.push_back(std::move(o));};
+ auto keyAt=[&](V pos,float ry,float rx,float rz,int seed){key(pos.x,pos.z,ry,seed);Obj&o=objs.back();o.pos=pos;o.rx=rx;o.rz=rz;o.prep();};
+ if(sc=="fcam"){ // pose: per falling thing 4 numbers: height, tip, roll, spin. 0..1 keys, 2..6 prints. height below 0: not here yet
+  Obj o=mk(27,{-1.52f,0,.10f},.30f,1.10f,{-.66f,-.01f,-.48f},{.80f,1.13f,.62f});o.tex.load("tex/plate.tex");o.liar=true;o.reach=.5f;o.step=.86f;o.prep();objs.push_back(std::move(o));
+  static const float K[2][3]={{-.80f,2.92f,.16f},{.30f,2.80f,-.12f}};for(int i=0;i<2;i++)if(Q(i*4,-1)>=0)keyAt({K[i][0],.036f+Q(i*4),K[i][1]},K[i][2]+Q(i*4+3),Q(i*4+1),Q(i*4+2),i+1);
+  static const float P[5][3]={{-1.66f,1.62f,.13f},{-.77f,1.70f,.05f},{.01f,1.58f,-.02f},{.79f,1.70f,-.07f},{1.57f,1.60f,-.14f}};
+  for(int i=0;i<5;i++){int k=8+i*4;if(Q(k,-1)<0)continue;char f[40];snprintf(f,40,"tex/print%d.tex",i+1);panel({P[i][0],.010f+Q(k),P[i][1]},P[i][2]+Q(k+3),Q(k+2),-.13f+Q(k+1),i?.66f:.88f,i?.824f:.655f,.016f,.16f,.18f,f,"tex/plain.tex",.30f);}}
+ if(sc=="fbig"){panel({-1.46f,.012f,.02f},.20f,0,-.15f,1.62f,1.329f,.030f,0,.34f,"tex/bigprint.tex",nullptr,.42f);
+  Obj o=mk(28,{-.80f,.690f,.50f},.14f,1,{-.56f,-1.72f,-.12f},{.56f,.56f,.12f});o.a=.44f;o.b=.62f;o.rz=.98f;o.rx=-.10f;o.tex.load("tex/lens.tex");o.liar=true;o.reach=.40f;o.step=.86f;o.prep();objs.push_back(std::move(o));
+  flat({1.12f,0,1.70f},-.16f,1.62f,.96f,.5f,"tex/envelope.tex");put(16,{-1.05f,.048f,2.10f},.22f,0,.80f,{-.24f,-.07f,-.07f},{1.42f,.07f,.07f},0,0,.4f,.85f,false);
+  static const float Z[4][6]={{.30f,1.22f,.7f,.16f,.024f,.070f},{-.52f,2.66f,2.2f,.20f,.022f,.095f},{2.06f,1.10f,.3f,.15f,.026f,.060f},{-1.90f,1.42f,1.3f,.14f,.024f,.080f}};for(auto&z:Z){Obj k=mk(25,{z[0],.004f,z[1]},z[2],1,{-.16f,-.01f,-.05f},{.16f,.22f,.05f});k.a=z[3];k.b=z[4];k.c=z[5];k.step=.85f;k.prep();objs.push_back(std::move(k));}}
+ if(sc=="fbook"){ // pose: how far the cover is open, how far the first page is turned
+  float w=1.06f,h=1.40f,t=.26f;V P{-1.60f,0,.06f};float ry=.12f;Obj o=mk(29,P,ry,1,{-.10f,-.01f,-t/2-.03f},{w+.03f,h+.02f,t/2+.03f});o.a=w;o.b=h;o.c=t;o.tex.load("tex/page2.tex");o.liar=true;o.reach=.5f;o.step=.86f;o.prep();V hz=o.dirW({.012f,0,t/2-.028f}),hc=o.dirW({0,0,t/2-.012f});objs.push_back(std::move(o));
+  panel({P.x+hz.x,.034f,P.z+hz.z},ry-Q(1),0,0,w-.050f,h-.068f,.006f,.16f*(Q(1)>.02f),0,"tex/page1.tex","tex/verso.tex",.4f,(w-.050f)/2);
+  panel({P.x+hc.x,0,P.z+hc.z},ry-Q(0),0,0,w,h,.030f,0,0,"tex/gift.tex","tex/endpaper.tex",.5f,w/2);objs.back().seed=7;
+  flat({.98f,0,1.86f},.20f,1.30f,1.56f,.0f,"tex/trace.tex");put(16,{-.92f,.048f,1.86f},.62f,0,.86f,{-.24f,-.07f,-.07f},{1.42f,.07f,.07f},0,0,.4f,.85f,false);
+  put(21,{-1.12f,.0f,2.72f},.30f,0,1.30f,{-.62f,-.03f,-.34f},{.70f,.12f,.34f},0,0,.5f,.8f,false);objs.back().c=.20f;}
+ if(sc=="ffive"){ // pose: old or new prints, then how far each of the five has fallen
+  static const float P[5][3]={{-1.80f,.16f,.13f},{-.84f,.20f,.05f},{-.03f,.12f,-.02f},{.80f,.20f,-.07f},{1.62f,.14f,-.14f}};bool old=Q(0)>.5f;for(int i=0;i<5;i++){char f[40],b[40];snprintf(f,40,old?"tex/print%do.tex":"tex/print%d.tex",i+1);snprintf(b,40,"tex/back%d.tex",i+1);float up=sinf(clampf(Q(1+i),0,1.5708f));panel({P[i][0],.012f+.058f*up*up,P[i][1]},P[i][2],0,-.13f+Q(1+i),i?.76f:1.00f,i?.949f:.744f,.016f,old?.26f:.14f,Q(1+i)>.6f?0.f:.19f*(1-clampf((Q(1+i)-.25f)*1.2f,0,.86f)),f,b,.45f);}
+  key(-.86f,2.02f,.16f,1);key(.30f,1.90f,-.12f,2);}
+ if(sc=="fend"){}
  if(sc=="logo"){cam={0,2.35f,12};tgt={0,2.35f,-1};fov=14.04f;focZ=-1;}
  if(sc=="banner"){cam={0,4.35f,17};tgt={0,2.02f,-1};fov=17.6f;focZ=.6f;
   book(-3.72f,.55f,.24f,.583f,.88f,.187f,{.040f,.085f,.135f},"tex/currer.tex");book(-2.98f,.45f,-.06f,.616f,1.007f,.22f,{.92f,.775f,.54f},"tex/ellis.tex");objs.back().seed=1;book(-2.26f,.58f,-.26f,.539f,.825f,.154f,{.055f,.12f,.075f},"tex/acton.tex");

@@ -27,6 +27,10 @@ class Sh:
     def thin(s,polys,v):
         """leaves, petals and cloth: two thin layers stop more than one"""
         polys=[s.to(p) for p in polys if len(p)>2];b=box(polys);r=s._r(b);r[:]=1-(1-r)*(1-ink(b,polys)*np.float32(v/255.));return s
+    def open(s,polys,v):
+        """let some lamplight back through, only where something already stops it"""
+        polys=[s.to(p) for p in polys if len(p)>2];b=box(polys);s._r(b)[:]*=1-ink(b,polys)*np.float32(v/255.);return s
+    def hole(s,polys):return s.open(polys,1.)
     def card(s):return (s.z,X0,X1,0,TOP,(cv2.resize(s.a,(W,H),interpolation=cv2.INTER_AREA)*255+.5).clip(0,255).astype(np.uint8))
 # pot and plants: PL in rt.cpp holds the same table
 PLANT=[(0,-.29,.12,-.17,.05,.36,.0105),(0,-.22,.20,-.04,.08,.26,.009),(0,-.12,.26,-.10,.06,.19,.009),(0,.06,.28,.05,.07,.17,.0085),(0,.17,.24,.09,.05,.24,.010),(0,.27,.14,.10,.02,.27,.0105),(0,.33,-.02,.06,-.02,.36,.010),(0,-.33,-.04,-.12,-.03,.46,.010),(0,-.16,-.26,-.10,-.04,.30,.009),(0,.16,-.27,.09,-.05,.32,.009),
