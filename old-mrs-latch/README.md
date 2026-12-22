@@ -49,21 +49,30 @@ To test a moment instead of filming a whole scene: `python3 ep1.py 1 23.2,29.6` 
 - `python3 film3.py`, then `python3 voicemix.py`: three men, with her voice.
 - `python3 film.py 2`, then `python3 trollvoice.py`: the rock.
 
-## Episode 6 (the paper fairies), in progress
+## Episode 6 (the paper fairies), the example to copy
 
 ```
 sh build.sh
-python3 surf6.py              # paints the plaster wall and the plank table
-python3 props6.py             # paints the fairy, the cut sheet and the pot's stamp
-python3 ep6.py plates 720 16  # traces scene 1 at preview size
-python3 ep6.py film 720       # out/_s1_720.mp4
+python3 surf6.py                     # paints the plaster wall and the plank table
+python3 props6.py                    # paints the fairy, the cut sheet and the pot's stamp
+python3 prints6.py                   # paints the photographs, the book, the lens picture and the envelope
+python3 ep6.py stills 540            # 23 small test pictures of the whole story, out/_e6_*.png, about a minute
+python3 ep6.py scene 1080 1          # draws and films scene 1 to out/ep6s1_1080.mp4. Do 1 to 5
+python3 ep6mix.py                    # every sound, out/ep6.wav
+python3 fin.py ep6 "Episode 6 - The paper fairies" s1_1080 s2_1080 s3_1080 s4_1080 s5_1080
+python3 chk.py "out/Episode 6 - The paper fairies.mp4" ep6
+python3 quality.py "out/Episode 6 - The paper fairies.mp4"
 ```
 
-`python3 ep6.py still 720 24 out/_n.png` makes one picture from drawings you already have (frame 24), in about a second.
+`python3 ep6.py stills 540 24.4,60` makes pictures of only those seconds. `python3 ep6.py clock` prints when each line and movement happens. Full-size drawings are kept in `buf/`, about 190 MB each, so film one scene at a time and clear them after.
 
-These four files are for every episode from now on, repairs included:
+**Start a new episode by copying `ep6.py`.** One list at the top (`LN`) says which seconds of the recordings to use, and every movement, word and sound takes its time from it. Each scene is a class with three parts: `pose` says what the real objects do, `state` says what the shadows do, and `draw` draws them. The program works out which drawings it needs.
+
+These files are for every episode from now on, repairs included:
 
 - `surf6.py`: the plaster and the planks. A scene uses them when its name starts with `f`, or with `HQ=1` in front of the command.
 - `sh6.py`: shadows in layers, drawn from the same numbers as the objects. `extras()` sets the softness and the tone inside the shadow.
 - `eng6.py`: the lamp's swing, the camera and the words.
-- `props6.py`: the paper fairy, as an example of one outline used for both the object and its shadow.
+- `props6.py` and `prints6.py`: painted objects, as examples of one outline used for both the object and its shadow.
+- `dress6.py`: people with faces, hair, ears, collars and coats. Look at a new person beside the sisters in `reference/1_good_episode1.jpg` before you film.
+- `post/`: the title, caption and pinned comments for each episode.

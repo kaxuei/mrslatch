@@ -28,7 +28,7 @@ def items():
     for i,k in enumerate(c.KK):I+=[(k-.085,sd.latch(1.),.62),(k+.07,sd.clink(1,1+.03*i),.55)]
     for i,k in enumerate(c.LAND):I+=[(k-.10,shutter(i),.62),(k,card(i,1.,1+.05*(i%3)),.60)]
     I+=[(c.CUT[2]+.08,rustle(5,.40),.50),(c.CUT[2]+.06,sd.whoosh(.5),.40),(c.TURN-.02,flip(7),.60),(c.V[5]+1.62,rustle(8,.30),.30)]
-    I+=[(c.LIFT-.02,rustle(9,.42),.50),(c.LIFT+.44,tick(.62),.30),(c.NEAR-.02,sd.whoosh(.60),.70),(c.NEAR+.46,tick(.55),.26)]
+    I+=[(c.LIFT-.02,rustle(9,.42),.50),(c.V[6]+1.32,tick(1.05),.42),(c.V[6]+1.34,rustle(21,.22),.34),(c.LIFT+.44,tick(.62),.30),(c.NEAR-.02,sd.whoosh(.60),.70),(c.NEAR+.46,tick(.55),.26)]
     I+=[(c.V[7]+.02+.156*j,pencil(.13+.02*(j%3),j),.62) for j in range(13)]+[(c.V[7]+2.72,rustle(12,.50),.26)]
     I+=[(c.CUT[3]+.10+.075*i,book(i),.60) for i in range(6)]+[(c.V[8]+1.72,sd.whoosh(2.3),.34),(c.SINK+.10,book(8,.9),.60),(c.SINK+.24,book(9,.8),.55),(c.SINK-.02,sd.whoosh(.5),.45)]
     I+=[(c.OPEN-.02,sd.creak(.34,150,.40),.40),(c.OPEN+.06,rustle(14,.42),.70)]+[(c.OPEN+a,tick(1.+.13*i),.32) for i,a in enumerate((.32,.54,.72))]

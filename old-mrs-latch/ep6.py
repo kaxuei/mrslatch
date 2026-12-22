@@ -126,18 +126,21 @@ class S3:
     def state(s,t):
         if t<SW[1]:w,k=(turn(t,TURN) if t<SW[1]-.02 else (1,1.));who='father'
         x=t-SW[1]
-        if x<.02:nod=.13*(1-ss(TURN-.35,TURN-.1,t))*(t>=CUT[2])+(.0 if t<TURN else -.05);dn=1-step(t,CUT[2]+.06,4);return ('father',w,round(k,3),round(nod+nods(t,TURN+.72,.05,2,.22),3),round(dn,2),0,0,0,0,0.)
+        if x<.02:nod=.13*(1-ss(TURN-.35,TURN-.1,t))*(t>=CUT[2])+(.0 if t<TURN else -.05);dn=1-step(t,CUT[2]+.06,4);return ('father',w,round(k,3),round(nod+nods(t,TURN+.72,.05,2,.22),3),round(dn,2),0,0,0,0,0.,0.)
         w,k=turn(t,SW[1]+.02,.42)
-        if w==0:return ('father',1,round(k,3),-.05,0.,0,0,0,0,0.)
+        if w==0:return ('father',1,round(k,3),-.05,0.,0,0,0,0,0.,0.)
         up=round(ss(0,1,step(t,LIFT,6)),3);z=round(ss(0,1,step(t,NEAR,6)),3);n=nods(t,V[5]+1.55,.13,1,.50);stu=round(.5*math.sin(2*math.pi*(on2(t)-V[6])/1.9)*(up>=1 and z<=0),2) if t<NEAR else 0.
-        ln=int(np.clip((on2(t)-V[7]-.02)*12,0,24)) if z>=1 else 0;hr=round(1.*math.sin((on2(t)-V[7]-2.7)*2*math.pi/1.5),2) if t>V[7]+2.55 else 0.;return ('doyle',w,round(k,3),round(.04+n+.05*up,3),0.,up,z,stu,ln,hr)
+        ln=int(np.clip((on2(t)-V[7]-.02)*12,0,24)) if z>=1 else 0;hr=round(1.*math.sin((on2(t)-V[7]-2.7)*2*math.pi/1.5),2) if t>V[7]+2.55 else 0.;return ('doyle',w,round(k,3),round(.04+n+.05*up,3),0.,up,z,stu,ln,hr,round(pop(t-V[6]-1.32),2))
     def draw(s,st):
-        who,w,k,nod,dn,up,z,stu,ln,hr=st;P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.12);photoshade(P)
+        who,w,k,nod,dn,up,z,stu,ln,hr,fy=st;P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.12);photoshade(P)
         if who=='father':d6.wright(F,.50,-1.66-3.2*dn,.0121,(-1 if w==0 else 1)*k,nod=nod);cutlow(F);return [P,B,F,N],[]
         u=.0118;x0=.90+.90*z;d6.doyle(F,x0,-1.60,u,-k,nod=nod+.05*z);cutlow(F)
         if up<=0:return [P,B,F,N],[]
         ua=u*(1+z*(LR1/.735-1));cx,cy=LC0[0]*(1-z)+LC1[0]*z+.07*stu,LC0[1]*(1-z)+LC1[1]*z-(1-up)*3.1;xa=cx+168*ua;ya=cy-(510-14)*ua;A=Sh(.12);o=d6.On(A,xa,ya,ua,-1);d6.glasshand(o,(168,14),(152,122));d6.lensring(o,(168,14))
         g=[]
+        if fy>0 and z<1:                                                          # the fairy stands in his glass, then he goes closer, into her face
+            G=Sh();q=z*z*(3-2*z);uf=.00123*(.0142/.00123)**z*fy;fx,fh=-55*(1-q)-3*q,452*(1-q)+612*q;fairy6(G,cx-fx*uf,cy-fh*uf,uf,1.,1.);m=np.zeros(G.a.shape,np.uint8);c=G.to(np.array([[cx,cy]]))[0];rr=.735*ua/u-.045
+            cv2.circle(m,(int((c[0]-X0)*PX*SS),int((TOP-c[1])*PX*SS)),int(rr*PX*SS),1,-1);G.a*=m;F.a=np.maximum(F.a,G.a)
         if z>=1:                                                                  # what he saw
             S,H_=strokes();uf=.0142;C=np.array([cx,cy]);T=lambda p,v=0:np.stack([cx+.04+(p[:,0]+v)*uf,cy-(p[:,1]+612)*uf],1);n1=len(S)
             for j,p in enumerate(S+H_):
