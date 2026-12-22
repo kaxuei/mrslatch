@@ -1,0 +1,50 @@
+# Old Mrs Latch: the working files
+
+Making a new video with Claude Code? Open this folder there and start with `HANDOFF.md`. The standing rules are in `CLAUDE.md`.
+
+Everything needed to make episodes 1 to 5 and the two test films again, or to start episode 6. The programs use every processor core. Put `THREADS=4` in front of a command to hold them back.
+
+## What you need
+
+- Linux, or WSL on Windows (not tested on your PC yet)
+- g++, ffmpeg, Python 3 with numpy, scipy, opencv-python and Pillow
+- The fonts in `fonts/`, installed so the system can find them
+- About 12 GB of free space for the drawn backgrounds
+
+## Episode 1
+
+1. `sh build.sh` builds the light programs.
+2. `python3 plates.py` draws the first backgrounds (about 40 minutes on the small cloud computer).
+3. `python3 plates_ep1.py` draws the letter, the office, the ship and the paint box lit from the other side (about 50 minutes).
+4. `sh episode1.sh` films the five scenes, adds the sound and saves `out/episode1.mp4` (about 20 minutes).
+
+To test a moment instead of filming a whole scene: `python3 ep1.py 1 23.2,29.6` saves those two seconds of scene 1 as `out/_ep1.png`. Scenes are numbered 0 to 4.
+
+## Episodes 2 to 5
+
+1. `sh build.sh`, then `python3 props.py` for the crossword and the notebook.
+2. `python3 plates_ep2to5.py` draws the backgrounds (about 3 hours). Add `small` to draw little ones for previews in a few minutes.
+3. Preview a few moments: `PREV=1 python3 ep3.py 2,9.6,21.7 1 3` saves those seconds as `out/_ep3.png`.
+4. Film it: `python3 ep3.py`. Sound: `python3 ep3.py sound`. Join both: `python3 fin.py ep3 "Episode 3 - The chess machine"`.
+5. Check it: `python3 chk.py "out/Episode 3 - The chess machine.mp4" ep3` looks for black frames and late keys, and saves `out/_sheet.png`. Then `python3 quality.py "out/Episode 3 - The chess machine.mp4"` compares it with episode 1.
+
+`ep2.py` is The butter, `ep3.py` The chess machine, `ep4.py` The rock and `ep5.py` The crossword spy. `eng.py` holds what they share, so a new episode only needs its own story file. `cast2.py` has the monsters, the machine and the props that throw shadows. `sfx2.py` has the new sounds.
+
+## Where things are
+
+- `cues.py`: one clock for picture and sound. Change a time here and both move.
+- `cast.py` and `cut.py`: the shadow people. `sets.py`: who stands where in each scene.
+- `rt.cpp`: the objects on the table and the lamp.
+- `ep1.py`: the animation. `ep1mix.py` and `sound.py`: every sound, all made from scratch.
+
+## The voice
+
+- `voice/ferry2.wav` is the approved recording. Keep it safe: every new reading gets compared with it.
+- `voice/ep1b1.wav`, `ep1b2.wav`, `ep1b3.wav` and `ep1b3c.wav` hold the other lines of episode 1. `ep1draft.py` lists which seconds are used.
+- `voice/v2a.wav` to `v5c.wav` and `vx.wav` hold episodes 2 to 5. The list `L` at the top of each story file says which seconds are used.
+- Record in short pieces of about 20 seconds that start with "These three men never existed." Long readings drift to a higher voice.
+
+## The test films
+
+- `python3 film3.py`, then `python3 voicemix.py`: three men, with her voice.
+- `python3 film.py 2`, then `python3 trollvoice.py`: the rock.

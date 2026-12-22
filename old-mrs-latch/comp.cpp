@@ -1,0 +1,50 @@
+// Finishing library: cleans the bounce light, casts the shadow cards with a real-size lamp, tone and grain.
+#include <cstdio>
+#include <cstdlib>
+#include <cmath>
+#include <vector>
+#include <thread>
+#include <atomic>
+#include <cstdint>
+#include <cstring>
+#include <algorithm>
+using namespace std;
+static int W,H;static float lp[8];static vector<float>F,KO,KS,PS,PO,AL,NR;
+static float cl(float x,float a,float b){return x<a?a:x>b?b:x;}
+template<class Fn>static void par(int n,Fn f){atomic<int>i{0};auto w=[&](){int k;while((k=i++)<n)f(k);};static const int N=getenv("THREADS")?atoi(getenv("THREADS")):max(1,(int)thread::hardware_concurrency());vector<thread>t;for(int j=0;j<N;j++)t.emplace_back(w);for(auto&q:t)q.join();}
+extern "C"{
+int load(const char*fn,int*wh){FILE*f=fopen(fn,"rb");if(!f)return 1;int hd[2];if(fread(hd,4,2,f)!=2)return 1;W=hd[0];H=hd[1];if(fread(lp,4,8,f)!=8)return 1;size_t N=(size_t)W*H;size_t s[]={3,3,3,4,4,3,3};vector<float>*b[]={&F,&KO,&KS,&PS,&PO,&AL,&NR};for(int i=0;i<7;i++){b[i]->resize(N*s[i]);if(fread(b[i]->data(),4,N*s[i],f)!=N*s[i])return 1;}fclose(f);wh[0]=W;wh[1]=H;return 0;}
+void clean(int iters,float sl){size_t N=(size_t)W*H;vector<float>a(N*3),b(N*3);for(size_t i=0;i<N*3;i++)a[i]=F[i]/(AL[i]+.02f);
+ const float kr[3]={.375f,.25f,.0625f};
+ for(int it=0;it<iters;it++){int st=1<<it;par(H,[&](int y){for(int x=0;x<W;x++){size_t p=(size_t)y*W+x;float s[3]={0,0,0},w=0;float l0=(a[p*3]+a[p*3+1]+a[p*3+2])/3;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){int X=x+i*st,Y=y+j*st;if(X<0||Y<0||X>=W||Y>=H)continue;size_t q=(size_t)Y*W+X;float dn=0,da=0;for(int c=0;c<3;c++){float d=NR[p*3+c]-NR[q*3+c];dn+=d*d;d=AL[p*3+c]-AL[q*3+c];da+=d*d;}float so=PS[p*4+3]-PS[q*4+3];float l1=(a[q*3]+a[q*3+1]+a[q*3+2])/3;float dl=fabsf(l0-l1)/(sl*(l0+.05f)*(it?1.f:2.f));float ww=kr[abs(i)]*kr[abs(j)]*expf(-dn*18-da*30-so*so*20-dl);w+=ww;for(int c=0;c<3;c++)s[c]+=ww*a[q*3+c];}for(int c=0;c<3;c++)b[p*3+c]=s[c]/w;}});swap(a,b);}
+ for(size_t i=0;i<N*3;i++)F[i]=a[i]*(AL[i]+.02f);}
+struct Card{float z,x0,x1,y0,y1;int w,h;const uint8_t*m;};
+static float samp(const Card&c,float u,float v){float x=u*c.w-.5f,y=v*c.h-.5f;int xi=(int)floorf(x),yi=(int)floorf(y);float fx=x-xi,fy=y-yi;auto g=[&](int a,int b)->float{if(a<0||b<0||a>=c.w||b>=c.h)return 0;return c.m[(size_t)b*c.w+a]/255.f;};return (g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy;}
+static float vis1(const float*P,float lx,float ly,float lz,const Card*cs,int n){float v=1;for(int k=0;k<n;k++){const Card&c=cs[k];if(P[2]<c.z-1e-3f){float t=(c.z-P[2])/(lz-P[2]);float x=P[0]+(lx-P[0])*t,y=P[1]+(ly-P[1])*t;float u=(x-c.x0)/(c.x1-c.x0),w=(c.y1-y)/(c.y1-c.y0);if(u>0&&u<1&&w>0&&w<1)v*=1-samp(c,u,w);}}return v;}
+// Quick answer first: every card gets a pyramid of its darkest and lightest texels, so a point whose whole lamp-sized patch
+// is empty (or solid) needs no lamp samples at all. Only real shadow edges take the slow road.
+struct Pyr{int n;vector<int>w,h;vector<vector<uint8_t>>lo,hi;};
+static void build(const Card&c,Pyr&p){p.n=9;p.w.assign(p.n,0);p.h.assign(p.n,0);p.lo.assign(p.n,{});p.hi.assign(p.n,{});
+ int k0=2,b=1<<k0;p.w[k0]=(c.w+b-1)/b;p.h[k0]=(c.h+b-1)/b;p.lo[k0].assign((size_t)p.w[k0]*p.h[k0],255);p.hi[k0].assign((size_t)p.w[k0]*p.h[k0],0);
+ for(int y=0;y<c.h;y++){const uint8_t*r=c.m+(size_t)y*c.w;uint8_t*L=&p.lo[k0][(size_t)(y>>k0)*p.w[k0]],*Q=&p.hi[k0][(size_t)(y>>k0)*p.w[k0]];for(int x=0;x<c.w;x++){int q=x>>k0;if(r[x]<L[q])L[q]=r[x];if(r[x]>Q[q])Q[q]=r[x];}}
+ for(int k=k0+1;k<p.n;k++){int W0=p.w[k-1],H0=p.h[k-1];p.w[k]=(W0+1)/2;p.h[k]=(H0+1)/2;p.lo[k].assign((size_t)p.w[k]*p.h[k],255);p.hi[k].assign((size_t)p.w[k]*p.h[k],0);for(int y=0;y<H0;y++)for(int x=0;x<W0;x++){size_t q=(size_t)(y/2)*p.w[k]+x/2,o=(size_t)y*W0+x;p.lo[k][q]=min(p.lo[k][q],p.lo[k-1][o]);p.hi[k][q]=max(p.hi[k][q],p.hi[k-1][o]);}}}
+// 1: whole lamp sees the point, 0: none of it does, -1: an edge
+static int quick(const float*P,float lx,float ly,float lz,float r,const Card*cs,const Pyr*py,int n){int res=1;for(int k=0;k<n;k++){const Card&c=cs[k];if(!(P[2]<c.z-1e-3f))continue;float t=(c.z-P[2])/(lz-P[2]);float X=(P[0]+(lx-P[0])*t-c.x0)/(c.x1-c.x0)*c.w,Y=(c.y1-(P[1]+(ly-P[1])*t))/(c.y1-c.y0)*c.h;float rx=fabsf(t)*r*c.w/(c.x1-c.x0)+1.6f,ry=fabsf(t)*r*c.h/(c.y1-c.y0)+1.6f;
+  float x0=X-rx,x1=X+rx,y0=Y-ry,y1=Y+ry;if(x1<0||y1<0||x0>=c.w||y0>=c.h)continue;bool edge=x0<0||y0<0||x1>=c.w||y1>=c.h;int a0=max(0,(int)x0),a1=min(c.w-1,(int)x1),b0=max(0,(int)y0),b1=min(c.h-1,(int)y1);int sp=max(a1-a0,b1-b0)+1,l=2;while((1<<l)<sp)l++;const Pyr&p=py[k];if(l>=p.n)return -1;int lo=255,hi=0;for(int j=b0>>l;j<=b1>>l;j++)for(int i=a0>>l;i<=a1>>l;i++){size_t q=(size_t)j*p.w[l]+i;lo=min(lo,(int)p.lo[l][q]);hi=max(hi,(int)p.hi[l][q]);}
+  if(hi==0)continue;if(lo==255&&!edge)return 0;res=-1;}return res;}
+// prm: lampx,lampy,lampz,lampr, key gain, fill gain, exposure, sat, dawnEdgeX, dawnSoft, dawnR,G,B, grain, seed, shadowTintR,G,B, black, dawnSlope
+void blendF(const float*other,float t){size_t N=(size_t)W*H*3;for(size_t i=0;i<N;i++)F[i]=F[i]*(1-t)+other[i]*t;}
+float*ptr(int k){vector<float>*b[]={&F,&KO,&KS,&PS,&PO,&AL,&NR};return b[k]->data();}
+// lc: cards that let extra warm light through (words, keyholes)
+void shade(const float*prm,const Card*cs,int nc,const Card*lc,int nl,uint8_t*out){float lx=prm[0],ly=prm[1],lz=prm[2],lr=prm[3];const int NS=64;float sx[NS],sy[NS];for(int i=0;i<NS;i++){float r=sqrtf((i+.5f)/NS)*lr,a=i*2.399963f;sx[i]=r*cosf(a);sy[i]=r*sinf(a);}
+ float tx8[8],ty8[8];for(int i=0;i<8;i++){tx8[i]=lr*cosf(i*.7853982f);ty8[i]=lr*sinf(i*.7853982f);}
+ vector<Pyr>pc(nc),pl(nl);par(nc+nl,[&](int i){if(i<nc)build(cs[i],pc[i]);else build(lc[i-nc],pl[i-nc]);});
+ par(H,[&](int y){uint32_t rs=(uint32_t)(y*7919+prm[14]*104729+1)*2654435761u;for(int x=0;x<W;x++){size_t p=(size_t)y*W+x;float V[2]={1,1};const float*Ps[2]={&PS[p*4],&PO[p*4]};for(int s=0;s<2;s++)if(Ps[s][3]>.004f&&nc){int q=quick(Ps[s],lx,ly,lz,lr*1.25f,cs,pc.data(),nc);if(q>=0){V[s]=q;continue;}float a=0;for(int i=0;i<8;i++)a+=vis1(Ps[s],lx+tx8[i]*1.25f,ly+ty8[i]*1.25f,lz,cs,nc);if(a<.002f||a>7.998f){V[s]=a/8;}else{a=0;for(int i=0;i<NS;i++)a+=vis1(Ps[s],lx+sx[i],ly+sy[i],lz,cs,nc);V[s]=a/NS;}}
+  float T=0;if(nl){for(int s=0;s<2;s++)if(Ps[s][3]>.004f){int q=quick(Ps[s],lx,ly,lz,lr*prm[21]*1.25f,lc,pl.data(),nl);if(q>=0){T+=(1-q)*Ps[s][3];continue;}float a=0;for(int i=0;i<8;i++)a+=1-vis1(Ps[s],lx+tx8[i]*prm[21]*1.25f,ly+ty8[i]*prm[21]*1.25f,lz,lc,nl);if(a>.002f&&a<7.998f){a=0;for(int i=0;i<NS;i+=2)a+=1-vis1(Ps[s],lx+sx[i]*prm[21],ly+sy[i]*prm[21],lz,lc,nl);a/=NS/2;}else a/=8;T+=a*Ps[s][3];}}
+  float dw=0;if(prm[9]>0&&Ps[0][3]>.004f){float e=Ps[0][0]+(Ps[0][1])*prm[19]+Ps[0][2]*prm[20]-prm[8];dw=cl(e/prm[9]+.5f,0,1);dw=dw*dw*(3-2*dw);}
+  float dO=0;if(prm[9]>0&&Ps[1][3]>.004f){float e=Ps[1][0]+Ps[1][1]*prm[19]+Ps[1][2]*prm[20]-prm[8];dO=cl(e/(prm[9]*3)+.5f,0,1);}
+  float c[3];for(int i=0;i<3;i++){float f=F[p*3+i]*prm[5]*(1+dw*(prm[29+i]-1))*(1+(prm[15+i]-1)*(1-V[0]));c[i]=f+(KO[p*3+i]*V[1]*(1+dO*(prm[26+i]-1))+KS[p*3+i]*V[0])*prm[4];if(dw>0)c[i]+=KS[p*3+i]*prm[4]*dw*(prm[10+i]*(.10f+.90f*V[0])-V[0]);c[i]=max(0.f,c[i]*prm[6]-prm[18]);}
+  if(T>0){float al=(AL[p*3]+AL[p*3+1]+AL[p*3+2]);float g=prm[25]>0?cl(al/prm[25],.8f,1.15f):1;for(int i=0;i<3;i++)c[i]=c[i]*(1-T)+T*prm[22+i]*g;}
+  float L=.2126f*c[0]+.7152f*c[1]+.0722f*c[2];rs^=rs<<13;rs^=rs>>17;rs^=rs<<5;float n=((rs&0xffff)/65536.f+((rs>>16)&0xffff)/65536.f-1);
+  for(int i=0;i<3;i++){float v=L+(c[i]-L)*prm[7];v=max(v,0.f);v=v<.6f?v:.6f+.4f*(1-expf(-(v-.6f)/.4f));v=v<=.0031308f?12.92f*v:1.055f*powf(v,1/2.4f)-.055f;v+=n*prm[13]*(.35f+.65f*(1-fabsf(2*v-1)));out[p*3+2-i]=(uint8_t)cl(v*255+.5f,0,255);}}});}
+}

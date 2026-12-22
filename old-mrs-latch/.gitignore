@@ -1,0 +1,8 @@
+# remade by the commands in README.md
+__pycache__/
+*.pyc
+/rt
+/libcomp.so
+/buf/
+/t/
+/out/
