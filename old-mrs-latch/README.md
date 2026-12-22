@@ -48,3 +48,15 @@ To test a moment instead of filming a whole scene: `python3 ep1.py 1 23.2,29.6` 
 
 - `python3 film3.py`, then `python3 voicemix.py`: three men, with her voice.
 - `python3 film.py 2`, then `python3 trollvoice.py`: the rock.
+
+## Episode 6 (the paper fairies), in progress
+
+```
+sh build.sh
+python3 surf6.py              # paints the plaster wall and the plank table
+python3 props6.py             # paints the fairy, the cut sheet and the pot's stamp
+python3 ep6.py plates 720 16  # traces scene 1 at preview size
+python3 ep6.py film 720       # out/_s1_720.mp4
+```
+
+`sh6.py` draws the shadows from the same numbers as the objects. `eng6.py` holds the lamp swing, the camera and the words.

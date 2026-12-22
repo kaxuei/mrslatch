@@ -10,9 +10,12 @@
 #include <algorithm>
 using namespace std;
 static int W,H;static float lp[8];static vector<float>F,KO,KS,PS,PO,AL,NR;
+// extras for episode 6 on, all off by default: edge softness at the foot, softness gained per unit of height, warmth in the soft edge
+static float EX[8]={1,0,0,0,0,0,0,0};static float softk(const float*P){return EX[1]==0?EX[0]:EX[0]+EX[1]*(P[1]>0?P[1]:0)+EX[3]*(P[2]<-.4f?-.4f-P[2]:0);}
 static float cl(float x,float a,float b){return x<a?a:x>b?b:x;}
 template<class Fn>static void par(int n,Fn f){atomic<int>i{0};auto w=[&](){int k;while((k=i++)<n)f(k);};static const int N=getenv("THREADS")?atoi(getenv("THREADS")):max(1,(int)thread::hardware_concurrency());vector<thread>t;for(int j=0;j<N;j++)t.emplace_back(w);for(auto&q:t)q.join();}
 extern "C"{
+void extras(const float*e){for(int i=0;i<8;i++)EX[i]=e[i];}
 int load(const char*fn,int*wh){FILE*f=fopen(fn,"rb");if(!f)return 1;int hd[2];if(fread(hd,4,2,f)!=2)return 1;W=hd[0];H=hd[1];if(fread(lp,4,8,f)!=8)return 1;size_t N=(size_t)W*H;size_t s[]={3,3,3,4,4,3,3};vector<float>*b[]={&F,&KO,&KS,&PS,&PO,&AL,&NR};for(int i=0;i<7;i++){b[i]->resize(N*s[i]);if(fread(b[i]->data(),4,N*s[i],f)!=N*s[i])return 1;}fclose(f);wh[0]=W;wh[1]=H;return 0;}
 void clean(int iters,float sl){size_t N=(size_t)W*H;vector<float>a(N*3),b(N*3);for(size_t i=0;i<N*3;i++)a[i]=F[i]/(AL[i]+.02f);
  const float kr[3]={.375f,.25f,.0625f};
@@ -39,11 +42,12 @@ float*ptr(int k){vector<float>*b[]={&F,&KO,&KS,&PS,&PO,&AL,&NR};return b[k]->dat
 void shade(const float*prm,const Card*cs,int nc,const Card*lc,int nl,uint8_t*out){float lx=prm[0],ly=prm[1],lz=prm[2],lr=prm[3];const int NS=64;float sx[NS],sy[NS];for(int i=0;i<NS;i++){float r=sqrtf((i+.5f)/NS)*lr,a=i*2.399963f;sx[i]=r*cosf(a);sy[i]=r*sinf(a);}
  float tx8[8],ty8[8];for(int i=0;i<8;i++){tx8[i]=lr*cosf(i*.7853982f);ty8[i]=lr*sinf(i*.7853982f);}
  vector<Pyr>pc(nc),pl(nl);par(nc+nl,[&](int i){if(i<nc)build(cs[i],pc[i]);else build(lc[i-nc],pl[i-nc]);});
- par(H,[&](int y){uint32_t rs=(uint32_t)(y*7919+prm[14]*104729+1)*2654435761u;for(int x=0;x<W;x++){size_t p=(size_t)y*W+x;float V[2]={1,1};const float*Ps[2]={&PS[p*4],&PO[p*4]};for(int s=0;s<2;s++)if(Ps[s][3]>.004f&&nc){int q=quick(Ps[s],lx,ly,lz,lr*1.25f,cs,pc.data(),nc);if(q>=0){V[s]=q;continue;}float a=0;for(int i=0;i<8;i++)a+=vis1(Ps[s],lx+tx8[i]*1.25f,ly+ty8[i]*1.25f,lz,cs,nc);if(a<.002f||a>7.998f){V[s]=a/8;}else{a=0;for(int i=0;i<NS;i++)a+=vis1(Ps[s],lx+sx[i],ly+sy[i],lz,cs,nc);V[s]=a/NS;}}
+ par(H,[&](int y){uint32_t rs=(uint32_t)(y*7919+prm[14]*104729+1)*2654435761u;for(int x=0;x<W;x++){size_t p=(size_t)y*W+x;float V[2]={1,1};const float*Ps[2]={&PS[p*4],&PO[p*4]};for(int s=0;s<2;s++)if(Ps[s][3]>.004f&&nc){const float sk=s?1.f:softk(Ps[s]);int q=quick(Ps[s],lx,ly,lz,lr*1.25f*sk,cs,pc.data(),nc);if(q>=0){V[s]=q;continue;}float a=0;for(int i=0;i<8;i++)a+=vis1(Ps[s],lx+tx8[i]*1.25f*sk,ly+ty8[i]*1.25f*sk,lz,cs,nc);if(a<.002f||a>7.998f){V[s]=a/8;}else{a=0;for(int i=0;i<NS;i++)a+=vis1(Ps[s],lx+sx[i]*sk,ly+sy[i]*sk,lz,cs,nc);V[s]=a/NS;}}
   float T=0;if(nl){for(int s=0;s<2;s++)if(Ps[s][3]>.004f){int q=quick(Ps[s],lx,ly,lz,lr*prm[21]*1.25f,lc,pl.data(),nl);if(q>=0){T+=(1-q)*Ps[s][3];continue;}float a=0;for(int i=0;i<8;i++)a+=1-vis1(Ps[s],lx+tx8[i]*prm[21]*1.25f,ly+ty8[i]*prm[21]*1.25f,lz,lc,nl);if(a>.002f&&a<7.998f){a=0;for(int i=0;i<NS;i+=2)a+=1-vis1(Ps[s],lx+sx[i]*prm[21],ly+sy[i]*prm[21],lz,lc,nl);a/=NS/2;}else a/=8;T+=a*Ps[s][3];}}
   float dw=0;if(prm[9]>0&&Ps[0][3]>.004f){float e=Ps[0][0]+(Ps[0][1])*prm[19]+Ps[0][2]*prm[20]-prm[8];dw=cl(e/prm[9]+.5f,0,1);dw=dw*dw*(3-2*dw);}
   float dO=0;if(prm[9]>0&&Ps[1][3]>.004f){float e=Ps[1][0]+Ps[1][1]*prm[19]+Ps[1][2]*prm[20]-prm[8];dO=cl(e/(prm[9]*3)+.5f,0,1);}
   float c[3];for(int i=0;i<3;i++){float f=F[p*3+i]*prm[5]*(1+dw*(prm[29+i]-1))*(1+(prm[15+i]-1)*(1-V[0]));c[i]=f+(KO[p*3+i]*V[1]*(1+dO*(prm[26+i]-1))+KS[p*3+i]*V[0])*prm[4];if(dw>0)c[i]+=KS[p*3+i]*prm[4]*dw*(prm[10+i]*(.10f+.90f*V[0])-V[0]);c[i]=max(0.f,c[i]*prm[6]-prm[18]);}
+  if(EX[2]>0&&Ps[0][3]>.004f&&V[0]>.002f&&V[0]<.998f){float e=4*V[0]*(1-V[0])*EX[2]*Ps[0][3];c[0]*=1+.16f*e;c[1]*=1-.10f*e;c[2]*=1-.16f*e;}
   if(T>0){float al=(AL[p*3]+AL[p*3+1]+AL[p*3+2]);float g=prm[25]>0?cl(al/prm[25],.8f,1.15f):1;for(int i=0;i<3;i++)c[i]=c[i]*(1-T)+T*prm[22+i]*g;}
   float L=.2126f*c[0]+.7152f*c[1]+.0722f*c[2];rs^=rs<<13;rs^=rs>>17;rs^=rs<<5;float n=((rs&0xffff)/65536.f+((rs>>16)&0xffff)/65536.f-1);
   for(int i=0;i<3;i++){float v=L+(c[i]-L)*prm[7];v=max(v,0.f);v=v<.6f?v:.6f+.4f*(1-expf(-(v-.6f)/.4f));v=v<=.0031308f?12.92f*v:1.055f*powf(v,1/2.4f)-.055f;v+=n*prm[13]*(.35f+.65f*(1-fabsf(2*v-1)));out[p*3+2-i]=(uint8_t)cl(v*255+.5f,0,255);}}});}
