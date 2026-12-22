@@ -23,6 +23,12 @@ def say(lines_,t,a,b=99,lag=2):
         k=shut(t,a+i*lag/FPS,b)
         if k>0:o=np.maximum(o,words([l],k))
     return o
+def lend(E,O,m,o,k=8):
+    """where picture E shows something else (m near 0), take the light of picture O, and carry on the difference between the two from the places that show the same in both. No edge is left where a thing is missing"""
+    if m.min()>.98:return E
+    h,w=m.shape;s=(w//k,h//k);v=m*o;sm=lambda a:cv2.resize(a,s,interpolation=cv2.INTER_AREA);lr=np.log((E+.01)/(O+.01)).astype(np.float32)*v[...,None];N,D=sm(lr),sm(v.astype(np.float32));R=np.zeros_like(N);W=np.zeros_like(D)
+    for sg,g in((1.5,1.),(4,.06),(12,.004),(40,.0003)):R+=g*cv2.GaussianBlur(N,(0,0),sg);W+=g*cv2.GaussianBlur(D,(0,0),sg)            # near places count most, far ones only fill the middle of big gaps
+    r=cv2.resize(R/(W+1e-7)[...,None],(w,h),interpolation=cv2.INTER_LINEAR);return E*m[...,None]+((O+.01)*np.exp(r)-.01).clip(0)*(1-m)[...,None]
 class Plates:
     def __init__(s,keep=6):s.c={};s.keep=keep
     def room(s,fn,clean):
@@ -34,7 +40,9 @@ class Plates:
         s.wh=load(fn,0 if mix else clean);s.c['cur']=fn;w,h=s.wh;n=w*h
         if mix:                                                                # a quick drawing has lamp light only; the light in the room comes from the two finished ones
             a,b,q=mix;(Ea,Aa),(Eb,Ab)=s.room(a,clean),s.room(b,clean);load(fn,0);AL=np.ctypeslib.as_array(L.ptr(5),shape=(n*3,))
-            f=lambda A,k:((k+.02)*np.exp(-14*np.abs(A-AL).reshape(-1,3).sum(1))+1e-5)[:,None];wa,wb=f(Aa,1-q),f(Ab,q);np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=((Ea.reshape(-1,3)*wa+Eb.reshape(-1,3)*wb)/(wa+wb)).ravel()*(AL+.02)     # a point borrows light only from a picture that shows the same thing there
+            I=lambda A:np.exp(-14*np.abs(A-AL).reshape(-1,3).sum(1)).reshape(h,w);ma,mb=I(Aa),I(Ab);Ea,Eb=Ea.reshape(h,w,3),Eb.reshape(h,w,3)                                       # how sure we are that each finished picture shows the same thing here
+            Ea,Eb=lend(Ea,Eb,ma,mb),lend(Eb,Ea,mb,ma);wa,wb=(1-q)*np.maximum(ma,mb)+1e-5,q*np.maximum(ma,mb)+1e-5
+            np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=((Ea*wa[...,None]+Eb*wb[...,None])/(wa+wb)[...,None]).ravel()*(AL+.02)
         PS=np.ctypeslib.as_array(L.ptr(3),shape=(n*4,)).reshape(h,w,4);PO=np.ctypeslib.as_array(L.ptr(4),shape=(n*4,)).reshape(h,w,4)
         ws,wo=PS[...,3:],PO[...,3:];P=(PS[...,:3]*ws+PO[...,:3]*wo)/np.maximum(ws+wo,1e-4);s.D=((P-CAM.astype(np.float32))@FW.astype(np.float32)).astype(np.float32);return s.wh
 def travel(img,D,dolly,truck,rise=0.):
