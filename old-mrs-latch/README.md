@@ -59,4 +59,11 @@ python3 ep6.py plates 720 16  # traces scene 1 at preview size
 python3 ep6.py film 720       # out/_s1_720.mp4
 ```
 
-`sh6.py` draws the shadows from the same numbers as the objects. `eng6.py` holds the lamp swing, the camera and the words.
+`python3 ep6.py still 720 24 out/_n.png` makes one picture from drawings you already have (frame 24), in about a second.
+
+These four files are for every episode from now on, repairs included:
+
+- `surf6.py`: the plaster and the planks. A scene uses them when its name starts with `f`, or with `HQ=1` in front of the command.
+- `sh6.py`: shadows in layers, drawn from the same numbers as the objects. `extras()` sets the softness and the tone inside the shadow.
+- `eng6.py`: the lamp's swing, the camera and the words.
+- `props6.py`: the paper fairy, as an example of one outline used for both the object and its shadow.

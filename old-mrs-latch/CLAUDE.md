@@ -16,6 +16,19 @@ The object on the table is the lie. Its shadow is the truth. People are only eve
 - Monsters may have one eye of light. Humans have no eyes.
 - The viewer's own shadow slides in at the end.
 
+## The finish to keep (approved December 23, 2026)
+
+Scene 1 of episode 6 set this standard. Use it for every new episode, and for the repairs of episodes 2 to 5. `ep6.py` is the example to copy. `reference/4_good_episode6.jpg` shows it.
+
+- **Surfaces:** plaster with trowel marks, worn planks. The lamp makes a warm pool and catches the bumps. (`surf6.py`)
+- **Objects:** wear, lettering and small things around them that belong to the story. Each one darkens the table where it touches.
+- **Shadow in layers:** what stands behind is sharp, what stands in front is soft, and the layers slide past each other when the lamp swings. (`Sh(z)` in `sh6.py`, `DEEP` in `ep6.py`)
+- **Light gets through thin things:** wings, petals, leaves and cloth let some through, with their veins and folds darker. Painted wings stain the light a little.
+- **Tone inside the shadow:** big shapes are deepest in the middle, thin parts are lighter, trowel marks still show, and red light comes back up from the table. (`extras` in `sh6.py`)
+- **One outline:** draw the object and its shadow from the same numbers, so the shadow always matches. Look at hands, feet, knees and faces at three times the size before you film.
+- **Movement:** the lamp has weight. It leans back, swings, goes a little too far and settles. Loose things shiver and stop. The camera really travels, so near things slide past far ones. (`eng6.py`)
+- Show previews of the real 3D scene, never flat sketches.
+
 ## Movement
 
 - 1080 x 1920, 24 frames a second, about 66 seconds. Shadows hold still, then move fast, on every second frame.

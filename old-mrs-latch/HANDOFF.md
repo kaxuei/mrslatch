@@ -11,7 +11,7 @@ Before you start, tell me in a sentence or two what you plan to do. While you wo
 ## First, before you ask me anything
 
 1. Read `CLAUDE.md` (the rules) and `README.md` (how to run it).
-2. Open the three pictures in `reference/` and look at them. Watch frames from both small videos there too.
+2. Open the pictures in `reference/` and look at them. Number 4 is the finish to match. Watch frames from both small videos there too.
 3. Load the `creator-profile` skill, so you don't ask what it already answers.
 4. Check that g++, ffmpeg, the Python packages, the fonts and the treg connector work here. On Windows, this needs WSL. If something is missing, give me the exact steps to install it. Change nothing else yet.
 
@@ -82,6 +82,8 @@ What it means:
 - **More movement, less meaning.** Episodes 2 to 5 move more than episode 1. Most of it is heads bobbing and popping up. Every movement should change what we know.
 - **Rough drawing.** Arms look like sticks, hands have no fingers, one schoolboy appears twice, and most men have the same wavy hair down to the collar.
 - **Rushed finishing.** Samples and export were cut to save time. The defaults are back to full quality. Leave them there.
+
+The finish I approved is in `CLAUDE.md`, under "The finish to keep". Use it for today's video, and for repairing episodes 2 to 5.
 
 For today's video:
 

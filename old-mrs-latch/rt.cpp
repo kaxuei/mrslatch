@@ -192,8 +192,8 @@ static inline float tcap(V p,V a,V b,float ra,float rb){V pa=p-a,ba=b-a;float h=
 // what grows in the pot. The same numbers draw the shadow, see PLANT in sh6.py. kind, foot x z, lean x z, height, width
 static const int NP=17;static const float PL[NP][7]={{0,-.29f,.12f,-.17f,.05f,.36f,.0105f},{0,-.22f,.20f,-.04f,.08f,.26f,.009f},{0,-.12f,.26f,-.10f,.06f,.19f,.009f},{0,.06f,.28f,.05f,.07f,.17f,.0085f},{0,.17f,.24f,.09f,.05f,.24f,.010f},{0,.27f,.14f,.10f,.02f,.27f,.0105f},{0,.33f,-.02f,.06f,-.02f,.36f,.010f},{0,-.33f,-.04f,-.12f,-.03f,.46f,.010f},{0,-.16f,-.26f,-.10f,-.04f,.30f,.009f},{0,.16f,-.27f,.09f,-.05f,.32f,.009f},
  {1,-.25f,.02f,-.13f,.10f,.30f,.0f},{1,.23f,.06f,.05f,.08f,.33f,.0f},{1,-.31f,.14f,-.12f,.10f,.13f,.0f},{2,-.20f,.12f,-.26f,.10f,.17f,.050f},{2,.20f,.18f,.20f,.10f,.11f,.048f},{2,-.02f,.30f,-.10f,.17f,.05f,.040f},{2,.30f,.04f,.14f,.02f,.17f,.042f}};
-static float plantD(const Obj&o,V p,int&part){part=1;float d=1e9f;{float y=max(p.y-.60f,0.f);p.x-=o.c*y*(.55f+y);}
- for(int i=0;i<NP;i++){const float*q=PL[i];int k=(int)q[0];V b{q[1],.575f,q[2]},t{q[1]+q[3],.60f+q[5],q[2]+q[4]};V m{b.x+q[3]*.30f,.60f+q[5]*.62f,b.z+q[4]*.30f};float bx=fabsf(p.x-(b.x+t.x)*.5f)-fabsf(q[3])*.5f-.10f;if(bx>d)continue;
+static float plantD(const Obj&o,V p,int&part){part=1;float d=1e9f;const float y6=max(p.y-.60f,0.f),x6=p.x;
+ for(int i=0;i<NP;i++){const float*q=PL[i];p.x=x6-o.c*(.62f+.11f*((i*5)%8))*y6*(.55f+y6);int k=(int)q[0];V b{q[1],.575f,q[2]},t{q[1]+q[3],.60f+q[5],q[2]+q[4]};V m{b.x+q[3]*.30f,.60f+q[5]*.62f,b.z+q[4]*.30f};float bx=fabsf(p.x-(b.x+t.x)*.5f)-fabsf(q[3])*.5f-.10f;if(bx>d)continue;
   if(k==0){float g=min(tcap(p,b,m,q[6],q[6]*.80f),tcap(p,m,t,q[6]*.80f,.0018f));if(g<d){d=g;part=1;}}
   else if(k==1){float g=min(tcap(p,b,m,.0085f,.0075f),tcap(p,m,t,.0075f,.0065f));if(g<d){d=g;part=2;}V f=norm(V{q[3]*.9f,.42f,1.f}),r=norm(cross(V{0,1,0},f)),u=cross(f,r),e=p-t;float x=dot(e,r),y=dot(e,u),z=dot(e,f)-.012f;float rr=sqrtf(x*x+y*y);if(rr>.16f||fabsf(z)>.10f)continue;
    float S=6.2831853f/14,an=atan2f(y,x);int id=(int)floorf(an/S+.5f);float a=an-id*S;float L=.050f+.010f*(hash3(id,i,3)-.5f);float px=rr*cosf(a)-L*.95f,py=rr*sinf(a);float zz=z-.010f+.95f*(rr-.03f)*(rr-.03f)*(1.f+1.5f*hash3(id,i,9))+.012f*(hash3(id,i,5)-.5f);
@@ -249,7 +249,8 @@ static float scuff(float x,float z){float s=0;static const float L[9][5]={{-2.1f
 static Tex wall6,tab6;
 static void setMat6(V p,bool wall,Hit&h){h.m=Mat();const Tex&T=wall?wall6:tab6;float u=clampf((p.x+3.4f)/6.8f,.002f,.998f),v=clampf(wall?(7.f-p.y)/7.f:(p.z+2.6f)/8.6f,.002f,.998f);float c[6];
  {float x=u*T.w-.5f,y=v*T.h-.5f;int xi=(int)x,yi=(int)y;float fx=x-xi,fy=y-yi;xi=min(xi,T.w-2);yi=min(yi,T.h-2);const uint8_t*a=&T.d[((size_t)yi*T.w+xi)*6],*b=a+(size_t)T.w*6;for(int k=0;k<6;k++)c[k]=((a[k]*(1-fx)+a[k+6]*fx)*(1-fy)+(b[k]*(1-fx)+b[k+6]*fx)*fy);}
- V t{c[0]/128.f,c[1]/128.f,c[2]/128.f};V al=(wall?wallCol:tabCol)*t;h.m.alb={clampf(al.x,.002f,.95f),clampf(al.y,.002f,.95f),clampf(al.z,.002f,.95f)};float gx=(c[3]-128.f)/127.f,gy=(c[4]-128.f)/127.f;
+ V t{c[0]/128.f,c[1]/128.f,c[2]/128.f};V al=(wall?wallCol:tabCol)*t;if(wallCol.z>wallCol.x){float l=t.x,w=clampf((t.y/max(l,.1f)-1.30f)*.30f,0,1);al=mixv((wall?wallCol:tabCol)*l,V{.40f,.42f,.46f}*l,w*.55f);}   // night scenes: the same wear, without the red paint's orange
+  h.m.alb={clampf(al.x,.002f,.95f),clampf(al.y,.002f,.95f),clampf(al.z,.002f,.95f)};float gx=(c[3]-128.f)/127.f,gy=(c[4]-128.f)/127.f;
  if(wall){h.m.spec=0;h.m.rough=1;h.n=norm(V{-gx*2.2f,gy*2.2f,1});}else{h.m.spec=.036f;h.m.rough=c[5]/255.f;h.n=norm(V{-gx*.55f,1,-gy*.55f});}}
 static void setMat(V p,bool wall,Hit&h){if(HQ){setMat6(p,wall,h);return;}h.m=Mat();float f=noise(p*46.f)-.5f;
  if(wall){float e=.0045f;float h0=hWall(p.x,p.y),hx=hWall(p.x+e,p.y),hy=hWall(p.x,p.y+e);
@@ -368,6 +369,8 @@ static V brdf(const Mat&m,V n,V v,V l){float nl=dot(n,l),nv=max(dot(n,v),1e-3f);
 static V keyL(const Hit&h,V v,Rng&r,bool withCards){float a=6.2831853f*r.f(),q=Lr*sqrtf(r.f());V l=Lp+V{q*cosf(a),q*sinf(a),0};V d=l-h.p;float D2=dot(d,d);d=d*(1/sqrtf(D2));V b=brdf(h.m,h.n,v,d);if(b.x+b.y+b.z<=0)return{0,0,0};V p=h.p+h.n*.003f;if(occl(p,l,h.set,r.f()))return{0,0,0};float vv=withCards?cardVis(h.p,l):1;if(HQ&&h.set&&h.id==1){V s=norm(V{Lp.x*.80f,-.55f,.95f});vv*=clampf(.30f+.70f*dot(h.n,s)/s.z,.35f,1.75f);}return b*Lc*(vv*coneF(h.p)*100.f/D2);}
 static V radiance(V ro,V rd,Rng&r,int depth,bool sp);
 static V inCone(V ax,float cm,Rng&r){float ct=1-r.f()*(1-cm),st=sqrtf(max(0.f,1-ct*ct)),w=6.2831853f*r.f();V t=norm(cross(fabsf(ax.y)<.9f?V{0,1,0}:V{1,0,0},ax)),bt=cross(ax,t);return norm(t*(st*cosf(w))+bt*(st*sinf(w))+ax*ct);}
+// how open the air is just above a point of the table or wall: 1 far from everything, near 0 under an edge
+static float contact(V p,V n){float a=1;static const float R[3]={.030f,.085f,.22f},G[3]={.42f,.34f,.26f};for(int i=0;i<3;i++){V q=p+n*R[i];float d=R[i];for(auto&o:objs){V l=o.toL(q);float bx=max(max(o.bmin.x-l.x,l.x-o.bmax.x),max(max(o.bmin.y-l.y,l.y-o.bmax.y),max(o.bmin.z-l.z,l.z-o.bmax.z)))*o.scale;if(bx>d)continue;int part;d=min(d,max(sdf(o,l,part)*o.scale,0.f));}a*=1-G[i]*(1-d/R[i]);}return a;}
 static bool open_(V p,V d){if(d.z<-1e-5f){float t=(wallZ-p.z)/d.z;if(p.y+d.y*t<15)return false;}if(d.y<0)return false;for(auto&o:objs){float th;if(march(o,p,d,30.f,th))return false;}return true;}
 // the soft window and the overhead strip, aimed at directly so they leave no specks
 static V softL(const Hit&h,Rng&r){if(h.m.metal>.5f)return{0,0,0};V L{0,0,0};V p=h.p+h.g*.004f;
@@ -384,7 +387,7 @@ static void key(float x,float z,float ry,int seed){Obj o=mk(1,{x,.036f,z},ry,1.2
 int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[4]);string out=a[5];
  Lp={c>7?(float)atof(a[7]):-1.7f,2.35f,9.6f};bool direct=c>8&&atoi(a[8]);envBoxD=norm(V{-.55f,.75f,.62f});V cam{0,4.9f,17},tgt{0,2.03f,-1};float fov=29.5f;float focZ=.1f,ap=.05f;wx0=-3;wx1=3;wy0=0;wy1=10;
  FILE*f=fopen(("cards_"+sc+".txt").c_str(),"r");if(f){float z,x0,x1,y0,y1;char fn[256];while(fscanf(f,"%f %f %f %f %f %255s",&z,&x0,&x1,&y0,&y1,fn)==6){Card k{z,x0,x1,y0,y1,{}};k.m.load(fn);cards.push_back(std::move(k));}fclose(f);}
- wallTex.load(("tex/wall_"+sc+".tex").c_str());HQ=sc[0]=='f';if(HQ&&!(wall6.load("tex/wall6.tex")&&tab6.load("tex/table6.tex")&&wall6.c==6&&tab6.c==6)){fprintf(stderr,"run: python3 surf6.py\n");return 2;}
+ wallTex.load(("tex/wall_"+sc+".tex").c_str());HQ=sc[0]=='f'||getenv("HQ");if(HQ&&!(wall6.load("tex/wall6.tex")&&tab6.load("tex/table6.tex")&&wall6.c==6&&tab6.c==6)){fprintf(stderr,"run: python3 surf6.py\n");return 2;}
  if(sc[0]!='t'){wallCol={.87f,.090f,.050f};tabCol={.76f,.070f,.042f};Lc={1.0f,.93f,.82f};}
  if(sc=="knew"||sc=="knew0"){book(-1.42f,.10f,.26f,1.06f,1.60f,.34f,{.040f,.085f,.135f},"tex/currer.tex");book(-.02f,-.02f,-.08f,1.12f,1.83f,.40f,{.92f,.775f,.54f},"tex/ellis.tex");objs.back().seed=1;book(1.38f,.12f,-.30f,.98f,1.50f,.28f,{.055f,.12f,.075f},"tex/acton.tex");}
  if(sc=="knew"){key(-1.76f,.92f,.16f,1);key(-.40f,1.02f,-.10f,2);key(1.00f,.90f,.12f,3);}
@@ -447,7 +450,7 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
  int R0=getenv("R0")?atoi(getenv("R0")):0,R1=getenv("R1")?atoi(getenv("R1")):H;atomic<int> row{R0};auto work=[&](){int y;while((y=row++)<R1){Rng r{(uint64_t)(y+1)*0x9E3779B97F4A7C15ull|1};for(int i=0;i<8;i++)r.f();for(int x=0;x<W;x++){size_t k=(size_t)y*W+x;int g=max(1,(int)sqrtf(spp));int n=g*g;
    for(int s=0;s<n;s++){float jx=((s%g)+r.f())/g,jy=((s/g)+r.f())/g;float px=((x+jx)/W*2-1)*th*W/H,py=(1-(y+jy)/H*2)*th;V d=norm(fw+rt*px+up*py);V ro=cam;if(ap>0){float ft=foc/dot(d,fw);V fp=cam+d*ft;float an=6.2831853f*r.f(),q=ap*sqrtf(r.f());ro=cam+rt*(q*cosf(an))+up*(q*sinf(an));d=norm(fp-ro);}
     Hit h;if(!trace(ro,d,h)){V e=env(d);F[k*3]+=e.x;F[k*3+1]+=e.y;F[k*3+2]+=e.z;continue;}
-    V kd=keyL(h,d*-1,r,false);kd=ok(kd);V b=direct?V{0,0,0}:ok(bounce(h,d,r,0)+softL(h,r));b={min(b.x,5.f),min(b.y,5.f),min(b.z,5.f)};auto&K=h.set?KS:KO;K[k*3]+=min(kd.x,HQ?2.6f:12.f);K[k*3+1]+=min(kd.y,HQ?2.6f:12.f);K[k*3+2]+=min(kd.z,HQ?2.6f:12.f);F[k*3]+=b.x;F[k*3+1]+=b.y;F[k*3+2]+=b.z;auto&P=h.set?PS:PO;P[k*4]+=h.p.x;P[k*4+1]+=h.p.y;P[k*4+2]+=h.p.z;P[k*4+3]+=1;
+    V kd=keyL(h,d*-1,r,false);kd=ok(kd);V b=direct?V{0,0,0}:ok(bounce(h,d,r,0)+softL(h,r));if(HQ&&h.set&&h.id==0){float a=contact(h.p,V{0,1,0});kd=kd*(.30f+.70f*a);b=b*(.22f+.78f*a);}b={min(b.x,5.f),min(b.y,5.f),min(b.z,5.f)};auto&K=h.set?KS:KO;K[k*3]+=min(kd.x,HQ?2.6f:12.f);K[k*3+1]+=min(kd.y,HQ?2.6f:12.f);K[k*3+2]+=min(kd.z,HQ?2.6f:12.f);F[k*3]+=b.x;F[k*3+1]+=b.y;F[k*3+2]+=b.z;auto&P=h.set?PS:PO;P[k*4]+=h.p.x;P[k*4+1]+=h.p.y;P[k*4+2]+=h.p.z;P[k*4+3]+=1;
     AL[k*3]+=h.m.alb.x;AL[k*3+1]+=h.m.alb.y;AL[k*3+2]+=h.m.alb.z;V gn=h.set?(h.id==1?V{0,0,1}:V{0,1,0})*.8f+h.n*.2f:h.n;NR[k*3]+=gn.x;NR[k*3+1]+=gn.y;NR[k*3+2]+=gn.z;}
    float q=1.f/n;for(int i=0;i<3;i++){F[k*3+i]*=q;KO[k*3+i]*=q;KS[k*3+i]*=q;AL[k*3+i]*=q;NR[k*3+i]*=q;}for(auto*P:{&PS,&PO}){float w=(*P)[k*4+3];if(w>0)for(int i=0;i<3;i++)(*P)[k*4+i]/=w;(*P)[k*4+3]=w*q;}}}};
  vector<thread> ts;for(int i=0,n=getenv("THREADS")?atoi(getenv("THREADS")):max(1,(int)thread::hardware_concurrency());i<n;i++)ts.emplace_back(work);for(auto&t:ts)t.join();
