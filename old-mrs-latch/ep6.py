@@ -31,8 +31,8 @@ def P3(a,b,c=None,x=.33,z=.308,up=0.):
 C2,C3,C4,C5=.22,.50,.40,-.18                                                      # where the words sit in each scene
 PG=[(P3('This fairy fooled','the man behind','Sherlock Holmes.'),-1,3.46),(P3('She was','a drawing','on a hatpin.'),V[1]-.06,99),
  (P3('Two cousins','made her,',x=C2),V[2]-.06,V[2]+1.58),(P3('Elsie','and Frances.',x=C2),V[2]+1.72,E[2]+.44),(P3('They took five','photographs','of fairies.',x=C2),V[3]-.06,99),
- (P3("Elsie's own","father didn't",'believe it.',x=C3),V[4]-.06,SW[1]-.02),(P3('Sir Arthur','Conan Doyle did.',x=C3+.32,up=.09),V[5]-.06,E[5]+.34),(P3('He studied','the photographs',x=C3+.32,up=.09),V[6]-.06,V[6]+1.26),(P3('through a','strong lens.',x=C3+.32,up=.09),V[6]+1.32,E[6]+.34),(P3('He saw what','looked like pencil,',x=C3+.34,z=.290,up=.09),V[7]-.06,V[7]+2.56),(P3('and called it','her hair.',x=C3+.32,up=.09),V[7]+2.62,99),
- (P3('Years later,','he wrote that',x=C4),V[8]-.06,V[8]+1.76),(P3('no matching','picture had','been found.',x=C4),V[8]+1.82,E[8]+.34),(P3('It was in a',"children's book.",x=C4),V[9]-.06,SW[2]-.02),(P3('So was one of','his own stories.',x=C4+.32,up=.09),V[10]-.06,99),
+ (P3('Elsie’s own','father didn’t','believe it.',x=C3),V[4]-.06,SW[1]-.02),(P3('Sir Arthur','Conan Doyle did.',x=C3+.32,up=.09),V[5]-.06,E[5]+.34),(P3('He studied','the photographs',x=C3+.32,up=.09),V[6]-.06,V[6]+1.26),(P3('through a','strong lens.',x=C3+.32,up=.09),V[6]+1.32,E[6]+.34),(P3('He saw what','looked like pencil,',x=C3+.34,z=.290,up=.09),V[7]-.06,V[7]+2.56),(P3('and called it','her hair.',x=C3+.32,up=.09),V[7]+2.62,99),
+ (P3('Years later,','he wrote that',x=C4),V[8]-.06,V[8]+1.76),(P3('no matching','picture had','been found.',x=C4),V[8]+1.82,E[8]+.34),(P3('It was in a','children’s book.',x=C4),V[9]-.06,SW[2]-.02),(P3('So was one of','his own stories.',x=C4+.32,up=.09),V[10]-.06,99),
  (P3('The cousins','agreed to wait',x=C5),V[11]-.06,V[11]+1.56),(P3('until he died','of old age.',x=C5),V[11]+1.62,E[11]+.36),(P3('He died in','nineteen thirty.',x=C5),V[12]-.06,SW[3]-.02),(P3('They waited','fifty more years.',x=C5+.42),V[13]-.06,E[13]+.44),(P3('Elsie said all','five photographs','were fake.',x=C5+.42),V[14]-.06,E[14]+.62),(P3('Frances only','confessed to four.',x=C5+.42),V[15]-.06,SW[4]-.02)]
 def page(t):
     o=np.zeros((H,W),np.uint8)
@@ -246,7 +246,7 @@ def plan(i):
         if s in keep:D[s]=None;continue
         A=[r for r in full if r[2]<=x][-1:] or full[:1];B=[r for r in full if r[1]>=y][:1] or full[-1:];la,lb,l=float(A[0][0][1]),float(B[0][0][1]),float(s[1]);q=(l-la)/(lb-la) if abs(lb-la)>.1 else (x-A[0][2]+1)/max(1,B[0][1]-A[0][2]+1);D[s]=(A[0][0],B[0][0],round(float(np.clip(q,0,1)),3))
     return D
-VER=dict(fpot=1,fcam=2,fbig=2,fbook=1,ffive=3,fend=1)                            # raise a number when that set changes in rt.cpp, so its pictures are drawn again
+VER=dict(fpot=1,fcam=3,fbig=3,fbook=1,ffive=4,fend=1)                            # raise a number when that set changes in rt.cpp, so its pictures are drawn again
 def buf(w,s):return f'buf/e6_{w}_{hashlib.md5(repr((s,VER[s[0]])).encode()).hexdigest()[:12]}.buf'
 def proxy(s,fn):
     """tell the room where the big shadow is, so the light that bounces back is right"""

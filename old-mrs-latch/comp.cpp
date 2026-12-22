@@ -69,3 +69,17 @@ void shade(const float*prm,const Card*cs,int nc,const Card*lc,int nl,uint8_t*out
   float L=.2126f*c[0]+.7152f*c[1]+.0722f*c[2];rs^=rs<<13;rs^=rs>>17;rs^=rs<<5;float n=((rs&0xffff)/65536.f+((rs>>16)&0xffff)/65536.f-1);
   for(int i=0;i<3;i++){float v=L+(c[i]-L)*prm[7];v=max(v,0.f);v=v<.6f?v:.6f+.4f*(1-expf(-(v-.6f)/.4f));v=v<=.0031308f?12.92f*v:1.055f*powf(v,1/2.4f)-.055f;v+=n*prm[13]*(.35f+.65f*(1-fabsf(2*v-1)));out[p*3+2-i]=(uint8_t)cl(v*255+.5f,0,255);}}});}
 }
+
+// where each pixel comes from when the camera moves for real. D: distance of every pixel of the still picture.
+// Near things win over far things. What was hidden behind an edge is filled with the far side, mirrored, so straight planks stay straight.
+extern "C" void travelmap(const float*D,int w,int h,float f,float dolly,float truck,float rise,float*qx,float*qy,uint8_t*hole){
+ const float cx=(w-1)*.5f,cy=(h-1)*.5f,FAR_=1e9f;std::vector<float> N((size_t)w*h,FAR_);
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){float d=D[(size_t)y*w+x],k=(d-dolly)/d;float X=cx+(x-cx-f*truck/d)/k,Y=cy+(y-cy+f*rise/d)/k;int i=(int)floorf(X),j=(int)floorf(Y);
+  for(int b=0;b<2;b++)for(int a=0;a<2;a++){int I=i+a,J=j+b;if(I<0||J<0||I>=w||J>=h)continue;float&n=N[(size_t)J*w+I];if(d<n)n=d;}}
+ auto src=[&](int x,int y,float d,float&u,float&v){float k=(d-dolly)/d;u=cx+(x-cx)*k+f*truck/d;v=cy+(y-cy)*k-f*rise/d;};
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t p=(size_t)y*w+x;if(N[p]<FAR_){hole[p]=0;src(x,y,N[p],qx[p],qy[p]);continue;}hole[p]=1;
+  int e[4]={x,x,y,y};while(e[0]>=0&&N[(size_t)y*w+e[0]]>=FAR_)e[0]--;while(e[1]<w&&N[(size_t)y*w+e[1]]>=FAR_)e[1]++;while(e[2]>=0&&N[(size_t)e[2]*w+x]>=FAR_)e[2]--;while(e[3]<h&&N[(size_t)e[3]*w+x]>=FAR_)e[3]++;
+  bool col=(e[3]-e[2])<(e[1]-e[0]);int a=col?e[2]:e[0],b=col?e[3]:e[1],m=col?h:w,at=col?y:x;auto dep=[&](int i){return i<0||i>=m?-1.f:N[col?(size_t)i*w+x:(size_t)y*w+i];};
+  float da=dep(a),db=dep(b);if(da<0&&db<0){qx[p]=x;qy[p]=y;continue;}int end=da>=db?a:b,s=da>=db?-1:1,mir=end+s*(abs(at-end)-1);if(dep(mir)<=0||dep(mir)>=FAR_||fabsf(dep(mir)-dep(end))>.25f)mir=end;
+  if(col)src(x,mir,dep(mir),qx[p],qy[p]);else src(mir,y,dep(mir),qx[p],qy[p]);}
+}

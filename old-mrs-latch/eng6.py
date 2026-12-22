@@ -38,10 +38,10 @@ class Plates:
         PS=np.ctypeslib.as_array(L.ptr(3),shape=(n*4,)).reshape(h,w,4);PO=np.ctypeslib.as_array(L.ptr(4),shape=(n*4,)).reshape(h,w,4)
         ws,wo=PS[...,3:],PO[...,3:];P=(PS[...,:3]*ws+PO[...,:3]*wo)/np.maximum(ws+wo,1e-4);s.D=((P-CAM.astype(np.float32))@FW.astype(np.float32)).astype(np.float32);return s.wh
 def travel(img,D,dolly,truck,rise=0.):
-    """move the camera for real: near things slide more than far things"""
-    h,w=D.shape;f=h/2/math.tan(math.radians(FOV/2));yy,xx=np.mgrid[0:h,0:w].astype(np.float32);cx,cy=(w-1)/2,(h-1)/2;qx,qy=xx.copy(),yy.copy();r=max(3,h//320)|1;D=cv2.GaussianBlur(cv2.erode(D,np.ones((2*r+1,2*r+1),np.uint8)),(0,0),r*.7)       # an edge moves with the thing it belongs to
-    for _ in range(4):
-        d=cv2.remap(D,qx,qy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);k=(d-dolly)/d;qx=(cx+(xx-cx)*k+f*truck/d).astype(np.float32);qy=(cy+(yy-cy)*k-f*rise/d).astype(np.float32)
+    """move the camera for real: near things slide past far things, and nothing bends beside them"""
+    h,w=D.shape;f=h/2/math.tan(math.radians(FOV/2));r=3 if h>1000 else 2 if h>700 else 1;D=np.ascontiguousarray(cv2.erode(D,np.ones((2*r+1,2*r+1),np.uint8)));qx,qy=np.empty((h,w),np.float32),np.empty((h,w),np.float32);H=np.zeros((h,w),np.uint8);F=ctypes.POINTER(ctypes.c_float);g=ctypes.c_float       # an edge moves with the thing it belongs to
+    L.travelmap(D.ctypes.data_as(F),w,h,g(f),g(dolly),g(truck),g(rise),qx.ctypes.data_as(F),qy.ctypes.data_as(F),H.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)))
+    H=cv2.dilate(H,np.ones((3,3),np.uint8))>0;gy,gx=np.mgrid[0:h,0:w].astype(np.float32);qx=np.where(H,cv2.medianBlur(qx-gx,5)+gx,qx);qy=np.where(H,cv2.medianBlur(qy-gy,5)+gy,qy)       # what was hidden: no specks
     return cv2.remap(img,qx,qy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 class Film:
     def __init__(s,fn,w,h,crf=15):s.p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-crf',str(crf),'-preset','medium','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',fn],stdin=subprocess.PIPE)
