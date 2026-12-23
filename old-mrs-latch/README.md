@@ -66,7 +66,18 @@ python3 quality.py "out/Episode 6 - The paper fairies.mp4"
 
 `python3 ep6.py stills 540 24.4,60` makes pictures of only those seconds. `python3 ep6.py clock` prints when each line and movement happens. Full-size drawings are kept in `buf/`, about 190 MB each, so film one scene at a time and clear them after.
 
-**Start a new episode by copying `ep6.py`.** One list at the top (`LN`) says which seconds of the recordings to use, and every movement, word and sound takes its time from it. Each scene is a class with three parts: `pose` says what the real objects do, `state` says what the shadows do, and `draw` draws them. The program works out which drawings it needs.
+**Start a new episode by copying `butter6.py`.** It works like `ep6.py`, and `reel6.py` does the filming for it. One list at the top (`LN`) says which seconds of the recordings to use, and every movement, word and sound takes its time from it. Each scene is a class with three parts: `pose` says what the real objects do, `state` says what the shadows do, and `draw` draws them. The program works out which drawings it needs.
+
+## Episode 2 again (the butter, repaired)
+
+```
+python3 props2.py                    # paints the bowl's red band and the names on the pails
+python3 butter6.py stills 540        # small test pictures of the whole story, out/_b2_*.png
+python3 butter6.py scene 1080 1      # draws and films scene 1. Do 1 to 7
+python3 butter6mix.py                # her old recordings with new sounds, out/b2.wav
+python3 fin.py b2 "Episode 2 - The butter (repaired)" s1_1080 s2_1080 s3_1080 s4_1080 s5_1080 s6_1080 s7_1080
+python3 chk.py "out/Episode 2 - The butter (repaired).mp4" butter6
+```
 
 These files are for every episode from now on, repairs included:
 
@@ -75,4 +86,6 @@ These files are for every episode from now on, repairs included:
 - `eng6.py`: the lamp's swing, the camera and the words.
 - `props6.py` and `prints6.py`: painted objects, as examples of one outline used for both the object and its shadow.
 - `dress6.py`: people with faces, hair, ears, collars and coats. Look at a new person beside the sisters in `reference/1_good_episode1.jpg` before you film.
+- `reel6.py`: films any story file: which drawings it needs, light, shadows, words and camera. Its `MID` camera sees into a bowl and up to a tall hat.
+- `gnome6.py`: the gnome and the cow of episode 2.
 - `post/`: the title, caption and pinned comments for each episode.

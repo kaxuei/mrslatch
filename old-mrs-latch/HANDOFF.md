@@ -1,8 +1,19 @@
-# Handoff: make one Old Mrs Latch video today
+# Handoff: make the next Old Mrs Latch video
 
-You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Reels and YouTube Shorts. Today is December 23, 2026. If you open this on another day, use that day.
+You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Reels and YouTube Shorts. Look up today's date first.
 
-**The job:** come up with one new story, get my yes at each stop below, and finish a video I can post today. It has to match episode 1 on every check under "Done means". Episodes 2 to 5 don't.
+**The job:** do the first unfinished line in this table. It has to pass every check under "Done means".
+
+| Video | State on December 23, 2026 |
+| --- | --- |
+| Episode 6, The paper fairies | Finished. Title, caption and comments are in `post/ep6_post.md` |
+| Episode 2, The butter | Repair it for the evening of December 24. Staged in `butter6.py`, with sound in `butter6mix.py` |
+| Episodes 3, 4 and 5 | Repair them next, in that order |
+| Something new | Only when I ask |
+
+**A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
+
+**A new video** goes through all four stops.
 
 Talk to me in short, plain sentences and show me pictures. I often read on my phone.
 
@@ -11,11 +22,11 @@ Before you start, tell me in a sentence or two what you plan to do. While you wo
 ## First, before you ask me anything
 
 1. Read `CLAUDE.md` (the rules) and `README.md` (how to run it).
-2. Open the pictures in `reference/` and look at them. Number 4 is the finish to match. Watch frames from both small videos there too.
+2. Open the pictures in `reference/` and look at them. Number 4 is the finish to match.
 3. Load the `creator-profile` skill, so you don't ask what it already answers.
-4. Check that g++, ffmpeg, the Python packages, the fonts and the treg connector work here. On Windows, this needs WSL. If something is missing, give me the exact steps to install it. Change nothing else yet.
+4. Check that g++, ffmpeg, the Python packages and the fonts work here, and treg if she has to speak new lines. On Windows, this needs WSL. If something is missing, give me the exact steps to install it. Change nothing else yet.
 
-Then ask round one and wait.
+For a repair, tell me your plan and start. Otherwise ask round one and wait.
 
 ## Four stops
 
@@ -36,8 +47,8 @@ Ask these four together with your question tool. Mark the first answer as recomm
 
 1. **When does it need to be ready?** 8 PM Manila time / Earlier / Take longer and make it better
 2. **What kind of story?** Whichever idea is strongest / A true secret / A monster with a rule / Something new for the account
-3. **What dropped the most in episodes 2 to 5?** Small, rough figures / Shadows that don't belong to the object / Movement that says nothing / Plain objects and empty tables
-4. **What about episodes 2 to 5?** The butter is planned for December 24, 8 PM. Today's video first, then repair The butter / Post them as they are / Hold all four until they are repaired
+3. **What should be better than in the last video?** Figures / Shadows / Movement / Objects and tables
+4. **What about the unfinished repairs?** New video first, then the repairs / Repairs first / Leave them
 
 If your setup check found a problem, tell me with these questions. Ask a second round only if an answer changes what you would make.
 
@@ -46,10 +57,10 @@ If your setup check found a problem, tell me with these questions. Ask a second 
 1. Run `antialgorithm` first. List its past moves, roll an idea seed, and write one line for each idea that starts "The default here is". The look is locked, so use it on the story, the object, the plot and the shots.
 2. Use `creative-ideation` to make at least 12 ideas. Throw away the first 5.
 3. Check each idea against what this account has already done:
-   - Used: the Brontë sisters, the nisse and the butter, the chess machine, the Reynisdrangar trolls, the 1944 crossword.
-   - Three of the five were about a hidden person nobody knew about. Don't make that the main idea again.
+   - Used: the Brontë sisters, the nisse and the butter, the chess machine, the Reynisdrangar trolls, the 1944 crossword, the Cottingley fairies.
+   - Three of the six were about a hidden person. Don't make that the main idea again.
    - "Now you do" and "Now you know too" are used up as last lines.
-   - Christmas and December 23 are the obvious way in. Use the date only if the story still works in July.
+   - Use the date only if the story still works in July.
 4. Run `council` once on your best 6. Show me 4 that differ in kind. One can be the safe one, if you label it.
 
 For each idea, show:
@@ -63,32 +74,32 @@ For each idea, show:
 
 When you show the ideas, also ask if episode 1 is posted yet and how it did. Real numbers beat your guess and mine.
 
-Drop an idea if you can't draw its object and its shadow, or if the proof is thin. Van Gogh's ear happened on a December 23. Skip it: no self-harm stories.
+Drop an idea if you can't draw its object and its shadow, or if the proof is thin.
 
 ## Fix the drop in quality
 
-I compared the files. This is what changed:
+I compared the files. This is what changed, and what episode 6 got back:
 
-| | Episode 1 | Episodes 2 to 5 |
-| --- | --- | --- |
-| Lamp swings that change the shadow | 4 | 1 each |
-| Time with a flat dark strip across the wall | 26% | 71 to 100% |
-| Height of the tallest shadow, typical | 46% of the frame | 26 to 34% |
-| Light samples during a lamp swing | 25 | 9 in episodes 3 to 5 |
+| | Episode 1 | Episodes 2 to 5 | Episode 6 |
+| --- | --- | --- | --- |
+| Lamp swings that change the shadow | 4 | 1 each | 5 |
+| Time with a flat dark strip across the wall | 26% | 71 to 100% | 20% |
+| Height of the tallest shadow, typical | 46% of the frame | 26 to 34% | 46% |
+| Light samples during a lamp swing | 25 | 9 in episodes 3 to 5 | 16, plus light borrowed from finished drawings |
 
 What it means:
 
-- **The trick got lost.** In episode 1 a shadow starts at the foot of its object and fills the wall. Later I got small figures standing on a bar, with the object as a prop. In code that bar is `mass()` and the dark block at height `G`. Don't build scenes on it. Use the scenes in `sets.py` as the model.
+- **The trick got lost.** In episode 1 a shadow starts at the foot of its object and fills the wall. Later I got small figures standing on a bar, with the object as a prop. In code that bar is `mass()` and the dark block at height `G`. Don't build scenes on it.
 - **More movement, less meaning.** Episodes 2 to 5 move more than episode 1. Most of it is heads bobbing and popping up. Every movement should change what we know.
-- **Rough drawing.** Arms look like sticks, hands have no fingers, one schoolboy appears twice, and most men have the same wavy hair down to the collar.
+- **Rough drawing.** Arms look like sticks, hands have no fingers, and most men have the same hair.
 - **Rushed finishing.** Samples and export were cut to save time. The defaults are back to full quality. Leave them there.
 
-The finish I approved is in `CLAUDE.md`, under "The finish to keep". Use it for today's video, and for repairing episodes 2 to 5.
+The finish I approved is in `CLAUDE.md`, under "The finish to keep". Use it for every repair and every new video.
 
-For today's video:
+For each video:
 
 - Make visuals look better.
-- Draw every figure for this story, as large as the scene allows, with a face and clothes you could name from the outline alone.
+- Draw every figure for its own story, as large as the scene allows, with a face and clothes you could name from the outline alone.
 - Swing the lamp at least 3 times, and let each swing reveal something.
 - Give each object wear, lettering or a moving part. Show at least one object change during the story.
 - Before you animate a figure, put it next to the sisters in `reference/1_good_episode1.jpg` at the same size. If it looks weaker, redraw it.
@@ -116,11 +127,21 @@ Load each one when its step starts. The names may have a prefix here. If one is 
 | Voice | `treg` | Recording her, within the agreed cost |
 | End | `senior-prompt-engineer` | Improving this file with what you learned |
 
+## Lessons from episode 6
+
+- Send 3D pictures from the first day, even tiny ones. I sent back a flat sketch.
+- Put recordings, movements and sounds on one clock before you draw.
+- Film the full story small first and run `quality.py` on it. Fix the staging there.
+- Then open a full-size picture of each scene and zoom in on hands, hems and joints. Small ones hid a boxy skirt, fairies floating off their pins, and planks that bent beside near objects.
+- Watch each movement as a strip of frames. One man stood still while she said he died.
+- Cover the words and ask who each figure is. One Conan Doyle looked like a bird in a hood.
+- Put cream words on a shadow. On the bare red wall they are hard to read.
+
 ## Time
 
-These were measured on a small 2-core cloud computer, before the programs could use every core: a background took 4 to 6 minutes, a lamp swing 10 to 20, filming about 20, and export 3 to 7. Time one background here first, then tell me the real finish time at stop 2.
+Measured on a 4-core cloud computer: test pictures 1 minute, small film 4 minutes, one full-size background 1.5 to 6 minutes, full-size film 32 minutes the first time and 12 from saved drawings, sound 3 seconds, export and checks 2 minutes. The drawings for one film take about 37 GB.
 
-Work on small previews until stop 4. Don't render full size before I approve the script, except to time that one background.
+Time one background here first, then give me an honest finish time. Until I approve the script and the look, work small.
 
 Make slow commands finish sooner:
 
@@ -130,8 +151,8 @@ Make slow commands finish sooner:
 
 ## Done means
 
-- `python3 quality.py "out/<file>.mp4"` passes every line. Episode 1 passes. Episodes 2 to 5 each fail at least two. If the story needs a sea or ground line across the whole frame, the flat strip line can fail, but show me why at stop 4.
-- `python3 chk.py "out/<file>.mp4" ep6` (your story file's name, without `.py`) shows no black frames, and each key sound is within 0.1 seconds of its key.
+- `python3 quality.py "out/<file>.mp4"` passes every line. Episodes 1 and 6 pass. The old versions of 2, 3, 4 and 5 each fail at least two. If the story needs a sea or ground line across the whole frame, the flat strip line can fail, but show me why at stop 4.
+- `python3 chk.py "out/<file>.mp4" ep6` (use your story file's name, without `.py`) shows no black frames, and each key sound is within 0.1 seconds of its key.
 - You looked at 40 frames across the video, and at every scene at full size.
 - The words match what she says, sit between 250 and 1450 pixels from the top, and are spelled right.
 - Every fact in the script has a source you opened.
