@@ -43,5 +43,10 @@ def rose():
     wear=np.clip((n*.55+b*.55+.24*u-.80)*7,0,1);sc=np.zeros((H_,W_),np.uint8);r=R(5)
     for _ in range(90):x,y,a,l=r.rand()*W_,r.rand()*H_,r.randn()*.5,30+130*r.rand();cv2.line(sc,(int(x),int(y)),(int(x+l*math.cos(a)),int(y+l*math.sin(a))),255,1+int(r.rand()*2.4),cv2.LINE_AA)
     K=K*(1-wear)*(1-.8*cv2.GaussianBlur(sc.astype(np.float32)/255,(0,0),.8));B=np.dstack([I.clip(0,255),K*255]).astype(np.uint8);open('tex/rose.tex','wb').write(struct.pack('<3i',W_,H_,4)+B.tobytes());return B
+def brand(name,fn):
+    """a cow's name, burned into the pail"""
+    A=Image.new('L',(1240,420),0);ImageDraw.Draw(A).text((620,214),name,font=font('TeX Gyre Schola','Bold',250),fill=255,anchor='mm');I=np.array(A).astype(np.float32)/255;n=noise(420,1240,9,7);b=noise(420,1240,60,8);I=cv2.GaussianBlur(I,(0,0),2.2);E=cv2.GaussianBlur(I,(0,0),12)
+    K=np.clip(I*(.72+.55*b)*(n>.26)+.38*E*(1-I),0,1);open(fn,'wb').write(struct.pack('<3i',1240,420,1)+(K*255).astype(np.uint8).tobytes())
 if __name__=='__main__':
+    brand('DAGROS','tex/cow1.tex');brand('ROSLIN','tex/cow2.tex')
     B=rose();k=B[...,3:]/255.;cv2.imwrite('out/_z.png',cv2.resize((B[...,2::-1]*k+np.float32([40,82,140])*(1-k)).astype(np.uint8)[:,1500:4130],None,fx=.6,fy=.6,interpolation=cv2.INTER_AREA))

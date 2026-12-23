@@ -36,7 +36,7 @@ def nisse(s,x,y,u,f=1,nod=0.,perk=1.,eye=1.,kind='round',look=0.,mouth=0.,belly=
         if kind=='sad':o.solid(h([np.array([(20,-16),(38,-22),(56,-30),(30,-40),(18,-30)],float)]))
         if kind=='happy':o.solid(h([ell(e[0],e[1]+6.5,rx+1,8.5)]))
         elif eye>.4:o.solid(h([ell(e[0]+3.2*look+2.2,e[1]+.8,3.3,4.4*min(1,eye))]))
-    T=np.array([(0,-36),(-6+6*hat,-92),(-22*(1-perk)-14+14*hat,-150-16*perk),(-76*(1-perk)-28+26*hat,-176-68*perk+30*(1-perk)),(-140*(1-perk)-62+44*hat,-140-146*perk+74*(1-perk))]);c=cr(T,False,10);q=np.linspace(0,1,len(c));W_=76*(1-q)**.80+8+3*np.sin(q*21)*(1-q)
+    T=np.array([(0,-36),(-6+6*hat,-86),(-22*(1-perk)-12+12*hat,-134-14*perk),(-72*(1-perk)-24+22*hat,-156-54*perk+28*(1-perk)),(-132*(1-perk)-52+36*hat,-122-126*perk+68*(1-perk))]);c=cr(T,False,10);q=np.linspace(0,1,len(c));W_=76*(1-q)**.80+8+3*np.sin(q*21)*(1-q)
     o.solid(h([ribbon(c,W_)]));d=np.gradient(c,axis=0);d/=np.hypot(d[:,0],d[:,1])[:,None];n=np.stack([-d[:,1],d[:,0]],1)
     for k in range(4,len(c)-6,5):                                             # rows of knitting
         r=W_[k]*.80;m=max(3,int(r/9));X=np.linspace(-r,r,2*m+1);o.open(h([st([tuple(c[k]+n[k]*X[i]+d[k]*(4.5 if i%2 else -4.5)),tuple(c[k]+n[k]*X[i+1]+d[k]*(-4.5 if i%2 else 4.5))],1.15) for i in range(2*m)]),.36)

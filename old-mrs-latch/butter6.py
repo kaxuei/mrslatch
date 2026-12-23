@@ -82,11 +82,11 @@ def season(s,x,y,k,n):
     if n==3:
         a=np.linspace(0,np.pi,30);s.solid([np.stack([x+.30*k*np.cos(a),y-.05*k+.22*k*np.sin(a)*(1+.10*np.sin(a*7))],1),ell(x-.20*k,y-.05*k,.11*k,.07*k),ell(x+.22*k,y-.07*k,.10*k,.06*k)])
 from sh6 import ribbon as ribbon6
-GX,GY,GU=.02,-.10,.0063                                                          # where he stands
+GX,GY,GU=.02,-.16,.0063                                                          # where he stands
 def tip(perk,hat,f=1,nod=0.):
     """the end of his hat, on the wall"""
     from gnome6 import NK;from figs import rot
-    p=rot(np.array([[-140*(1-perk)-62+44*hat,-140-146*perk+74*(1-perk)]]),nod,NK)[0];return GX+f*p[0]*GU,(510-p[1])*GU+GY
+    p=rot(np.array([[-132*(1-perk)-52+36*hat,-122-126*perk+68*(1-perk)]]),nod,NK)[0];return GX+f*p[0]*GU,(510-p[1])*GU+GY
 CB=(-.02,3.55,-.02,.57)
 class S1:
     """who killed the cow"""
@@ -110,7 +110,7 @@ class S1:
         _,k,f,look,kind,eye,nod,farm,sea,hat,sn=st
         if farm>0:house(P,-1.86,1.72-2.2*(1-farm),.86);barn(P,1.90,1.60-2.4*(1-farm),.86)
         nisse(B,GX,GY,GU,f*k,nod=nod*.25,head=False);nisse(F,GX,GY,GU,f*k,nod=nod,look=look,kind=kind,eye=eye,hat=hat*.5,body=False,blow=hat*.4,mouth=sn*.4)
-        if sea>=0:tx,ty=tip(1.,hat*.5,f*k,nod);season(F,tx,ty+.06,1.35,sea)
+        if sea>=0:tx,ty=tip(1.,hat*.5,f*k,nod);season(F,tx,ty+.07,1.18,sea)
         return done()
 class S2:
     """what he asks for, and what he got"""
@@ -130,8 +130,9 @@ class S2:
             _,up,nod,pat,hat,eye,kind,k=st;bowlsh(N,*CB,pat=pat);y=GY-3.2*(1-up);nisse(B,GX,y,GU,k,nod=nod*.25,head=False);nisse(F,GX,y,GU,k,nod=nod,look=.6,kind=kind,eye=eye,hat=hat,body=False,mouth=.25 if kind=='happy' else 0);cutlow(P,B,F);return [P,B,F,N],[]
         _,perk,nod,sh,kind,eye,r,mo,k=st;bowlsh(N,*CB,pat=None);g=1+.10*r;nisse(B,GX+sh,GY+.05*r,GU*g,k,nod=nod*.25,belly=r,head=False);nisse(F,GX+sh,GY+.05*r,GU*g,k,nod=nod,look=.9,kind=kind,eye=eye,perk=perk,body=False,mouth=mo,blow=-.5*r)
         if r>.5:                                                                 # a kettle has the same trouble
-            for sd,n in((-1,0),(1,3)):
-                for i in range(3):a=(.25+.42*i)*1.;q=np.linspace(0,1,18);X=GX+sh+sd*(.76+.75*q);Y=3.16+.62*q*math.sin(a)+.10*np.sin(q*9+i*2+st[3]*60)+.18*i;F.thin([ribbon6(np.stack([X,Y],1),.085*np.sin(np.pi*q**.7)+.004)],.62)
+            q=np.linspace(0,1,26);w=(a_:=st[3]*60)*.5
+            for sd in(-1,1):
+                for i,(l,h,b) in enumerate(((1.02,.86,.10),(1.22,.30,.075),(.80,1.30,.055))):X=GX+sh+sd*(.70+l*q);Y=3.00+h*q**1.5+(.05+.05*q)*np.sin(q*8.5-i*1.9+w*sd)*q;F.thin([ribbon6(np.stack([X,Y],1),b*np.sin(np.pi*np.clip(q*.93+.05,0,1))**.7*(.45+.75*q)+.003)],.58)
         cutlow(P,B,F);return [P,B,F,N],[]
 SC=[S1(),S2()];VER=dict(fbowl=2)
 LOOK=[1.5,4.6,6.6,8.0,9.2,12.0,14.0,15.9,18.9,20.2,21.5]
