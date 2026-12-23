@@ -8,9 +8,12 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | --- | --- |
 | Episode 6, The paper fairies | Finished. Title, caption and comments are in `post/ep6_post.md` |
 | Episode 2, The butter | Repaired. Post it on December 24. Title, caption and comments are in `post/ep2_post.md` |
-| Episode 3, The chess machine | Being repaired. Stop 4 was shown, and it waits for a yes. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
-| Episode 4, The rock | Being repaired. The small film passes every check. Stop 4 was shown, and it waits for a yes. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
-| Episode 5, The crossword spy | Being repaired. The small film passes every check. Stop 4 was shown, and it waits for a yes. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
+| Episode 3, The chess machine | Being repaired. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
+| Episode 4, The rock | Being repaired. The small film passes every check. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
+| Episode 5, The crossword spy | Being repaired. The small film passes every check. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
+| The colander, December 28 | Picked. Stop 3 is shown and waits for a yes. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
+| The house, December 29 | Picked. Stop 3 is shown and waits for a yes. Script in the same file |
+| The Hidebehind, December 30 | Picked. Stop 3 is shown and waits for a yes. Script in the same file |
 | Something new | Only when I ask |
 
 **A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
@@ -105,6 +108,13 @@ For each video:
 - Swing the lamp at least 3 times, and let each swing reveal something.
 - Give each object wear, lettering or a moving part. Show at least one object change during the story.
 - Before you animate a figure, put it next to the sisters in `reference/1_good_episode1.jpg` at the same size. If it looks weaker, redraw it.
+
+I picked these four for the new videos, from December 28 on:
+
+- **No dark boxes.** Every shadow has a shape of its own, like the train behind the house. People never stand on a shared flat block.
+- **More surprises.** The same figure in the same place never fills more than one line. Something on the wall or the table changes what we know.
+- **Better faces and hands.** Bigger, and like the real person.
+- **Fuller tables.** Small things around the object that belong to the story, like the ball ticket beside the house.
 
 If time runs short, cut a scene or a line. Never cut samples, frame size or drawing time.
 

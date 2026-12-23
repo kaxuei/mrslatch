@@ -37,7 +37,7 @@ Shown at stop 2. Nothing is written or recorded yet. The pictures beside this fi
 - **The default here is** a monster that jumps out. Ours is never seen moving.
 - **Risk:** it uses our ending trick in a new way, and that works once.
 
-## 4. The eagle that listened (red, true) · spare
+## 4. The eagle that listened (red, true) · not picked, keep for later
 
 - **First line:** "Children gave the ambassador this eagle."
 - **Object and shadow:** a carved wooden seal of the United States. One wing of its shadow is an ear.
