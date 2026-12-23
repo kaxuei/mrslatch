@@ -4,10 +4,10 @@ from studio import *
 import studio as _s,math
 import props6 as p6
 SS=2;L.extras.argtypes=[ctypes.POINTER(ctypes.c_float)];LREF=np.array([0,2.35]);LZ=9.6
-def extras(foot=.40,rise=.115,warm=1.,far=.08,soft=(0,0,0,0),heart=.44,plaster=.60,floor=.55,corner=.36,stain=0.,wall=0.):
+def extras(foot=.40,rise=.115,warm=1.,far=.08,soft=(0,0,0,0),heart=.44,plaster=.60,floor=.55,corner=.36,stain=0.,wall=0.,over=0.):
     """soft: how blurred each layer is, in card order. heart: big shapes go deep, thin parts stay light. plaster: trowel marks seen inside the shadow.
-    floor: red light coming back up from the table. corner: the dark line where wall meets table. stain: color of light that came through a painted wing. wall=1: shadow people and words fall on the wall and the table, never on the real objects"""
-    L.extras((ctypes.c_float*16)(foot,rise,warm,far,*soft,heart,plaster,floor,corner,stain,wall,0,0))
+    floor: red light coming back up from the table. corner: the dark line where wall meets table. stain: color of light that came through a painted wing. wall=1: shadow people and words fall on the wall and the table, never on the real objects. over=1: the last shadow is the viewer, and falls on the real objects too"""
+    L.extras((ctypes.c_float*16)(foot,rise,warm,far,*soft,heart,plaster,floor,corner,stain,wall,over,0))
 def off():L.extras((ctypes.c_float*16)(1,*[0]*15))
 def box(polys,pad=3):
     """the patch of the wall these shapes touch, in fine pixels"""

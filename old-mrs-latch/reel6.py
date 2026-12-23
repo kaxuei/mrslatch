@@ -106,7 +106,8 @@ class One:
         return s.C[k]
     def lay(s,S,st,wd,L_,n,edge):
         R=s.R;w,h=s.P.wh;cd,am,kh=s.cards(S,st,wd);dk=list(cd);li=[(Z,X0,X1,0,TOP,np.maximum(wd,kh))]
-        if st[0]=='end' and st[-2]<.999:vw=R.you((L_,2.35,9.6),st[-1],5.2*st[-2]);dk.append(vw[0]);li+=[vw[1]] if vw[1] is not None else []
+        on=st[0]=='end' and st[-2]<.999;extras(soft=S.soft,stain=R.stain,wall=1.,over=float(on))
+        if on:vw=R.you((L_,2.35,9.6),st[-1],5.2*st[-2]);dk.append(vw[0]);li+=[vw[1]] if vw[1] is not None else []
         return shade((dk,li+[(Z,X0,X1,0,TOP,am)]),prm(L_,None if edge is None else (edge,*DAWN),seed=n//2+1,**R.light),w,h).astype(np.float32)
     def frame(s,n):
         R=s.R;G=R.G;t=n/FPS;i=R.which(t);t2=max(on2(t),R.span(i)[0]/12);S=G['SC'][i]

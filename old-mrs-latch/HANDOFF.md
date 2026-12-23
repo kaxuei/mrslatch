@@ -9,8 +9,8 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | Episode 6, The paper fairies | Finished. Title, caption and comments are in `post/ep6_post.md` |
 | Episode 2, The butter | Repaired. Post it on December 24. Title, caption and comments are in `post/ep2_post.md` |
 | Episode 3, The chess machine | Done and sent on December 23. It goes out on December 25. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
-| Episode 4, The rock | Being repaired. The small film passes every check. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
-| Episode 5, The crossword spy | Being repaired. The small film passes every check. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
+| Episode 4, The rock | Repaired and sent. Post December 26, 8 PM Manila. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
+| Episode 5, The crossword spy | Repaired and sent. Post December 27, 8 PM Manila. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
 | The colander, December 28 | Stop 3 is approved: the words, and about 9 US cents of voice for these three together. Her voice is recorded: `voice/v7a`, `v7b2`, `v7c`, `v7d`, 2.1 cents (`v7b` was too high). Every word checked. Next is stop 4. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
 | The house, December 29 | Stop 3 is approved. Her voice is recorded: `voice/v8a`, `v8b2`, `v8c`, 2.4 cents (`v8b` was too low). Every word checked. Next is stop 4. Script in the same file |
 | The Hidebehind, December 30 | Stop 3 is approved. Her voice is recorded: `voice/v9a` to `v9c`, 1.7 cents. Every word checked. Next is stop 4. Script in the same file |
