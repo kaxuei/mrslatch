@@ -10,7 +10,7 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | Episode 2, The butter | Repaired. Post it on December 24. Title, caption and comments are in `post/ep2_post.md` |
 | Episode 3, The chess machine | Being repaired. Stop 4 was shown, and it waits for a yes. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
 | Episode 4, The rock | Being repaired. The small film passes every check. Stop 4 was shown, and it waits for a yes. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
-| Episode 5, The crossword spy | Being repaired. The small film passes every check, and stop 4 is next. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
+| Episode 5, The crossword spy | Being repaired. The small film passes every check. Stop 4 was shown, and it waits for a yes. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
 | Something new | Only when I ask |
 
 **A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
