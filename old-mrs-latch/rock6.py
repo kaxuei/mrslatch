@@ -156,14 +156,15 @@ class S2:
         if w>.3:hauling(B,F,xa,xb,xs,yb,K,(1-w),j,0.)
         wade(B,R=2.4);return [P,B,F,N],Li
 def home(s,out,t):
-    """a door in a hill, and somebody left the light on"""
-    m=lambda q:np.array(q,float)-[out,0];X=-1.17;s.solid([cr([tuple(q) for q in m([(-1.50,1.40),(-1.53,2.2),(-1.55,2.76),(-1.48,3.08),(-1.36,3.34),(-1.20,3.42),(-1.04,3.28),(-.92,3.02),(-.84,2.62),(-.76,2.10),(-.70,1.40)])],n=8)],.96)
-    s.solid([m([(X-.10,3.30),(X-.10,3.66),(X+.05,3.66),(X+.05,3.30)]),m([(X-.13,3.64),(X-.13,3.71),(X+.08,3.71),(X+.08,3.64)])],.96)
-    s.solid([ribbon(m(qb((a,3.0+b),(a+c*.4,3.12+b),(a+c,3.22+b),10)),.012*np.linspace(1,.1,10)) for a,b,c in((-1.48,.05,-.05),(-1.42,.20,-.02),(-1.02,.22,.06),(-.94,.02,.08),(-.88,-.22,.08))],.96)       # grass on the roof
-    for k in range(3):q=(t*.35+k/3)%1.;s.solid([m(ell(X-.02+.10*math.sin(q*5+k),3.80+.55*q,.045+.06*q,.035+.045*q))],.50*(1-q)+.12)
-    s.open([ribbon(m(cr(np.array(p),False,8)),.009*np.sin(np.pi*np.linspace(.04,.96,17))) for p in([(-1.46,2.90),(-1.34,3.14),(-1.20,3.20)],[(-.94,2.86),(-.88,2.56),(-.83,2.24)],[(-1.46,2.44),(-1.42,2.62),(-1.32,2.70)])],.35)
-    a=np.linspace(0,np.pi,14);door=lambda w,h:np.vstack([[(X+w,1.70),(X+w,h)],np.stack([X+w*np.cos(a),h+w*np.sin(a)],1),[(X-w,h),(X-w,1.70)]]);L_=[m(door(.135,2.12))]
-    return L_+[m(ell(X-.25,2.34,.050,.050))] if out<.3 else []
+    """a round door in a round hill, and somebody left the light on"""
+    m=lambda q:(np.array(q,float)-[-1.5,0])*[.90,1.]+[-1.5-out,0];X=-1.06;s.solid([cr([tuple(q) for q in m([(-1.60,1.40),(-1.58,1.80),(-1.54,2.16),(-1.45,2.46),(-1.29,2.71),(-1.07,2.83),(-.84,2.77),(-.66,2.60),(-.51,2.34),(-.40,2.02),(-.30,1.70),(-.22,1.40)])],n=8)],.96)
+    c=X-.26;s.solid([m([(c-.075,2.60),(c-.060,3.05),(c+.075,3.05),(c+.090,2.60)]),m([(c-.10,3.03),(c-.10,3.10),(c+.115,3.10),(c+.115,3.03)])],.96)
+    G=[(-1.50,2.30,-.07),(-1.44,2.44,-.05),(-1.17,2.76,-.03),(-1.02,2.80,.03),(-.93,2.78,.05),(-.74,2.66,.06),(-.62,2.52,.08),(-.52,2.32,.09),(-.44,2.10,.09)]
+    s.solid([ribbon(m(qb((a+q,b-.03),(a+q+k*.4,b+.10),(a+q+k,b+.17-.05*abs(z)),10)),.011*np.linspace(1,.1,10)) for a,b,k in G for z,q in((0,0),(1,.03),(-1,-.03))],.96)       # grass on the roof
+    for k in range(3):q=(t*.35+k/3)%1.;s.solid([m(ell(c+.02+.10*math.sin(q*5+k),3.20+.62*q,.050+.07*q,.040+.055*q))],.50*(1-q)+.12)
+    s.open([ribbon(m(cr(np.array(p),False,8)),.010*np.sin(np.pi*np.linspace(.04,.96,17))) for p in([(-1.44,2.20),(-1.34,2.44),(-1.18,2.60)],[(-.78,2.62),(-.64,2.44),(-.55,2.22)],[(-1.28,2.62),(-1.10,2.70),(-.92,2.68)])],.35)
+    r=.215;y=1.98;a=np.linspace(0,2*np.pi,40)[:-1];ring=lambda k:np.stack([X+r*k*np.cos(a),y+r*k*np.sin(a)],1);s.solid([m(ring(1.22))],.99)
+    return [m(ring(1.)),m(ell(X-.36,2.16,.055,.055))] if out<.3 else []
 class S3:
     """all night, and one minute too long"""
     id='fship';soft=(1.,.70,.95,1.25);cam=((.35,1.20),(-.08,.10),(.10,.16));after=('frock','%.3f'%(1.2 if len([x for x in SW if x<SUN])%2 else -1.2),'1,-9,0')
@@ -184,10 +185,10 @@ class S3:
         if t<V[11]+.5:g_=min(g,3.);Li=cloud(P,-1.05+.62*g_,4.10+.42*math.sin(math.pi*min(1,(g_+.35)/3.6))-1.2*ss(V[11]+.1,V[11]+.5,t)*0,1.02)
         K=.76;wob=.03*math.sin(t*1.3)
         if aw or bk:                                                                             # she could have run
-            r=1-hd;xs=.78*r+XH*hd;ship4(P,xs,1.60,.66,.30,-1,wob,t)
+            r=1-hd;xs=.86*r+XH*hd;ship4(P,xs,1.60,.66,.30,-1,wob,t)
             Li+=home(P,1.6*hd,t)
             if bk:kerling(B,XA,Y0,U,1,-.03+.05*hd,.02*hd,k2,e2,.6,0.,sway=math.sin(t*2.)*.4)
-            else:kerling(B,-.12,Y0,U*.94,-1,-.06,.0,k2,e2,.5,0.,sway=math.sin(t*2.)*.5)
+            else:kerling(B,.06,Y0,U*.94,-1,-.06,.0,k2,e2,.5,0.,sway=math.sin(t*2.)*.5)
             karl(B,XB+.06*r,Y0,U,-1,-.04+.05*bk,.02,k1,e1,.7,0.,sway=math.sin(t*1.8)*.4,ear=-.05,tree=TR)
             if bk:hands(F,hd)
             else:paw(On(B,XB+.06*r,Y0,U,-1),(80,260),(150,268),(188,176),'fist',w=(46,40,27))
