@@ -184,27 +184,27 @@ class S3:
         fall=0. if x<0 else min(1.,(x/.42)**2);gone=x>.50
         if x<.50:
             moo=round(max(0,math.sin((a-V[10]-1.55)*4.6)) if V[10]+1.55<a<V[10]+2.2 else 0.,1);nod=round(.05*math.sin(a*2.2)+.10*ss(stop+.1,stop+.4,a)+(-.16*ss(KILL-.5,KILL-.35,a)),2)
-            return ('two',gx,by,nod,round(.5+.5*math.sin(a*6.6),1) if a<KILL-.5 else 0.,moo,round(.35*max(0,math.sin(a*2.3+.6))**6,2),round(.10*math.sin(a*2.6),2),round(fall,3),round(ss(KILL-.55,KILL-.40,a),2),bl(a,V[10]+3.0))
+            return ('two',gx,by,nod,round(.5+.5*math.sin(a*6.6),1) if a<KILL-.5 else 0.,moo,round(.35*max(0,math.sin(a*2.3+.6))**6,2),round(.10*math.sin(a*2.6),2),round(fall,3),round(ss(KILL-.55,KILL-.40,a),2),bl(a,V[10]+3.0),round(min(1.,max(0,(lx(a)+1.2)/2.4)),2),round(float(s.pose(a).split(',')[0])/1.5708,3))
         dr=ss(.95,1.35,x);return ('one',1.23,0.,round(.20*ss(.55,.85,x)-.12*ss(1.1,1.3,x),2),round(1-.55*dr,2),bl(a,SW[2]+1.0,SW[2]+1.24),round(shiver(x-.40,.8,1.6,2.6),2))
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);beams(P);u=.0060
         if st[0]=='two':
-            _,gx,by,nod,ch,moo,ear,bell,fall,lean,eye=st;tip_=fall;C=Sh(-.36);cowup(C,-.62,.10,.0064,1,nod=nod,chew=ch,ear=ear,moo=max(moo,.8*(fall>0)),bell=bell+.5*fall,eye=1.);spin(C,1.45*fall,(-1.75,.60),-.55*fall)
-            cutlow(C);F.a=np.maximum(F.a,C.a);pailsh(N,.40+.0*fall,2.62,-.28,.40,0. if fall<=0 else 0.)
+            _,gx,by,nod,ch,moo,ear,bell,fall,lean,eye,go,tp=st;C=Sh(-.36);cowup(C,-.62,.10,.0064,1,nod=nod,chew=ch,ear=ear,moo=max(moo,.8*(fall>0)),bell=bell+.5*fall,eye=1.);spin(C,1.45*fall,(-1.75,.60),-.55*fall)
+            cutlow(C);F.a=np.maximum(F.a,C.a);pailsh(N,.40-3.42*go,2.62,-.28+.56*go,.40,tp)
             g=nisse(B,gx,by-.10,u,-1,nod=-.03*lean,head=False);nisse(F,gx-.10*lean,by-.10,u,-1,nod=.05+.08*lean,kind='angry',look=1.,eye=eye,perk=1.,blow=.5*(gx>1.3),body=False,mouth=.0)
         else:
-            _,gx,by,nod,perk,eye,hat=st;pailsh(N,-.98,2.62,.32,.40,1.);nisse(B,gx,-.10,u,-1,head=False);nisse(F,gx,-.10,u,-1,nod=nod,kind='wide',look=.7,eye=eye,perk=perk,hat=hat,body=False)
+            _,gx,by,nod,perk,eye,hat=st;pailsh(N,-3.02,2.62,.28,.40,1.);nisse(B,gx,-.10,u,-1,head=False);nisse(F,gx,-.10,u,-1,nod=nod,kind='wide',look=.7,eye=eye,perk=perk,hat=hat,body=False)
         cutlow(P,B,F);return [P,B,F,N],[]
 def meal(t):
     """how much porridge is left: one step lower with every mouthful"""
-    k=int(np.clip((on2(t)-V[13]-.10)/.52,-1,6))+1;return (1.0,.90,.78,.65,.52,.38,.26,.17)[k]
+    k=int(np.clip((on2(t)-V[13]-.10)/.52,-1,6))+1;return (.455,.43,.39,.34,.29,.25,.21,.17)[k]
 class S4:
     """all the way down"""
     id='fbowl';soft=(1.,.72,.92,1.15);cam=((.45,1.45),(.10,-.08),(.12,.22))
     def pose(s,t):
         up=ss(V[14]-.45,V[14]+.25,on2(t));tp=round(.50*up,2)
         if t>=SW[3]+.10:return '2,0.10,0.50,-1,0,0.10,0'
-        return '1,%.2f,%.2f,%s,0,%.2f,0'%(meal(t),tp,'1' if t>=V[12]+.5 and up<=0 else '0' if up<=0 else '-1',.10*up)
+        return '%s,%.2f,%.2f,%s,0,%.2f,0'%('0' if up<=0 else '1',meal(t),tp,'1' if t>=V[12]+.5 and up<=0 else '0' if up<=0 else '-1',.10*up)
     def state(s,t):
         a=on2(t);w=ss(0,1,step(t,CUT[3]+.02,8));up=ss(V[14]-.45,V[14]+.25,a);x=a-SW[3];c=(a-V[13]-.10)/.52;eat=0<=c<7;by=.05*abs(math.sin(a*8.8))*(w<1)
         be=round(np.clip(c/7,0,1),1)
@@ -217,8 +217,8 @@ class S4:
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);up=st[7];bowlsh(N,CB[0],CB[1],CB[2],CB[3],lump=0,pat=None)
         if up>0:rr=math.sqrt(max(.49-(RM-.56)**2*1.1,.01))*3.55*.82;N.solid([ell(CB[0],RM*3.55,rr+.02,.02+rr*math.sin(.50*up)*.62,0,60)])
         if st[0]=='eat':
-            _,gx,by,nod,be,mo,kind,_,eye,sh,hat=st;nisse(B,gx+sh,GY+by*.5,GU,1,nod=nod*.2,belly=be*2.2,head=False);nisse(F,gx+sh,GY+by+.42*up,GU,1,nod=nod,look=1.,kind=kind,eye=eye,mouth=mo,hat=hat,body=False)
-        else:_,gx,by,nod,be,mo,kind,_,eye,perk,lk=st;nisse(B,gx,GY,GU,1,nod=nod*.2,belly=2.2,head=False);nisse(F,gx,GY+.42,GU,1,nod=nod,look=lk,kind=kind,eye=eye,mouth=mo,perk=perk,body=False)
+            _,gx,by,nod,be,mo,kind,_,eye,sh,hat=st;nisse(B,gx+sh,GY+by*.5,GU,1,nod=nod*.2,belly=be*2.2,head=False);nisse(F,gx+sh,GY+by+.24*up,GU,1,nod=nod,look=1.,kind=kind,eye=eye,mouth=mo,hat=hat,body=False)
+        else:_,gx,by,nod,be,mo,kind,_,eye,perk,lk=st;nisse(B,gx,GY,GU,1,nod=nod*.2,belly=2.2,head=False);nisse(F,gx,GY+.24,GU,1,nod=nod,look=lk,kind=kind,eye=eye,mouth=mo,perk=perk,body=False)
         cutlow(P,B,F);return [P,B,F,N],[]
 def fir(s,x,y,h,v=.8,seed=1):
     r=np.random.RandomState(seed);L=[];R_=[]
@@ -233,7 +233,7 @@ def wholecow(s,x,y,u,f=1,step=0.,nod=0.,ear=0.,bell=0.,chew=0.,eye=1.):
         k=30*a;ky=6*max(0,a);o.solid([limb([(hx,330),(hx+k*.45,410),(hx+k-6*a,470-ky),(hx+k,498-ky)],[25,14,9.5,9]),np.array([(hx+k-12,494-ky),(hx+k+12,494-ky),(hx+k+17,512-ky),(hx+k-14,512-ky)],float)],.96 if hx in(-118,128) else .90)
     o.solid([C([(-168,176),(-120,160),(-40,170),(50,168),(120,150),(168,150),(186,200),(176,280),(150,336),(90,362),(0,372),(-80,362),(-140,344),(-176,280),(-182,220)]),limb([(-172,186),(-196,236),(-192 +8*sw,300),(-198+14*sw,372)],[7,6,4.5,3.5]),ell(-198+14*sw,384,9,20),ell(-70,372,34,20),C([(130,168),(176,110),(214,70),(250,120),(226,190),(190,262),(150,280)])])
     o.open([st([(-150,206),(-60,196),(40,200),(120,186)],2.6)],.30);o.open([C([(-60,196),(-10,186),(40,206),(30,262),(-20,286),(-66,250)]),C([(-150,250),(-118,236),(-96,276),(-122,320),(-152,300)]),C([(92,230),(126,216),(146,262),(120,310),(90,284)])],.20)
-    cow(s,x+f*238*u,y+(510-0)*u*.0+ (380-0)*u*.52,u*.62,f,nod=nod,chew=chew,ear=ear,bell=bell,eye=eye,neck=False)
+    cow(s,x+f*238*u,y+126*u,u*.62,f,nod=nod,chew=chew,ear=ear,bell=bell,eye=eye,neck=False)
     b=On(s,x+f*196*u,y+.0,u,f);b.solid([ribbon(qb((158,128),(196,214),(236,168),18),np.full(18,9.))]);b.open([ribbon(qb((160,130),(197,212),(234,170),18),np.full(18,1.4))],.42)
     p=np.array([198.,196.]);b=On(s,x,y,u,f);b.solid([rot(q,bell,p) for q in(C([(186,192),(180,226),(172,246),(226,246),(218,226),(212,192)]),ell(199,250,7,7))])
 def walker(B,F,x,y,u,f,step,**k):
@@ -253,10 +253,12 @@ class S5:
     def state(s,t):
         a=on2(t);x=a-SW[4]
         if x<.20:g=np.clip((a-CUT[4])/(SW[4]-CUT[4]),0,1);w=1. if a<SW[4]-.35 else 0.;return ('go',round(-1.55+1.35*g,2),round(a*8.8*w,2),round(2.6*g,2),round(.12+.10*math.sin(a*8.8)*w,2),bl(a,CUT[4]+1.5,SW[4]-.22),round(a*1.0,2))
-        g=(a-SW[4]-.2)/(CUT[5]-SW[4]-.2);return ('back',round(-.30-.42*g,2),round(a*8.4,2),round(2.6-.9*g,2),round(.55+.10*math.sin(a*8.4),2),bl(a,SW[4]+1.4),round(a*1.0,2))
+        g=(a-SW[4]-.2)/(CUT[5]-SW[4]-.2);return ('back',round(-.72-.40*g,2),round(a*8.4,2),round(2.6-.9*g,2),round(.55+.10*math.sin(a*8.4),2),bl(a,SW[4]+1.4),round(a*1.0,2))
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);k,gx,sp,far,perk,eye,sn=st;X=np.linspace(-3.4,3.4,120)
-        dx=1.75-.55*far;house(P,dx,HILL(dx)+.70,.72);[fir(P,q-.55*far,HILL(q-.55*far)-.10,h,.74,i) for i,(q,h) in enumerate(((-1.2,1.35),(-.72,.9),(.45,1.1),(3.05,1.5),(3.6,1.1)))]
+        dx=1.75-.55*far
+        if k=='go':house(P,dx,HILL(dx)+.70,.72)
+        [fir(P,q-.55*far,HILL(q-.55*far)-.10,h,.74,i) for i,(q,h) in enumerate(((-1.2,1.35),(-.72,.9),(.45,1.1),(3.05,1.5),(3.6,1.1)))]
         r=np.random.RandomState(8);P.thin([ell((q-1.7+.25*math.sin(sn*2+i))%4.2-2.1,(5.2-(v+sn*(.55+.5*w))%3.3),.022+.020*w,.022+.020*w,0,10) for i,(q,v,w) in enumerate(r.uniform(0,1,(46,3))*[4.2,3.3,1])],.62)       # snow falls in front of the lamp too
         q=np.concatenate([np.stack([X,HILL(X)],1),[(3.4,.43),(-3.4,.43)]]);N.solid([q]);N.solid([np.array([(-3.3,.44),(3.3,.44),(1.55,0),(-1.35,0)])] if False else [np.array([(-2.2 if k=='go' else -.4,.44),(.6 if k=='go' else 2.2,.44),(1.12,0),(.30,0)])])
         bob=.05*abs(math.sin(sp));u=.00345
@@ -275,7 +277,7 @@ class S6:
         return (round(-3.1+2.35*w,2),round(.05*abs(math.sin(a*8.8))*(w<1),3),round(.5+.5*math.sin(a*6.6),1) if m<-.2 else 0.,round(max(0,math.sin(m*4.6)) if 0<m<.68 else 0.,1),round(.3*max(0,math.sin(a*2.3+.6))**6,2),round(.10*math.sin(a*2.6)+shiver(a-CUT[5]-1.1,.3,1.6,2.2),2),round(-.10*(0<m<.68)+.03*math.sin(a*2),2),-1 if f==0 else 1,round(k,2),round(jump,3),'wide' if 0<m<.9 else 'round',lk if m<0 or m>.9 else -1.6,round((.62 if a<V[19] else .45)+.6*(0<m<.5),2),bl(a,V[19]+.62,E[19]-.1,HM+1.15),round(.12*ss(V[18]+.6,V[18]+1.,a)*(a<V[19]-.4),2))
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);x,by,ch,moo,ear,bell,nod,gf,gk,jp,kind,lk,perk,eye,gn=st;beams(P);pailsh(N,.36,2.62,-.98,.40,0.)
-        cow(F,x+.20,.10+by,.0062,1,nod=nod,chew=ch,moo=moo,ear=ear,bell=bell);u=.0052;gx=1.34;nisse(B,gx,.12+jp,u,gf*gk,head=False,belly=1.2);nisse(F,gx,.12+jp,u,gf*gk,nod=gn,look=lk,kind=kind,eye=eye,perk=min(1.05,perk),body=False);cutlow(P,B,F);return [P,B,F,N],[]
+        cow(F,x+.20,.10+by,.0062,1,nod=nod,chew=ch,moo=moo,ear=ear,bell=bell);u=.0052;gx=1.12;gy_=.50+jp;nisse(B,gx,gy_,u,gf*gk,head=False,belly=1.2);nisse(F,gx,gy_,u,gf*gk,nod=gn,look=lk,kind=kind,eye=eye,perk=min(1.05,perk),body=False);cutlow(P,B,F);return [P,B,F,N],[]
 class S7:
     """rule one"""
     id='fbowl';soft=(1.,.72,.92,1.15);cam=((.55,1.35),(.12,-.06),(.12,.20))
@@ -291,13 +293,20 @@ class S7:
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10)
         if st[0]=='rule':_,nod,pat,lk,kind,eye,hat,dn=st;y=GY-3.2*dn;bowlsh(N,*CB,pat=pat);nisse(B,GX,y,GU,1,nod=nod*.25,head=False,belly=.8);nisse(F,GX,y,GU,1,nod=nod,look=lk,kind=kind,eye=eye,hat=hat,body=False)
-        else:_,pat,jig,nod,hat,ch,_,_=st;bowlsh(N,*CB,pat=pat);cow(F,-.98,.28+.02*ch,.0050,1,nod=nod*.6-.04,chew=ch,bell=hat*.5);u=.0056;nisse(B,.98,.02+jig,u,-1,head=False,belly=.8);nisse(F,.98,.02+jig,u,-1,nod=nod,look=1.,kind='happy',hat=hat,mouth=.3,body=False)
+        else:_,pat,jig,nod,hat,ch,dz,_=st;bowlsh(N,*CB,pat=pat);(guest(N,.06,2.94-3.2*dz,.92,hat) if dz<.95 else 0);cow(F,-1.30,.62+.02*ch,.0052,1,nod=nod*.6-.04,chew=ch,bell=hat*.5);u=.0056;nisse(B,1.36,.36+jig,u,-1,head=False,belly=.8);nisse(F,1.36,.36+jig,u,-1,nod=nod,look=1.,kind='happy',hat=hat,mouth=.3,body=False)
         cutlow(P,B,F);return [P,B,F,N],[]
-YOU=[(.26,-1.62),(.18,-1.66),(.10,-1.55),(.12,-1.36),(.22,-1.02),(.31,-.66),(.41,-.36),(.52,-.24),(.55,-.10),(.53,.02),(.49,.08),(.49,.22),(.535,.28),(.54,.42),(.49,.54),(.455,.60),(.40,.80),(.30,.98),(.27,1.14),(.31,1.30),(.62,1.44),(1.08,1.58),(1.48,1.80),(1.74,2.2),(1.90,3.0),(2.02,6.2)]
-YOUL=[(-.02,-1.34),(-.16,-1.02),(-.28,-.66),(-.40,-.36),(-.52,-.24),(-.55,-.10),(-.53,.02),(-.49,.08)]+[(-x,y) for x,y in YOU[11:]]
-def you(LP,key=0.,dz=0.,k=1.50,z0=.55,zc=5.2):
-    """the viewer, and somebody has given them a hat. They never get a key: this one is a monster story"""
-    px=200;xo,zf=-3.2,-1.6;w,h=int(6.4*px),int(7.0*px);Q_=np.array(YOU+YOUL[::-1],float);Q_[:,1]=(Q_[:,1]-z0)*k+z0;T=np.zeros((h*2,w*2),np.uint8);p=cr([tuple(q) for q in Q_],n=8);cv2.fillPoly(T,[np.round(np.stack([(p[:,0]-xo)*px*2,(p[:,1]+dz+1.35-zf)*px*2],1)*16).astype(np.int32)],255,cv2.LINE_AA,4)
+def guest(s,x,y,k,hat=0.):
+    """the viewer's head on the wall, in a borrowed hat: two ears, no eyes, no beard"""
+    q=lambda P:np.array([(x+a*k,y+b*k) for a,b in P],float);sm=lambda P:cr([tuple(p) for p in q(P)],n=8)
+    s.solid([sm([(-.47,.30),(-.45,-.10),(-.33,-.42),(-.12,-.58),(.12,-.58),(.33,-.42),(.45,-.10),(.47,.30),(.30,.55),(-.30,.55)]),sm([(-.44,.10),(-.56,.14),(-.58,-.04),(-.52,-.20),(-.42,-.18)]),sm([(.44,.10),(.56,.14),(.58,-.04),(.52,-.20),(.42,-.18)]),q([(-.25,-.40),(.25,-.40),(.30,-1.6),(-.30,-1.6)])])
+    c=cr([tuple(p) for p in q([(0,.42),(-.02,.86),(.05+.05*hat,1.24),(.22+.12*hat,1.56),(.46+.22*hat,1.72)])],False,10);n=len(c);z=np.linspace(0,1,n);s.solid([ribbon6(c,(.50*(1-z)**.80+.05)*k)])
+    s.solid([ell(c[-1][0],c[-1][1],.125*k,.125*k)]+[ell(c[-1][0]+.115*k*math.cos(a),c[-1][1]+.115*k*math.sin(a),.05*k,.034*k,a) for a in np.linspace(0,6.283,13)[:-1]]);s.solid([sm([(-.55,.34),(-.57,.18),(-.30,.12),(0,.10),(.30,.12),(.57,.18),(.55,.34),(.50,.46),(0,.40),(-.50,.46)])])
+    s.open([limb([tuple(q([(a,.17+.05*abs(a))])[0]),tuple(q([(a*.98,.36+.05*abs(a))])[0])],[.010*k,.010*k]) for a in np.linspace(-.46,.46,12)],.36);d=np.gradient(c,axis=0);d/=np.hypot(d[:,0],d[:,1])[:,None];m=np.stack([-d[:,1],d[:,0]],1)
+    for i in(int(n*.30),int(n*.44),int(n*.58),int(n*.72)):w=.40*(1-z[i])**.8*k;s.open([ribbon6(np.array([c[i]+m[i]*w*v+d[i]*.028*k*(1 if e%2 else -1) for e,v in enumerate(np.linspace(-1,1,11))]),np.full(11,.008*k))],.36)
+BODY=[(.52,-1.6),(.56,.7),(.74,1.10),(1.22,1.40),(1.72,1.72),(2.02,2.4),(2.12,6.2)]
+def you(LP,key=0.,dz=0.,zc=5.2):
+    """the viewer's neck and shoulders across the table. Their head is on the wall, see guest. No key: this one is a monster story"""
+    px=200;xo,zf=-3.2,-1.6;w,h=int(6.4*px),int(7.0*px);T=np.zeros((h*2,w*2),np.uint8);p=np.array(cr(BODY,False,8));p=np.concatenate([p,(p*[-1,1])[::-1]]);cv2.fillPoly(T,[np.round(np.stack([(p[:,0]-xo)*px*2,(p[:,1]+dz-zf)*px*2],1)*16).astype(np.int32)],255,cv2.LINE_AA,4)
     return [studio.bend(cv2.resize(T,(w,h),interpolation=cv2.INTER_AREA),LP,px,xo,zf,zc),None]
 import studio
 SC=[S1(),S2(),S3(),S4(),S5(),S6(),S7()];VER=dict(fbowl=2,fpail=1)
