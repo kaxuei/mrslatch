@@ -88,9 +88,10 @@ def fairy6(s,x,y,u,k=1.,wing=1.):
         cells(s,w,vv,x,y,u,kk);s.thin(f([ell(a,c,d,e,t) for a,c,d,e,t in sp]),.55).solid(f([ell(a,c,d*.55,e*.55,t) for a,c,d,e,t in sp]))
     else:s.solid(f(w))
     head,crown,skirt=b[0],b[1:11],b[11];hem=[ell(-88+q*13.4,-300+18*abs(np.sin(q*1.57))+7*np.cos(q),3.4,3.4) for q in range(15)]
-    s.solid(f([head]+b[12:]));s.solid(f(crown[5:]));s.thin(f(crown[:5]),.86);s.solid(f([ell(*p.mean(0),4.2,4.2) for p in crown[:5]]))
+    s.solid(f([head]+b[12:18]+b[23:]));s.solid(f(crown[5:]));s.thin(f(crown[:5]),.86);s.solid(f([ell(*p.mean(0),4.2,4.2) for p in crown[:5]]))
     body=cr([(-16,-556),(14,-556),(34,-540),(44,-520),(40,-490),(33,-462),(30,-440),(40,-410),(-40,-410),(-34,-444),(-36,-476),(-42,-510),(-36,-538)],n=8);s.solid(f([body]))
     s.thin(f([skirt]),.80);s.thin(f([np.array([(p[0]*.86-1,p[1]*.955-15) for p in skirt])]),.40).solid(f([limb([(-14+q*13,-440),(-22+q*22,-360),(-34+q*30,-290)],[2.6,2.4,1.2]) for q in range(-1,4)]))                             # folds of a thin skirt
+    L_=[s.to(p) for p in f(b[18:23])];bx=box(L_);r=s._r(bx);np.maximum(r,ink(bx,L_)*np.float32(1/255.)*(1-ink(bx,[s.to(p) for p in f([skirt])])*np.float32(1/255.)),out=r)      # her legs come out from under the hem, not through it
     s.solid(f([limb(P,[2.1,1.7,.7]) for P in([(-56,-590),(-73,-576),(-70,-560)],[(-36,-566),(-46,-548),(-58,-552)],[(34,-676),(47,-670),(48,-656)])]))                      # loose hair
     s.solid(f([limb([(36,-660),(45,-664),(50,-670)],[1.5,1.3,.7]),limb([(-38,-446),(-60,-412),(-52,-386)],[4,4,2.4]),cr([(-34,-452),(-62,-474),(-66,-446),(-38,-442)],n=6)]))
     return s

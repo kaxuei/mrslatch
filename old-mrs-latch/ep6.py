@@ -103,7 +103,7 @@ class S2:
         kh,dn,fa,sh,ne,nf,se,sf=st;P,B,F,N=Sh(),Sh(-.84),Sh(),Sh(.05);camshade(P);y=-.86-3.0*dn;u=.0097
         for (x,yy,a),k,r in zip(FAN,fa,sh):                                       # each photograph sends up a paper fairy on a pin
             if k<=0:continue
-            f=1 if x<=.1 else -1;c=np.array([.0,1.9]);tip=np.array([x,yy]);d=tip-c;tp=c+d*(.35+.65*min(k,1.1));G=Sh(-.84);fairy6(G,0,3.0,.00118,f*(.95 if k>=.9 else .5));M=cv2.getRotationMatrix2D(((0-X0)*PX*SS,(TOP-3.0)*PX*SS),math.degrees(a*.55+r),1);M[:,2]+=[tp[0]*PX*SS,-(tp[1]-3.0)*PX*SS]
+            f=1 if x<=.1 else -1;c=np.array([.0,1.9]);tip=np.array([x*.92,yy-.07]);d=tip-c;tp=c+d*(.35+.65*min(k,1.1));G=Sh();tq=B.to(tp[None])[0];fairy6(G,0,3.0,.00118,f*(.95 if k>=.9 else .5));M=cv2.getRotationMatrix2D(((0-X0)*PX*SS,(TOP-3.0)*PX*SS),math.degrees(a*.55+r),1);M[:,2]+=[tq[0]*PX*SS,-(tq[1]-3.0)*PX*SS]       # her feet stay on her pin
             G.a=cv2.warpAffine(G.a,M,(W*SS,H*SS),flags=cv2.INTER_LINEAR);np.maximum(B.a,G.a,out=B.a);B.solid([ribbon(qb(c,(c+tp)/2+[a*.35+r,0],tp+d/np.linalg.norm(d)*.10,14),np.full(14,.0125))])
             if G.amb is not None:am=cv2.warpAffine(G.amb,M,(W*SS,H*SS));B.amb=am if B.amb is None else np.maximum(B.amb,am)
         d6.frances(F,-.88,y,u,1,nod=.02+nf,sway=sf);d6.elsie(F,.94,y+.02,u*.97,-1,nod=.02+ne,sway=se);cutlow(F);return [P,B,F,N],d6.keyhole6(None,-.88,y,u,1,kh[1],cx=6,cy=156,z=.70)+d6.keyhole6(None,.94,y+.02,u*.97,-1,kh[0],cx=30,cy=156,z=.70)
