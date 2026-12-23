@@ -724,7 +724,7 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
   mid();put(42,{-.58f,0,.40f},.10f,0,1.40f,{-1.01f,-.02f,-.26f},{1.01f,.90f,.26f},0,Q(0),.55f,.8f);objs.back().c=Q(1);objs.back().tex.load("tex/dial5.tex");
   int y=(int)Q(2);char f[40];snprintf(f,40,"tex/year%d.tex",1944+10*y);panel({1.46f,.012f,.86f},-.24f,0,-.16f,.98f,.843f,.060f,0,.32f,f,nullptr,.42f);
   static const float L5[4][3]={{1.62f,1.96f,.30f},{1.20f,2.30f,-.34f},{2.02f,2.52f,-.62f},{1.50f,2.80f,.14f}};for(int i=0;i<y;i++){snprintf(f,40,"tex/year%d.tex",1944+10*i);flat({L5[i][0],.004f+.007f*i,L5[i][1]},L5[i][2],.92f,.791f,.55f,f);}
-  key(-1.34f,1.46f,.12f,2);if(Q(3,-1)>=0)keyAt({-.98f,.036f+Q(3),2.28f},-.10f,Q(3)*.9f,Q(3)*1.6f,6);if(Q(4,-1)>=0)keyAt({-1.16f,.036f+Q(4),1.88f},-.06f,Q(4)*.9f,Q(4)*1.3f,3);}
+  key(-1.34f,1.46f,.12f,2);if(Q(3,-1)>=0)keyAt({-1.06f,.036f+Q(3),2.08f},-.06f,Q(3)*.9f,Q(3)*1.6f,6);if(Q(4,-1)>=0)keyAt({-1.16f,.036f+Q(4),1.88f},-.06f,Q(4)*.9f,Q(4)*1.3f,3);}
  if(sc=="fmask"){ // one rock from straight ahead, so its shadow can be traced: python3 rock4.py
   blue();cam={0,.9f,40};tgt={0,.9f,0};fov=3.6f;focZ=0;stack((int)Q(0),{0,0,0},Q(1),1.f);}
  if(sc=="fend"){}

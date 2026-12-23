@@ -309,7 +309,10 @@ class S5:
         _,nd,tk,tl,dn,dz,kk=st;g=Sh(-.36);u,y0=.0090,-.80-3.4*dn;ronold(g,x,y0,u,1,nd,tk);quiet(g,-1.06,.38,1.18,2.02);settle(N,[g],1.10,*s.CLK);onto(F,g);K=keyhole6(F,x,y0,u,1,1. if dn<.02 else 0.,cx=-46,cy=150,z=.80)
         for c,z,i in tl:an=.55+.9*math.sin(i*2.4);r=1.9*z**.8;p=np.array([.14,3.40])+[r*math.cos(an)*.95+.15*z,r*math.sin(an)*.72+.25*math.sin(z*4+i)];tile(P,p[0],p[1],.25*min(1,z*4)*(1-.55*max(0,z-.6)/.4),1.2*math.sin(i*1.3)*z,c,.97)
         return [P,B,F,N],K
-SC=[S1(),S2(),S3(),S4(),S5()];VER=dict(fcross=2,fbell=1,fmug=1,fnote=2,fclock=3)
+SC=[S1(),S2(),S3(),S4(),S5()];VER=dict(fcross=2,fbell=1,fmug=1,fnote=2,fclock=4)
 LOOK=[.6,2.2,3.7,5.2,7.4,10.8,14.6,16.4,18.4,21.2,23.6,26.0,28.6,30.2,32.4,33.1,35.2,37.6,39.6,41.4,43.4,45.4,49.0,51.6,52.8,54.2,56.6,58.8,60.6,63.0,64.6,66.0,68.6]
+def you(LP,key=1.,dz=0.,_y=you):
+    """the viewer sits a little further back here, so the key ends right at the keyhole"""
+    return _y(LP,key,dz,.53)
 if __name__=='__main__':
     r=Reel(globals(),'b5',light=LIGHT,cam=MID,you=you,rt='./rt_x5');r.main()
