@@ -75,6 +75,7 @@ python3 props2.py                    # paints the bowl's red band and the names 
 python3 butter6.py stills 540        # small test pictures of the whole story, out/_b2_*.png
 python3 butter6.py scene 1080 1      # draws and films scene 1. Do 1 to 7
 python3 butter6mix.py                # her old recordings with new sounds, out/b2.wav
+# disk full? put BUFDIR=/dev/shm/b2 in front of a scene, and delete that folder's drawings after each one. They fill the memory
 python3 fin.py b2 "Episode 2 - The butter (repaired)" s1_1080 s2_1080 s3_1080 s4_1080 s5_1080 s6_1080 s7_1080
 python3 chk.py "out/Episode 2 - The butter (repaired).mp4" butter6
 ```
@@ -86,6 +87,7 @@ These files are for every episode from now on, repairs included:
 - `eng6.py`: the lamp's swing, the camera and the words.
 - `props6.py` and `prints6.py`: painted objects, as examples of one outline used for both the object and its shadow.
 - `dress6.py`: people with faces, hair, ears, collars and coats. Look at a new person beside the sisters in `reference/1_good_episode1.jpg` before you film.
+- `chess6.py`, `chess6mix.py`, `dress3.py`, `props3.py`: the repaired episode 3: its story, its sounds, its people, and its painted things. Run `python3 props3.py` once to paint the things.
 - `reel6.py`: films any story file: which drawings it needs, light, shadows, words and camera. Its `MID` camera sees into a bowl and up to a tall hat.
 - `gnome6.py`: the gnome and the cow of episode 2.
 - `post/`: the title, caption and pinned comments for each episode.

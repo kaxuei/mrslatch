@@ -7,8 +7,9 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | Video | State on December 23, 2026 |
 | --- | --- |
 | Episode 6, The paper fairies | Finished. Title, caption and comments are in `post/ep6_post.md` |
-| Episode 2, The butter | Repair it for the evening of December 24. Staged in `butter6.py`, with sound in `butter6mix.py` |
-| Episodes 3, 4 and 5 | Repair them next, in that order |
+| Episode 2, The butter | Repaired. Post it on December 24. Title, caption and comments are in `post/ep2_post.md` |
+| Episode 3, The chess machine | Being repaired. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
+| Episodes 4 and 5 | Repair them next, in that order |
 | Something new | Only when I ask |
 
 **A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
