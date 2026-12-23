@@ -88,6 +88,10 @@ These files are for every episode from now on, repairs included:
 - `props6.py` and `prints6.py`: painted objects, as examples of one outline used for both the object and its shadow.
 - `dress6.py`: people with faces, hair, ears, collars and coats. Look at a new person beside the sisters in `reference/1_good_episode1.jpg` before you film.
 - `chess6.py`, `chess6mix.py`, `dress3.py`, `props3.py`: the repaired episode 3: its story, its sounds, its people, and its painted things. Run `python3 props3.py` once to paint the things.
-- `reel6.py`: films any story file: which drawings it needs, light, shadows, words and camera. Its `MID` camera sees into a bowl and up to a tall hat.
+- `rock6.py`, `rock6mix.py`, `troll6.py`, `rock4.py`, `props4.py`: the repaired episode 4: its story, its sounds, the two trolls, the sea with its ships and rocks, and the painted map. Run `python3 props4.py` once.
+- `spy6.py`, `spy6mix.py`, `cast5.py`, `props5.py`: the repaired episode 5: its story, its sounds, its people, and its printed and painted things. Run `python3 props5.py` once.
+- `reel6.py`: films any story file: which drawings it needs, light, shadows, words and camera. Its `MID` camera sees into a bowl and up to a tall hat. It can also let a sunrise come in from the right (`dawn`, `lit` and `after` in a scene, see `rock6.py`).
 - `gnome6.py`: the gnome and the cow of episode 2.
+- `settle()` in `spy6.py`: lets a body narrow down to the foot of its object, so nobody ends in a flat hem. `fit()` there makes the words as large as their shadow allows.
+- `rt.cpp` holds every room and object. Build it again after a change (see above). An old drawing is only made again when you raise its number in `VER`.
 - `post/`: the title, caption and pinned comments for each episode.
