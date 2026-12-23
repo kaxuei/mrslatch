@@ -11,10 +11,12 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | Episode 3, The chess machine | Being repaired. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
 | Episode 4, The rock | Being repaired. The small film passes every check. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
 | Episode 5, The crossword spy | Being repaired. The small film passes every check. Stop 4 is approved, so film it full size with `film_full.py`. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
-| The colander, December 28 | Picked. Stop 3 is shown and waits for a yes. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
-| The house, December 29 | Picked. Stop 3 is shown and waits for a yes. Script in the same file |
-| The Hidebehind, December 30 | Picked. Stop 3 is shown and waits for a yes. Script in the same file |
+| The colander, December 28 | Stop 3 is approved: the words, and about 9 US cents of voice for these three together. Her voice is recorded in `voice/v7a` to `v7d`, 1.8 cents. `v7b` is too high, so record it again. Next is stop 4. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
+| The house, December 29 | Stop 3 is approved. Her voice is in `voice/v8a` to `v8c`, 1.8 cents. `v8b` is too low, so record it again. Next is stop 4. Script in the same file |
+| The Hidebehind, December 30 | Stop 3 is approved. Her voice is in `voice/v9a` to `v9c`, 1.7 cents. Next is stop 4. Script in the same file |
 | Something new | Only when I ask |
+
+**The order I asked for on December 23:** finish episode 3, then make the film tools faster, and only then film episodes 4 and 5 and go on with the three new ones.
 
 **A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
 
