@@ -224,7 +224,7 @@ class S5:
         _,g,sp,fw,fk,ew,ek,nf,ne,fl=st;u=.0097;y=-.30;xa,xb=-.66,1.06;import cut as _c;_c.MOUTH['oldelsie']=sp;printshade(P,fl,.34);d6.oldfrances(F,xa,y,u,fw*fk*g,nod=nf);d6.oldelsie(F,xb,y,u,ew*ek*g,nod=ne);_c.MOUTH.pop('oldelsie',None);cutlow(F,y=1.99)
         for x,s in((xa,-1),(xb,1)):                                               # long coats, so there is always something dark behind her words
             q=np.linspace(0,1,12);a=.70*g+.17*g*q**1.4;yy=2.02-1.60*q;F.solid([np.concatenate([np.stack([x-a,yy],1),np.stack([x+a,yy],1)[::-1]])],.90);F.solid([ribbon(np.stack([x+c*(a),yy],1),np.linspace(.010,.020,12)) for c in(-.72,-.38,.30,.66)],.99)
-        F.solid([np.array([(xa+.4,2.02),((xa+xb)/2-.10,2.10),((xa+xb)/2,2.34),((xa+xb)/2+.10,2.10),(xb-.4,2.02),(xb-.4,.42),(xa+.4,.42)])],.90) if g>=1 else None
+        q=np.linspace(-1,1,41);F.solid([np.concatenate([np.stack([(xa+xb)/2+.62*q,2.02+.42*np.exp(-(q/.30)**2)],1),np.array([(xb-.4,.42),(xa+.4,.42)])])],.90) if g>=1 else None          # the coats touch, with one smooth fold between them
         return [P,B,F,N],((d6.keyhole6(None,xa,y,u,fw,fk,cx=6,cy=218,z=.72) if fk>.3 else [])+(d6.keyhole6(None,xb,y,u,ew,ek,cx=18,cy=218,z=.72) if ek>.3 else []) if g>=1 else [])
 SC=[S1(),S2(),S3(),S4(),S5()]
 def which(t):return min(4,int(np.searchsorted(CUT,t+1e-6,'right'))-1)
@@ -246,7 +246,7 @@ def plan(i):
         if s in keep:D[s]=None;continue
         A=[r for r in full if r[2]<=x][-1:] or full[:1];B=[r for r in full if r[1]>=y][:1] or full[-1:];la,lb,l=float(A[0][0][1]),float(B[0][0][1]),float(s[1]);q=(l-la)/(lb-la) if abs(lb-la)>.1 else (x-A[0][2]+1)/max(1,B[0][1]-A[0][2]+1);D[s]=(A[0][0],B[0][0],round(float(np.clip(q,0,1)),3))
     return D
-VER=dict(fpot=1,fcam=3,fbig=3,fbook=1,ffive=4,fend=1)                            # raise a number when that set changes in rt.cpp, so its pictures are drawn again
+VER=dict(fpot=1,fcam=3,fbig=3,fbook=2,ffive=4,fend=1)                            # raise a number when that set changes in rt.cpp, so its pictures are drawn again
 def buf(w,s):return f'buf/e6_{w}_{hashlib.md5(repr((s,VER[s[0]])).encode()).hexdigest()[:12]}.buf'
 def proxy(s,fn):
     """tell the room where the big shadow is, so the light that bounces back is right"""

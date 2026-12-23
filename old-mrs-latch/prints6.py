@@ -111,7 +111,7 @@ def giftbook():
     w,h=960,1268;I,p=cloth(w,h,(30,78,88),3);im=Image.new('L',(w,h),0);d=ImageDraw.Draw(im)
     for k,z in((58,7),(74,3)):d.rectangle((k,k,w-k,h-k),outline=255,width=z)
     F=lambda z:font('TeX Gyre Schola','Bold',z)
-    for t,y,z in(('PRINCESS',210,104),("MARY'S",330,104),('GIFT BOOK',470,122)):d.text((w/2,y),t,font=F(z),fill=255,anchor='mm')
+    for t,y,z in(('PRINCESS',210,104),('MARY\u2019S',330,104),('GIFT BOOK',470,122)):d.text((w/2,y),t,font=F(z),fill=255,anchor='mm')
     d.line((250,566,w-250,566),fill=255,width=5);gold=np.array(im).astype(np.float32)/255
     P=lambda L:[np.stack([w/2+q[:,0],880+q[:,1]],1) for q in L];ring=[];lv=[];ct=[]                                         # a ring of daisies, ours
     for k in range(11):
