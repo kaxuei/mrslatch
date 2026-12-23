@@ -3,8 +3,14 @@ A story file sets CUT, SC, lx, page, snap, VER and ends with: Reel(globals(),'b2
 Each scene has id, soft, cam, pose(t), state(t), draw(state). A state that starts with 'end' is ('end', ..., how far the viewer has come in, their keyhole)."""
 import hashlib,studio
 from eng6 import *
+MID=((0,7.4,15.4),(0,1.98,-.70),27.)
+def look(cam,tgt,fov):
+    """the same camera as in rt.cpp, so the camera move bends nothing"""
+    import eng6;eng6.CAM=np.array(cam,float);eng6.FW=(np.array(tgt,float)-eng6.CAM)/np.linalg.norm(np.array(tgt,float)-eng6.CAM);eng6.RT=np.cross(eng6.FW,[0,1,0]);eng6.RT/=np.linalg.norm(eng6.RT);eng6.UP=np.cross(eng6.RT,eng6.FW);eng6.FOV=fov
 class Reel:
-    def __init__(s,G,tag,light=None,stain=0.,you=None,rt='./rt'):s.G=G;s.tag=tag;s.light=light or {};s.stain=stain;s.you=you;s.rt=rt;s.file=G['__file__'];s.n=len(G['SC'])
+    def __init__(s,G,tag,light=None,stain=0.,you=None,rt='./rt',cam=None):
+        if cam:look(*cam)
+        s.G=G;s.tag=tag;s.light=light or {};s.stain=stain;s.you=you;s.rt=rt;s.file=G['__file__'];s.n=len(G['SC'])
     def which(s,t):return min(s.n-1,int(np.searchsorted(s.G['CUT'],t+1e-6,'right'))-1)
     def spec(s,i,t):
         """what is on the table and where the lamp is, for one drawing"""

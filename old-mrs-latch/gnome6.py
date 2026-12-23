@@ -8,7 +8,7 @@ def bend(P,a,y0,y1,x0=0.):
 def lock(a,b,c,w,n=16):
     """a lock of hair: thick in the middle, a point at the end, one curl"""
     return ribbon(qb(a,b,c,n),w*np.sin(np.pi*np.linspace(.16,1,n)**.72)+.3)
-def nisse(s,x,y,u,f=1,nod=0.,perk=1.,eye=1.,kind='round',look=0.,mouth=0.,belly=0.,blow=0.,hat=0.,shake=0.,body=True):
+def nisse(s,x,y,u,f=1,nod=0.,perk=1.,eye=1.,kind='round',look=0.,mouth=0.,belly=0.,blow=0.,hat=0.,shake=0.,body=True,head=True):
     """perk: 1 the hat stands, 0 it hangs. blow: wind in the beard. hat: the tip swings"""
     o=On(s,x+shake,y,u,f);h=lambda Q:[rot(q,nod,NK) for q in Q];b=1+.10*belly;S=lambda P:np.stack([P[:,0]*b,P[:,1]],1)
     if body:
@@ -17,6 +17,7 @@ def nisse(s,x,y,u,f=1,nod=0.,perk=1.,eye=1.,kind='round',look=0.,mouth=0.,belly=
         folds(o,[[(-128,140),(-150,220),(-156,336)],[(-100,416),(-108,470),(-112,516)],[(-30,416),(-32,470),(-38,516)],[(112,412),(118,470),(120,516)],[(146,190),(150,260),(152,336)]],.97,2.6)
         P=np.array([(-172,240),(-126,234),(-121,288),(-167,296)],float);o.open([S(P)],.20);o.solid([S(st([tuple(p+(q-p)*a),tuple(p+(q-p)*(a+.13))],2.0)) for p,q in zip(P,np.roll(P,-1,0)) for a in(.05,.30,.55,.80)])                             # a patch, sewn on by somebody with big fingers
         o.solid([S(C([(-60,80),(-100,94),(-90,122),(-10,140),(62,130),(94,104),(48,84)]))],.97)
+    if not head:return o
     K=[ell(0,8,68,60),C([(-44,-2),(-72,-18),(-108,-34),(-122,-26),(-108,-4),(-82,18),(-50,26)]),ell(46,30,32,25)]
     o.solid(h(K));o.open(h([st([(-112,-25),(-88,-9),(-62,8)],2.0)]),.42)
     B=[]                                                                      # the beard: back locks first, then the front ones, lit gaps between them

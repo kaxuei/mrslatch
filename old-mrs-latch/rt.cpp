@@ -460,6 +460,7 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
 
  auto put=[&](int type,V pos,float ry,float rz,float scale,V mn,V mx,float a,float b,float reach,float step,bool liar=true){Obj o=mk(type,pos,ry,scale,mn,mx);o.rz=rz;o.a=a;o.b=b;o.liar=liar;o.reach=reach;o.step=step;o.seed=(int)objs.size();o.prep();objs.push_back(std::move(o));};
  auto high=[&](){cam={0,8.6f,14.0f};tgt={0,1.60f,-.35f};fov=28.5f;focZ=-.9f;wallZ=-2.6f;};
+ auto mid=[&](){cam={0,7.4f,15.4f};tgt={0,1.98f,-.70f};fov=27.f;focZ=.3f;wallZ=-2.6f;};      // between the two: you see into a bowl and up to a hat. MID in reel6.py
  auto blue=[&](){wallCol={.27f,.40f,.70f};tabCol={.22f,.33f,.60f};inkCol={.98f,.90f,.78f};Lc={.88f,.94f,1.0f};};
  auto keyRow=[&](int n,float x0,float dx,float z){static const float ja[10]={.05f,-.04f,.03f,-.05f,.04f,-.02f,.05f,-.03f,.04f,-.05f};for(int i=0;i<n;i++)key(x0+i*dx+.006f*((i*7)%3-1),z+.03f*((i*3)%4-1.5f)*.6f,1.5708f+ja[i],1+i);};
  bool wk=c<=9;string ks=c>9?a[9]:"";
@@ -490,7 +491,7 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
  // the rest of episode 6. ks holds the pose: numbers with commas between them
  vector<float> q;{const char*s=ks.c_str();char*e;while(*s){float v=strtof(s,&e);if(e==s)break;q.push_back(v);s=*e==','?e+1:e;}}auto Q=[&](size_t i,float d=0){return i<q.size()?q[i]:d;};
  if(sc=="fbowl"){ // pose: what is in it, how high, tipped forward, spoon (0 on the table, 1 standing in it), butter still this far up, lifted, turned
-  blue();high();float k=1.72f;put(9,{-.02f,Q(5),.42f},Q(6),0,k,{-.80f,-.03f,-.80f},{.80f,.70f+max(Q(4),0.f),.80f},Q(0),Q(1),.6f,.8f);Obj&b=objs.back();b.rx=Q(2);b.leg=Q(4);b.tex.load("tex/rose.tex");b.prep();
+  blue();mid();float k=1.72f;put(9,{-.02f,Q(5),.42f},Q(6),0,k,{-.80f,-.03f,-.80f},{.80f,.70f+max(Q(4),0.f),.80f},Q(0),Q(1),.6f,.8f);Obj&b=objs.back();b.rx=Q(2);b.leg=Q(4);b.tex.load("tex/rose.tex");b.prep();
   if(Q(3)>0)put(10,{.30f,.66f+Q(5),.36f},-.35f,1.02f,1.50f,{-.24f,-.03f,-.18f},{1.26f,.16f,.18f},0,0,.5f,.8f);else if(Q(3)>=0)put(10,{.62f,0,1.72f},.30f,0,1.36f,{-.24f,-.03f,-.18f},{1.26f,.16f,.18f},0,0,.5f,.8f);
   put(30,{-1.95f,0,1.62f},.42f,0,1.0f,{-.10f,-.01f,-.42f},{1.16f,.26f,.42f},0,0,.35f,.8f);put(31,{-1.35f,0,2.20f},.2f,0,.9f,{-.90f,-.01f,-.80f},{.90f,.09f,.80f},0,0,.25f,.85f);}
  auto panel=[&](V pos,float ry,float rz,float rx,float w,float h,float th,float curl,float leg,const char*front,const char*back,float reach,float ox=0){Obj o=mk(26,pos,ry,1,{ox-w/2-.03f,-.03f,-max(leg,.0f)-.09f},{ox+w/2+.03f,h+.03f,.09f+curl*.30f});o.rz=rz;o.rx=rx;o.a=w;o.b=h;o.c=curl;o.th=th;o.leg=leg;o.ox=ox;o.seed=(int)objs.size()%5;o.reach=reach;o.liar=true;o.step=.85f;if(front)o.tex.load(front);if(back)o.tex2.load(back);o.prep();objs.push_back(std::move(o));};
