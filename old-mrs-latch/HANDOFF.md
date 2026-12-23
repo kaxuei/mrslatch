@@ -16,7 +16,7 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | The Hidebehind, December 30 | Stop 3 is approved. Her voice is in `voice/v9a` to `v9c`, 1.7 cents. Next is stop 4. Script in the same file |
 | Something new | Only when I ask |
 
-**The order I asked for on December 23:** finish episode 3, then make the film tools faster, and only then film episodes 4 and 5 and go on with the three new ones.
+**The order I asked for on December 23:** finish episode 3 (done), then make the film tools faster (done, see `SPEED.md`), and only then film episodes 4 and 5 and go on with the three new ones.
 
 **A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
 
@@ -153,13 +153,13 @@ Load each one when its step starts. The names may have a prefix here. If one is 
 
 ## Time
 
-Measured on a 4-core cloud computer: test pictures 1 minute, small film 4 minutes, one full-size background 1.5 to 6 minutes, full-size film 32 minutes the first time and 12 from saved drawings, sound 3 seconds, export and checks 2 minutes. The drawings for one film take about 37 GB.
+Measured on a 4-core cloud computer: test pictures 1 minute, small film 4 minutes, one full-size finished drawing 33 to 75 seconds, a quick one about 2 seconds in a row with its neighbors, a full-size film about half an hour, sound 3 seconds, export and checks 2 minutes. The drawings live in memory and are cleared piece by piece. `SPEED.md` says why this is so much faster than the 106 minutes of episode 3.
 
 Time one background here first, then give me an honest finish time. Until I approve the script and the look, work small.
 
 Make slow commands finish sooner:
 
-- Split slow jobs into parts that don't depend on each other, such as separate backgrounds or scenes, and run them at the same time. Each render takes every core by default, so share the cores between them with `THREADS=`.
+- Split slow jobs into parts that don't depend on each other, such as separate backgrounds or scenes, and run them at the same time. Each render takes every core by default, so share the cores between them with `THREADS=`. `film_full.py` and `./draw -f` already keep every core busy, so run one of those at a time.
 - When you write a script to check or measure something, make it finish in about a minute, unless you need a longer run to get a reliable answer.
 - Still run every check, just as often, including the slow ones. Don't save time in a way that could overload the computer, damage the project or lower the quality.
 

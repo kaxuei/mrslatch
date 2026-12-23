@@ -13,7 +13,7 @@ DAWN=(.05,4.6,.80,.20)                                                          
 class Reel:
     def __init__(s,G,tag,light=None,stain=0.,you=None,rt='./rt',cam=None):
         if cam:look(*cam)
-        s.G=G;s.tag=tag;s.light=light or {};s.stain=stain;s.you=you;s.rt=rt;s.file=G['__file__'];s.n=len(G['SC'])
+        s.G=G;s.tag=tag;s.light=light or {};s.stain=stain;s.you=you;s.rt='./draw' if os.path.exists('draw') and not os.environ.get('OLDRT') else rt;s.file=G['__file__'];s.n=len(G['SC'])
     def which(s,t):return min(s.n-1,int(np.searchsorted(s.G['CUT'],t+1e-6,'right'))-1)
     def spec(s,i,t):
         """what is on the table and where the lamp is, for one drawing"""
@@ -42,7 +42,13 @@ class Reel:
         a,b=s.span(i);K=[k/12 for k in range(a,b) if s.spec(i,k/12)==p] or [s.G['CUT'][i]+.5];S=s.G['SC'][i];st=S.state(K[len(K)//2]);m=np.max([c.a for c in S.draw(st)[0]],0);m=(cv2.resize(m.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)*255).clip(0,255).astype(np.uint8)
         open(fn+'.tex','wb').write(struct.pack('<3i',W,H,1)+m.tobytes());open(fn+'.cards','w').write(f'{Z} {X0} {X1} 0 {TOP} {fn}.tex\n');return fn+'.cards'
     def render(s,w,todo,spp=(25,16),jobs=4):
-        """todo: {spec: (scene, None for finished, else quick)}. Big ones first, one core each"""
+        """todo: {spec: (scene, None for finished, else quick)}. The fast program takes them as one list: finished ones first, then the quick ones in film order, because neighbors share most of their work"""
+        if s.rt=='./draw' and all(p[0][0]=='f' for p in todo):
+            J=sorted([(p,i,m) for p,(i,m) in todo.items() if not os.path.exists(s.buf(w,p))],key=lambda j:j[2] is not None);t0=time.time()
+            if J:
+                fn=s.buf(w,J[0][0])+'.list';open(fn,'w').write(''.join(' '.join([p[0],str(w),str(w*16//9),str(spp[m is not None]),s.buf(w,p),'.05',p[1],str(int(m is not None)),p[2],s.proxy(i,p,s.buf(w,p)) if m is None else 'none'])+'\n' for p,i,m in J));r=subprocess.run([s.rt,'-f',fn],stderr=subprocess.DEVNULL).returncode;assert r==0,(r,fn);os.remove(fn)
+            print('plates',len(J),round(time.time()-t0,1),flush=True);return
+        # the slow program: big ones first, one core each
         J=sorted([(p,i,m) for p,(i,m) in todo.items() if not os.path.exists(s.buf(w,p))],key=lambda j:j[2] is not None);n=len(J);R=[];t0=time.time();env=dict(os.environ,THREADS=str(max(1,(os.cpu_count() or 4)//min(jobs,max(1,n)))))
         while J or R:
             for r in R[:]:
@@ -65,7 +71,7 @@ class Reel:
     def shots(s,w,ns,spp=(9,4),fn=None):
         fn=fn or f'out/_{s.tag}_%04d.png';s.render(w,s.need(w,ns),spp);k=min(4,len(ns));env=dict(os.environ,THREADS='1',OMP_NUM_THREADS='1');ps=[subprocess.Popen([sys.executable,s.file,'_still',str(w),fn]+[str(n) for n in ns[j::k]],env=env) for j in range(k)];assert not any([p.wait() for p in ps])
     def frames(s,i):C=s.G['CUT'];return int(math.ceil(C[i]*FPS-1e-6)),int(math.ceil(C[i+1]*FPS-1e-6))
-    def film(s,w,a,b,fn,k=4,crf=15):
+    def film(s,w,a,b,fn,k=4,crf=11):
         e=[a+(b-a)*i//k//2*2 for i in range(k)]+[b];env=dict(os.environ,THREADS='1',OMP_NUM_THREADS='1');tag=os.path.basename(fn)[:-4];ps=[subprocess.Popen([sys.executable,s.file,'_part',str(w),str(e[i]),str(e[i+1]),f'out/_{tag}_{i}.mp4',str(crf)],env=env) for i in range(k)];assert not any([p.wait() for p in ps])
         open(f'out/_{tag}.txt','w').write(''.join(f"file '_{tag}_{i}.mp4'\n" for i in range(k)));subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-i',f'out/_{tag}.txt','-c','copy',fn],check=True)
     def scene(s,w,i,spp=(25,16)):t0=time.time();s.render(w,{**{p:(i,m) for p,m in s.plan(i).items()},**s.also(i,range(*s.span(i)))},spp);a,b=s.frames(i);s.film(w,a,b,f'out/{s.tag}s{i+1}_{w}.mp4');print('scene',i+1,round(time.time()-t0,1),flush=True)

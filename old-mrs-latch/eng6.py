@@ -56,6 +56,6 @@ def travel(img,D,dolly,truck,rise=0.):
     I=np.ascontiguousarray(I);O=np.empty_like(I);U=ctypes.POINTER(ctypes.c_uint8);L.fillholes(I.ctypes.data_as(U),O.ctypes.data_as(U),w,h,N.ctypes.data_as(F),H.ctypes.data_as(U),R.ctypes.data_as(F),int(170*k))
     e=(cv2.dilate(H,K(3,3))>0)[...,None];return np.where(e,cv2.GaussianBlur(O,(0,0),max(.75*k,.45)),O)       # and a soft edge where they meet
 class Film:
-    def __init__(s,fn,w,h,crf=15):s.p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-crf',str(crf),'-preset','medium','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',fn],stdin=subprocess.PIPE)
+    def __init__(s,fn,w,h,crf=11):s.p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-crf',str(crf),'-preset','superfast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',fn],stdin=subprocess.PIPE)
     def add(s,f):s.p.stdin.write(np.ascontiguousarray(f).tobytes())
     def close(s):s.p.stdin.close();s.p.wait()

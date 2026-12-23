@@ -13,7 +13,7 @@ Everything needed to make episodes 1 to 5 and the two test films again, or to st
 
 ## Episode 1
 
-1. `sh build.sh` builds the light programs.
+1. `sh build.sh` builds the light programs, the fast ones too if the processor can run them (`SPEED.md`).
 2. `python3 plates.py` draws the first backgrounds (about 40 minutes on the small cloud computer).
 3. `python3 plates_ep1.py` draws the letter, the office, the ship and the paint box lit from the other side (about 50 minutes).
 4. `sh episode1.sh` films the five scenes, adds the sound and saves `out/episode1.mp4` (about 20 minutes).
@@ -34,7 +34,7 @@ To test a moment instead of filming a whole scene: `python3 ep1.py 1 23.2,29.6` 
 
 - `cues.py`: one clock for picture and sound. Change a time here and both move.
 - `cast.py` and `cut.py`: the shadow people. `sets.py`: who stands where in each scene.
-- `rt.cpp`: the objects on the table and the lamp.
+- `rt.cpp`: the objects on the table and the lamp. For everything new, use `draw.cpp` (see below).
 - `ep1.py`: the animation. `ep1mix.py` and `sound.py`: every sound, all made from scratch.
 
 ## The voice
@@ -91,8 +91,9 @@ These files are for every episode from now on, repairs included:
 - `rock6.py`, `rock6mix.py`, `troll6.py`, `rock4.py`, `props4.py`: the repaired episode 4: its story, its sounds, the two trolls, the sea with its ships and rocks, and the painted map. Run `python3 props4.py` once.
 - `spy6.py`, `spy6mix.py`, `cast5.py`, `props5.py`: the repaired episode 5: its story, its sounds, its people, and its printed and painted things. Run `python3 props5.py` once.
 - `reel6.py`: films any story file: which drawings it needs, light, shadows, words and camera. Its `MID` camera sees into a bowl and up to a tall hat. It can also let a sunrise come in from the right (`dawn`, `lit` and `after` in a scene, see `rock6.py`).
-- `film_full.py`: films a whole story at full size in short pieces, so the drawings fit in memory. It picks up where it stopped. Example: `python3 film_full.py rock6 b4 ./rt_r4 /dev/shm/b4 go`. It checks the free memory before each piece. `W=180` in front films the whole story tiny in about ten minutes, as a test.
+- `film_full.py`: films a whole story at full size in short pieces, so the drawings fit in memory. It picks up where it stopped. Example: `python3 film_full.py rock6 b4 /dev/shm/b4 go`. A whole film takes about half an hour. It checks the free memory before each piece. `W=180` in front films the whole story tiny in a few minutes, as a test.
+- `draw.cpp`, `finish.cpp`: the fast programs that draw the rooms and finish the frames. `SPEED.md` says how they work. `check_draw.py` compares the fast drawings with the slow ones.
 - `gnome6.py`: the gnome and the cow of episode 2.
 - `settle()` in `spy6.py`: lets a body narrow down to the foot of its object, so nobody ends in a flat hem. Give it `L=`, where the lamp rests in that part (-1.2 or 1.2), or a ledge shows. `fit()` there makes the words as large as their shadow allows.
-- `rt.cpp` holds every room and object. Build it again after a change (see above). An old drawing is only made again when you raise its number in `VER`.
+- `draw.cpp` holds every room and object of the new films. Run `sh build.sh` after a change. An old drawing is only made again when you raise its number in `VER`.
 - `post/`: the title, caption and pinned comments for each episode.
