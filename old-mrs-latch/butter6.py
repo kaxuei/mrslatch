@@ -37,7 +37,7 @@ def P1(a,x=.0,z=.33,y=1.38):return [(a,x,y,z)]
 A,Q=-.26,.34                                                                     # the words sit in the bowl's shadow, on the side away from the lamp
 PG=[(P3('This bowl','of porridge','killed a cow.',x=Q),-1,SW[0]+.06),(P1('Well.',x=A),V[1]-.06,V[2]-.12),(P1('He did.',x=A),V[2]-.06,E[2]+.40),(P3('He guards','the farm.',x=A),V[3]-.06,E[3]+.26),(P1('All year.',x=A),V[4]-.06,E[4]+.20),(P1('For free.',x=A),V[5]-.06,E[5]+.50),(P3('He only asks','for one thing.',x=A),V[6]-.06,99),
  (P3('Porridge on','Christmas Eve,',x=A),V[7]-.06,E[7]+.16),(P3('with butter','on top.',x=A),V[8]-.06,SW[1]+.06),(P3('This year,','there was','no butter.',x=Q),V[9]-.06,RAGE+.9),
- (P3('So he marched out','to the barn,',x=.40,z=.285),V[10]-.06,V[10]+2.34),(P3('and he killed','their best cow.',x=.40),V[10]+2.38,SW[2]+.04),
+ (P3('So he marched out','to the barn,',x=.26,z=.275),V[10]-.06,V[10]+2.34),(P3('and he killed','their best cow.',x=.40),V[10]+2.38,SW[2]+.04),
  (P3('Then he','went back.',x=A),V[11]-.06,E[11]+.30),(P3('He was','still hungry.',x=A),V[12]-.06,E[12]+.46),(P3('He ate,','and he ate,',x=A),V[13]-.06,V[13]+2.24),(P3('all the','way down.',x=A),V[13]+2.28,E[13]+.36),(P3('And at the bottom','of the bowl,',x=A,z=.285),V[14]-.06,SW[3]+.04),(P3('there was','the butter.',x=Q),V[15]-.04,E[15]+2.2),
  (P3('He walked','through the snow',x=-.30,z=.30),V[16]-.06,V[16]+1.66),(P3("to the neighbor\u2019s",'farm,',x=-.30,z=.30),V[16]+1.70,SW[4]+.04),(P3('and he took','their best cow.',x=.36),V[17]+.02,E[17]+.60),
  (P3('He put her in','the empty stall.',x=.34),V[18]-.06,E[18]+.50),(P3('He never','said a word.',x=.34),V[19]-.06,E[19]+.9),
@@ -252,7 +252,7 @@ class S5:
         return '1.571,0.00,1.15,%.3f'%h
     def state(s,t):
         a=on2(t);x=a-SW[4]
-        if x<.20:g=np.clip((a-CUT[4])/(SW[4]-CUT[4]),0,1);w=1. if a<SW[4]-.35 else 0.;return ('go',round(-1.55+1.35*g,2),round(a*8.8*w,2),round(2.6*g,2),round(.12+.10*math.sin(a*8.8)*w,2),bl(a,CUT[4]+1.5,SW[4]-.22),round(a*1.0,2))
+        if x<.20:g=np.clip((a-CUT[4])/(SW[4]-CUT[4]),0,1);w=1. if a<SW[4]-.35 else 0.;return ('go',round(-1.55+1.02*g,2),round(a*8.8*w,2),round(2.6*g,2),round(.12+.10*math.sin(a*8.8)*w,2),bl(a,CUT[4]+1.5,SW[4]-.22),round(a*1.0,2))
         g=(a-SW[4]-.2)/(CUT[5]-SW[4]-.2);return ('back',round(-.72-.40*g,2),round(a*8.4,2),round(2.6-.9*g,2),round(.55+.10*math.sin(a*8.4),2),bl(a,SW[4]+1.4),round(a*1.0,2))
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);k,gx,sp,far,perk,eye,sn=st;X=np.linspace(-3.4,3.4,120)
