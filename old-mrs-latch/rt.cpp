@@ -284,7 +284,43 @@ static float brushD(V p,int&part){part=1;float r=sqrtf(p.y*p.y+p.z*p.z),x=p.x;fl
  float u=clampf((-.150f-x)/.150f,0,1);float b=max(r-(.0165f+.006f*sinf(3.1416f*min(u*1.6f,1.f)))*powf(1-u,.55f),max(-.305f-x,x+.150f))*.6f;if(b<d){d=b;part=3;}return d*.82f;}
 // a curl of paper the scissors dropped. a length, b width, c how tightly it rolled
 static float curlD(const Obj&o,V p){float R0=o.c;V q{p.x,p.y-R0,p.z};float an=atan2f(q.x,-q.y);float lim=o.a/(2*R0);float ca=clampf(an,-lim,lim);V c{R0*sinf(ca),-R0*cosf(ca),0};float r=sqrtf((q.x-c.x)*(q.x-c.x)+(q.y-c.y)*(q.y-c.y));float w=max(fabsf(p.z+.02f*sinf(an*3))-o.b*(.6f+.4f*cosf(ca/lim*1.3f)),0.f);return (sqrtf(r*r+w*w)-.0036f)*.8f;}
-static float sdf(const Obj&o,V p,int&part){part=1;switch(o.type){case 34:return cab3D(o,p,part);case 35:return door3D(p,part);case 36:return roseD(p,part);case 26:return panelD(o,p,part);case 27:return camD(p,part);case 28:return magD(o,p,part);case 30:return twigD(o,p,part);case 31:return strawD(o,p,part);case 32:return pailD(o,p,part);case 33:return puddleD(o,p);case 29:return blockD(o,p,part);case 20:return sheetD(o,p);case 21:return scisD(o,p,part);case 22:return tinD(p,part);case 23:return brushD(p,part);case 24:return plantD(o,p,part);case 25:return curlD(o,p);case 17:return cutD(o,p);case 18:return pinD(o,p,part);case 19:return potD(p,part);case 9:return bowlD(o,p,part);case 10:return spoonD(p);case 11:return bellD(o,p,part);case 12:return cabD(p,part);case 13:return boardD(p,part);case 14:return pieceD(p,(int)o.a);case 15:return stickD(p,part);case 16:return pencilD(p,part);case 7:return letterD(o,p,part);case 8:return inkD(p,part);case 0:return bookPart(o,p,part);case 1:return keyD(p);case 2:return rockSdf(p);case 3:return boatD(p);case 4:return jarD(p,part);case 6:return pbox(p,part);
+// ---- episode 4: basalt, a ship, a rope. The same numbers draw the shadows in rock4.py
+static const float HX=.094f;
+static inline float spire(float x,float z,float cx,float cz,float R,float h){float d=sqrtf((x-cx)*(x-cx)+(z-cz)*(z-cz)*1.3f)/R;return d<1?h*(1-.34f*d*d):0.f;}
+static float colH(int v,int i,int j,float&x,float&z){ // middle and height of one six-sided column, 0: none here. v: 0 his rock, 1 hers, 2 the ship after sunrise
+ x=HX*1.7320508f*(i+.5f*(j&1));z=HX*1.5f*j;float h=hash3(i+40*v,j,7+v),h2=hash3(i,j+9,31+v),H=0;
+ if(v==0){float r=sqrtf(x*x/.36f+z*z/.20f)+.16f*(h2-.5f);if(r>1)return 0;H=.10f+.34f*(1-r);H=max(H,spire(x,z,-.10f,0,.33f,1.50f));H=max(H,spire(x,z,.25f,.03f,.24f,.98f));H=max(H,spire(x,z,-.40f,.02f,.16f,.72f));}
+ else if(v==1){float r=sqrtf(x*x/.24f+z*z/.15f)+.16f*(h2-.5f);if(r>1)return 0;H=.10f+.30f*(1-r);H=max(H,spire(x,z,.03f,0,.25f,1.74f));H=max(H,spire(x,z,-.22f,.02f,.19f,1.12f));H=max(H,spire(x,z,.29f,-.02f,.15f,.66f));}
+ else{float t=x/.86f,w=.27f*sqrtf(max(0.f,1-t*t*t*t));if(fabsf(t)>1||fabsf(z)>w+.05f*(h2-.5f))return 0;H=.33f+.13f*t*t;static const float M[3][2]={{-.47f,.96f},{.04f,1.22f},{.48f,.88f}};for(auto&m:M){float d=fabsf(x-m[0]);if(fabsf(z)<.10f){if(d<.20f)H=max(H,.58f);if(d<.075f)H=max(H,m[1]);}}}
+ if(v<2&&H>.5f&&h2<.20f)H*=.60f+.9f*h2;return H*(v<2?.86f+.24f*h:.93f+.14f*h);}
+static inline V warpR(V p,int v){float q=v<2?1.f:.55f;p.x+=q*((fbm(V{p.x*1.7f+v*5.f,p.y*2.3f,p.z*1.7f},3)-.44f)*.20f-(v==0?-.030f:.045f)*p.y*p.y);p.z+=q*(fbm(V{p.z*1.9f,p.y*2.1f+v*3.f,p.x*1.9f},3)-.44f)*.16f;return p;} // the sea has been at it
+static float stackD(const Obj&o,V p,int&part){part=1;int v=(int)o.a;p=warpR(p,v);int j0=(int)floorf(p.z/(HX*1.5f)+.5f);float d=.070f;
+ for(int j=j0-1;j<=j0+1;j++){int i0=(int)floorf(p.x/(HX*1.7320508f)-.5f*(j&1)+.5f);for(int i=i0-1;i<=i0+1;i++){float x,z,H=colH(v,i,j,x,z);if(H<=0)continue;float dx=p.x-x,dz=p.z-z,qx=fabsf(dx),qz=fabsf(dz);float a=hash3(i,j,3)-.5f,b=hash3(i,j,5)-.5f,h=hash3(i,j,11);
+   float jy=(p.y+h*.37f)/(.15f+.07f*hash3(i,j,13));int jk=(int)floorf(jy);float br=.020f*hash3(i*7+j,jk,17)*sstep(.10f,.5f,p.y/H);                                    // every drum of a column sits a little differently
+   float hx=max(qx,qx*.5f+qz*.8660254f)-(HX*.8660254f-.002f-br);float tp=p.y-(H+dx*a*1.9f+dz*b*1.5f);d=smin(d,smax(hx,tp,.022f),.010f);}}
+ if(d<.045f){float n=fbm(p*11.f,4)-.46f,c=fabsf(noise(p*V{23.f,9.f,23.f})-.5f);d+=n*.050f+(c-.25f)*.014f;}return d;}
+static float hullW(float X,float y,float&Lb,float&Ls){Lb=.60f+.24f*clampf(y/.42f,0,1.3f);Ls=.72f+.06f*clampf(y/.40f,0,1.4f);float t=X>0?X/Lb:-X/Ls;t=clampf(t,0,1);float B=.215f*(X>0?powf(max(0.f,1-powf(t,2.6f)),.62f):1-.30f*t*t);float v=clampf(y/.30f,0,1);return B*(.22f+.78f*sqrtf(v))*(1-.22f*max(0.f,y-.30f));}
+static float sheerY(float X){return .37f+.11f*X*X+.100f*sstep(-.40f,-.45f,X)+.05f*sstep(.40f,.80f,X);}
+static const float MS[3][2]={{-.47f,1.16f},{.04f,1.40f},{.46f,1.08f}};   // where each mast stands, and how tall it is
+static float shipD(const Obj&o,V p,int&part){part=1;float d=1e9f;auto put=[&](float e,int k){if(e<d){d=e;part=k;}};
+ {float Lb,Ls,w=hullW(p.x,p.y,Lb,Ls),sh=sheerY(p.x),az=fabsf(p.z);float ends=p.x>0?(p.x-Lb)*.8f:-p.x-Ls;float e=smax(smax((az-w)*.72f,ends,.016f),max(p.y-sh,-p.y),.008f);float in=max(max((az-w)*.72f+.020f,ends+.03f),sh-.055f-p.y);e=smax(e,-in,.004f);
+  float wl=fabsf(p.y-(sh-.085f))-.013f;float ws=max(max((az-w)*.72f-.010f,ends-.006f),wl);put(e,1);put(ws,2);
+  if(in<.05f&&p.y<sh)put(max(max((az-w)*.72f+.012f,ends+.02f),fabsf(p.y-(sh-.058f))-.004f),5);
+  put(box({p.x+.60f,p.y-.555f,p.z},{.085f,.040f,.085f},.010f),5);put(box({p.x-.24f,p.y-.375f,p.z},{.055f,.022f,.05f},.006f),5);
+  put(tcap(p,{.70f,.46f,0},{1.05f,.66f,0},.017f,.008f),3);}
+ const float sa=.80f,ca=.60f;
+ for(int m=0;m<3;m++){float mx=MS[m][0],mh=MS[m][1];put(tcap(p,{mx,.20f,0},{mx-.02f,mh,0},.021f,.0085f),3);float qx=p.x-mx,u=qx*sa+p.z*ca,n=qx*ca-p.z*sa;if(fabsf(u)<.36f&&fabsf(n)<.20f){
+   static const float S[3][4]={{.50f,.74f,.255f,.225f},{.755f,.935f,.215f,.170f},{.945f,1.060f,.160f,.120f}};float k=(mh-.06f)/1.10f;
+   for(int s=0;s<3;s++){float y0=S[s][0]*k,y1=S[s][1]*k;float v=clampf((p.y-y0)/(y1-y0),0,1),hw=mixf(S[s][2],S[s][3],v)*(m==1?1.06f:.94f);float uu=clampf(u/hw,-1,1);float bl=.060f*(1-uu*uu)*(.35f+.65f*sinf(3.14159f*(.15f+.80f*(1-v))));float lo=y0+.030f*(1-uu*uu);float e=max(fabsf(n-bl-.010f)-.0045f,max(fabsf(u)-hw,max(lo-p.y,p.y-y1)))*.72f;put(e,4);
+    float yd=p.y-y1-.004f,nn=n;float c=clampf(u,-hw*1.13f,hw*1.13f);put(sqrtf((u-c)*(u-c)+yd*yd+nn*nn)-.0095f*(1-.35f*fabsf(c)/hw),3);}}else if(p.y>mh*.38f&&p.y<mh+.1f)put(max(fabsf(u)-.30f,fabsf(n)-.085f),4);}
+ if(d>.004f){float e=1e9f;auto L=[&](V a,V b){e=min(e,capsule(p,a,b,.0031f));};L({.44f,1.04f,0},{1.03f,.65f,0});L({.45f,.80f,0},{.84f,.545f,0});L({.02f,1.385f,0},{.440f,1.055f,0});L({-.49f,1.145f,0},{-.12f,1.02f,0});L({-.12f,1.02f,0},{.02f,1.0f,0});L({-.49f,1.12f,0},{-.77f,.56f,0});
+  for(int m=0;m<3;m++){float mx=MS[m][0],mh=MS[m][1];float sg=p.z>0?1.f:-1.f;for(int k=0;k<3;k++){float X=mx-.085f+.055f*k,q,r;float w=hullW(X,sheerY(X),q,r);L({mx-.006f,mh*.44f,0},{X,sheerY(X)-.01f,sg*(w-.004f)});}}
+  put(e,6);}
+ {float x=p.x-.02f+.0f,yy=p.y-1.385f;float u=-x/.20f;if(u>-.05f&&u<1.05f){float z=p.z-.020f*sinf(u*7.f)*u;put(max(max(fabsf(z)-.0035f,fabsf(yy)-.034f*(1-.55f*u)),max(-u,u-1)*.2f)*.7f,7);}}
+ return d;}
+static float ropeD(const Obj&o,V p,int&part){part=1;float L=o.a,q=o.b,y0=o.c,x=clampf(p.x,0,L);float s=max(0.f,1-x/.42f);float yt=y0+o.leg*x/L,ys=.028f+(y0-.028f)*s*s,yc=mixf(ys,yt,q)+.0f,zc=(1-q)*(.17f*sinf(x*4.2f+.6f)-.096f)*sstep(0,.35f,x)*(1+.25f*x);float dy=p.y-yc,dz=p.z-zc,r=sqrtf(dy*dy+dz*dz);float a=atan2f(dy,dz);float R=.0235f+.0045f*cosf(3*a+x*62.f);float d=max(r-R,max(-p.x,p.x-L))*.55f;
+ {V k{p.x-.03f,p.y-y0,p.z};float t=sqrtf(k.x*k.x*1.4f+k.y*k.y)-.040f;d=min(d,(sqrtf(t*t+k.z*k.z)-.021f)*.7f);}return d;}
+static float sdf(const Obj&o,V p,int&part){part=1;switch(o.type){case 37:return stackD(o,p,part);case 38:return shipD(o,p,part);case 39:return ropeD(o,p,part);case 34:return cab3D(o,p,part);case 35:return door3D(p,part);case 36:return roseD(p,part);case 26:return panelD(o,p,part);case 27:return camD(p,part);case 28:return magD(o,p,part);case 30:return twigD(o,p,part);case 31:return strawD(o,p,part);case 32:return pailD(o,p,part);case 33:return puddleD(o,p);case 29:return blockD(o,p,part);case 20:return sheetD(o,p);case 21:return scisD(o,p,part);case 22:return tinD(p,part);case 23:return brushD(p,part);case 24:return plantD(o,p,part);case 25:return curlD(o,p);case 17:return cutD(o,p);case 18:return pinD(o,p,part);case 19:return potD(p,part);case 9:return bowlD(o,p,part);case 10:return spoonD(p);case 11:return bellD(o,p,part);case 12:return cabD(p,part);case 13:return boardD(p,part);case 14:return pieceD(p,(int)o.a);case 15:return stickD(p,part);case 16:return pencilD(p,part);case 7:return letterD(o,p,part);case 8:return inkD(p,part);case 0:return bookPart(o,p,part);case 1:return keyD(p);case 2:return rockSdf(p);case 3:return boatD(p);case 4:return jarD(p,part);case 6:return pbox(p,part);
  case 5:{float r=len(V{p.x,p.y*1.7f,p.z*1.15f})-1;return (r+ (noise(p*2.f+V{(float)o.seed,0,0})-.5f)*.35f)*.55f;}
  }return 1e9;}
 static bool bbox(const Obj&o,V ro,V rd,float&t0,float&t1){t0=0;t1=1e9;const float*r=&ro.x,*d=&rd.x,*a=&o.bmin.x,*b=&o.bmax.x;for(int i=0;i<3;i++){float iv=1/(fabsf(d[i])<1e-9f?1e-9f:d[i]);float x=(a[i]-r[i])*iv,y=(b[i]-r[i])*iv;if(x>y)swap(x,y);t0=max(t0,x);t1=min(t1,y);}return t0<t1;}
@@ -326,6 +362,21 @@ static void setMat(V p,bool wall,Hit&h){if(HQ){setMat6(p,wall,h);return;}h.m=Mat
   float dust=sstep(.80f,.86f,noise(V{p.x*52.f,p.z*52.f,90}))*sstep(.45f,.7f,noise(V{p.x*4.f,p.z*4.f,91}));c=mixv(c,V{.55f,.50f,.46f},dust*.10f);
   h.m.alb={max(c.x,.002f),max(c.y,.002f),max(c.z,.002f)};h.m.spec=.030f;h.m.rough=clampf(.34f+.22f*mot+.25f*sc+.35f*dust+.10f*f,.16f,.8f);h.n=norm(V{-(hx-h0)/e*.62f,1,-(hz-h0)/e*.62f});}}
 static void objMat(const Obj&o,V lp,V ln,Hit&h,V&nl){int part;sdf(o,lp,part);Mat&m=h.m;m=Mat();nl=ln;
+ if(o.type==37){int v=(int)o.a;lp=warpR(lp,v);int bi=0,bj=0;float bd=1e9f,bh=1;int j0=(int)floorf(lp.z/(HX*1.5f)+.5f);for(int j=j0-1;j<=j0+1;j++){int i0=(int)floorf(lp.x/(HX*1.7320508f)-.5f*(j&1)+.5f);for(int i=i0-1;i<=i0+1;i++){float x,z,H=colH(v,i,j,x,z);if(H<=0||lp.y>H+.06f)continue;float d=(lp.x-x)*(lp.x-x)+(lp.z-z)*(lp.z-z);if(d<bd){bd=d;bi=i;bj=j;bh=H;}}}
+  float h=hash3(bi,bj,11),n=fbm(lp*7.f,4),f=noise(lp*62.f),n2=fbm(lp*19.f+V{3,1,2},3);V c=mixv(V{.050f,.055f,.068f},V{.155f,.160f,.172f},clampf(.15f+.55f*h+.9f*(n-.45f),0,1))*(.72f+.55f*f);
+  float jy=(lp.y+h*.37f)/(.15f+.07f*hash3(bi,bj,13));float jf=fabsf(jy-floorf(jy)-.5f-.0f+.10f*(noise(V{lp.x*30.f,(float)bi,lp.z*30.f})-.5f));if(ln.y<.55f)c=c*(1-.62f*sstep(.045f,.0f,jf));                              // the cracks across each column
+  float top=sstep(.45f,.85f,ln.y),ht=clampf(lp.y/1.5f,0,1);float li=sstep(.50f,.62f,n2+.10f*top);c=mixv(c,mixv(V{.52f,.30f,.055f},V{.40f,.43f,.33f},sstep(.45f,.6f,noise(lp*5.f+V{9,0,0}))),li*(.18f+.62f*top)*sstep(.18f,.45f,lp.y));   // lichen
+  float ms=top*sstep(.48f,.60f,fbm(lp*5.f+V{0,7,2},3))*(1-sstep(.75f,1.05f,ht));c=mixv(c,V{.075f,.125f,.035f}*(.6f+.8f*f),ms*.85f);                                                  // moss on the ledges
+  float gu=sstep(.50f,.66f,noise(V{lp.x*17.f,lp.y*1.9f,lp.z*17.f})*.75f+.25f*f+.22f*(bh>.0f?sstep(bh-.42f,bh,lp.y):0.f)-.10f)*sstep(.62f,1.10f,lp.y);c=mixv(c,V{.70f,.69f,.64f}*(.8f+.3f*f),gu*(.35f+.55f*top)*(v==2?.45f:1.f));          // what gulls leave
+  float wet=sstep(.20f+.05f*n,.06f,lp.y);c=c*(1-.45f*wet);m.alb=c;m.rough=mixf(.82f,.34f,wet);m.spec=mixf(.03f,.06f,wet);return;}
+ if(o.type==38){float f=noise(lp*70.f),n=fbm(lp*8.f,4);if(part==4){float s=noise(V{lp.x*150.f,lp.y*18.f,lp.z*150.f})*.5f+noise(V{lp.x*18.f,lp.y*150.f,lp.z*18.f})*.5f;float u=(lp.x*.80f+lp.z*.60f)/.062f;float sm=sstep(.07f,.02f,fabsf(u-floorf(u)-.5f));m.alb=mixv(V{.80f,.73f,.58f},V{.60f,.50f,.35f},sstep(.42f,.68f,n))*(.86f+.24f*s)*(1-.24f*sm);m.rough=.95f;m.spec=.015f;return;}
+  if(part==3||part==5){float g=noise(V{lp.x*5.f,lp.y*(part==3?5.f:60.f),lp.z*70.f});m.alb=mixv(V{.30f,.175f,.080f},V{.50f,.33f,.17f},g)*(.8f+.35f*f);m.rough=.55f;m.spec=.035f;return;}
+  if(part==6){m.alb=V{.10f,.075f,.050f};m.rough=.9f;return;}if(part==7){m.alb=V{.52f,.055f,.040f}*(.8f+.4f*f);m.rough=.9f;return;}
+  float sh=sheerY(lp.x),q=(lp.y-sh)/.032f,pf=fabsf(q-floorf(q)-.5f);int row=(int)floorf(q);float bx=lp.x/.34f+.37f*(row&3),bf=fabsf(bx-floorf(bx)-.5f);float g=noise(V{lp.x*7.f+row*9.f,lp.y*90.f,row*3.f});V c=mixv(V{.115f,.062f,.030f},V{.235f,.135f,.065f},g)*(.75f+.45f*f);
+  float band=lp.y>sh-.072f&&lp.y<sh-.018f?1.f:0.f;if(part==1&&band>0){c=V{.62f,.44f,.13f}*(.7f+.4f*n+.2f*f);if(noise(lp*24.f)>.66f)c=V{.17f,.10f,.05f};}if(part==2)c=V{.055f,.040f,.034f}*(.8f+.6f*f);
+  if(lp.y<.155f+.02f*n)c=mixv(c,V{.22f,.24f,.20f}*(.7f+.5f*f),.55f);                                                              // below the water: tallow and weed
+  c=c*(1-.55f*sstep(.43f,.49f,pf))*(1-.40f*sstep(.480f,.497f,bf));m.alb=c;m.rough=.52f;m.spec=.036f;return;}
+ if(o.type==39){float g=noise(V{lp.x*160.f,lp.y*60.f,lp.z*60.f});float a=lp.x*62.f;m.alb=mixv(V{.36f,.25f,.13f},V{.62f,.48f,.29f},g)*(.80f+.20f*cosf(a*1.f));m.rough=.95f;m.spec=.01f;return;}
  if(o.type==0){float w=o.a,hh=o.b,t=o.c;if(part==2){float s=noise(V{lp.z*260.f,lp.y*.8f,lp.x*.8f});if(fabsf(ln.y)>.6f)s=noise(V{lp.z*260.f,lp.x*.8f,3});m.alb=V{.90f,.80f,.61f}*(.52f+.56f*s)*(.86f+.28f*noise(lp*3.f));return;}
   V c=o.col;float n=fbm(lp*4.2f+V{o.pos.x*3,0,0},4),n3=fbm(lp*15.f+V{o.pos.x*5,2,0},3);
   // linen: two sets of uneven threads, one over the other
@@ -568,17 +619,17 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
   key(-.86f,2.02f,.16f,1);key(.30f,1.90f,-.12f,2);}
  // ---------------- episode 3
  // the machine. pose: left-right, turned, size, his arm, door open, wheels, tipped (bow), what lies around it (0 ticket and candle, 1 roses, 2 playbill), then one height per brass key (below 0: not here)
- if(sc=="fturk"){mid();float k=Q(2,.9f),y0=Q(1);int v=(int)Q(7);V P{Q(0),0,v==1?.55f:1.02f};float c1=cosf(y0),s1=sinf(y0);auto W=[&](float x,float y,float z){return V{P.x+k*(c1*x+s1*z),k*y,P.z+k*(-s1*x+c1*z)};};
+ if(sc=="fturk"){mid();float k=Q(2,.9f),y0=Q(1);int v=(int)Q(7);V P{Q(0),0,v==1?.30f:1.02f};float c1=cosf(y0),s1=sinf(y0);auto W=[&](float x,float y,float z){return V{P.x+k*(c1*x+s1*z),k*y,P.z+k*(-s1*x+c1*z)};};
   put(34,P,y0,0,k,{-1.08f,-.02f,-.53f},{1.08f,1.06f,.53f},0,0,.7f,.8f);objs.back().c=Q(5);objs.back().tex.load("tex/cab3.tex");
   put(35,W(-.93f,0,.44f),y0-Q(4),0,k,{-.03f,.28f,-.05f},{.56f,.92f,.07f},0,0,.5f,.85f);objs.back().tex.load("tex/cab3.tex");
   float h=1.36f*k,g=h/872.f,bow=-Q(6);V B=W(-.50f,.982f,-.10f);cut(B,y0,h,.10f,"tex/turk.tex",.5f);objs.back().rz=bow;objs.back().prep();{int part=0;(void)part;}
   {float a=-Q(3)+bow;float px=6*g,py=(286+10)*g;float bx=B.x+(px*cosf(bow)-py*sinf(bow))*c1,by=B.y+px*sinf(bow)+py*cosf(bow),bz=B.z-(px*cosf(bow)-py*sinf(bow))*s1;float ah=260*g,ax=(6-135)*g,ay=(-104+286)*g;V A{bx-(ax*cosf(a)-ay*sinf(a))*c1+.035f*s1,by-(ax*sinf(a)+ay*cosf(a)),bz+(ax*cosf(a)-ay*sinf(a))*s1+.035f*c1};cut(A,y0,ah,.0f,"tex/turkarm.tex",.4f);objs.back().rz=a;objs.back().prep();}
   static const float M[9][4]={{-.06f,.16f,0,0},{.06f,-.13f,1,0},{.18f,.24f,0,0},{.30f,.07f,3,0},{.42f,-.20f,2,0},{.54f,.20f,0,1},{.66f,-.05f,3,1},{.42f,.03f,0,1},{.66f,.24f,1,1}};if(Q(7)<8)for(auto&m:M){V w=W(m[0]+.02f,1.024f,m[1]);put(14,w,0,0,.74f*k,{-.15f,-.01f,-.15f},{.15f,.66f,.15f},m[2],m[3],.35f,.8f);}
-  if(v!=0)put(15,{1.52f,0,v==1?.42f:1.02f},.6f,0,.80f,{-.46f,-.01f,-.46f},{.62f,.72f,.46f},0,0,.5f,.75f);
-  if(v==1){static const float Rz[4][4]={{-1.50f,.62f,.35f,1.05f},{-1.20f,1.20f,-.06f,1.0f},{.46f,1.24f,.08f,1.0f},{.86f,1.02f,-.9f,.95f}};for(auto&z:Rz)put(36,{z[0],0,z[1]},z[2],0,z[3],{-.03f,-.01f,-.20f},{1.06f,.30f,.20f},0,0,.35f,.6f,false);}
+  if(v!=0)put(15,{1.52f,0,v==1?.22f:1.02f},.6f,0,.80f,{-.46f,-.01f,-.46f},{.62f,.72f,.46f},0,0,.5f,.75f);
+  if(v==1){static const float Rz[4][4]={{-1.50f,.40f,.35f,1.05f},{-1.24f,.96f,-.06f,1.0f},{.50f,1.00f,.08f,1.0f},{.90f,.78f,-.9f,.95f}};for(auto&z:Rz)put(36,{z[0],0,z[1]},z[2],0,z[3],{-.03f,-.01f,-.20f},{1.06f,.30f,.20f},0,0,.35f,.6f,false);}
   if(v==0){flat({1.02f,0,2.40f},-.20f,1.02f,.595f,.6f,"tex/ticket.tex");put(15,{1.52f,0,1.02f},.6f,0,.80f,{-.46f,-.01f,-.46f},{.62f,.72f,.46f},0,0,.5f,.75f);put(14,{-1.30f,.10f,2.50f},.7f,1.45f,.92f,{-.15f,-.01f,-.15f},{.15f,.66f,.15f},0,1,.35f,.8f);}
   static const float K[11][3]={{-1.22f,2.10f,.10f},{-.61f,2.04f,-.06f},{.01f,2.12f,.05f},{.62f,2.04f,-.09f},{1.22f,2.11f,.06f},{-.92f,2.74f,-.05f},{-.31f,2.80f,.09f},{.31f,2.72f,-.04f},{.92f,2.80f,.08f},{-1.50f,2.76f,.03f},{1.50f,2.74f,-.10f}};
-  static const float K1[11][3]={{-1.52f,1.52f,.12f},{-1.00f,1.72f,-.08f},{-1.44f,2.06f,-.10f},{-.94f,2.26f,.09f},{-1.38f,2.60f,.05f},{1.52f,1.50f,-.09f},{1.02f,1.70f,.10f},{1.46f,2.04f,.06f},{.98f,2.24f,-.07f},{1.40f,2.58f,.11f},{.56f,2.00f,.04f}};
+  static const float K1[11][3]={{-1.52f,1.32f,.12f},{-1.00f,1.52f,-.08f},{-1.44f,1.86f,-.10f},{-.94f,2.06f,.09f},{-1.38f,2.40f,.05f},{1.52f,1.30f,-.09f},{1.02f,1.50f,.10f},{1.46f,1.84f,.06f},{.98f,2.04f,-.07f},{1.40f,2.38f,.11f},{.56f,1.80f,.04f}};
   for(int i=0;i<11;i++){float hh=Q(8+i,-1);if(hh<0)continue;const float*J=v==1?K1[i]:K[i];keyAt({J[0],.030f+hh,J[1]},1.5708f+J[2]+hh*1.1f,hh*.9f,hh*1.6f,1+i);objs.back().scale=.98f;}}
  // the big board. pose: how far he has pushed the pawn, seconds since the arm swept (below 0: not yet)
  if(sc=="fchess"){mid();float k=1.20f,ra=.10f,u=.215f,T0=Q(1,-1);V P{.0f,0,.42f};put(13,P,ra,0,k,{-1.0f,-.01f,-1.0f},{1.0f,.11f,1.0f},0,0,.5f,.9f);
@@ -590,6 +641,18 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
  // the front page. pose: how far it has fallen on its face
  if(sc=="fnews"){mid();float up=sinf(clampf(Q(0),0,1.5708f));panel({-.42f,.012f+.05f*up*up,.10f},.13f,0,-.13f+Q(0),1.56f,2.08f,.014f,.20f,Q(0)>.5f?0.f:.40f,"tex/news3.tex","tex/newsb.tex",.42f);
   put(15,{1.42f,0,.95f},.6f,0,.95f,{-.46f,-.01f,-.46f},{.62f,.72f,.46f},0,0,.5f,.75f);put(14,{1.38f,.12f,2.30f},.5f,1.455f,1.10f,{-.15f,-.01f,-.15f},{.15f,.66f,.15f},3,1,.35f,.8f);put(14,{-1.62f,.105f,2.62f},2.4f,1.455f,1.0f,{-.15f,-.01f,-.15f},{.15f,.66f,.15f},0,0,.35f,.8f);}
+ auto pebbles=[&](const float(*P)[3],int n){for(int i=0;i<n;i++){float s=P[i][2];Obj k=mk(5,{P[i][0],s*.50f,P[i][1]},i*1.7f,s,{-1.3f,-.9f,-1.3f},{1.3f,.9f,1.3f});k.seed=i*3+1;float g=.030f+.055f*hash3(i,2,9);k.col={g,g*1.04f,g*1.14f};k.step=.9f;k.prep();objs.push_back(std::move(k));}};
+ auto stack=[&](int v,V p,float ry,float k){put(37,p,ry,0,k,{-.95f,-.01f,-.58f},{.95f,1.95f,.58f},v,0,.6f,.62f);};
+ if(sc=="frock"){ // two rocks on the sea map. pose: 1: the ship stands between them, turned to stone. then a paper boat: how far it has come (below -5: not here), its roll
+  blue();mid();flat({.05f,.004f,1.30f},.035f,3.36f,2.25f,.35f,"tex/map4.tex");stack(1,{-1.04f,0,.74f},-.22f,1.02f);stack(0,{1.03f,0,.78f},.28f,1.08f);if(Q(0)>.5f)stack(2,{.02f,0,1.10f},-.10f,.74f);
+  static const float P[9][3]={{-1.52f,2.28f,.105f},{1.60f,2.22f,.120f},{-1.36f,2.44f,.060f},{1.42f,2.40f,.052f},{-.44f,1.62f,.045f},{.52f,1.42f,.050f},{-1.75f,1.20f,.080f},{1.78f,1.05f,.070f},{1.72f,2.52f,.045f}};pebbles(P,9);
+  if(Q(1,-9)>-5){float a=Q(2);put(3,{Q(1),.012f,2.05f},.30f,a,.34f,{-.82f,-.02f,-.26f},{.82f,.78f,.26f},0,0,.35f,.95f);}}
+ if(sc=="fship"){ // pose: x, z, yaw, roll, how tight the rope is, tipped by somebody, rope here
+  blue();mid();flat({.05f,.004f,1.30f},.035f,3.36f,2.25f,.35f,"tex/map4.tex");float k=Q(7,1.10f),y=Q(2);V P{Q(0),.006f+Q(5)*.10f,Q(1)};put(38,P,y,Q(3),k,{-.84f,-.01f,-.30f},{1.10f,1.46f,.30f},0,0,.6f,.85f);
+  if(Q(6)>.5f){V b{P.x+k*cosf(y)*.80f,0,P.z-k*sinf(y)*.80f};put(39,b,cosf(y)<0?3.06f:.10f,0,1.f,{-.10f,-.02f,-.45f},{2.6f,1.6f,.45f},2.5f,Q(4),.30f,1.f);Obj&o=objs.back();o.c=.50f*k+Q(5)*.1f;o.leg=.62f;}
+  static const float P2[6][3]={{-1.52f,2.28f,.105f},{1.60f,2.22f,.120f},{-1.36f,2.44f,.060f},{1.42f,2.40f,.052f},{-1.78f,1.30f,.080f},{1.80f,1.15f,.070f}};pebbles(P2,6);}
+ if(sc=="fmask"){ // one rock from straight ahead, so its shadow can be traced: python3 rock4.py
+  blue();cam={0,.9f,40};tgt={0,.9f,0};fov=3.6f;focZ=0;stack((int)Q(0),{0,0,0},Q(1),1.f);}
  if(sc=="fend"){}
  if(sc=="logo"){cam={0,2.35f,12};tgt={0,2.35f,-1};fov=14.04f;focZ=-1;}
  if(sc=="banner"){cam={0,4.35f,17};tgt={0,2.02f,-1};fov=17.6f;focZ=.6f;

@@ -86,9 +86,9 @@ def owner(s,x,y,u,f=1,nod=0.,br=0.):
         for i in range(4,len(c)-3,7):
             a=c[i]*.80+m*.20;o.open([st([tuple(a),tuple(a+[2.5,8]),tuple(a+[1.,17])],1.2)],.34)
     o.open([st([(20,184),(22,250),(20,320)],1.3)],.35);o.solid([ell(28,212+q*40,5.,5.) for q in range(3)],.98);folds(o,[[(-66,240),(-58,300),(-62,380)],[(86,240),(84,300),(88,380)]],.98,2.2);return o
-def quiet(s,x0,x1,y0,y1,v=.985):
-    """where words go, nothing else shines through"""
-    q=PX*SS;x0,y0=s.to(np.array([x0,y0]));x1,y1=s.to(np.array([x1,y1]));r=s.a[int((TOP-y1)*q):int((TOP-y0)*q),int((x0-X0)*q):int((x1-X0)*q)];r[r>.25]=v
+def quiet(s,x0,x1,y0,y1,v=.985,soft=.10):
+    """where words go, nothing else shines through, and nobody sees where that begins"""
+    q=PX*SS;x0,y0=s.to(np.array([x0,y0]));x1,y1=s.to(np.array([x1,y1]));m=np.zeros_like(s.a);m[max(0,int((TOP-y1+soft)*q)):int((TOP-y0-soft)*q),max(0,int((x0-X0+soft)*q)):int((x1-X0-soft)*q)]=1;m=cv2.GaussianBlur(m,(0,0),soft*q*.62);k=s.a>.25;s.a[k]+=((v-s.a)*np.clip(m*1.25,0,1)).clip(0)[k]
 def cutat(y,*S):
     """nothing of these people shows below this height"""
     for s in S:s.a[int((TOP-y)*PX*SS):]=0
@@ -168,10 +168,14 @@ def lad(s,who,x,y,u,f=1,nod=0.,br=0.,point=None):
 def boardlid(s,x,y,a,w=.36,l=1.04):
     """half of the top, swung up: the chessboard is on it"""
     e=np.array([math.cos(a),math.sin(a)]);n=np.array([.94,.34])*w;P=lambda u,v:np.array([x,y])+e*l*u+n*v;s.solid([np.array([P(-.02,-.10),P(1.03,-.10),P(1.03,1.10),P(-.02,1.10)])]);s.open([np.array([P(i/6,j/4),P((i+1)/6,j/4),P((i+1)/6,(j+1)/4),P(i/6,(j+1)/4)]) for i in range(6) for j in range(4) if (i+j)%2],.34);s.solid([ell(*P(0,.0),.055,.055),ell(*P(0,1.),.055,.055)])
-def grip(s,x,y,g,j=0.):
-    """a hand round the edge of a page: the back of it and the sleeve outside, four fingers on the paper. g: +1 when the page is to the right"""
-    T=lambda P:[np.stack([x+g*p[:,0],y+p[:,1]+j],1) for p in P];s.solid(T([C([(.05,.30),(-.10,.34),(-.21,.22),(-.25,.02),(-.20,-.16),(-.06,-.24),(.05,-.20)]),*round_([(-.18,-.02),(-.44,-.36),(-1.00,-.80)],[.115,.150,.200])]));s.open(T([limb([(-.36,-.16),(-.25,-.23),(-.12,-.27)],[.012,.016,.012])]),.5)
+def grip(s,x,y,g,j=0.,up=0.):
+    """a hand round the edge of a page: the back of it and the sleeve outside, four fingers on the paper. g: +1 when the page is to the right. up: how far above the hand its shoulder is"""
+    T=lambda P:[np.stack([x+g*p[:,0],y+p[:,1]+j],1) for p in P];s.solid(T([C([(.05,.30),(-.10,.34),(-.21,.22),(-.25,.02),(-.20,-.16),(-.06,-.24),(.05,-.20)]),*round_([(-.18,-.02),(-.44,-.36),(-1.00,-.80)] if not up else [(-.18,-.02),(-.39,.20),(-.37,up*.58),(-.04,up)],[.115,.150,.200] if not up else [.115,.150,.180,.215])]));s.open(T([limb([(-.36,-.16),(-.25,-.23),(-.12,-.27)],[.012,.016,.012])] if not up else [limb([(-.15,.155),(-.255,.075),(-.335,-.035)],[.010,.014,.010]),limb([(-.41,up*.42),(-.43,up*.58),(-.40,up*.72)],[.004,.010,.004])]),.5)
     s.open(T([ell(.075,.24-.125*i,.128,.060,-.10) for i in range(4)]),.36);s.solid(T([ell(.060,.24-.125*i,.125,.050,-.10) for i in range(4)]));s.open(T([ell(.150,.236-.125*i,.022,.017) for i in range(4)]),.22)
+def below(o,skirt):
+    """the rest of somebody who stands on the floor behind the table"""
+    if skirt:o.solid([C([(-112,430),(-10,440),(92,430),(112,560),(120,760),(-134,760),(-124,560)])],.86);folds(o,[[(-70,440),(-84,560),(-92,740)],[(-24,440),(-28,560),(-30,740)],[(30,440),(40,560),(44,740)]],.96,2.6)
+    else:o.solid([C([(-104,430),(0,440),(100,430),(104,540),(84,600),(-92,612),(-112,540)]),np.array([(-88,560),(-8,560),(-14,780),(-74,780)],float),np.array([(6,560),(82,560),(72,780),(14,780)],float)],.90);folds(o,[[(-60,440),(-66,520),(-64,596)],[(44,440),(50,520),(48,590)]],.96,2.4)
 def applaud(o,k,up=0.):
     """clapping toward the stage: both arms come forward from the shoulder, two hands open and shut like a book. k: how far apart"""
     def hand(w,a,v):

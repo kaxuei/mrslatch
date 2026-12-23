@@ -38,7 +38,7 @@ W2=dict(x=.16,z=.285,up=.52);W3=dict(x=.24,z=.268,up=.66);R_=dict(x=-.80,z=.236,
 PG=[(P3('This machine','beat Napoleon','at chess.',**W3),-1,E[0]+.03),(P3('There was','a man','inside.',**dict(R_,z=.262)),V[1]-.06,E[1]+.40),(P3('He sat','in the dark,',**R_),V[2]-.06,V[2]+1.56),(P3('with','a candle',**dict(R_,z=.255)),V[2]+1.60,V[2]+2.58),(P3('and a tiny','chessboard.',**R_),V[2]+2.62,99),
  (P3('They say','Napoleon','tried to cheat.',**NP),V[3]-.06,V[3]+2.80),(P1('Three times.',x=.98,z=.272,y=1.14),V[3]+2.84,SW[1]+.04),(P3('The third','time,',**TK),V[4]-.06,V[4]+1.14),(P3('the machine','knocked every',**TK),V[4]+1.18,V[4]+2.66),(P3('piece off','the board.',**TK),V[4]+2.70,99),
  (P3('The inventor','knew the trick.',**W2),V[5]-.06,SW[2]+.06),(P3('So did','the next owner.',**W2),V[6]-.10,SW[3]+.08),(P3('So did at least','six chess masters.',**dict(W2,z=.272,x=.18)),V[7]-.10,99),
- (P3('One of them','had a cold,',**dict(R_,x=-.92)),V[8]-.06,V[8]+2.04),(P3('and coughed','in the middle','of a game.',**dict(R_,x=-.92,z=.224)),V[8]+2.08,SW[4]+.04),(P3('After that,','the gears','got louder.',**W3),V[9]-.06,99),
+ (P3('One of them','had a cold,',**dict(R_,x=-.785,z=.206)),V[8]-.06,V[8]+2.04),(P3('and coughed','in the middle','of a game.',**dict(R_,x=-.785,z=.204)),V[8]+2.08,SW[4]+.04),(P3('After that,','the gears','got louder.',**W3),V[9]-.06,99),
  (P1('In America,',z=.33,x=.16,y=1.71),V[10]-.06,V[10]+1.02),(P3('it was William','Schlumberger.',**W2),V[10]+1.06,SW[5]+.05),(P3('One hot day','in Baltimore,',**LB),V[11]-.06,V[11]+2.70),(P3('he climbed out','too early.',**dict(LB,z=.238)),V[11]+2.74,E[11]+.34),(P3('Two boys','on a roof','saw him.',**LB),V[12]-.06,99),
  (P3('The newspaper','printed it.',x=.0,z=.33,up=.55),V[13]-.06,SW[6]+.05),(P3('Hardly anyone','believed it.',x=.0,z=.33,up=.55),V[14]-.06,99),
  (P3('For twelve','years,',**W2),V[15]-.06,V[15]+1.90),(P3('crowds clapped','for the','machine.',**dict(W3,z=.262)),V[15]+1.94,SW[7]+.05),(P3('They never','knew it','was him.',**W3),V[16]-.06,E[16]+.86),(P1('Now you do.',z=.33,x=.16,y=1.71),V[17]-.06,99)]
@@ -238,27 +238,27 @@ class S6:
             q=la if i%2 else lb;MOUTH[{'lady':'emily'}.get(w,w)]=.55+.45*q;yy=y-2.6*(1-up)+.035*q;nd=-.16+.07*q
             solo(F if i!=1 else B,owner if w=='owner' else lady if w=='lady' else gent,*(() if w in('owner','lady') else (w,)),x,yy,u,f,nd,y=y1-.03) if w in('owner','lady') else solo(F,gent,w,x,yy,u,f,nd,0.,ne,False,co,y=y1-.03)
         MOUTH.clear()
-        for x,sg in((-1.29,1),(1.29,-1)):grip(N,x,2.02,sg,.02*la)                  # the hands that hold it
+        for x,sg in((-1.29,1),(1.29,-1)):grip(N,x,2.02,sg,.02*la,1.06)                  # the hands that hold it
         return [P,B,F,N],[]
 class S7:
     """who they were clapping for"""
     id='fturk';soft=(1.,.72,.92,1.0);cam=((.35,1.15),(-.10,.06),(.10,.18));BOW=[(0,0),(V[15]+.35,.24),(V[15]+1.5,.02),(V[15]+2.3,.26),(V[15]+3.3,.02)]
-    def pose(s,t):return mach(t,x=-.11,yaw=.08,k=.95,arm=arc(t,[(0,.02),(V[15]+.35,-.24),(V[15]+1.5,.10),(V[15]+2.3,-.24),(V[15]+3.3,.06)]),bow=-arc(t,s.BOW)*-1,v=1)
+    def pose(s,t):return mach(t,x=-.12,yaw=.08,k=.95,arm=arc(t,[(0,.02),(V[15]+.35,-.24),(V[15]+1.5,.10),(V[15]+2.3,-.24),(V[15]+3.3,.06)]),bow=-arc(t,s.BOW)*-1,v=1)
     def state(s,t):
         a=on2(t);x=a-SW[7]
         if x<.22:return ('clap',arc(t,s.BOW),arc(t,[(0,.02),(V[15]+.35,-.24),(V[15]+1.5,.10),(V[15]+2.3,-.24),(V[15]+3.3,.06)]),round(turn(t,SW[7],.40)[1] if x>0 else 1.,2),round(a,3),round(1-rise(t,CUT[6]+.02,6),2))
         cr_=ss(0,1,step(t,SW[7]+.18,5));kk=pop(a-KEYS[10]-.04);return ('end',round(.24-.05*ss(V[16]+.2,V[16]+.8,a)-.20*ss(KEYS[10]-.1,KEYS[10]+.3,a)+.012*math.sin(a*1.6),3),round(a%6.283,2),round(cr_,2),round(1-ss(0,1,step(t,COME,9)),3),round(kk,2))
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(.05)
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.20)
         if st[0]=='clap':
-            _,bow,arm,k,t,dn=st;x0,x1=-1.30,1.34;box3(N,x0,x1,G3,-.10,1.0);g=Sh(-.36);player(g,-.10,G3-.03,.0031,1,arm,bow,plume=.6*math.sin(t*3));cutat(G3-.05,g)
-            if k<.99:_warp(g,np.float32([[k,0,(1-k)*(-.10-X0)*PX*SS],[0,1,0]]))
+            _,bow,arm,k,t,dn=st;x0,x1=-1.30,1.34;box3(N,x0,x1,G3,-.10,1.0);g=Sh(-.36);player(g,-.08,G3-.03,.0029,1,arm,bow,plume=.6*math.sin(t*3));cutat(G3-.05,g)
+            if k<.99:_warp(g,np.float32([[k,0,(1-k)*(-.08-X0)*PX*SS],[0,1,0]]))
             onto(F,g);c=lambda q:abs(math.sin(t*9.4+q))
-            for i,(w,x,y,u,f) in enumerate((('agent1',-1.46,.80,.0050,1),('lady',1.50,.78,.0050,-1))):
+            for i,(w,x,y,u,f) in enumerate((('agent1',-1.50,1.02,.0050,1),('lady',1.50,.98,.0050,-1))):
                 b=.03*math.sin(t*9.4+i);MOUTH[{'lady':'emily'}.get(w,w)]=.5*(math.sin(t*5+i*2)>.2);d=-3.*dn
                 if w=='lady':solo(B,lady,x,y+b+d,u,f,-.10)
                 else:solo(B,gent,w,x,y+b+d,u,f,-.10,0.,1,False,0)
-                g_=Sh(B.z);applaud(On(g_,x,y+b+d,u,f),c(i*.8),20.);onto(B,g_)
+                g_=Sh(B.z);below(On(g_,x,y+b+d,u,f),w=='lady');cutat(-.10,g_);onto(B,g_);g_=Sh(B.z);applaud(On(g_,x,y+b+d,u,f),c(i*.8),118.);onto(B,g_)
             MOUTH.clear()
             for j,(x,h_,s_) in enumerate(((-1.02,.95,1),(1.02,1.55,-1),(-.96,2.35,1),(.98,2.9,-1))):
                 z=(t-V[15]-h_)/1.15
@@ -268,14 +268,14 @@ class S7:
                 if z>0:z%=1.;x=(-1.9 if j%2 else 1.9)*(1-z)+(-.7+.5*j)*z;roseS(P,x,2.7+4.2*z-4.2*z*z,.74,z*6+j)
             return [P,B,F,N],[]
         _,nd,ph,cr_,dz,kk=st;box3(N,-1.60,1.52,G3,-.10,1.0);u,x,y0=.0098,-.34,-.66-3.2*(1-cr_);solo(F,schlum,x,y0,u,1,nd,y=G3-.06);g=Sh(-.36);fl=stub(g,1.14,G3-.03-3.2*(1-cr_),1.45,ph);onto(F,g)
-        K=keyhole6(F,x,y0,u,1,1. if cr_>.95 else 0.,cx=-40,cy=140,z=.92);return [P,B,F,N],K+[p for p in fl]
+        K=keyhole6(F,x,y0,u,1,1. if cr_>.95 else 0.,cx=-40,cy=124,z=.92);return [P,B,F,N],K+[p for p in fl]
 YOU=[(0,-.50),(.21,-.47),(.37,-.36),(.46,-.16),(.485,.08),(.49,.22),(.535,.28),(.54,.42),(.49,.54),(.455,.60),(.40,.80),(.30,.98),(.27,1.14),(.31,1.30),(.62,1.44),(1.08,1.58),(1.48,1.80),(1.74,2.2),(1.90,3.0),(2.02,6.2)]
-def you(LP,key=1.,dz=0.,k=.56,z0=1.06,zc=5.2):
+def you(LP,key=1.,dz=0.,k=.58,z0=.66,zc=5.2):
     """the viewer: head, ears, neck and shoulders on the table, and a keyhole now that they know"""
     from figs import keyhole
     px=200;xo,zf=-3.2,-1.6;w,h=int(6.4*px),int(7.0*px);out=[];Q=np.array(YOU+[(-x,y) for x,y in YOU[:0:-1]],float);Q[:,1]=(Q[:,1]+.50)*k+z0;Q[:,0]*=.60
     for part in(0,1):
-        T=np.zeros((h*2,w*2),np.uint8);S=[cr([tuple(q) for q in Q],n=10)] if part==0 else [np.stack([s[:,0]*.0058,s[:,1]*.0078+z0+2.52*k],1) for s in keyhole(0,0,key)] if key>0 else []
+        T=np.zeros((h*2,w*2),np.uint8);S=[cr([tuple(q) for q in Q],n=10)] if part==0 else [np.stack([s[:,0]*.0058,s[:,1]*.0078+z0+2.56*k],1) for s in keyhole(0,0,key)] if key>0 else []
         for s in S:cv2.fillPoly(T,[np.round(np.stack([(s[:,0]-xo)*px*2,(s[:,1]+dz-zf)*px*2],1)*16).astype(np.int32)],255,cv2.LINE_AA,4)
         out.append(studio.bend(cv2.resize(T,(w,h),interpolation=cv2.INTER_AREA),LP,px,xo,zf,zc))
     return out

@@ -44,13 +44,17 @@ class Plates:
             Ea,Eb=lend(Ea,Eb,ma,mb),lend(Eb,Ea,mb,ma);wa,wb=(1-q)*np.maximum(ma,mb)+1e-5,q*np.maximum(ma,mb)+1e-5
             np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=((Ea*wa[...,None]+Eb*wb[...,None])/(wa+wb)[...,None]).ravel()*(AL+.02)
         PS=np.ctypeslib.as_array(L.ptr(3),shape=(n*4,)).reshape(h,w,4);PO=np.ctypeslib.as_array(L.ptr(4),shape=(n*4,)).reshape(h,w,4)
-        ws,wo=PS[...,3:],PO[...,3:];P=(PS[...,:3]*ws+PO[...,:3]*wo)/np.maximum(ws+wo,1e-4);s.D=((P-CAM.astype(np.float32))@FW.astype(np.float32)).astype(np.float32);return s.wh
+        ws,wo=PS[...,3:],PO[...,3:];P=np.where(wo>.04,PO[...,:3],PS[...,:3]);s.D=((P-CAM.astype(np.float32))@FW.astype(np.float32)).astype(np.float32);return s.wh
 def travel(img,D,dolly,truck,rise=0.):
     """move the camera for real: near things slide past far things, and nothing bends beside them"""
-    h,w=D.shape;f=h/2/math.tan(math.radians(FOV/2));r=3 if h>1000 else 2 if h>700 else 1;D=np.ascontiguousarray(cv2.erode(D,np.ones((2*r+1,2*r+1),np.uint8)));qx,qy=np.empty((h,w),np.float32),np.empty((h,w),np.float32);H=np.zeros((h,w),np.uint8);F=ctypes.POINTER(ctypes.c_float);g=ctypes.c_float       # an edge moves with the thing it belongs to
-    L.travelmap(D.ctypes.data_as(F),w,h,g(f),g(dolly),g(truck),g(rise),qx.ctypes.data_as(F),qy.ctypes.data_as(F),H.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)))
-    H=cv2.dilate(H,np.ones((3,3),np.uint8))>0;gy,gx=np.mgrid[0:h,0:w].astype(np.float32);qx=np.where(H,cv2.medianBlur(qx-gx,5)+gx,qx);qy=np.where(H,cv2.medianBlur(qy-gy,5)+gy,qy)       # what was hidden: no specks
-    return cv2.remap(img,qx,qy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    h,w=D.shape;f=h/2/math.tan(math.radians(FOV/2));k=h/1920;r=3 if h>1000 else 2 if h>700 else 1;K=lambda a,b:np.ones((a,b),np.uint8);F=ctypes.POINTER(ctypes.c_float);g=ctypes.c_float
+    D=np.ascontiguousarray(np.where(cv2.erode(D,K(2*r+1,2*r+1))<D-.45,-1,D).astype(np.float32));qx,qy,N=[np.empty((h,w),np.float32) for _ in range(3)];H=np.zeros((h,w),np.uint8)       # the rim of the room right beside a thing holds a little of its color: leave it out
+    L.travelmap(D.ctypes.data_as(F),w,h,g(f),g(dolly),g(truck),g(rise),qx.ctypes.data_as(F),qy.ctypes.data_as(F),N.ctypes.data_as(F),H.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)))
+    I=cv2.remap(img,qx,qy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    if not H.any():return I
+    u,v=np.meshgrid((np.arange(w,dtype=np.float32)-(w-1)/2)/f,((h-1)/2-np.arange(h,dtype=np.float32))/f);d=[FW[i]+u*RT[i]+v*UP[i] for i in(1,2)];C=CAM+FW*dolly+RT*truck+UP*rise;R=np.ascontiguousarray(np.minimum(np.where(d[0]<-1e-4,-C[1]/np.minimum(d[0],-1e-4),1e6),(-2.6-C[2])/d[1])+dolly,np.float32)       # how far the bare table or wall is
+    I=np.ascontiguousarray(I);O=np.empty_like(I);U=ctypes.POINTER(ctypes.c_uint8);L.fillholes(I.ctypes.data_as(U),O.ctypes.data_as(U),w,h,N.ctypes.data_as(F),H.ctypes.data_as(U),R.ctypes.data_as(F),int(170*k))
+    e=(cv2.dilate(H,K(3,3))>0)[...,None];return np.where(e,cv2.GaussianBlur(O,(0,0),max(.75*k,.45)),O)       # and a soft edge where they meet
 class Film:
     def __init__(s,fn,w,h,crf=15):s.p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-crf',str(crf),'-preset','medium','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',fn],stdin=subprocess.PIPE)
     def add(s,f):s.p.stdin.write(np.ascontiguousarray(f).tobytes())

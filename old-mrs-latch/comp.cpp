@@ -70,16 +70,22 @@ void shade(const float*prm,const Card*cs,int nc,const Card*lc,int nl,uint8_t*out
   for(int i=0;i<3;i++){float v=L+(c[i]-L)*prm[7];v=max(v,0.f);v=v<.6f?v:.6f+.4f*(1-expf(-(v-.6f)/.4f));v=v<=.0031308f?12.92f*v:1.055f*powf(v,1/2.4f)-.055f;v+=n*prm[13]*(.35f+.65f*(1-fabsf(2*v-1)));out[p*3+2-i]=(uint8_t)cl(v*255+.5f,0,255);}}});}
 }
 
-// where each pixel comes from when the camera moves for real. D: distance of every pixel of the still picture.
-// Near things win over far things. What was hidden behind an edge is filled with the far side, mirrored, so straight planks stay straight.
-extern "C" void travelmap(const float*D,int w,int h,float f,float dolly,float truck,float rise,float*qx,float*qy,uint8_t*hole){
- const float cx=(w-1)*.5f,cy=(h-1)*.5f,FAR_=1e9f;std::vector<float> N((size_t)w*h,FAR_);
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){float d=D[(size_t)y*w+x],k=(d-dolly)/d;float X=cx+(x-cx-f*truck/d)/k,Y=cy+(y-cy+f*rise/d)/k;int i=(int)floorf(X),j=(int)floorf(Y);
+// where each pixel comes from when the camera moves for real. D: distance of every pixel of the still picture, below 0 where it can't be trusted.
+// Near things win over far things. N gets the distance of every pixel of the new picture, -1 where something hidden came into view.
+extern "C" void travelmap(const float*D,int w,int h,float f,float dolly,float truck,float rise,float*qx,float*qy,float*N,uint8_t*hole){
+ const float cx=(w-1)*.5f,cy=(h-1)*.5f,FAR_=1e9f;for(size_t i=0;i<(size_t)w*h;i++)N[i]=FAR_;
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){float d=D[(size_t)y*w+x];if(d<=0)continue;float k=(d-dolly)/d;float X=cx+(x-cx-f*truck/d)/k,Y=cy+(y-cy+f*rise/d)/k;int i=(int)floorf(X),j=(int)floorf(Y);
   for(int b=0;b<2;b++)for(int a=0;a<2;a++){int I=i+a,J=j+b;if(I<0||J<0||I>=w||J>=h)continue;float&n=N[(size_t)J*w+I];if(d<n)n=d;}}
- auto src=[&](int x,int y,float d,float&u,float&v){float k=(d-dolly)/d;u=cx+(x-cx)*k+f*truck/d;v=cy+(y-cy)*k-f*rise/d;};
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t p=(size_t)y*w+x;if(N[p]<FAR_){hole[p]=0;src(x,y,N[p],qx[p],qy[p]);continue;}hole[p]=1;
-  int e[4]={x,x,y,y};while(e[0]>=0&&N[(size_t)y*w+e[0]]>=FAR_)e[0]--;while(e[1]<w&&N[(size_t)y*w+e[1]]>=FAR_)e[1]++;while(e[2]>=0&&N[(size_t)e[2]*w+x]>=FAR_)e[2]--;while(e[3]<h&&N[(size_t)e[3]*w+x]>=FAR_)e[3]++;
-  bool col=(e[3]-e[2])<(e[1]-e[0]);int a=col?e[2]:e[0],b=col?e[3]:e[1],m=col?h:w,at=col?y:x;auto dep=[&](int i){return i<0||i>=m?-1.f:N[col?(size_t)i*w+x:(size_t)y*w+i];};
-  float da=dep(a),db=dep(b);if(da<0&&db<0){qx[p]=x;qy[p]=y;continue;}int end=da>=db?a:b,s=da>=db?-1:1,mir=end+s*(abs(at-end)-1);if(dep(mir)<=0||dep(mir)>=FAR_||fabsf(dep(mir)-dep(end))>.25f)mir=end;
-  if(col)src(x,mir,dep(mir),qx[p],qy[p]);else src(mir,y,dep(mir),qx[p],qy[p]);}
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){size_t p=(size_t)y*w+x;float d=N[p];hole[p]=d>=FAR_;if(hole[p]){N[p]=-1;qx[p]=x;qy[p]=y;continue;}float k=(d-dolly)/d;qx[p]=cx+(x-cx)*k+f*truck/d;qy[p]=cy+(y-cy)*k-f*rise/d;}
 }
+
+// colors the places that were hidden behind something before the camera moved. room: how far the bare wall or table would be at every pixel.
+// Each gap looks up, down, left and right. If it meets the wall or the table, that is what it shows. Else it shows the farthest thing beside it.
+// The color comes from the same surface in the same row, both sides mixed by how near they are. The thing in front never lends its color.
+extern "C" void fillholes(const uint8_t*in,uint8_t*out,int w,int h,const float*N,const uint8_t*hole,const float*room,int reach){
+ memcpy(out,in,(size_t)w*h*3);static const int dx[4]={-1,1,0,0},dy[4]={0,0,-1,1};vector<float> A((size_t)w*h,0),B((size_t)w*h,1e9f);vector<uint8_t> R((size_t)w*h,0);auto bare=[&](size_t q){return !hole[q]&&fabsf(N[q]-room[q])<.12f;};
+ par(h,[&](int y){for(int x=0;x<w;x++){size_t p=(size_t)y*w+x;if(!hole[p])continue;for(int k=0;k<4;k++){int X=x,Y=y;while(X>=0&&Y>=0&&X<w&&Y<h&&hole[(size_t)Y*w+X])X+=dx[k],Y+=dy[k];if(X>=0&&Y>=0&&X<w&&Y<h){size_t q=(size_t)Y*w+X;A[p]=max(A[p],N[q]);B[p]=min(B[p],N[q]);if(bare(q))R[p]=1;}}}});
+ par(h,[&](int y){for(int x=0;x<w;x++){size_t p=(size_t)y*w+x;if(!hole[p])continue;bool rm=R[p];if(!rm&&A[p]-B[p]<.35f)for(int X=max(0,x-reach/2);X<=min(w-1,x+reach/2)&&!rm;X++)rm=R[(size_t)y*w+X]; // a gap shut in between two things asks the gaps beside it
+  double s[3]={0,0,0},W_=0;auto side=[&](int k,int up){int got=0,first=0,n=max(2,reach/24);double c[3]={0,0,0};int Y=y+up;if(Y<0||Y>=h)return;for(int i=1;i<=reach&&got<n;i++){int X=x+dx[k]*i;if(X<0||X>=w)break;size_t q=(size_t)Y*w+X;if(hole[q]||(rm?!bare(q):fabsf(N[q]-A[p])>.25f))continue;if(!got)first=i;got++;for(int b=0;b<3;b++)c[b]+=in[q*3+b];}
+   if(got){double g=1.0/(first*(double)first);for(int b=0;b<3;b++)s[b]+=g*c[b]/got;W_+=g;}};
+  side(0,0);side(1,0);for(int r=1;W_==0&&r<reach/3;r++){side(0,-r);side(1,-r);}if(W_>0)for(int b=0;b<3;b++)out[p*3+b]=(uint8_t)(s[b]/W_+.5);}});}
