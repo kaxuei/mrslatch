@@ -30,7 +30,9 @@ class Reel:
             if p in keep:D[p]=None;continue
             A=[r for r in full if r[2]<=x][-1:] or full[:1];B=[r for r in full if r[1]>=y][:1] or full[-1:];la,lb,l=float(A[0][0][1]),float(B[0][0][1]),float(p[1]);q=(l-la)/(lb-la) if abs(lb-la)>.1 else (x-A[0][2]+1)/max(1,B[0][1]-A[0][2]+1);D[p]=(A[0][0],B[0][0],round(float(np.clip(q,0,1)),3))
         return D
-    def buf(s,w,p):return f"buf/{s.tag}_{w}_{hashlib.md5(repr((p,s.G['VER'].get(p[0],0))).encode()).hexdigest()[:12]}.buf"
+    def buf(s,w,p):
+        """a drawing kept in buf/, or in the folder BUFDIR (such as /dev/shm/b) when the disk is full"""
+        n=f"{s.tag}_{w}_{hashlib.md5(repr((p,s.G['VER'].get(p[0],0))).encode()).hexdigest()[:12]}.buf";D=os.environ.get('BUFDIR');return 'buf/'+n if not D or os.path.exists('buf/'+n) else os.path.join(D,n)
     def proxy(s,i,p,fn):
         """tell the room where the big shadow is, so the light that bounces back is right"""
         import struct
