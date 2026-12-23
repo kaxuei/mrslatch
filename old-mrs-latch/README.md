@@ -91,6 +91,7 @@ These files are for every episode from now on, repairs included:
 - `rock6.py`, `rock6mix.py`, `troll6.py`, `rock4.py`, `props4.py`: the repaired episode 4: its story, its sounds, the two trolls, the sea with its ships and rocks, and the painted map. Run `python3 props4.py` once.
 - `spy6.py`, `spy6mix.py`, `cast5.py`, `props5.py`: the repaired episode 5: its story, its sounds, its people, and its printed and painted things. Run `python3 props5.py` once.
 - `reel6.py`: films any story file: which drawings it needs, light, shadows, words and camera. Its `MID` camera sees into a bowl and up to a tall hat. It can also let a sunrise come in from the right (`dawn`, `lit` and `after` in a scene, see `rock6.py`).
+- `film_full.py`: films a whole story at full size in short pieces, so the drawings fit in memory. It picks up where it stopped. Example: `python3 film_full.py rock6 b4 ./rt_r4 /dev/shm/b4 go`.
 - `gnome6.py`: the gnome and the cow of episode 2.
 - `settle()` in `spy6.py`: lets a body narrow down to the foot of its object, so nobody ends in a flat hem. `fit()` there makes the words as large as their shadow allows.
 - `rt.cpp` holds every room and object. Build it again after a change (see above). An old drawing is only made again when you raise its number in `VER`.
