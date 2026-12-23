@@ -1,7 +1,7 @@
 """Episode 4 again: The rock, with the finish of episode 6. Her voice and her words are the ones already posted; only the picture is new.
 python3 rock6.py stills 540 1.5,4.6     quick pictures
 python3 rock6.py scene 1080 1           one whole scene"""
-from reel6b import *
+from reel6 import *
 from mixlib import layout
 from dress3 import *
 from troll6 import *
@@ -43,21 +43,30 @@ def page(t):
         if a-1e-6<=t<min(b,c):o=np.maximum(o,say(l,t,a,b))
     return o
 # ---------------------------------------------------------------- the sea, the sky, and how they move
-def swell(s,t,y=1.72,am=.045,v=.985):
-    """the sea they stand in: narrow where it leaves the table, hollow underneath at both ends, and wide enough on top to carry the words"""
-    x=np.linspace(-2.4,2.4,300);wv=am*np.sin(x*3.3-t*1.5)+am*.55*np.sin(x*7.1+t*2.1)+am*1.1*np.maximum(0,np.sin(x*3.3-t*1.5))**5;q=y+wv;b=.025*math.sin(t*1.5)
-    side=lambda f:cr(np.array([(f*a,h) for a,h in((2.4,1.36),(2.08,1.33),(1.86,1.24+b*f),(1.68,1.06),(1.56,.82),(1.49,.60),(1.455,.43),(1.40,.18),(1.32,-.10))]),False,8)
-    s.solid([np.vstack([np.stack([x,q],1),side(1),side(-1)[::-1]])],v)
-    for f in(-1,1):                                                                        # water runs off the hollow side
-        for a,l,r in((1.70,.07,.010),(1.77,.11,.012),(1.85,.075,.010),(1.93,.10,.011)):
-            d=.015*math.sin(t*2.3+a*9);h=float(np.interp(a,[1.56,1.68,1.86,2.08],[.82,1.06,1.24,1.33]));s.solid([lock((f*a,h+.05),(f*(a+.004),h-.02),(f*(a+.012),h-l-d),r)],v)
-        s.solid([ell(f*(1.775),1.15-.17-.10*((t*.9+.3*f)%1.),.010,.014)],v)
+def crest(L,y,t,d=-1,k=1.):
+    """a wave that breaks at the end of the sea, away from the middle. L: where it ends, d: which way it breaks"""
+    b=1+.10*math.sin(t*1.5+(d>0)*1.7);h=.36*b*k;e=.03*math.sin(t*1.5+.9);q=lambda a,c:(L-d*a,y+c)
+    return [q(.74,0),q(.56,.05*h/.36),q(.40,.42*h),q(.24,.86*h),q(.08,1.04*h),q(-.055-e,.92*h),q(-.125-e,.60*h),q(-.115-e,.34*h),q(-.06,.52*h),q(.015,.56*h),q(.055,.30*h),q(.035,-.12),q(.02,-.36)]
+def swell(s,t,y=1.72,am=.045,v=.985,L=-1.44,R=1.44,kl=1.,kr=.8):
+    """the sea they stand in. It never runs from edge to edge: it ends in a breaking wave, and from there it falls away to where the real thing stands. L, R: its ends. Beyond 2 it runs out of the picture"""
+    a,z=max(L+.70,-2.4) if L>-2 else -2.4,min(R-.70,2.4) if R<2 else 2.4;x=np.linspace(a,z,260);f=np.clip((x-a)/.3,0,1)*np.clip((z-x)/.3,0,1) if R<2 else np.clip((x-a)/.3,0,1)
+    q=y+f*(am*np.sin(x*3.3-t*1.5)+am*.55*np.sin(x*7.1+t*2.1)+am*1.1*np.maximum(0,np.sin(x*3.3-t*1.5))**5);side=lambda e,d:[(e-d*.05,.94),(e-d*.13,.66),(e-d*.17,.43),(e-d*.22,.18),(e-d*.28,-.10)]
+    lf=cr(np.array(crest(L,y,t,-1,kl)+side(L,-1),float),False,8);rt=cr(np.array(crest(R,y,t,1,kr)+side(R,1),float),False,8) if R<2 else np.array([(2.4,y),(2.4,-.10)]);s.solid([np.vstack([np.stack([x,q],1),rt,lf[::-1]])],v)
+    for e,d,k in((L,-1,kl),(R,1,kr)):
+        if abs(e)>2:continue
+        c=np.array(crest(e,y,t,d,k),float);s.open([ribbon(cr(c[[2,3,4,5]]+[d*.0,-.055],False,10),.010*np.sin(np.pi*np.linspace(.05,.95,31))),ribbon(cr(c[[1,2,3,4]]+[-d*.0,-.13],False,10),.008*np.sin(np.pi*np.linspace(.05,.95,31)))],.42)
+        for m in range(3):                                                                 # drops off the top of it
+            p=(t*.75+m/3+(d>0)*.2)%1.;s.solid([ell(e+d*(.12+.14*p),y+.30*k+.12*p-.34*p*p-.05*m,.016*(1-.5*p),.020*(1-.5*p))],v)
     for k in range(3):
         yy=q-.085-.05*k-.012*np.sin(x*5+k*2-t*1.1);m=(np.sin(x*(4.1+k*.7)-t*(1.2+.3*k)+k*2.1)>.30+.15*k);i=np.where(np.diff(np.concatenate([[0],m.astype(int),[0]])))[0].reshape(-1,2);w=[ribbon(np.stack([x[a:b],yy[a:b]],1),.0085*np.sin(np.pi*np.linspace(.03,.97,b-a))) for a,b in i if b-a>9]
         if w:s.open(w,.42-.08*k)
-def wade(*S):
-    """what is under water is not seen"""
+def wade(*S,L=-1.44,R=1.44,k=1.):
+    """what is under water is not seen, and whoever stands in it goes in between its two ends, with a round flank"""
     cutat(1.42,*S)
+    for e,d in((L,-1),(R,1)):
+        if abs(e)>2:continue
+        q=cr(np.array([(e-d*.16,1.30),(e-d*.13,1.62),(e-d*.07,1.90*k+.0),(e+d*.06,2.16*k),(e+d*.30,2.40*k),(e+d*.70,2.56*k)],float),False,10);q=np.vstack([q,[(e+d*2,2.56*k),(e+d*2,.2),(e-d*.16,.2)]])
+        for s in S:s.hole([q])
 def moon(x,y,r):a=np.linspace(.42*math.pi,1.58*math.pi,40);b=np.linspace(1.50*math.pi,.50*math.pi,40);return np.vstack([np.stack([x+r*np.cos(a),y+r*np.sin(a)],1),np.stack([x+r*.36+r*.86*np.cos(b),y+r*.86*np.sin(b)],1)])
 def cloud(s,x,y,k=1.,m=True):
     """a cloud with the moon cut out of it"""
@@ -73,13 +82,14 @@ def rocks(F,ship=False,y=-.10,ex=0.):
     """what the light leaves: hers on the left, his on the right"""
     stone4(F,1,-.98-ex,y,1.80);stone4(F,0,1.00+ex,y,1.86)
     if ship:stone4(F,2,.04,y+.70,1.40)
-XA,XB,Y0,U=-1.44,1.49,.13,.0051                                                          # where they stand: she in front of the ship, he behind it
+    wade(F,k=.80)
+XA,XB,Y0,U,XS=-.82,1.57,.13,.0049,.46                                                          # where they stand: she in front of the ship, he behind it
 TR=.20
 def hauling(B,F,xa,xb,xs,ys,K,off,tight,ph,let=0.,rope=True):
     """her fists on the rope, his on the rail"""
     bow=(xs-.80*K,ys+.50*K);a=On(B,xa,Y0-.5*off,U,1);b=On(B,xb,Y0+.03*ph-.5*off,U,-1);g=lambda x,y:(xa+x*U,(BASE-y)*U+Y0-.5*off)
-    if rope and let<1:p,q=g(156,172),g(110,200);z=.10*(1-tight);rope4(F,[bow,((bow[0]+p[0])/2,(bow[1]+p[1])/2-z-.3*let),(p[0],p[1]-.5*let),(q[0],q[1]-.5*let),(xa+.10,q[1]+.10-.5*let)],.019)
-    if let<.5:paw(a,(60,250),(100,262),(152,176),'fist',w=(34,30,23));paw(a,(60,260),(70,280),(108,204),'fist',w=(34,30,23))
+    if rope and let<1:p,q=g(112,176),g(62,200);z=.10*(1-tight);rope4(F,[bow,((bow[0]+p[0])/2,(bow[1]+p[1])/2-z-.3*let),(p[0],p[1]-.5*let),(q[0],q[1]-.5*let),(xa+.10,q[1]+.10-.5*let)],.019)
+    if let<.5:paw(a,(40,250),(80,262),(108,180),'fist',w=(34,30,23));paw(a,(20,260),(30,280),(60,204),'fist',w=(34,30,23))
     paw(b,(80,260),(150,268),(188,176),'fist',w=(46,40,27));paw(b,(80,280),(200,280),(222,192),'fist',w=(46,40,27))
 class S1:
     """two rocks, and who they are"""
@@ -106,7 +116,7 @@ class S1:
                 F.solid(bird(x,y+.10,t*15,.62) if g<1 else gull(top[0],top[1]-.01,.50,1))
             return [P,B,F,N],[]
         _,_,k,l1,l2,n1,n2,k1,k2,e1,e2,sh,mo,sw,go=st;Li=[]
-        y0=1.02;karl(F,.55+sh,y0,.0045,-1,n1,l1,k1,e1,.3,sway=sw,tail=sw);kerling(F,-.78,y0,.0045,1,n2,l2,k2,e2,.3,sway=sw)
+        y0=1.02;karl(F,.50+sh,y0,.0045,-1,n1,l1,k1,e1,.3,sway=sw,tail=sw);kerling(F,-.80,y0,.0045,1,n2,l2,k2,e2,.3,sway=sw)
         if go<1:
             x,y=-.86-1.5*go,4.02+.9*go
             F.solid(gull(-.86,3.95,.50,1) if go<=0 else bird(x,y,t*17,.62))
@@ -131,28 +141,29 @@ class S2:
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);t=st[1];Li=[]
         if st[0]=='far':
-            _,_,up,k,e1,e2=st;swell(N,t,1.68,.05);y0=-.40-1.3*(1-up);u=.0051;x=.30-.13*(t-CUT[1]);ship4(P,x,1.62+.03*math.sin(t*1.7),.72,.30,-1,.03*math.sin(t*1.3),t)
-            kerling(F,-1.42,y0+.02*math.sin(t*2),u,1,-.05,0,'wide',e2,.8,sway=math.sin(t*2.)*.4);karl(F,1.47,y0-.02+.02*math.sin(t*2+1),u,-1,-.05,0,'wide',e1,.8,sway=math.sin(t*2.)*.5,ear=.48,tree=TR);wade(F);squash(F,k,0);squash(P,k,0);Li=cloud(P,-.35+.06*(t-CUT[1]),4.10,1.15);return [P,B,F,N],Li
+            _,_,up,k,e1,e2=st;swell(N,t,1.68,.05,R=2.4);y0=-.40-1.3*(1-up);u=.0051;x=.62-.10*(t-CUT[1]);ship4(P,x,1.62+.03*math.sin(t*1.7),.72,.30,-1,.03*math.sin(t*1.3),t)
+            kerling(F,XA,y0+.02*math.sin(t*2),u,1,-.05,0,'wide',e2,.8,sway=math.sin(t*2.)*.4);karl(F,XB,y0-.02+.02*math.sin(t*2+1),u,-1,-.05,0,'wide',e1,.8,sway=math.sin(t*2.)*.5,ear=.48,tree=TR);wade(F,R=2.4);squash(F,k,0);squash(P,k,0);Li=cloud(P,-.35+.06*(t-CUT[1]),4.10,1.15);return [P,B,F,N],Li
         if st[0]=='big':
-            _,_,k=st;swell(N,t,1.68,.06);ship4(F,-.05,1.46+.04*math.sin(t*1.7),2.18,.30,-1,.035*math.sin(t*1.3),t);squash(F,k,0);return [P,B,F,N],[]
-        _,_,c,her,him,n2,n1,k1,k2,e1,e2,m1,m2,w,j,h,ph=st;swell(N,t,1.70,.055);K=2.18+(.90-2.18)*c;xs=-.05+.10*c-.03*j;yb=1.46+.12*c+.03*math.sin(t*1.7);rl=.035*math.sin(t*1.3)*(1-j)+.17*h-.05*j*ph;ship4(F,xs,yb,K,.30,-1,rl,t)
-        xa,xb,ya,yb_=XA+.04*w-.05*j,XB-.04*w-.03*j,Y0-2.4*(1-her),Y0-2.4*(1-him)
+            _,_,k=st;swell(N,t,1.68,.06,L=-1.50,R=1.50);ship4(F,-.02,1.46+.04*math.sin(t*1.7),2.06,.30,-1,.035*math.sin(t*1.3),t);wade(F,L=-1.52,R=1.52,k=.80);squash(F,k,0);return [P,B,F,N],[]
+        _,_,c,her,him,n2,n1,k1,k2,e1,e2,m1,m2,w,j,h,ph=st;swell(N,t,1.70,.055,R=1.44+.96*c);K=2.06+(.78-2.06)*c;xs=-.02+(XS+.02)*c-.03*j;yb=1.46+.12*c+.03*math.sin(t*1.7);rl=.035*math.sin(t*1.3)*(1-j)+.17*h-.05*j*ph;ship4(F,xs,yb,K,.30,-1,rl,t)
+        xa,xb,ya,yb_=XA-.03*j,XB-.04*w-.03*j,Y0-2.4*(1-her),Y0-2.4*(1-him)
         if her>0:o=kerling(B,xa,ya,U,1,n2,-.02-.05*j,k2,e2,.6,m2,sway=math.sin(t*2.2)*.5+j*ph)
         if him>0:o1=karl(B,xb,yb_,U,-1,n1,.02+.05*j,k1,e1,.6,m1,sway=math.sin(t*2.2)*.6+j*ph,ear=.46,tree=TR)
         h_=abs(math.sin((t-V[8])*6)) if t<E[8] else 0.
         if c>.9:Li=cloud(P,-1.05+.05*(t-V[7])*.2,4.24,1.02)
-        if her>.9 and w<.3 and t<V[8]:paw(On(B,xa,ya,U,1),(60,240),(120,270),(196,152-60*h),'flat',w=(36,31,23))
-        if him>.9 and w<.3:paw(On(B,xb,yb_,U,-1),(90,280),(206,230),(222,34-10*h_),'up',w=(42,36,26))
+        if her>.9 and w<.3 and t<V[8]:paw(On(B,xa,ya,U,1),(60,240),(110,270),(190,140-60*h),'flat',w=(36,31,23))
+        if him>.9 and w<.3:paw(On(B,xb,yb_,U,-1),(90,280),(196,220),(208,16-10*h_),'up',w=(42,36,26))
         if w>.3:hauling(B,F,xa,xb,xs,yb,K,(1-w),j,0.)
-        wade(B);return [P,B,F,N],Li
+        wade(B,R=2.4);return [P,B,F,N],Li
 def home(s,out,t):
     """a door in a hill, and somebody left the light on"""
-    m=lambda q:np.array(q,float)-[out,0];s.solid([cr([tuple(q) for q in m([(-2.4,1.3),(-2.4,3.0),(-1.96,3.16),(-1.74,3.40),(-1.52,3.36),(-1.30,3.10),(-1.12,2.94),(-1.00,2.58),(-.90,2.10),(-.80,1.3)])],n=8)],.96)
-    s.solid([m([(-1.70,3.30),(-1.70,3.66),(-1.55,3.66),(-1.55,3.30)]),m([(-1.73,3.64),(-1.73,3.71),(-1.52,3.71),(-1.52,3.64)])],.96)
-    for k in range(3):q=(t*.35+k/3)%1.;s.solid([m(ell(-1.62+.10*math.sin(q*5+k),3.80+.55*q,.045+.06*q,.035+.045*q))],.50*(1-q)+.12)
-    s.open([ribbon(m(cr(np.array(p),False,8)),.009*np.sin(np.pi*np.linspace(.04,.96,17))) for p in([(-1.92,2.98),(-1.76,3.18),(-1.62,3.12)],[(-1.22,2.86),(-1.10,2.6),(-1.02,2.3)],[(-1.70,2.62),(-1.62,2.70),(-1.50,2.68)])],.35)
-    a=np.linspace(0,np.pi,14);door=lambda w,h:np.vstack([[(-1.36+w,1.70),(-1.36+w,h)],np.stack([-1.36+w*np.cos(a),h+w*np.sin(a)],1),[(-1.36-w,h),(-1.36-w,1.70)]]);L_=[m(door(.135,2.12))]
-    s.solid([m([(-1.36-.006,1.7),(-1.36-.006,2.26),(-1.36+.006,2.26),(-1.36+.006,1.7)]),m([(-1.50,1.93),(-1.50,1.95),(-1.22,1.95),(-1.22,1.93)])]);return L_+[m(ell(-1.62,2.30,.055,.055))] if out<.3 else []
+    m=lambda q:np.array(q,float)-[out,0];X=-1.17;s.solid([cr([tuple(q) for q in m([(-1.50,1.40),(-1.53,2.2),(-1.55,2.76),(-1.48,3.08),(-1.36,3.34),(-1.20,3.42),(-1.04,3.28),(-.92,3.02),(-.84,2.62),(-.76,2.10),(-.70,1.40)])],n=8)],.96)
+    s.solid([m([(X-.10,3.30),(X-.10,3.66),(X+.05,3.66),(X+.05,3.30)]),m([(X-.13,3.64),(X-.13,3.71),(X+.08,3.71),(X+.08,3.64)])],.96)
+    s.solid([ribbon(m(qb((a,3.0+b),(a+c*.4,3.12+b),(a+c,3.22+b),10)),.012*np.linspace(1,.1,10)) for a,b,c in((-1.48,.05,-.05),(-1.42,.20,-.02),(-1.02,.22,.06),(-.94,.02,.08),(-.88,-.22,.08))],.96)       # grass on the roof
+    for k in range(3):q=(t*.35+k/3)%1.;s.solid([m(ell(X-.02+.10*math.sin(q*5+k),3.80+.55*q,.045+.06*q,.035+.045*q))],.50*(1-q)+.12)
+    s.open([ribbon(m(cr(np.array(p),False,8)),.009*np.sin(np.pi*np.linspace(.04,.96,17))) for p in([(-1.46,2.90),(-1.34,3.14),(-1.20,3.20)],[(-.94,2.86),(-.88,2.56),(-.83,2.24)],[(-1.46,2.44),(-1.42,2.62),(-1.32,2.70)])],.35)
+    a=np.linspace(0,np.pi,14);door=lambda w,h:np.vstack([[(X+w,1.70),(X+w,h)],np.stack([X+w*np.cos(a),h+w*np.sin(a)],1),[(X-w,h),(X-w,1.70)]]);L_=[m(door(.135,2.12))]
+    return L_+[m(ell(X-.25,2.34,.050,.050))] if out<.3 else []
 class S3:
     """all night, and one minute too long"""
     id='fship';soft=(1.,.70,.95,1.25);cam=((.35,1.20),(-.08,.10),(.10,.16));after=('frock','%.3f'%(1.2 if len([x for x in SW if x<SUN])%2 else -1.2),'1,-9,0')
@@ -169,28 +180,44 @@ class S3:
         return ('haul',q2(a),m(g),m(ph),round(float(ss(LET,LET+.30,a)),2),m(look),k1,k2,blink(a,V[10]+.8,V[13]+1.3),blink(a,V[10]+1.6,V[14]+.9),talk(a,V[13]+.72,E[13]),talk(a,V[12]+.45,E[12],15),round(k,2),int(aw),int(bk),round(float(ss(0,1,step(a,BACK,6))),2),round(float(ss(V[12]-.05,V[12]+.15,a)*(1-ss(V[13]-.2,V[13],a))),2))
     def draw(s,st):
         if st[0]=='stone':return SC[3].draw(('stone',st[1],1.,0.,-1.))
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);_,t,g,ph,let,look,k1,k2,e1,e2,m1,m2,k,aw,bk,hd,no=st;Li=[];y=swell(N,t,1.70,.05)
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);_,t,g,ph,let,look,k1,k2,e1,e2,m1,m2,k,aw,bk,hd,no=st;Li=[];swell(N,t,1.70,.05,R=2.4)
         if t<V[11]+.5:g_=min(g,3.);Li=cloud(P,-1.05+.62*g_,4.10+.42*math.sin(math.pi*min(1,(g_+.35)/3.6))-1.2*ss(V[11]+.1,V[11]+.5,t)*0,1.02)
-        K=.86;wob=.03*math.sin(t*1.3)
+        K=.76;wob=.03*math.sin(t*1.3)
         if aw or bk:                                                                             # she could have run
-            r=1-hd;xs=.42*r-.02*hd;ship4(F,xs,1.58,K-.06*hd,.30,-1,wob,t)
-            Li+=home(P,.06+1.6*hd,t)
-            if bk:kerling(B,XA+.05,Y0,U,1,-.03+.05*hd,.02*hd,k2,e2,.6,0.,sway=math.sin(t*2.)*.4)
-            else:kerling(B,-.36,Y0,U*.94,-1,-.06,.0,k2,e2,.5,0.,sway=math.sin(t*2.)*.5)
+            r=1-hd;xs=.78*r+XH*hd;ship4(P,xs,1.60,.66,.30,-1,wob,t)
+            Li+=home(P,1.6*hd,t)
+            if bk:kerling(B,XA,Y0,U,1,-.03+.05*hd,.02*hd,k2,e2,.6,0.,sway=math.sin(t*2.)*.4)
+            else:kerling(B,-.12,Y0,U*.94,-1,-.06,.0,k2,e2,.5,0.,sway=math.sin(t*2.)*.5)
             karl(B,XB+.06*r,Y0,U,-1,-.04+.05*bk,.02,k1,e1,.7,0.,sway=math.sin(t*1.8)*.4,ear=-.05,tree=TR)
             if bk:hands(F,hd)
             else:paw(On(B,XB+.06*r,Y0,U,-1),(80,260),(150,268),(188,176),'fist',w=(46,40,27))
-            wade(B);[squash(q,k,0) for q in(P,B,F)];return [P,B,F,N],Li
-        xs=.02-.02*g;ys=1.58+.05*ph;xa,xb=XA+.05-.07*max(ph,.25)*(1-let)-.03*let,XB-.04-.07*ph;ship4(F,xs-.05*ph,ys,K,.30,-1,-.06*ph+wob,t)
+            wade(P,B,R=2.4);[squash(q,k,0) for q in(P,B,F)];return [P,B,F,N],Li
+        xs=XS-.02*g;ys=1.58+.05*ph;xa,xb=XA-.05*max(ph,.25)*(1-let),XB-.04-.07*ph;ship4(F,xs-.05*ph,ys,K,.30,-1,-.06*ph+wob,t)
         kerling(B,xa,Y0,U,1,.10*ph*(1-let)-.12*look+.13*no*math.sin(t*12),-.03-.07*ph*(1-let)+.03*let,k2,e2,.6,max(m2,.6*(ph>.7)*(1-let)),sway=math.sin(t*2.2)*.4+ph)
         karl(B,xb,Y0+.03*ph,U,-1,.10*ph-.08*look,.02+.08*ph,k1,e1,.6-1.2*look,max(m1,.7*(ph>.6)),sway=math.sin(t*2.2)*.5+ph,ear=.46-.25*look,tree=TR)
         hauling(B,F,xa,xb,xs-.05*ph,ys,K,0.,max(ph,.35),ph,let)
-        if let>.5 and t<V[13]+.2:paw(On(B,xa,Y0,U,1),(60,250),(120,262),(196,164+8*math.sin(t*12)),'flat',w=(36,31,23))
-        wade(B);[squash(q,k,0) for q in(P,B,F)];return [P,B,F,N],Li
-def hands(F,q=1.,dy=0.):
-    """an arch over the ship. q: how far hers has come"""
-    a=On(F,XA+.05,Y0,U,1);b=On(F,XB,Y0,U,-1);X,Y=.0,3.00+dy;p=((XB-X)/U-20,BASE-(Y-Y0)/U+4);r=((X-XA-.05)/U-22,BASE-(Y-Y0)/U);r=(r[0]-60*(1-q),r[1]+190*(1-q))
-    paw(b,(80,310),(214,186),p,'hold',w=(40,33,22));paw(a,(70,310),(206,180),r,'hold' if q>.9 else 'flat',w=(34,28,18))
+        if let>.5 and t<V[13]+.2:paw(On(B,xa,Y0,U,1),(60,250),(110,262),(190,150+8*math.sin(t*12)),'flat',w=(36,31,23))
+        wade(B,R=2.4);[squash(q,k,0) for q in(P,B,F)];return [P,B,F,N],Li
+def fin(P,w):
+    """a finger or an arm: a smooth bend with round ends"""
+    c=cr(np.array(P,float),False,10);v=np.interp(np.linspace(0,1,len(c)),np.linspace(0,1,len(w)),w);return [ribbon(c,v),ell(*c[0],v[0],v[0]),ell(*c[-1],v[-1],v[-1])]
+XH=.38                                                                               # where their hands meet, over the ship
+def hands(F0,q=1.,dy=.40):
+    """he holds his hand out over the ship, and she puts hers in it. q: how far hers has come"""
+    class F:solid=staticmethod(lambda L,v=1.:F0.solid([np.asarray(p,float)+[XH,0] for p in L],v));open=staticmethod(lambda L,v:F0.open([np.asarray(p,float)+[XH,0] for p in L],v))
+    r=1-q;S=lambda P,dx=0.,e=0.:[(x+dx,y+dy+e) for x,y in P];sol=lambda L,v=.975:F.solid(L,v);cut=lambda P,w,v=.42:F.open([ribbon(cr(np.array(P,float),False,10),w*np.sin(np.pi*np.linspace(.06,.94,len(cr(np.array(P,float),False,10)))))],v)
+    sol(fin([(1.06,1.30),(.93,1.60),(.76,1.94),(.53,2.10+.62*dy),(.30,2.24+dy)],[.20,.20,.175,.130,.088]))                                                    # his arm, out of the water
+    sol([ribbon(qb((.40+a*.7,2.175+a*.80+dy),(.33+a*.75,2.235+a*1.1+dy),(.272+a*.6+.018*(k%2),2.275+a*1.45+dy),12),.034*np.sin(np.pi*np.linspace(.3,1,12))+.001) for k,a in enumerate(np.linspace(-.085,.085,7))])     # fur at the wrist
+    sol([ell(.155,2.292+dy,.150,.092,.30)]+fin(S([(.10,2.245),(-.04,2.215),(-.150,2.262),(-.185,2.345)]),[.054,.052,.046,.032])+fin(S([(.12,2.225),(.00,2.170),(-.110,2.182),(-.165,2.235)]),[.052,.048,.042,.028]))    # his palm up, fingers curled
+    a=np.array((-.55-.38*r,1.92-.18*r));b=np.array((-.285-.40*r,2.480-(.66+dy)*r+dy));d=(b-a)/np.hypot(*(b-a));n=np.array([-d[1],d[0]]);c=lambda x,y:tuple(b+d*x+n*y)
+    sol(fin([(-.94-.08*r,1.30),(-.78-.10*r,1.60),a,(a+b)/2+(-.025,.02),b],[.16,.16,.145,.108,.074]));sol([ribbon(np.array([c(-.02,-.094),c(-.008,0),c(-.02,.094)]),np.full(3,.024))]+[ell(*c(.010,t),.019,.016) for t in np.linspace(-.085,.085,6)])       # her arm and her cuff
+    h=np.array((-.160-.40*r,2.480-(.70+dy)*r+dy));g=lambda *P:[h+p for p in P];sol([ell(h[0]+.01,h[1]-.005,.112,.070,-.28)])
+    for x,y,k in((.350,-.150,.030),(.330,-.205,.029),(.285,-.245,.026)):sol(fin(g((.05,.012-.3*(.15+y)*-1),(.18,-.035+.45*(y+.15)),(x-.06,y+.055),(x,y-.01)),[.040,.038,.034,k*.86]))     # her fingers, laid in his
+    if r<.35:sol(fin(S([(.275,2.330),(.255,2.440),(.165,2.500),(.075,2.490)]),[.058,.050,.044,.031]))                                                    # and his thumb closes over them
+    else:sol(fin(S([(.275,2.330),(.275,2.430),(.235,2.520),(.180,2.585)]),[.058,.050,.044,.031]))
+    cut(g((.12,-.030),(.22,-.080),(.300,-.150)),.0085);cut(g((.09,-.060),(.18,-.115),(.245,-.185)),.0085);cut([c(-.052,-.070),c(-.040,0),c(-.052,.070)],.010)
+    if r<.35:cut(S([(.232,2.345),(.212,2.420),(.150,2.456),(.085,2.452)]),.0095)
+    cut(S([(.075,2.212),(-.03,2.196),(-.115,2.222)]),.0085);cut([(.78,2.04),(.60,2.10+.55*dy),(.42,2.235+.9*dy)],.015);cut([a+n*.075+d*.06,(a+b)/2+n*.062,b+n*.046-d*.08],.013)
 class S4:
     """they never let go"""
     id='frock';soft=(1.,.70,.95,1.25);cam=((1.20,.35),(.10,-.06),(.16,.20))
@@ -204,16 +231,16 @@ class S4:
         if not f:return ('stone',q2(a),round(k,2),round(float(np.clip((a-V[16]-.4)/1.1,0,1)),2),round(float(np.clip((a-CUT[3])/5.,0,1)),2))
         w=ss(WAKE,WAKE+.12,a);g=ss(WAKE+.55,WAKE+.67,a);return ('end',q2(a%62.83),round(k,2),round(float(w),2),round(float(g),2),round(float(ss(E[19]-.05,E[19]+.1,a)),2),round(1-float(ss(0,1,step(a,COME,9))),3),0.)
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);t=st[1];swell(N,t,1.68,.045)
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);t=st[1];swell(N,t,1.68,.045,R=1.44 if st[0]=='stone' else 2.4)
         if st[0]=='stone':
             _,_,k,g,fl=st;rocks(F,True);squash(F,k,0);top=top4(1,-.98,-.10,1.80)
             for i,(vx,y,ph,sz) in enumerate(() if fl<=0 else ((-.34,4.62,0,.70),(-.30,4.92,1.3,.52),(.26,4.30,2.6,.60))):x=(1.5 if vx<0 else -1.4)+vx*fl*9;P.solid(bird(x,y+.06*math.sin(t*1.5+i),t*8+ph,sz),.95)
             if 0<g<1:r=1-g;F.solid(bird(top[0]+2.4*r,top[1]+.15+1.4*r*r,t*15,.62))
             if g>=1:F.solid(gull(top[0],top[1]-.01,.50,1))
             return [P,B,F,N],[]
-        _,_,k,w,g,sh,_,_=st;u=.0045;ship4(P,-.02,1.58,.80,.30,-1,0.,1.3)
-        kerling(B,XA+.05,Y0,U,1,.02*math.sin(t*.9)+.05*g,.02,'angry' if g>.5 else 'round',g,.75);karl(B,XB,Y0,U,-1,.02*math.sin(t*.9+1)+.10*w*(1-sh),.02,'happy' if sh>.5 else 'wide',w,.2-1.1*g*(1-sh),ear=.35*w-.05,tree=TR)
-        hands(F);wade(B);F.solid(gull(-1.40,Y0+(BASE+118)*U,.50,1))
+        _,_,k,w,g,sh,_,_=st;u=.0045;ship4(P,XH,1.60,.66,.30,-1,0.,1.3)
+        kerling(B,XA,Y0,U,1,.02*math.sin(t*.9)+.05*g,.02,'angry' if g>.5 else 'round',g,.75);karl(B,XB,Y0,U,-1,.02*math.sin(t*.9+1)+.10*w*(1-sh),.02,'happy' if sh>.5 else 'wide',w,.2-1.1*g*(1-sh),ear=.35*w-.05,tree=TR)
+        hands(F);wade(B,R=2.4);F.solid(gull(XA-.02,Y0+(BASE+118)*U,.50,1))
         for q in(P,B,F):squash(q,k,0)
         return [P,B,F,N],[]
 YOU=[(0,-.50),(.21,-.47),(.37,-.36),(.46,-.16),(.485,.08),(.49,.18),(.70,.02),(.98,-.10),(1.22,-.12),(1.10,.10),(.94,.26),(.74,.42),(.50,.54),(.455,.60),(.40,.80),(.30,.98),(.27,1.14),(.31,1.30),(.62,1.44),(1.08,1.58),(1.48,1.80),(1.74,2.2),(1.90,3.0),(2.02,6.2)]
