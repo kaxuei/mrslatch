@@ -718,13 +718,13 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
   mid();put(44,{-.74f,0,.52f},.3f,0,1.22f,{-.82f,-.01f,-.82f},{.82f,.26f,.82f},Q(0),0,.45f,.8f);
   if(Q(0)<.93f){book(-.74f,.46f,.14f,1.02f,1.36f,.085f,{.050f,.070f,.125f},"tex/note5.tex");Obj&b=objs.back();b.pos.y=.026f;b.leg=Q(0)>.01f?Q(0):0.f;b.step=.75f;}
   book(1.10f,1.62f,-.17f,.96f,1.28f,.30f,{.020f,.016f,.018f},"tex/bible5.tex");{Obj&b=objs.back();b.pos.y=.150f;b.rx=-1.5708f;b.prep();}
-  panel({.10f,.060f,2.62f},.20f,0,-1.5708f,.60f,.387f,.110f,0,0,"tex/match5.tex",nullptr,.3f);if(Q(0)>.01f)put(43,{-.52f,.014f,2.06f},.25f,-1.5708f,1.f,{-.03f,-.02f,-.03f},{.03f,.50f,.03f},2,0,.2f,.8f);
-  static const float K[2][3]={{-1.50f,2.10f,.12f},{-1.02f,2.56f,-.08f}};for(int i=0;i<2;i++)if(Q(1+i,-1)>=0)keyAt({K[i][0],.036f+Q(1+i),K[i][1]},K[i][2],Q(1+i)*.9f,Q(1+i)*1.6f,i+2);}
+  panel({.44f,.060f,2.64f},.20f,0,-1.5708f,.60f,.387f,.110f,0,0,"tex/match5.tex",nullptr,.3f);if(Q(0)>.01f)put(43,{.02f,.014f,2.02f},.25f,-1.5708f,1.f,{-.03f,-.02f,-.03f},{.03f,.50f,.03f},2,0,.2f,.8f);
+  static const float K[2][3]={{-1.60f,1.84f,.12f},{-1.12f,2.26f,-.08f}};for(int i=0;i<2;i++)if(Q(1+i,-1)>=0)keyAt({K[i][0],.036f+Q(1+i),K[i][1]},K[i][2],Q(1+i)*.9f,Q(1+i)*1.6f,i+2);}
  if(sc=="fclock"){ // forty years. pose: hour hand, minute hand, which year (0..4), height of the viewer's key
   mid();put(42,{-.58f,0,.40f},.10f,0,1.40f,{-1.01f,-.02f,-.26f},{1.01f,.90f,.26f},0,Q(0),.55f,.8f);objs.back().c=Q(1);objs.back().tex.load("tex/dial5.tex");
   int y=(int)Q(2);char f[40];snprintf(f,40,"tex/year%d.tex",1944+10*y);panel({1.46f,.012f,.86f},-.24f,0,-.16f,.98f,.843f,.060f,0,.32f,f,nullptr,.42f);
   static const float L5[4][3]={{1.62f,1.96f,.30f},{1.20f,2.30f,-.34f},{2.02f,2.52f,-.62f},{1.50f,2.80f,.14f}};for(int i=0;i<y;i++){snprintf(f,40,"tex/year%d.tex",1944+10*i);flat({L5[i][0],.004f+.007f*i,L5[i][1]},L5[i][2],.92f,.791f,.55f,f);}
-  key(-1.30f,1.92f,.12f,2);if(Q(3,-1)>=0)keyAt({-.98f,.036f+Q(3),2.72f},-.10f,Q(3)*.9f,Q(3)*1.6f,6);if(Q(4,-1)>=0)keyAt({-1.12f,.036f+Q(4),2.34f},-.06f,Q(4)*.9f,Q(4)*1.3f,3);}
+  key(-1.34f,1.46f,.12f,2);if(Q(3,-1)>=0)keyAt({-.98f,.036f+Q(3),2.28f},-.10f,Q(3)*.9f,Q(3)*1.6f,6);if(Q(4,-1)>=0)keyAt({-1.16f,.036f+Q(4),1.88f},-.06f,Q(4)*.9f,Q(4)*1.3f,3);}
  if(sc=="fmask"){ // one rock from straight ahead, so its shadow can be traced: python3 rock4.py
   blue();cam={0,.9f,40};tgt={0,.9f,0};fov=3.6f;focZ=0;stack((int)Q(0),{0,0,0},Q(1),1.f);}
  if(sc=="fend"){}

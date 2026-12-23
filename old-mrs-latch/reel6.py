@@ -28,7 +28,7 @@ class Reel:
             p=s.spec(i,k/12)
             if R and R[-1][0]==p:R[-1][2]=k+1
             else:R.append([p,k,k+1])
-        full=[r for r in R if r[2]-r[1]>=6] or [R[0]];keep={r[0] for r in full};D={}
+        full=[r for r in R if r[2]-r[1]>=6] or [R[0]];full+=[R[-1]]*(getattr(s.G['SC'][i],'rest',False) and R[-1] not in full);keep={r[0] for r in full};D={}
         for p,x,y in R:
             if p in keep:D[p]=None;continue
             A=[r for r in full if r[2]<=x][-1:] or full[:1];B=[r for r in full if r[1]>=y][:1] or full[-1:];la,lb,l=float(A[0][0][1]),float(B[0][0][1]),float(p[1]);q=(l-la)/(lb-la) if abs(lb-la)>.1 else (x-A[0][2]+1)/max(1,B[0][1]-A[0][2]+1);D[p]=(A[0][0],B[0][0],round(float(np.clip(q,0,1)),3))

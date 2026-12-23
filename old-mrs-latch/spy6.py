@@ -49,6 +49,7 @@ PG=[(fit(['In 1944,','this crossword'],**dict(A_,y=1.76,z=.29)),-1,SW[0]+.02),(f
 def page(t):
     o=np.zeros((H,W),np.uint8)
     for l,a,b in PG:
+        a=max([a]+[w+.50 for w in SW if w+.15<a<w+.50])                             # words wait until their shadow has grown
         c=(CUT+[END])[np.searchsorted(CUT,max(a,0)+.2,'right')]
         if a-1e-6<=t<min(b,c):o=np.maximum(o,say(l,t,a,b,0 if len(l[0][0])==1 else 2))
     return o
@@ -154,10 +155,11 @@ def bellS(s,x,y0,k,a=0.):
 def doffed(s,who,x,y,u,f,nod,k):
     """a spy hunter lifts his hat"""
     if k<.05:return agent5(s,who,x,y,u,f,nod)
-    o=agent5(s,who,x,y,u,f,nod,0.,1.);h=H5(o,nod);t=lambda Q:h([rot(np.asarray(p,float)+[10*k,-56*k],.34*k,np.array([40.,-40.])) for p in Q]);(bowlerhat if who==0 else trilbyhat)(o,t);w=rot(np.array([[74.,-34.]])+[10*k,-56*k],.34*k,np.array([40.,-40.]))[0];sleeve5(o,(66,178),(132,132),(w[0]+22,w[1]+40),(30,25,16));hand5(o,(w[0]+18,w[1]+30),-2.0,'hold',.95);return o
+    P=np.array([-42.,-44.]);M=lambda Q:rot(np.asarray(Q,float)+[-10*k,-(40 if who else 34)*k],-.42*k,P);h0=H5(None,nod);w=h0([M([(-64,-46)])])[0][0]          # the arm on the outside, so the bright wall is behind it
+    o=agent5(s,who,x,y,u,f,nod,0.,1.);h=H5(o,nod);el=(-150+8*k,150-40*k);c=math.atan2(w[1]-el[1],w[0]-el[0]);d=np.array([math.cos(c),math.sin(c)]);sleeve5(o,(-66,184),el,tuple(w-d*30),(33,26,17));(bowlerhat if who==0 else trilbyhat)(o,lambda Q:h([M(p) for p in Q]));hand5(o,tuple(w-d*24),c,'hold',1.05);return o
 class S2:
     """two men with hats, and the man they came for"""
-    id='fbell';soft=(1.,.78,.92,1.1);cam=((.35,1.05),(-.10,.10),(.10,.16));INK=(-.92,.86);BELL=(1.12,.66)
+    id='fbell';rest=True;soft=(1.,.78,.92,1.1);cam=((.35,1.05),(-.10,.10),(.10,.16));INK=(-.92,.86);BELL=(1.12,.66)
     def pose(s,t):
         x=on2(t)-SW[2]-.10;b=.13*math.exp(-2.6*x)*math.sin(2*math.pi*2.1*x) if 0<x<1.5 else 0.;p=lambda k:min(1.,max(0.,(on2(t)-k)/.42))**1.7;return '%.3f,%.2f,%.2f'%(b,p(GO),p(GO+.17))
     def state(s,t):
@@ -191,6 +193,7 @@ def easel(s,x0,y1,c,n,k=1.):
 def tentS(s,x,w,y1,op=0.,v=.80):
     """an army tent: the ridge, the door flaps, the ropes and pegs"""
     s.solid([np.array([(x-w,.43),(x-w*.90,.80),(x-.02,y1),(x+.02,y1),(x+w*.90,.80),(x+w,.43)]),limb([(x,y1-.02),(x,y1+.13)],[.022,.018])],v);s.open([np.array([(x-.01,y1-.22),(x-.02-w*.30*op,.44),(x+.02+w*.24*op,.44)])],.72);s.solid([ribbon(np.array([(x-.02,y1-.03),(x-w*1.18,.45)]),[.007]*2),ribbon(np.array([(x+.02,y1-.03),(x+w*1.18,.45)]),[.007]*2)],.95);s.open([ribbon(np.array([(x-.03,y1-.12),(x-w*.52,.50)]),[.006]*2),ribbon(np.array([(x+.03,y1-.12),(x+w*.52,.50)]),[.006]*2)],.42)
+PEEK=V[13]+1.92
 SLIP=[(c,V[14]+.50+.20*i) for i,c in enumerate('OMAHAUTAH')]
 class S3:
     """the pupils, the boy, and what he heard"""
@@ -201,7 +204,7 @@ class S3:
         a=on2(t)
         if a<SW[4]+.22:
             n=tuple(round(pop(a-k),2) for k in FILL);i=sum(a>=k-.16 for k in FILL)-1;j=min(max(i,0),7);p=np.array(CELLS[j][:2],float);q=np.array(CELLS[max(j-1,0)][:2],float);z=ss(0,1,(a-FILL[j]+.16)/.16);c=q+(p-q)*z;return ('class',n,round(float(c[0]),2),round(float(c[1]),2),round(ss(FILL[0]-.42,FILL[0]-.18,a)*(1-ss(FILL[7]+.4,FILL[7]+.62,a)),2),tuple(round(.04*math.sin(a*1.5+i*1.9)+nods(a,V[12]+.5+i*.7,.12,.45),2) for i in range(4)),tuple(round(1-rise(t,CUT[2]+.0+.10*i,5),2) for i in range(4)))
-        if a<SW[5]+.22:g=arc(t,[(0,.02),(V[13]+.95,-.10),(V[13]+1.5,.04),(V[13]+2.20,.12),(V[13]+2.9,.0)]);return ('ron',g,round(1-rise(t,SW[4]+.08,5),2),round(ss(V[13]+1.0,V[13]+1.25,a)*(1-ss(V[13]+1.75,V[13]+2.0,a)),2),round(.02*math.sin(a*1.7),2))
+        if a<SW[5]+.22:g=arc(t,[(0,.02),(V[13]+.95,-.10),(V[13]+1.5,.04),(V[13]+2.20,.12),(V[13]+2.9,.0)]);return ('ron',g,round(1-rise(t,SW[4]+.08,5),2),round(ss(V[13]+1.0,V[13]+1.25,a)*(1-ss(V[13]+1.75,V[13]+2.0,a)),2),round(.02*math.sin(a*1.7),2),round(1-rise(t,PEEK,4),2),round(-.16+.20*ss(PEEK+.42,PEEK+.62,a)+.03*math.sin(a*2.2),2) if a>PEEK else 0.)
         wr=ss(V[14]+1.95,V[14]+2.2,a);tk=lambda p:round(.5+.5*math.sin(a*17+p),1) if a<E[14]+.1 else 0.;tl=[]
         for i,(c,k) in enumerate(SLIP):
             z=(a-k)/1.25
@@ -218,8 +221,8 @@ class S3:
                 T=np.array([(ex+(q+.62)*c-x)/u,510-(ey-(r+.62)*c-y0)/u]);R0=np.array([58.,300.]);h=R0+(T+[-34,22]-R0)*up;arm(o,(50,178),((50+h[0])/2+16,(178+h[1])/2+34),tuple(h),-.62,'pinch',.95,w=(28,22,14));e=h+np.array([math.cos(-.62),math.sin(-.62)])*30;o.solid([limb([tuple(e+[-34,-46]),tuple(e),tuple(e+[14,18])],[3.6,3.6,.5])])
             onto(F,g);quiet(F,-1.52,.06,1.30,2.16);settle(N,[F,B],1.02,*s.MUG,-1.9,.24);return [P,B,F,N],[]
         if st[0]=='ron':
-            _,nd,dn,tp,sw=st;u,x,y0=.0094,-.44,-1.06-3.4*dn;g=Sh(-.36);o=ron5(g,x,y0+.02*tp,u,1,nd+sw)
-            quiet(g,-1.12,.26,1.40,2.34);settle(N,[g],1.16,*s.MUG);onto(F,g);tentS(B,1.14,.52,1.50,0.,.86);settle(N,[B],.56,*s.TENT,.4,1.9);return [P,B,F,N],[]
+            _,nd,dn,tp,sw,pk,pn=st;u,x,y0=.0094,-.44,-1.06-3.4*dn;g=Sh(-.36);o=ron5(g,x,y0+.02*tp,u,1,nd+sw)
+            quiet(g,-1.12,.26,1.40,2.34);settle(N,[g],1.16,*s.MUG);onto(F,g);solo(B,gi5,0,1.24,.30-1.3*pk,.0033,-1,pn) if pk<.98 else 0;tentS(B,1.14,.52,1.50,0.,.86);settle(N,[B],.56,*s.TENT,.4,1.9);return [P,B,F,N],[]
         _,nd,wr,ph,t0,t1,tl,dn,sw=st;tentS(P,.96,.92,3.62-1.2*dn,.7,.62);u,x,y0=.0076,-1.04,-.34;g=Sh(-.36);o=ron5(g,x,y0,u,1,nd,0.)
         if wr<.97:k=1-wr;arm(o,(-30,186),(-84,150*k+250*wr),(-46,52*k+300*wr),-1.15*k+.4*wr,'palm',1.05,w=(27,22,14)) if k>.3 else 0
         if wr>.05:
@@ -306,7 +309,7 @@ class S5:
         _,nd,tk,tl,dn,dz,kk=st;g=Sh(-.36);u,y0=.0090,-.80-3.4*dn;ronold(g,x,y0,u,1,nd,tk);quiet(g,-1.06,.38,1.18,2.02);settle(N,[g],1.10,*s.CLK);onto(F,g);K=keyhole6(F,x,y0,u,1,1. if dn<.02 else 0.,cx=-46,cy=150,z=.80)
         for c,z,i in tl:an=.55+.9*math.sin(i*2.4);r=1.9*z**.8;p=np.array([.14,3.40])+[r*math.cos(an)*.95+.15*z,r*math.sin(an)*.72+.25*math.sin(z*4+i)];tile(P,p[0],p[1],.25*min(1,z*4)*(1-.55*max(0,z-.6)/.4),1.2*math.sin(i*1.3)*z,c,.97)
         return [P,B,F,N],K
-SC=[S1(),S2(),S3(),S4(),S5()];VER=dict(fcross=2,fbell=1,fmug=1,fnote=1,fclock=2)
+SC=[S1(),S2(),S3(),S4(),S5()];VER=dict(fcross=2,fbell=1,fmug=1,fnote=2,fclock=3)
 LOOK=[.6,2.2,3.7,5.2,7.4,10.8,14.6,16.4,18.4,21.2,23.6,26.0,28.6,30.2,32.4,33.1,35.2,37.6,39.6,41.4,43.4,45.4,49.0,51.6,52.8,54.2,56.6,58.8,60.6,63.0,64.6,66.0,68.6]
 if __name__=='__main__':
     r=Reel(globals(),'b5',light=LIGHT,cam=MID,you=you,rt='./rt_x5');r.main()

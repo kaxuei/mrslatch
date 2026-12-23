@@ -25,7 +25,7 @@ def items():
     I+=[(V[8]+1.08,sd.whoosh(.3),.28),(V[8]+3.0,sd.whoosh(.35),.40),(SW[2]+.10,fx.handbell(1.),.62),(SW[2]+.42,sd.whoosh(.4),.34),(V[10]+.10,sd.whoosh(.4),.36),(E[9]+.18,fx.grumble(.40,.9),.42),(E[10]+.18,fx.grumble(.45,.9),.48),(V[11]-.02,sd.whoosh(.3),.42)]
     I+=[(c.GO+.12+.17*i,foot(1.,i+20),.46*(1-.17*i)) for i in range(4)]+[(c.GO+.40,fx.tock(60,.7,.8),.55),(c.GO+.42,roll(.45,8),.60),(c.GO+.57,fx.tock(66,.7,.7),.50),(c.GO+.60,roll(.35,9),.50)]
     I+=[(CUT[2]+.02+.10*i,fx.pop_(.6),.45) for i in range(4)]+[(q-.16,chalk(.26,30+i),.85) for i,q in enumerate(c.FILL)]+[(q+.02,fx.pip(2+i,.7),.30) for i,q in enumerate(c.FILL)]
-    I+=[(SW[4]+.12,fx.pop_(1.),.60),(SW[4]+.20,fx.tock(92,.6,.8),.42),(V[13]+.95,sd.whoosh(.3),.30),(E[13]+.10,rustle(9,.18),.30)]
+    I+=[(c.PEEK,fx.pop_(.8),.40),(c.PEEK+.10,rustle(22,.14),.30),(SW[4]+.12,fx.pop_(1.),.60),(SW[4]+.20,fx.tock(92,.6,.8),.42),(V[13]+.95,sd.whoosh(.3),.30),(E[13]+.10,rustle(9,.18),.30)]
     I+=[(q,fx.pip(3+i,.7),.34) for i,(_,q) in enumerate(c.SLIP)]+[(q+1.18,fx.tock(88+i,.5,.7),.26) for i,(_,q) in enumerate(c.SLIP)]+[(V[14]+2.15+.42*i,chalk(.34,50+i),.62) for i in range(5)]
     I+=[(CUT[3]+.10,rustle(41,.26),.55),(V[15]+1.58,flip(14),.44),(V[15]+2.18,flip(15),.44),(E[15]-1.9,fx.grumble(.45,1.1),.34),(SW[6]+.36,sd.whoosh(.3),.44),(c.BURN-.14,match(),.75),(c.BURN+.02,fade(fx.fire(2.5),.15,.7),.62)]
     I+=[(V[16]+.32,fx.thud(.55),.55),(V[16]+1.60,sd.whoosh(.25),.30)]
