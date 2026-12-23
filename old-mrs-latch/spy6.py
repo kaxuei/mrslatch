@@ -61,17 +61,17 @@ def stem(s,x0,x1,y1,cx,hw,v=1.,fade=0.):
     q=(s.z+.36)/9.96;a,b=(cx-hw)/(1-q),(cx+hw)/(1-q);t=np.linspace(0,1,18);e=t*t*(3-2*t);y=y1+(.43-y1)*t;g=Sh(s.z);g.solid([np.concatenate([np.stack([x0+(a-x0)*e,y],1),np.stack([x1+(b-x1)*e,y],1)[::-1]]),np.array([(a,.45),(b,.45),(b,near(s.z)),(a,near(s.z))])]+([B4(x0,x1,y1-.01,y1+fade)] if fade else []),v)
     if fade:k=PX*SS;Y_=lambda y:int((TOP-y*(1-q_)-LREF[1]*q_)*k);q_=(s.z-Z)/(LZ-Z);r0,r1=Y_(y1+fade),Y_(y1);g.a[r0:r1]*=np.linspace(0,1,r1-r0,dtype=np.float32)[:,None];g.a[:r0+1]=0
     onto(s,g);return s
-def settle(N,S,y1,cx,hw,lo=-9.,hi=9.):
-    """from y1 down these bodies narrow together to the foot of their object. lo, hi: only what stands between them"""
-    k=PX*SS;Q_=lambda z:(z-Z)/(LZ-Z);X_=lambda x,q:x*(1-q)+LREF[0]*q;R_=lambda y,q:int((TOP-y*(1-q)-LREF[1]*q)*k);E_=[];C_=[];qn=Q_(N.z);M=np.zeros_like(N.a)
+def settle(N,S,y1,cx,hw,lo=-9.,hi=9.,L=0.):
+    """from y1 down these bodies narrow together to the foot of their object. lo, hi: only what stands between them. L: where the lamp rests, so the layers meet without a ledge"""
+    k=PX*SS;Q_=lambda z:(z-Z)/(LZ-Z);X_=lambda x,q:x*(1-q)+L*q;U_=lambda x,q:(x-L*q)/(1-q);R_=lambda y,q:int((TOP-y*(1-q)-LREF[1]*q)*k);E_=[];C_=[];qn=Q_(N.z);M=np.zeros_like(N.a)
     for s in S:
         q=Q_(s.z);c0,c1=max(0,int((X_(lo,q)-X0)*k)),min(s.a.shape[1],int((X_(hi,q)-X0)*k));C_.append((c0,c1));r=R_(y1,q);w=np.where(s.a[r-2,c0:c1]>.5)[0]
-        if len(w):E_+=[(X0+(c0+w[0])/k-LREF[0]*q)/(1-q),(X0+(c0+w[-1]+1)/k-LREF[0]*q)/(1-q)]
-        m=np.zeros_like(s.a);a=slice(R_(y1+.27,q),r+12);m[a,c0:c1]=s.a[a,c0:c1];z=(1-qn)/(1-q);np.maximum(M,cv2.warpAffine(m,np.float32([[z,0,(LREF[0]*(qn-q*z)-X0*(1-z))*k],[0,z,(TOP*(1-z)+z*LREF[1]*q-LREF[1]*qn)*k]]),(M.shape[1],M.shape[0])),out=M)
+        if len(w):E_+=[U_(X0+(c0+w[0])/k,q),U_(X0+(c0+w[-1]+1)/k,q)]
+        m=np.zeros_like(s.a);a=slice(R_(y1+.27,q),r+12);m[a,c0:c1]=s.a[a,c0:c1];z=(1-qn)/(1-q);np.maximum(M,cv2.warpAffine(m,np.float32([[z,0,(L*(qn-q*z)-X0*(1-z))*k],[0,z,(TOP*(1-z)+z*LREF[1]*q-LREF[1]*qn)*k]]),(M.shape[1],M.shape[0])),out=M)
     if not E_:return
-    x0,x1=min(E_),max(E_);q=(N.z+.36)/9.96;g=Sh(N.z);stem(g,x0,x1,y1+.004,cx,hw,.97,.22);n=R_(y1,qn)-2;g.a[:n]=np.minimum(g.a[:n],M[:n]);onto(N,g)
+    x0,x1=min(E_),max(E_);G=lambda q:L*q/(1-q);g=Sh(N.z);stem(g,x0+G(qn),x1+G(qn),y1+.004,cx,hw,.97,.22);n=R_(y1,qn)-2;g.a[:n]=np.minimum(g.a[:n],M[:n]);onto(N,g);f=U_(cx,qn)
     for s,(c0,c1) in zip(S,C_):                                                   # the body itself follows the same curve and ends inside it
-        p=(s.z+.36)/9.96;h=Sh(s.z);stem(h,x0,x1,y1+.01,cx/(1-q)*(1-p),hw/(1-q)*(1-p),1.);r=R_(y1,Q_(s.z));b=s.a[r:,c0:c1];np.minimum(b,h.a[r:,c0:c1],out=b);n=int(.42*k);b[:n]*=np.linspace(1,0,n,dtype=np.float32)[:,None];b[n:]=0
+        q=Q_(s.z);h=Sh(s.z);stem(h,x0+G(q),x1+G(q),y1+.01,X_(f,q),hw*(1-q)/(1-qn),1.);r=R_(y1,q);b=s.a[r:,c0:c1];np.minimum(b,h.a[r:,c0:c1],out=b);n=int(.42*k);b[:n]*=np.linspace(1,0,n,dtype=np.float32)[:,None];b[n:]=0
 def spinS(s,a,c):
     """turn a whole layer round a point"""
     k=PX*SS;x,y=(c[0]-X0)*k,(TOP-c[1])*k;C,S=math.cos(a),math.sin(a);return _warp(s,np.float32([[C,S,x-C*x-S*y],[-S,C,y+S*x-C*y]]))
@@ -132,10 +132,10 @@ class S1:
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);F_=s.PAP
         if st[0]=='lens':
-            _,x,y=st;g=Sh(-.36);paper(g,-1.36,1.12,4.55);c=2.26/GN;grid(g,-1.25,4.42,c);p=lensS(g,x,y,.56);settle(N,[g],1.0,*F_);onto(F,g);h=Sh(-.10);o=On(h,p[0],p[1]-510*.0068,.0068,-1);k=lambda a,b:(-(a-p[0])/.0068,-(b-p[1])/.0068)
+            _,x,y=st;g=Sh(-.36);paper(g,-1.36,1.12,4.55);c=2.26/GN;grid(g,-1.25,4.42,c);p=lensS(g,x,y,.56);settle(N,[g],1.0,*F_,L=-1.2);onto(F,g);h=Sh(-.10);o=On(h,p[0],p[1]-510*.0068,.0068,-1);k=lambda a,b:(-(a-p[0])/.0068,-(b-p[1])/.0068)
             sleeve5(o,k(2.15,p[1]-1.30),k(1.72,p[1]-.92),k(p[0]+.20,p[1]-.20),(48,42,26));hand5(o,k(p[0]+.12,p[1]-.12),math.atan2(-24,34),'hold',1.35);onto(N,h);return [P,B,F,N],[]
         if st[0]=='spy':
-            _,f,k,nd,dy,rows,dn=st;g=Sh(-.84);u=.0094;spy5(g,-.10,-1.34-3.*dn,u,f,nd);y1=3.02+dy;cutat(y1-.20,g);edgeon_(g,k,-.10);onto(B,g);x0,x1=-1.36,1.16;paper(F,x0,x1,y1,.3);settle(N,[F],1.0,*F_)
+            _,f,k,nd,dy,rows,dn=st;g=Sh(-.84);u=.0094;spy5(g,-.10,-1.34-3.*dn,u,f,nd);y1=3.02+dy;cutat(y1-.20,g);edgeon_(g,k,-.10);onto(B,g);x0,x1=-1.36,1.16;paper(F,x0,x1,y1,.3);settle(N,[F],1.0,*F_,L=1.2)
             F.open([B4(x0+.12,x1-.12,y1-.13,y1-.118)],.40)
             if rows:
                 for i,(w,c) in enumerate(ROWS):
@@ -147,7 +147,7 @@ class S1:
             return [P,B,F,N],[]
         _,t,dn=st;a=.022*math.sin(t*1.9);g=Sh(-.36);craft(g,-1.32,1.04,2.48);spinS(g,a,(-.1,.6));b=Sh(-.84);soldiers(b,[(-.88,.40,.0052,1,0),(-.14,.46,.0051,1,0),(.58,.41,.0052,1,0)],t,-1.8*dn);p=Sh(-1.1);soldiers(p,[(-.58,1.30,.0045,1,0),(.20,1.34,.0044,1,0)],t+3,-2.2*dn);cutat(2.36,b,p);spinS(b,a,(-.1,.6));spinS(p,a*.8,(-.1,.6));p.a*=.80
         for i,(x,y,k) in enumerate(((-1.12,4.60,.74),(.28,4.86,.62),(1.22,4.34,.70))):balloon(P,x+.03*math.sin(t*.9+i),y-3.*dn*(1+.2*i)+.03*math.sin(t*1.4+i*2),k,.05*math.sin(t+i*2),(-.9+.7*i,2.9))
-        settle(N,[g],1.0,*F_);onto(F,g);np.maximum(P.a,p.a,out=P.a);onto(B,b);return [P,B,F,N],[]
+        settle(N,[g],1.0,*F_,L=-1.2);onto(F,g);np.maximum(P.a,p.a,out=P.a);onto(B,b);return [P,B,F,N],[]
 # ---------------------------------------------------------------- the headmaster's desk
 def bellS(s,x,y0,k,a=0.):
     """the hand bell: a lip, a waist, a turned handle"""
@@ -170,15 +170,15 @@ class S2:
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(.40)
         if st[0]=='hunt':
-            _,n0,side,k,n1,pt,t,dn=st;g=Sh(-.36);bellS(g,1.24,.40,2.30,0.);settle(N,[g],.62,*s.BELL);onto(F,g)
+            _,n0,side,k,n1,pt,t,dn=st;g=Sh(-.36);bellS(g,1.24,.40,2.30,0.);settle(N,[g],.62,*s.BELL,L=-1.2);onto(F,g)
             g=Sh(-.84);x1=-.04;o=agent5(g,1,x1,.66-3.6*dn,.0056,1 if side else -1,n1)
             if pt>.03:arm(o,(58,176),(58+52*pt,206-20*pt),(58+112*pt,196-58*pt),-.42*pt,'point',.95)
-            edgeon_(g,k,x1);quiet(g,-.60,.52,1.30,2.16);g2=Sh(-.36);o=agent5(g2,0,-1.06,.22-3.6*dn,.0059,1,n0);pipe5(o,n0);quiet(g2,-1.52,-.2,1.30,2.16);settle(N,[g,g2],1.06,*s.INK,-1.9,.66);onto(B,g);onto(F,g2);puffs(P,-.50,3.10-3.6*dn,t);return [P,B,F,N],[]
+            edgeon_(g,k,x1);quiet(g,-.60,.52,1.30,2.16);g2=Sh(-.36);o=agent5(g2,0,-1.06,.22-3.6*dn,.0059,1,n0);pipe5(o,n0);quiet(g2,-1.52,-.2,1.30,2.16);settle(N,[g,g2],1.06,*s.INK,L=-1.2);onto(B,g);onto(F,g2);puffs(P,-.50,3.10-3.6*dn,t);return [P,B,F,N],[]
         _,nd,ask,tk,sw,side,k,d,out,n2,dn,t=st;g=Sh(-.36);x,y0,u=1.00,-.10-3.8*dn,.0076;o=master5(g,x,y0,u,-1,nd,tk,sw)
         if ask>.03:arm(o,(66,182),(66+30*ask,262-20*ask),(66+44*ask,262-112*ask),-1.0*ask,'palm',1.05,gown=True)
-        quiet(g,.12,1.66,1.44,2.32);settle(N,[g],1.10,*s.BELL);onto(F,g);z=.05*abs(math.sin(out*9.5))-.02*out
+        quiet(g,.12,1.66,1.44,2.32);settle(N,[g],1.10,*s.BELL,L=-1.2 if d>0 else 1.2);onto(F,g);z=.05*abs(math.sin(out*9.5))-.02*out
         g=Sh(-.84);doffed(g,1,-.56-2.5*out,1.02+z,.0047,(1 if side==0 else -1) if out<.02 else -1,n2,d);edgeon_(g,k,-.56);onto(B,g);solo(B,doffed,0,-1.24-2.3*out,.52+z,.0050,1 if out<.02 else -1,n2,d)
-        if out<.02:settle(N,[B],1.04,*s.INK,-1.95,.10)
+        if out<.02:settle(N,[B],1.04,*s.INK,L=-1.2 if d>0 else 1.2)
         puffs(P,-.62,3.0,t) if d<.05 and t else 0;return [P,B,F,N],[]
 # ---------------------------------------------------------------- the pupils
 CELLS=[(1,2,'U'),(2,2,'T'),(3,2,'A'),(4,2,'H'),(3,0,'O'),(3,1,'M'),(3,3,'H'),(3,4,'A'),(0,0,0),(0,1,0),(1,0,0),(5,4,0),(6,4,0),(6,3,0),(5,2,0),(6,2,0),(1,4,0),(0,4,0)];FILL=[V[12]+.95+.33*i for i in range(8)]
@@ -219,16 +219,16 @@ class S3:
             g=Sh(-.36);pupil5(g,0,-1.24,-.16-3.*dn[2],.0058,1,nd[2]);onto(F,g);g=Sh(-.36);x,y0,u=-.42,-.22-3.*dn[3],.0058;o=pupil5(g,2,x,y0,u,1,nd[3]-.10*up)
             if up>.03:
                 T=np.array([(ex+(q+.62)*c-x)/u,510-(ey-(r+.62)*c-y0)/u]);R0=np.array([58.,300.]);h=R0+(T+[-34,22]-R0)*up;arm(o,(50,178),((50+h[0])/2+16,(178+h[1])/2+34),tuple(h),-.62,'pinch',.95,w=(28,22,14));e=h+np.array([math.cos(-.62),math.sin(-.62)])*30;o.solid([limb([tuple(e+[-34,-46]),tuple(e),tuple(e+[14,18])],[3.6,3.6,.5])])
-            onto(F,g);quiet(F,-1.52,.06,1.30,2.16);settle(N,[F,B],1.02,*s.MUG,-1.9,.24);return [P,B,F,N],[]
+            onto(F,g);quiet(F,-1.52,.06,1.30,2.16);settle(N,[F,B],1.02,*s.MUG,-2.9,.86,L=-1.2);return [P,B,F,N],[]
         if st[0]=='ron':
             _,nd,dn,tp,sw,pk,pn=st;u,x,y0=.0094,-.44,-1.06-3.4*dn;g=Sh(-.36);o=ron5(g,x,y0+.02*tp,u,1,nd+sw)
-            quiet(g,-1.12,.26,1.40,2.34);settle(N,[g],1.16,*s.MUG);onto(F,g);solo(B,gi5,0,1.24,.30-1.3*pk,.0033,-1,pn) if pk<.98 else 0;tentS(B,1.14,.52,1.50,0.,.86);settle(N,[B],.56,*s.TENT,.4,1.9);return [P,B,F,N],[]
+            quiet(g,-1.12,.26,1.40,2.34);settle(N,[g],1.16,*s.MUG,L=1.2);onto(F,g);solo(B,gi5,0,1.24,.30-1.3*pk,.0033,-1,pn) if pk<.98 else 0;tentS(B,1.14,.52,1.50,0.,.86);settle(N,[B],.56,*s.TENT,.4,2.9,L=1.2);return [P,B,F,N],[]
         _,nd,wr,ph,t0,t1,tl,dn,sw=st;tentS(P,.96,.92,3.62-1.2*dn,.7,.62);u,x,y0=.0076,-1.04,-.34;g=Sh(-.36);o=ron5(g,x,y0,u,1,nd,0.)
         if wr<.97:k=1-wr;arm(o,(-30,186),(-84,150*k+250*wr),(-46,52*k+300*wr),-1.15*k+.4*wr,'palm',1.05,w=(27,22,14)) if k>.3 else 0
         if wr>.05:
             w=wr;o.solid([np.array([(60,300-60*w),(150,268-60*w),(168,330-60*w),(78,364-60*w)],float)],.99);o.open([sk([(72,318-60*w),(156,286-60*w)],1.4),sk([(76,332-60*w),(140,308-60*w)],1.2)],.42);j=5*math.sin(ph*13);arm(o,(48,190),(66,330-40*w),(104+j,262-62*w),.35,'pinch',.95,w=(27,22,14));e=np.array([134+j,270-62*w]);o.solid([limb([tuple(e+[-16,-44]),tuple(e),tuple(e+[6,18])],[3.6,3.6,.5])])
-        quiet(g,-1.52,-.36,1.28,2.10);settle(N,[g],1.02,*s.MUG);onto(F,g)
-        g=Sh(-.36);gi5(g,0,.56,.20-3.6*dn,.0052,1,.05+sw,t0);quiet(g,.2,1.1,1.28,2.1);onto(F,g);g=Sh(-.36);gi5(g,1,1.24,.16-3.6*dn,.0053,-1,.04-sw,t1);quiet(g,.8,1.7,1.28,2.1);onto(F,g);quiet(F,.44,1.42,1.28,2.10);settle(N,[F],.98,*s.TENT,.0,1.95)
+        quiet(g,-1.52,-.36,1.28,2.10);settle(N,[g],1.02,*s.MUG,L=-1.2);onto(F,g)
+        g=Sh(-.36);gi5(g,0,.56,.20-3.6*dn,.0052,1,.05+sw,t0);quiet(g,.2,1.1,1.28,2.1);g1=g;g=Sh(-.36);gi5(g,1,1.24,.16-3.6*dn,.0053,-1,.04-sw,t1);quiet(g,.8,1.7,1.28,2.1);settle(N,[g1,g],.98,*s.TENT,L=-1.2);onto(F,g1);onto(F,g);quiet(F,.44,1.42,1.28,2.10)
         for c,z,i in tl:a=np.array([.40,3.02]);b=np.array([-.62,2.98]) if i<5 else np.array([-.16,2.30]);m=np.array([-.10,4.55-.12*(i%3)]);p=(1-z)**2*a+2*z*(1-z)*m+z*z*b;tile(P,p[0],p[1],.215*(min(1,z*5)*min(1,(1-z)*5+.35)),.5*math.sin(i*2.1+z*5),c)
         return [P,B,F,N],[]
 # ---------------------------------------------------------------- the notebook
@@ -262,11 +262,11 @@ class S4:
             _,nd,rd,rn,dn,pg=st;x,y0,u=-.82,-.16-3.6*dn,.0078;g=Sh(-.36);o=master5(g,x,y0,u,1,nd,0.,.06*pg);quiet(g,-1.52,-.08,1.38,2.30);k=1-rd;Y=130*k;J=-16
             o.solid([np.array([(96+J,150+Y),(180+J,120+Y),(196+J,214+Y),(110+J,246+Y)],float),np.array([(180+J,120+Y),(196+J,116+Y),(214+J,206+Y),(196+J,214+Y)],float)],.99);o.open([sk([(104+J,170+Y),(176+J,144+Y)],1.5),sk([(108+J,186+Y),(178+J,160+Y)],1.3),sk([(180+J,122+Y),(196+J,212+Y)],2.)],.5)
             if pg:q=(-1)**pg*8;o.solid([np.array([(180+J,120+Y),(150+J+q,92+Y),(166+J+q,180+Y),(196+J,214+Y)],float)],.86)
-            arm(o,(56,186),(88,330+Y*.2),(122,250+Y),-.75,'hold',1.05,gown=True);settle(N,[g],1.02,*s.DISH);onto(F,g);solo(B,ron5,1.26,-.30-3.6*dn,.0059,-1,rn,0.,False);settle(N,[B],.92,*s.BIB,.35,1.95);return [P,B,F,N],[]
+            arm(o,(56,186),(88,330+Y*.2),(122,250+Y),-.75,'hold',1.05,gown=True);settle(N,[g],1.02,*s.DISH,L=-1.2);onto(F,g);solo(B,ron5,1.26,-.30-3.6*dn,.0059,-1,rn,0.,False);settle(N,[B],.92,*s.BIB,L=-1.2);return [P,B,F,N],[]
         if st[0]=='burn':
             _,p,b,t,nd,rn,dn=st;x,y0,u=-.86,-.10,.0074;g=Sh(-.36);o=master5(g,x,y0,u,1,nd,0.,.3*math.sin(t*3)*math.exp(-(t-SW[6])*1.2))
             if p>.03:arm(o,(60,176),(60+66*p,206),(60+122*p,196+6*p),.62*p,'point',1.05,gown=True)
-            quiet(g,-1.58,-.20,1.38,2.26);settle(N,[g],1.02,*s.DISH);onto(F,g);solo(B,ron5,1.24,-.36,.0060,-1,rn,0.,False);settle(N,[B],.86,*s.BIB,.5,1.95);x0,x1,y1=.02,.82,1.80;fl=[]
+            quiet(g,-1.58,-.20,1.38,2.26);settle(N,[g],1.02,*s.DISH,L=1.2);onto(F,g);solo(B,ron5,1.24,-.36,.0060,-1,rn,0.,False);settle(N,[B],.86,*s.BIB,L=1.2);x0,x1,y1=.02,.82,1.80;fl=[]
             if b<.97:
                 bookS(N,x0,x1,y1-2.6*dn,b,t);ye=y1-(y1-.43)*b
                 if b>.0:h=1.5*min(1,b*7)*(1-.5*b);fl=flamesS(F,(x0+x1)/2,(x1-x0)*1.02,ye,h,t);puffs(P,(x0+x1)/2-.05,ye+h*.9,t*1.6,.16,5)
@@ -275,7 +275,7 @@ class S4:
         if sh_>.03:arm(o,(58,182),(92,196+50*(1-sh_)),(64,100+150*(1-sh_)),-1.42,'point',1.0,gown=True)
         onto(B,g);K=keyhole6(B,x,y0,u,1,k1,cx=-44,cy=196,z=.92);v,x2,y2=.0062,.98,.40-3.6*dn;g=Sh(-.36);o=ron5(g,x2,y2,v,-1,.02-sw,0.,False,False,False);arm(o,(52,190),(96,236),(124,190-40*(1-h)),.16,'flat',1.10)
         if h>.03:arm(o,(-46,190),(-86,162),(-80,150-94*h),-1.50,'palm',1.10)
-        onto(F,g);K+=keyhole6(F,x2,y2,v,-1,k2,cx=-16,cy=176,z=.90);G_=Sh(-.10);bookS(G_,-.80,.92,2.36);m=.06;G_.open([B4(m-.024,m+.024,1.93,2.21),B4(m-.095,m+.095,2.085,2.133)],.75);settle(N,[B],.86,*s.DISH,-2.,-.2);settle(N,[F,G_],.86,*s.BIB,-.95,1.95);onto(N,G_);return [P,B,F,N],K
+        onto(F,g);K+=keyhole6(F,x2,y2,v,-1,k2,cx=-16,cy=176,z=.90);G_=Sh(-.10);bookS(G_,-.80,.92,2.36);m=.06;G_.open([B4(m-.024,m+.024,1.93,2.21),B4(m-.095,m+.095,2.085,2.133)],.75);settle(N,[B],.86,*s.DISH,L=-1.2);settle(N,[F,G_],.86,*s.BIB,-.95,2.9,L=-1.2);onto(N,G_);return [P,B,F,N],K
 # ---------------------------------------------------------------- forty years
 class S5:
     """one boy, one key, forty years"""
@@ -303,10 +303,10 @@ class S5:
         if st[0]=='years':
             _,w,k,nd,lf,dn,ky=st;g=Sh(-.36);u,y0=((.0092,-1.06),(.0088,-.76))[w];y0-=3.4*dn;(ron5,ronman)[w](g,x,y0,u,1,nd);quiet(g,-1.06,.38,1.18,2.02);K=[]
             if k>.9 and dn<.02:K=keyhole6(F,x,y0,u,1,ky,cx=-44,cy=(136,142)[w],z=.80)
-            settle(N,[g],1.10,*s.CLK);edgeon_(g,k,x);onto(F,g)
+            settle(N,[g],1.10,*s.CLK,L=-1.2);edgeon_(g,k,x);onto(F,g)
             for i,z in lf:a=np.array([1.30,1.35]);p=a+[-.5*z*(1 if i%2 else -.35)+.2*math.sin(z*6),3.6*z-2.1*z*z];q=.46*(1-.2*z);c=max(.12,abs(math.cos(z*7+.3)));r=lambda P_:[rot(np.asarray(e_,float)*[q,q*c],.6*math.sin(z*5+i),np.zeros(2))+p for e_ in P_];P.solid(r([B4(-.5,.5,-.43,.43)]),.92);P.open(r([B4(-.5,.5,.24,.26)]),.5);[P.open(r([o_*.30+[(j-1.5)*.21,-.06] for o_ in glyph(ch)[0]]),1.) for j,ch in enumerate(str(1944+10*i))]
             return [P,B,F,N],K
-        _,nd,tk,tl,dn,dz,kk=st;g=Sh(-.36);u,y0=.0090,-.80-3.4*dn;ronold(g,x,y0,u,1,nd,tk);quiet(g,-1.06,.38,1.18,2.02);settle(N,[g],1.10,*s.CLK);onto(F,g);K=keyhole6(F,x,y0,u,1,1. if dn<.02 else 0.,cx=-46,cy=150,z=.80)
+        _,nd,tk,tl,dn,dz,kk=st;g=Sh(-.36);u,y0=.0090,-.80-3.4*dn;ronold(g,x,y0,u,1,nd,tk);quiet(g,-1.06,.38,1.18,2.02);settle(N,[g],1.10,*s.CLK,L=1.2);onto(F,g);K=keyhole6(F,x,y0,u,1,1. if dn<.02 else 0.,cx=-46,cy=150,z=.80)
         for c,z,i in tl:an=.55+.9*math.sin(i*2.4);r=1.9*z**.8;p=np.array([.14,3.40])+[r*math.cos(an)*.95+.15*z,r*math.sin(an)*.72+.25*math.sin(z*4+i)];tile(P,p[0],p[1],.25*min(1,z*4)*(1-.55*max(0,z-.6)/.4),1.2*math.sin(i*1.3)*z,c,.97)
         return [P,B,F,N],K
 SC=[S1(),S2(),S3(),S4(),S5()];VER=dict(fcross=2,fbell=1,fmug=1,fnote=2,fclock=4)
