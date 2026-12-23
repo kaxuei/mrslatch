@@ -699,13 +699,13 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
  // ---------------- episode 5
  auto stand=[&](V p,float ry,float rz,float k,float a){put(43,p,ry,rz,k,{-.06f,-.02f,-.06f},{.06f,1.50f,.06f},a,0,.35f,.8f);};
  if(sc=="fcross"){ // the crossword. pose: how many of the five names are in it
-  mid();char f[40];snprintf(f,40,"tex/cross%d.tex",(int)Q(0));panel({-.70f,.012f,.10f},.15f,0,-.15f,2.02f,1.902f,.012f,.22f,.36f,f,"tex/plain.tex",.42f);
+  mid();char f[40];snprintf(f,40,"tex/cross%d.tex",(int)Q(0));panel({-.45f,.012f,.10f},.13f,0,-.15f,1.86f,1.751f,.012f,.22f,.36f,f,"tex/plain.tex",.42f);
   put(16,{.52f,.050f,1.42f},-.34f,0,.98f,{-.24f,-.07f,-.07f},{1.42f,.07f,.07f},0,3,.4f,.85f);
   Obj o=mk(28,{-.98f,.046f,1.62f},.80f,1,{-.56f,-1.72f,-.12f},{.56f,.56f,.12f});o.a=.40f;o.b=.62f;o.rx=-1.5708f;o.tex.load("tex/plain.tex");o.liar=true;o.reach=.40f;o.step=.86f;o.prep();objs.push_back(std::move(o));
   static const float Z[5][6]={{.10f,1.30f,.7f,.12f,.016f,.050f},{.34f,2.50f,2.2f,.10f,.015f,.045f},{1.92f,1.22f,.3f,.09f,.016f,.040f},{1.30f,2.60f,1.3f,.11f,.014f,.055f},{.86f,2.12f,2.8f,.08f,.016f,.040f}};for(auto&z:Z){Obj k=mk(25,{z[0],.004f,z[1]},z[2],1,{-.16f,-.01f,-.05f},{.16f,.22f,.05f});k.a=z[3];k.b=z[4];k.c=z[5];k.step=.85f;k.prep();objs.push_back(std::move(k));}}
  if(sc=="fbell"){ // the headmaster's desk. pose: how far the bell leans, how far each pen has lain down (0 stands in its ink, 1 on the table)
   mid();put(11,{1.12f,.022f*fabsf(Q(0)),.62f},.0f,Q(0),1.55f,{-.46f,-.01f,-.46f},{.46f,1.22f,.46f},1,0,.6f,.75f);objs.back().tex.load("tex/bell5.tex");
-  const float ry=.12f,k=1.08f;V P{-.92f,0,.42f};put(40,P,ry,0,k,{-.92f,-.02f,-.42f},{.92f,.48f,.42f},0,0,.5f,.85f);
+  const float ry=.12f,k=1.0f;V P{-.90f,0,.42f};put(40,P,ry,0,k,{-.92f,-.02f,-.42f},{.92f,.48f,.42f},0,0,.5f,.85f);
   for(int i=0;i<2;i++){float s=i?.44f:-.44f,d=Q(1+i),l=i?-.13f:.15f;V a{P.x+k*(cosf(ry)*s-sinf(ry)*.03f),.335f*k,P.z+k*(-sinf(ry)*s-cosf(ry)*.03f)},b=i?V{-.72f,.046f,1.90f}:V{-1.86f,.046f,1.52f};V w=a+(b-a)*d;w.y+=1.1f*d*(1-d);stand(w,(i?-.12f:.10f)*d,l*(1-d)-1.5708f*d,1.04f,(float)i);}
   flat({.74f,.004f,2.12f},-.13f,1.12f,1.446f,.35f,"tex/head5.tex");}
  if(sc=="fmug"){ // the pupils. pose: how far the short pencil has come up, how far they lean
@@ -723,8 +723,8 @@ int main(int c,char**a){string sc=a[1];int W=atoi(a[2]),H=atoi(a[3]),spp=atoi(a[
  if(sc=="fclock"){ // forty years. pose: hour hand, minute hand, which year (0..4), height of the viewer's key
   mid();put(42,{-.58f,0,.40f},.10f,0,1.40f,{-1.01f,-.02f,-.26f},{1.01f,.90f,.26f},0,Q(0),.55f,.8f);objs.back().c=Q(1);objs.back().tex.load("tex/dial5.tex");
   int y=(int)Q(2);char f[40];snprintf(f,40,"tex/year%d.tex",1944+10*y);panel({1.46f,.012f,.86f},-.24f,0,-.16f,.98f,.843f,.060f,0,.32f,f,nullptr,.42f);
-  static const float L5[4][3]={{1.52f,1.98f,.42f},{.72f,2.34f,-.30f},{1.90f,2.62f,-.75f},{1.08f,2.86f,.16f}};for(int i=0;i<y;i++){snprintf(f,40,"tex/year%d.tex",1944+10*i);flat({L5[i][0],.004f+.007f*i,L5[i][1]},L5[i][2],.92f,.791f,.55f,f);}
-  key(-1.30f,1.92f,.12f,2);if(Q(3,-1)>=0)keyAt({-.42f,.036f+Q(3),2.22f},-.10f,Q(3)*.9f,Q(3)*1.6f,6);}
+  static const float L5[4][3]={{1.62f,1.96f,.30f},{1.20f,2.30f,-.34f},{2.02f,2.52f,-.62f},{1.50f,2.80f,.14f}};for(int i=0;i<y;i++){snprintf(f,40,"tex/year%d.tex",1944+10*i);flat({L5[i][0],.004f+.007f*i,L5[i][1]},L5[i][2],.92f,.791f,.55f,f);}
+  key(-1.30f,1.92f,.12f,2);if(Q(3,-1)>=0)keyAt({-.98f,.036f+Q(3),2.72f},-.10f,Q(3)*.9f,Q(3)*1.6f,6);if(Q(4,-1)>=0)keyAt({-1.12f,.036f+Q(4),2.34f},-.06f,Q(4)*.9f,Q(4)*1.3f,3);}
  if(sc=="fmask"){ // one rock from straight ahead, so its shadow can be traced: python3 rock4.py
   blue();cam={0,.9f,40};tgt={0,.9f,0};fov=3.6f;focZ=0;stack((int)Q(0),{0,0,0},Q(1),1.f);}
  if(sc=="fend"){}
