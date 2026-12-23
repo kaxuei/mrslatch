@@ -299,7 +299,7 @@ class S7:
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10)
         if st[0]=='rule':_,nod,pat,lk,kind,eye,hat,dn=st;y=GY-3.2*dn;bowlsh(N,*CB,pat=pat);nisse(B,GX,y,GU,1,nod=nod*.25,head=False,belly=.8);nisse(F,GX,y,GU,1,nod=nod,look=lk,kind=kind,eye=eye,hat=hat,body=False)
-        else:_,pat,jig,nod,hat,ch,dz,_=st;bowlsh(N,*CB,pat=pat);(up_(N,dz,hat) if dz<.95 else 0);cow(F,-1.03,1.12+.02*ch,.0036,1,slim=.35,nod=nod*.6-.04,chew=ch,bell=hat*.5);u=.0038;nisse(B,.98,.80+jig,u,-1,head=False,belly=.8);nisse(F,.98,.80+jig,u,-1,nod=nod,look=1.,kind='happy',hat=hat,mouth=.3,body=False)
+        else:_,pat,jig,nod,hat,ch,dz,_=st;bowlsh(N,*CB,pat=pat);(up_(N,dz,hat) if dz<.95 else 0);cow(F,-.97,1.12+.02*ch,.0036,1,slim=.35,nod=nod*.6-.04,chew=ch,bell=hat*.5);u=.0038;nisse(B,.90,.80+jig,u,-1,head=False,belly=.8);nisse(F,.90,.80+jig,u,-1,nod=nod,look=1.,kind='happy',hat=hat,mouth=.3,body=False)
         inbowl(P,B,F);return [P,B,F,N],[]
 def up_(N,dz,hat):
     """the viewer comes up out of the bowl too"""
