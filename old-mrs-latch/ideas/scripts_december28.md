@@ -60,7 +60,7 @@ Every picture below follows the four wishes: no dark boxes, more surprises, bett
 **Proof**
 - https://www.britainexpress.com/London/23-24-leinster-gardens.htm (5 feet thick, painted windows, no letterboxes, the ball, the pizza)
 - https://urban75.org/london/leinster.html (opened 1868, steam, the ball, the pizza)
-- The Royal Geographical Society's "Discovering Britain" walk for Bayswater (painted windows, no letterboxes, handles or numbers)
+- The "Discovering Britain" page for this street, https://discoveringbritain.org/content/discoveringbritain/viewpoint%20pdfs/Bayswater%20viewpoint%202017.pdf (painted windows, no letterboxes, handles or numbers)
 - https://www.upworthy.com/pn-why-london-built-fake-townhouses-leinster-gardens/ (the railway cutting, electric trains today)
 
 **Not certain:** the ball. Many later pages tell it, and I found no newspaper from the 1930s. That is why she says "they say". Snow on the hats is only our picture.
