@@ -80,7 +80,7 @@ class One:
     def __init__(s,R,w):s.R=R;s.w=w;s.P=Plates();s.key=None;s.st=None;s.i=None
     def frame(s,n):
         R=s.R;G=R.G;t=n/FPS;i=R.which(t);t2=max(on2(t),R.span(i)[0]/12);S=G['SC'][i]
-        if s.i!=i:s.i=i;s.D=R.plan(i);s.st=None;s.key=None;extras(soft=S.soft,stain=R.stain)
+        if s.i!=i:s.i=i;s.D=R.plan(i);s.st=None;s.key=None;extras(soft=S.soft,stain=R.stain,wall=1.)
         p=R.spec(i,t2);m=s.D.get(p);b=lambda q:R.buf(s.w,q);s.P.use(b(p),mix=(b(m[0]),b(m[1]),m[2]) if m else None);w,h=s.P.wh;st=S.state(t2);wd=G['page'](t);key=(p,repr(st),int(wd.astype(np.int64).sum()),n//2)
         if key!=s.key:
             if repr(st)!=s.st:

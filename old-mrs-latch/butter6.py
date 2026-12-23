@@ -32,15 +32,15 @@ def lx(t):
     if t<CUT[6]:return -1.2
     return lamp(t,SW[5],1.2,-1.2)
 def P3(a,b,c=None,x=.0,z=.308,up=0.):
-    l=[a,b]+([c] if c else []);y=(1.74,1.395,1.05) if c else (1.57+up,1.215+up);return [(s,x,q,z) for s,q in zip(l,y)]
-def P1(a,x=.0,z=.33,y=1.38):return [(a,x,y,z)]
+    l=[a,b]+([c] if c else []);y=(1.50,1.165,.83) if c else (1.36+up,1.015+up);return [(s,x,q,z) for s,q in zip(l,y)]
+def P1(a,x=.0,z=.33,y=1.20):return [(a,x,y,z)]
 A,Q=-.26,.34                                                                     # the words sit in the bowl's shadow, on the side away from the lamp
 PG=[(P3('This bowl','of porridge','killed a cow.',x=Q),-1,SW[0]+.06),(P1('Well.',x=A),V[1]-.06,V[2]-.12),(P1('He did.',x=A),V[2]-.06,E[2]+.40),(P3('He guards','the farm.',x=A),V[3]-.06,E[3]+.26),(P1('All year.',x=A),V[4]-.06,E[4]+.20),(P1('For free.',x=A),V[5]-.06,E[5]+.50),(P3('He only asks','for one thing.',x=A),V[6]-.06,99),
  (P3('Porridge on','Christmas Eve,',x=A),V[7]-.06,E[7]+.16),(P3('with butter','on top.',x=A),V[8]-.06,SW[1]+.06),(P3('This year,','there was','no butter.',x=Q),V[9]-.06,RAGE+.9),
- (P3('So he marched out','to the barn,',x=.26,z=.275),V[10]-.06,V[10]+2.34),(P3('and he killed','their best cow.',x=.40),V[10]+2.38,SW[2]+.04),
+ (P3('So he','marched out','to the barn,',x=.42,z=.285),V[10]-.06,V[10]+2.34),(P3('and he','killed their','best cow.',x=.42,z=.285),V[10]+2.38,SW[2]+.04),
  (P3('Then he','went back.',x=A),V[11]-.06,E[11]+.30),(P3('He was','still hungry.',x=A),V[12]-.06,E[12]+.46),(P3('He ate,','and he ate,',x=A),V[13]-.06,V[13]+2.24),(P3('all the','way down.',x=A),V[13]+2.28,E[13]+.36),(P3('And at the bottom','of the bowl,',x=A,z=.285),V[14]-.06,SW[3]+.04),(P3('there was','the butter.',x=Q),V[15]-.04,E[15]+2.2),
  (P3('He walked','through the snow',x=-.30,z=.30),V[16]-.06,V[16]+1.66),(P3("to the neighbor\u2019s",'farm,',x=-.30,z=.30),V[16]+1.70,SW[4]+.04),(P3('and he took','their best cow.',x=.36),V[17]+.02,E[17]+.60),
- (P3('He put her in','the empty stall.',x=.34),V[18]-.06,E[18]+.50),(P3('He never','said a word.',x=.34),V[19]-.06,E[19]+.9),
+ (P3('He put her','in the empty','stall.',x=.42,z=.285),V[18]-.06,E[18]+.50),(P3('He never','said a word.',x=.42,z=.290),V[19]-.06,E[19]+.9),
  (P1('So, rule one.',x=A),V[20]-.06,E[20]+.30),(P3('Butter goes','on top.',x=A),V[21]-.06,SW[5]+.04),(P3('Merry','Christmas.',x=.0,z=.36),V[22]-.06,99)]
 def page(t):
     o=np.zeros((H,W),np.uint8)
@@ -58,7 +58,8 @@ RM=.545
 def cutlow(*S,y=.42):
     """nobody's coat lies on the table: only the shadow of the real object crosses it"""
     for s in S:s.a[int((TOP-y)*PX*SS):]=0
-def bowlsh(s,cx,K,foot,fw,wide=.82,wall=.43,lump=1.,pat=0.):
+KB,WB=3.10,.73
+def bowlsh(s,cx,K,foot,fw,wide=WB,wall=.43,lump=1.,pat=0.):
     """the bowl's own shadow: from where the real one stands, over the table, up the wall. pat: how far the butter is above it, None for no butter"""
     r=np.random.RandomState(4);y=np.linspace(wall/K,RM,26);hw=np.sqrt(np.maximum(.49-(y-.56)**2*1.1,.01))*K*wide;yy=y*K;top=RM*K;rr=hw[-1];e=.075
     a=np.linspace(0,np.pi/2,7);lip=np.concatenate([[(cx+rr+.02-e+e*math.sin(q),top+.05-e+e*math.cos(q)) for q in a],[(cx+rr+.01-e+e*math.cos(q),top-.06-e*math.sin(q)) for q in a],[(cx-rr-.01+e-e*math.sin(q),top-.06-e*math.cos(q)) for q in a],[(cx-rr-.02+e-e*math.cos(q),top+.05-e+e*math.sin(q)) for q in a]])
@@ -66,8 +67,8 @@ def bowlsh(s,cx,K,foot,fw,wide=.82,wall=.43,lump=1.,pat=0.):
     if lump>0:
         x=np.linspace(-1,1,40);z=top+.04+.17*lump*np.maximum(0,1-x*x)**.7*(1+.13*np.sin(x*9+1)+.07*np.sin(x*17));s.solid([np.concatenate([np.stack([cx+x*rr*.86,z],1),[(cx+rr*.86,top-.05),(cx-rr*.86,top-.05)]])])
     if pat is not None:
-        u=np.array([(-.40,0),(-.42,.26),(-.36,.32),(.34,.34),(.41,.28),(.42,.03),(.36,-.02)]);s.solid([cr([tuple(p+(cx+.06,top+.17+pat)) for p in u],n=5)])
-        if pat<.02:s.solid([cr([(cx-.62,top+.15),(cx-.40,top+.21),(cx+.44,top+.21),(cx+.70,top+.14),(cx+.4,top+.05),(cx-.4,top+.05)],n=5)])
+        u=np.array([(-.40,0),(-.42,.26),(-.36,.32),(.34,.34),(.41,.28),(.42,.03),(.36,-.02)]);s.solid([cr([tuple(p*K/3.55+(cx+.06,top+.15+pat)) for p in u],n=5)])
+        if pat<.02:s.solid([cr([(cx-.54,top+.14),(cx-.35,top+.19),(cx+.38,top+.19),(cx+.61,top+.13),(cx+.35,top+.05),(cx-.35,top+.05)],n=5)])
     for q in(-.62,-.30,.02,.36,.68):s.open([np.stack([cx+q*rr*1.0+np.linspace(-.13,.13,9)*(1),np.full(9,top-.16)+.02*np.cos(np.linspace(-3,3,9))+np.r_[np.zeros(9)]],1)[[0,4,8]]],.0)
     s.solid([np.array([[cx-h,wall],[cx+h,wall],[foot+fw,0],[foot-fw,0]])]);return s
 def snowroof(s,P,h=.10,seed=2):
@@ -93,12 +94,17 @@ def season(s,x,y,k,n):
     if n==3:
         a=np.linspace(0,np.pi,30);s.solid([np.stack([x+.30*k*np.cos(a),y-.05*k+.22*k*np.sin(a)*(1+.10*np.sin(a*7))],1),ell(x-.20*k,y-.05*k,.11*k,.07*k),ell(x+.22*k,y-.07*k,.10*k,.06*k)])
 from sh6 import ribbon as ribbon6
-GX,GY,GU=.02,-.16,.0063                                                          # where he stands
+GX,GY,GU=.02,-.36,.0063                                                          # where he stands
 def tip(perk,hat,f=1,nod=0.):
     """the end of his hat, on the wall"""
     from gnome6 import NK;from figs import rot
     p=rot(np.array([[-132*(1-perk)-52+36*hat,-122-126*perk+68*(1-perk)]]),nod,NK)[0];return GX+f*p[0]*GU,(510-p[1])*GU+GY
-CB=(-.02,3.55,-.02,.57)
+CB=(-.02,KB,-.02,.57)
+def inbowl(*S):
+    """whoever comes out of the bowl stays in the bowl: below the rim nothing shows outside it"""
+    y=np.linspace(.43/KB,RM,30);hw=np.sqrt(np.maximum(.49-(y-.56)**2*1.1,.01))*KB*WB-.07;yy=y*KB;m=np.zeros((H*SS,W*SS),np.uint8);q=PX*SS
+    P=np.concatenate([np.stack([CB[0]-hw,yy],1),np.stack([CB[0]+hw,yy],1)[::-1]]);cv2.fillPoly(m,[np.round(np.stack([(P[:,0]-X0)*q,(TOP-P[:,1])*q],1)).astype(np.int32)],1);k=int((TOP-RM*KB)*q)
+    for s in S:s.a[k:]*=m[k:]
 class S1:
     """who killed the cow"""
     id='fbowl';soft=(1.,.72,.92,1.15);cam=((.40,1.00),(.10,-.12),(.10,.15))
@@ -116,10 +122,10 @@ class S1:
         nod=round(nods(t,V[2]+.05,.13)+nods(t,V[5]+.05,-.10)+.16*ss(V[6]+.30,V[6]+.9,on2(t))+nods(t,V[6]+1.5,.05,.3)+nods(t,V[6]+1.85,.05,.3),3);farm=round(ss(0,1,step(t,V[3]-.10,6)),2)
         return ('nis',round(k*q,2),f,look,kind,bl(on2(t),4.12,6.62,9.75),nod,farm,sea,round(shiver(x-.42,.9,1.5,2.4),2),round(.35*max(0,math.sin((t-V[6]-1.1)*7)) if t>V[6]+1.1 else 0.,1))
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);bowlsh(N,*CB,pat=None);k=st[1];done=lambda:(cutlow(P,B,F),([P,B,F,N],[]))[1]
-        if st[0]=='cow':cow(F,-.22,-.28,.0078,k,nod=st[6],chew=st[2],moo=st[3],ear=st[4],bell=st[5]);return done()
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);bowlsh(N,*CB,pat=None);k=st[1];done=lambda:(inbowl(P,B,F),([P,B,F,N],[]))[1]
+        if st[0]=='cow':cow(F,.50,.42,.0065,k,slim=.86,nod=st[6],chew=st[2],moo=st[3],ear=st[4],bell=st[5]);return done()
         _,k,f,look,kind,eye,nod,farm,sea,hat,sn=st
-        if farm>0:house(P,-1.86,1.72-2.2*(1-farm),.86);barn(P,1.90,1.60-2.4*(1-farm),.86)
+        if farm>0:house(P,-1.10,2.02-2.2*(1-farm),.70);barn(P,1.04,2.14-2.5*(1-farm),.52)
         nisse(B,GX,GY,GU,f*k,nod=nod*.25,head=False);nisse(F,GX,GY,GU,f*k,nod=nod,look=look,kind=kind,eye=eye,hat=hat*.5,body=False,blow=hat*.4,mouth=sn*.4)
         if sea>=0:tx,ty=tip(1.,hat*.5,f*k,nod);season(F,tx,ty+.07,1.18,sea)
         return done()
@@ -131,20 +137,20 @@ class S2:
         if t<DROP:x=(t-DROP+.36)/.36;return '3,0,0,0,%.3f'%(2.9*(1-x*x))
         x=t-DROP;return '3,0,0,0,%.3f'%(.11*abs(math.sin(math.pi*x/.17))*math.exp(-7*x) if x<.30 else 0)
     def state(s,t):
-        p=s.pose(t).split(',');pat=None if p[0]!='3' else round(float(p[4])*1.72,2);x=t-SW[1];up=ss(0,1,step(t,CUT[1]+.04,7));w,k=turn(t,SW[1]+.02,.36)
+        p=s.pose(t).split(',');pat=None if p[0]!='3' else round(float(p[4])*1.50,2);x=t-SW[1];up=ss(0,1,step(t,CUT[1]+.04,7));w,k=turn(t,SW[1]+.02,.36)
         if x<.20:nod=.10*nods(t,V[7]+.9,1.)-.16*ss(DROP-.5,DROP-.36,on2(t))*(1-ss(DROP-.2,DROP,on2(t)))+nods(t,DROP+.02,.10,.4);return ('glad',round(up,2),round(nod,3),pat,round(shiver(t-DROP,.8,1.7,2.2)+.25*math.sin(t*2.4),2),bl(on2(t),14.6),'happy' if t>DROP+.1 or V[7]+.8<t<V[7]+1.5 else 'round',k)
         a=on2(t);dr=ss(V[9]+1.15,V[9]+2.2,a);r=ss(RAGE,RAGE+.12,a);sh=(.045 if int(a*12)%2 else -.045)*r;perk=1-.92*dr*(1-r)+.10*r
         return ('mad',round(perk,2),round(.26*ss(V[9]-.1,V[9]+.35,a)*(1-r)-.05*r+.02*r*math.sin(a*31),3),round(sh,3),'angry' if r>.4 else 'sad' if dr>.35 else 'wide',bl(a,V[9]+.75,V[9]+.98),round(r,2),round(.5*r,2),k)
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10)
         if st[0]=='glad':
-            _,up,nod,pat,hat,eye,kind,k=st;bowlsh(N,*CB,pat=pat);y=GY-3.2*(1-up);nisse(B,GX,y,GU,k,nod=nod*.25,head=False);nisse(F,GX,y,GU,k,nod=nod,look=.6,kind=kind,eye=eye,hat=hat,body=False,mouth=.25 if kind=='happy' else 0);cutlow(P,B,F);return [P,B,F,N],[]
-        _,perk,nod,sh,kind,eye,r,mo,k=st;bowlsh(N,*CB,pat=None);g=1+.10*r;nisse(B,GX+sh,GY+.05*r,GU*g,k,nod=nod*.25,belly=r,head=False);nisse(F,GX+sh,GY+.05*r,GU*g,k,nod=nod,look=.9,kind=kind,eye=eye,perk=perk,body=False,mouth=mo,blow=-.5*r)
+            _,up,nod,pat,hat,eye,kind,k=st;bowlsh(N,*CB,pat=pat);y=GY-3.2*(1-up);nisse(B,GX,y,GU,k,nod=nod*.25,head=False);nisse(F,GX,y,GU,k,nod=nod,look=.6,kind=kind,eye=eye,hat=hat,body=False,mouth=.25 if kind=='happy' else 0);inbowl(P,B,F);return [P,B,F,N],[]
+        _,perk,nod,sh,kind,eye,r,mo,k=st;bowlsh(N,*CB,pat=None);g=1+.10*r;nisse(B,GX+sh,GY-.16*r,GU*g,k,nod=nod*.25,belly=r,head=False);nisse(F,GX+sh,GY-.16*r,GU*g,k,nod=nod,look=.9,kind=kind,eye=eye,perk=perk,body=False,mouth=mo,blow=-.5*r)
         if r>.5:                                                                 # a kettle has the same trouble
             q=np.linspace(0,1,26);w=(a_:=st[3]*60)*.5
             for sd in(-1,1):
                 for i,(l,h,b) in enumerate(((1.02,.86,.10),(1.22,.30,.075),(.80,1.30,.055))):X=GX+sh+sd*(.70+l*q);Y=3.00+h*q**1.5+(.05+.05*q)*np.sin(q*8.5-i*1.9+w*sd)*q;F.thin([ribbon6(np.stack([X,Y],1),b*np.sin(np.pi*np.clip(q*.93+.05,0,1))**.7*(.45+.75*q)+.003)],.58)
-        cutlow(P,B,F);return [P,B,F,N],[]
+        inbowl(P,B);return [P,B,F,N],[]
 # ---------------------------------------------------------------- the pail, the barn, the snow
 def spin(s,a,o,dy=0.):
     """tip a finished shadow over, about one point on the wall"""
@@ -180,20 +186,20 @@ class S3:
         a=1.5708*min(1.,(x/.36)**2) if x<.36 else 1.5708-.13*abs(math.sin(math.pi*(x-.36)/.20))*math.exp(-6*(x-.36)) if x<.76 else 1.5708
         return '%.3f,%.2f,%.2f,-1'%(a,max(0.,.56*(1-x/.30)),1.15*ss(.24,.95,x))
     def state(s,t):
-        a=on2(t);x=a-SW[2]-.10;w=ss(0,1,step(t,CUT[2]+.02,16));gx=round(2.95-1.72*w,2);by=round(.055*abs(math.sin(a*8.8))*(w<1),3);stop=V[10]+1.0
+        a=on2(t);x=a-SW[2]-.10;w=ss(0,1,step(t,CUT[2]+.02,16));gx=round(2.95-1.67*w,2);by=round(.055*abs(math.sin(a*8.8))*(w<1),3);stop=V[10]+1.0
         fall=0. if x<0 else min(1.,(x/.42)**2);gone=x>.50
         if x<.50:
             moo=round(max(0,math.sin((a-V[10]-1.55)*4.6)) if V[10]+1.55<a<V[10]+2.2 else 0.,1);nod=round(.05*math.sin(a*2.2)+.10*ss(stop+.1,stop+.4,a)+(-.16*ss(KILL-.5,KILL-.35,a)),2)
             return ('two',gx,by,nod,round(.5+.5*math.sin(a*6.6),1) if a<KILL-.5 else 0.,moo,round(.35*max(0,math.sin(a*2.3+.6))**6,2),round(.10*math.sin(a*2.6),2),round(fall,3),round(ss(KILL-.55,KILL-.40,a),2),bl(a,V[10]+3.0),round(min(1.,max(0,(lx(a)+1.2)/2.4)),2),round(float(s.pose(a).split(',')[0])/1.5708,3))
-        dr=ss(.95,1.35,x);return ('one',1.23,0.,round(.20*ss(.55,.85,x)-.12*ss(1.1,1.3,x),2),round(1-.55*dr,2),bl(a,SW[2]+1.0,SW[2]+1.24),round(shiver(x-.40,.8,1.6,2.6),2))
+        dr=ss(.95,1.35,x);return ('one',1.28,0.,round(.20*ss(.55,.85,x)-.12*ss(1.1,1.3,x),2),round(1-.55*dr,2),bl(a,SW[2]+1.0,SW[2]+1.24),round(shiver(x-.40,.8,1.6,2.6),2))
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);beams(P);u=.0060
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);beams(P);u=.0052
         if st[0]=='two':
-            _,gx,by,nod,ch,moo,ear,bell,fall,lean,eye,go,tp=st;C=Sh(-.36);cowup(C,-.62,.10,.0064,1,nod=nod,chew=ch,ear=ear,moo=max(moo,.8*(fall>0)),bell=bell+.5*fall,eye=1.);spin(C,1.45*fall,(-1.75,.60),-.55*fall)
-            cutlow(C);F.a=np.maximum(F.a,C.a);pailsh(N,.40-3.42*go,2.62,-.28+.56*go,.40,tp)
+            _,gx,by,nod,ch,moo,ear,bell,fall,lean,eye,go,tp=st;C=Sh(-.36);cowup(C,-1.12,.55,.0050,1,nod=nod,chew=ch,ear=ear,moo=max(moo,.8*(fall>0)),bell=bell+.5*fall,eye=1.);spin(C,1.45*fall,(-1.75,.60),-.55*fall)
+            cutlow(C);F.a=np.maximum(F.a,C.a);pailsh(N,.42-2.72*go,1.80,-.28+.56*go,.40,tp)
             g=nisse(B,gx,by-.10,u,-1,nod=-.03*lean,head=False);nisse(F,gx-.10*lean,by-.10,u,-1,nod=.05+.08*lean,kind='angry',look=1.,eye=eye,perk=1.,blow=.5*(gx>1.3),body=False,mouth=.0)
         else:
-            _,gx,by,nod,perk,eye,hat=st;pailsh(N,-3.02,2.62,.28,.40,1.);nisse(B,gx,-.10,u,-1,head=False);nisse(F,gx,-.10,u,-1,nod=nod,kind='wide',look=.7,eye=eye,perk=perk,hat=hat,body=False)
+            _,gx,by,nod,perk,eye,hat=st;pailsh(N,-2.30,1.80,.28,.40,1.);nisse(B,gx,-.10,u,-1,head=False);nisse(F,gx,-.10,u,-1,nod=nod,kind='wide',look=.7,eye=eye,perk=perk,hat=hat,body=False)
         cutlow(P,B,F);return [P,B,F,N],[]
 def meal(t):
     """how much porridge is left: one step lower with every mouthful"""
@@ -214,18 +220,18 @@ class S4:
         dr=ss(E[15]+.35,E[15]+1.5,a);lk=1. if a<E[15]+.55 else -1.2 if a<E[15]+1.6 else 1.
         return ('see',.02,0.,round(.20-.30*ss(.24,.34,x)+.24*ss(E[15]+.2,E[15]+.6,a)*(lk>0)+.10*dr,2),1.,round(.55*(1-ss(E[15],E[15]+.4,a)),1),'wide' if dr<.5 else 'sad',1.,bl(a,SW[3]+.75,SW[3]+.98,E[15]+1.2),round(1-.95*dr,2),lk)
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);up=st[7];bowlsh(N,CB[0],CB[1],CB[2],CB[3],lump=0,pat=None)
-        if up>0:rr=math.sqrt(max(.49-(RM-.56)**2*1.1,.01))*3.55*.82;N.solid([ell(CB[0],RM*3.55,rr+.02,.02+rr*math.sin(.50*up)*.62,0,60)])
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);up=st[7];bowlsh(N,*CB,lump=0,pat=None)
+        if up>0:rr=math.sqrt(max(.49-(RM-.56)**2*1.1,.01))*KB*WB;N.solid([ell(CB[0],RM*KB,rr+.02,.02+rr*math.sin(.50*up)*.62,0,60)])
         if st[0]=='eat':
             _,gx,by,nod,be,mo,kind,_,eye,sh,hat=st;nisse(B,gx+sh,GY+by*.5,GU,1,nod=nod*.2,belly=be*2.2,head=False);nisse(F,gx+sh,GY+by+.24*up,GU,1,nod=nod,look=1.,kind=kind,eye=eye,mouth=mo,hat=hat,body=False)
         else:_,gx,by,nod,be,mo,kind,_,eye,perk,lk=st;nisse(B,gx,GY,GU,1,nod=nod*.2,belly=2.2,head=False);nisse(F,gx,GY+.24,GU,1,nod=nod,look=lk,kind=kind,eye=eye,mouth=mo,perk=perk,body=False)
-        cutlow(P,B,F);return [P,B,F,N],[]
+        inbowl(P,B,F);return [P,B,F,N],[]
 def fir(s,x,y,h,v=.8,seed=1):
     r=np.random.RandomState(seed);L=[];R_=[]
     for i in range(6):
         q=i/6;w=.30*h*(1-q)**.9+.03;yy=y+h*(.12+.86*q);L+=[(x-w,yy-.02*h),(x-w*.52,yy+.10*h)];R_+=[(x+w*(1+.08*r.rand()),yy-.02*h),(x+w*.52,yy+.10*h)]
     s.solid([np.array(L+[(x,y+h*1.06)]+R_[::-1]),np.array([(x-.03*h,y-.3),(x+.03*h,y-.3),(x+.03*h,y+.2*h),(x-.03*h,y+.2*h)])],v)
-HILL=lambda x:1.98+.16*np.sin(x*1.15+.5)+.07*np.sin(x*2.7+1.9)
+HILL=lambda x:.43+(1.27+.10*np.sin(x*1.6+.5)+.05*np.sin(x*3.4+1.9))*np.clip(1-(np.abs(x)/1.80)**5.,0,1)**.55
 def wholecow(s,x,y,u,f=1,step=0.,nod=0.,ear=0.,bell=0.,chew=0.,eye=1.):
     """all of her, walking. The head is the one from the barn"""
     o=On(s,x,y,u,f);sw=math.sin(step);sw2=math.sin(step+math.pi)
@@ -252,20 +258,20 @@ class S5:
         return '1.571,0.00,1.15,%.3f'%h
     def state(s,t):
         a=on2(t);x=a-SW[4]
-        if x<.20:g=np.clip((a-CUT[4])/(SW[4]-CUT[4]),0,1);w=1. if a<SW[4]-.35 else 0.;return ('go',round(-1.55+1.02*g,2),round(a*8.8*w,2),round(2.6*g,2),round(.12+.10*math.sin(a*8.8)*w,2),bl(a,CUT[4]+1.5,SW[4]-.22),round(a*1.0,2))
-        g=(a-SW[4]-.2)/(CUT[5]-SW[4]-.2);return ('back',round(-.72-.40*g,2),round(a*8.4,2),round(2.6-.9*g,2),round(.55+.10*math.sin(a*8.4),2),bl(a,SW[4]+1.4),round(a*1.0,2))
+        if x<.20:g=np.clip((a-CUT[4])/(SW[4]-CUT[4]),0,1);w=1. if a<SW[4]-.35 else 0.;return ('go',round(-1.18+1.22*g,2),round(a*8.8*w,2),round(2.6*g,2),round(.12+.10*math.sin(a*8.8)*w,2),bl(a,CUT[4]+1.5,SW[4]-.22),round(a*1.0,2))
+        g=(a-SW[4]-.2)/(CUT[5]-SW[4]-.2);return ('back',round(-.58-.50*g,2),round(a*8.4,2),round(2.6-.9*g,2),round(.55+.10*math.sin(a*8.4),2),bl(a,SW[4]+1.4),round(a*1.0,2))
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);k,gx,sp,far,perk,eye,sn=st;X=np.linspace(-3.4,3.4,120)
-        dx=1.75-.55*far
-        if k=='go':house(P,dx,HILL(dx)+.70,.72)
-        [fir(P,q-.55*far,HILL(q-.55*far)-.10,h,.74,i) for i,(q,h) in enumerate(((-1.2,1.35),(-.72,.9),(.45,1.1),(3.05,1.5),(3.6,1.1)))]
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);k,gx,sp,far,perk,eye,sn=st;X=np.linspace(-1.80,1.80,160)
+        dx=1.08
+        if k=='go':house(P,dx,HILL(dx)+.62,.66)
+        [fir(P,q,HILL(q)-.10,h,.74,i) for i,(q,h) in enumerate(((-1.12,1.05),(-.50,.85),(.34,1.0)) if k=='go' else ((-.98,1.0),(-.30,.8),(.22,1.05),(1.14,1.1)))]
         r=np.random.RandomState(8);P.thin([ell((q-1.7+.25*math.sin(sn*2+i))%4.2-2.1,(5.2-(v+sn*(.55+.5*w))%3.3),.022+.020*w,.022+.020*w,0,10) for i,(q,v,w) in enumerate(r.uniform(0,1,(46,3))*[4.2,3.3,1])],.62)       # snow falls in front of the lamp too
-        q=np.concatenate([np.stack([X,HILL(X)],1),[(3.4,.43),(-3.4,.43)]]);N.solid([q]);N.solid([np.array([(-3.3,.44),(3.3,.44),(1.55,0),(-1.35,0)])] if False else [np.array([(-2.2 if k=='go' else -.4,.44),(.6 if k=='go' else 2.2,.44),(1.12,0),(.30,0)])])
+        q=np.concatenate([np.stack([X,HILL(X)],1),[(1.80,.43),(-1.80,.43)]]);N.solid([q]);N.solid([np.array([(-1.80,.44),(1.80,.44),(1.12,0),(.30,0)])])
         bob=.05*abs(math.sin(sp));u=.00345
         if k=='go':walker(F,F,gx,HILL(gx)+.17+bob-.02,u,1,sp,perk=perk,kind='sad',look=1.,eye=eye,nod=.10,blow=-.8,belly=.8)
         else:
-            cx=gx+1.62;yc=(HILL(cx-.5)+HILL(cx+.4))/2-.02;wholecow(F,cx,yc+.03*abs(math.sin(sp*.9)),.0036,-1,sp*.9,nod=.05+.04*math.sin(sp*.9),ear=.15*math.sin(sp*.5),bell=.3*math.sin(sp*.9));gy=HILL(gx)+.17+bob-.02
-            F.solid([ribbon6(qb((gx+.42,gy+.95),(gx+.70,gy+.62),(cx-.88,yc+1.12),24),np.full(24,.016))]);walker(F,F,gx,gy,u,-1,sp,perk=perk,kind='round',look=1.,eye=eye,nod=.02,blow=-.5,belly=.8)
+            cx=gx+1.52;yc=(HILL(cx-.5)+HILL(cx+.4))/2-.02;wholecow(F,cx,yc+.03*abs(math.sin(sp*.9)),.0033,-1,sp*.9,nod=.05+.04*math.sin(sp*.9),ear=.15*math.sin(sp*.5),bell=.3*math.sin(sp*.9));gy=HILL(gx)+.17+bob-.02
+            F.solid([ribbon6(qb((gx+.42,gy+.95),(gx+.70,gy+.62),(cx-.81,yc+1.03),24),np.full(24,.016))]);walker(F,F,gx,gy,u,-1,sp,perk=perk,kind='round',look=1.,eye=eye,nod=.02,blow=-.5,belly=.8)
         cutlow(P,F);return [P,B,F,N],[]
 class S6:
     """she is not the same cow. he hopes nobody looks closely"""
@@ -276,8 +282,8 @@ class S6:
         lk=1. if a<V[19] else (1.2 if int((a-V[19])/.55)%2 else -1.6)
         return (round(-3.1+2.35*w,2),round(.05*abs(math.sin(a*8.8))*(w<1),3),round(.5+.5*math.sin(a*6.6),1) if m<-.2 else 0.,round(max(0,math.sin(m*4.6)) if 0<m<.68 else 0.,1),round(.3*max(0,math.sin(a*2.3+.6))**6,2),round(.10*math.sin(a*2.6)+shiver(a-CUT[5]-1.1,.3,1.6,2.2),2),round(-.10*(0<m<.68)+.03*math.sin(a*2),2),-1 if f==0 else 1,round(k,2),round(jump,3),'wide' if 0<m<.9 else 'round',lk if m<0 or m>.9 else -1.6,round((.62 if a<V[19] else .45)+.6*(0<m<.5),2),bl(a,V[19]+.62,E[19]-.1,HM+1.15),round(.12*ss(V[18]+.6,V[18]+1.,a)*(a<V[19]-.4),2))
     def draw(s,st):
-        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);x,by,ch,moo,ear,bell,nod,gf,gk,jp,kind,lk,perk,eye,gn=st;beams(P);pailsh(N,.36,2.62,-.98,.40,0.)
-        cow(F,x+.20,.10+by,.0062,1,nod=nod,chew=ch,moo=moo,ear=ear,bell=bell);u=.0052;gx=1.12;gy_=.50+jp;nisse(B,gx,gy_,u,gf*gk,head=False,belly=1.2);nisse(F,gx,gy_,u,gf*gk,nod=gn,look=lk,kind=kind,eye=eye,perk=min(1.05,perk),body=False);cutlow(P,B,F);return [P,B,F,N],[]
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10);x,by,ch,moo,ear,bell,nod,gf,gk,jp,kind,lk,perk,eye,gn=st;beams(P);pailsh(N,.42,1.80,-.98,.40,0.)
+        cow(F,x-.37,.55+by,.0050,1,nod=nod,chew=ch,moo=moo,ear=ear,bell=bell);u=.0050;gx=1.24;gy_=-.02+jp;nisse(B,gx,gy_,u,gf*gk,head=False,belly=1.2);nisse(F,gx,gy_,u,gf*gk,nod=gn,look=lk,kind=kind,eye=eye,perk=min(1.05,perk),body=False);cutlow(P,B,F);return [P,B,F,N],[]
 class S7:
     """rule one"""
     id='fbowl';soft=(1.,.72,.92,1.15);cam=((.55,1.35),(.12,-.06),(.12,.20))
@@ -286,15 +292,18 @@ class S7:
         if t<ON:x=(t-ON+.36)/.36;return '3,0,0,0,%.3f'%(2.9*(1-x*x))
         x=t-ON;return '3,0,0,0,%.3f'%(.11*abs(math.sin(math.pi*x/.17))*math.exp(-7*x) if x<.30 else 0)
     def state(s,t):
-        a=on2(t);p=s.pose(t).split(',');pat=None if p[0]!='3' else round(float(p[4])*1.72,2);x=a-SW[5];on=a-ON
+        a=on2(t);p=s.pose(t).split(',');pat=None if p[0]!='3' else round(float(p[4])*1.50,2);x=a-SW[5];on=a-ON
         nod=.08*ss(V[20]-.1,V[20]+.2,a)*(a<V[21]-.1)+nods(a,V[21]+.05,.10)-.16*ss(ON-.5,ON-.36,a)*(on<0)+nods(a,ON+.02,.12,.4)
         if x<.20:return ('rule',round(nod,2),pat,-1.6 if a<V[21]-.05 else 1.,'round' if on<.1 else 'happy',bl(a,V[20]+.55),round(shiver(on,.8,1.7,2.2),2),round(1-ss(0,1,step(t,CUT[6]+.02,6)),2))
         jig=.07*abs(math.sin((a-SW[5])*5.2));return ('end',pat,round(jig,3),round(.07*math.sin(a*5.2),2),round(.4*math.sin(a*5.2),2),round(.5+.5*math.sin(a*6.6),1),round(1-ss(0,1,step(t,COME,9)),3),0.)
     def draw(s,st):
         P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10)
         if st[0]=='rule':_,nod,pat,lk,kind,eye,hat,dn=st;y=GY-3.2*dn;bowlsh(N,*CB,pat=pat);nisse(B,GX,y,GU,1,nod=nod*.25,head=False,belly=.8);nisse(F,GX,y,GU,1,nod=nod,look=lk,kind=kind,eye=eye,hat=hat,body=False)
-        else:_,pat,jig,nod,hat,ch,dz,_=st;bowlsh(N,*CB,pat=pat);(guest(N,.06,2.94-3.2*dz,.92,hat) if dz<.95 else 0);cow(F,-1.30,.62+.02*ch,.0052,1,nod=nod*.6-.04,chew=ch,bell=hat*.5);u=.0056;nisse(B,1.36,.36+jig,u,-1,head=False,belly=.8);nisse(F,1.36,.36+jig,u,-1,nod=nod,look=1.,kind='happy',hat=hat,mouth=.3,body=False)
-        cutlow(P,B,F);return [P,B,F,N],[]
+        else:_,pat,jig,nod,hat,ch,dz,_=st;bowlsh(N,*CB,pat=pat);(up_(N,dz,hat) if dz<.95 else 0);cow(F,-.90,.94+.02*ch,.0040,1,slim=.35,nod=nod*.6-.04,chew=ch,bell=hat*.5);u=.0044;nisse(B,.82,.50+jig,u,-1,head=False,belly=.8);nisse(F,.82,.50+jig,u,-1,nod=nod,look=1.,kind='happy',hat=hat,mouth=.3,body=False)
+        inbowl(P,B,F);return [P,B,F,N],[]
+def up_(N,dz,hat):
+    """the viewer comes up out of the bowl too"""
+    G=Sh(-.10);guest(G,.02,2.70-3.0*dz,.90,hat);G.a[int((TOP-RM*KB)*PX*SS):]=0;np.maximum(N.a,G.a,out=N.a)
 def guest(s,x,y,k,hat=0.):
     """the viewer's head on the wall, in a borrowed hat: two ears, no eyes, no beard"""
     q=lambda P:np.array([(x+a*k,y+b*k) for a,b in P],float);sm=lambda P:cr([tuple(p) for p in q(P)],n=8)
