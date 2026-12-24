@@ -29,6 +29,13 @@ def lend(E,O,m,o,k=8):
     h,w=m.shape;s=(w//k,h//k);v=m*o;sm=lambda a:cv2.resize(a,s,interpolation=cv2.INTER_AREA);lr=np.log((E+.01)/(O+.01)).astype(np.float32)*v[...,None];N,D=sm(lr),sm(v.astype(np.float32));R=np.zeros_like(N);W=np.zeros_like(D)
     for sg,g in((1.5,1.),(4,.06),(12,.004),(40,.0003)):R+=g*cv2.GaussianBlur(N,(0,0),sg);W+=g*cv2.GaussianBlur(D,(0,0),sg)            # near places count most, far ones only fill the middle of big gaps
     r=cv2.resize(R/(W+1e-7)[...,None],(w,h),interpolation=cv2.INTER_LINEAR);return E*m[...,None]+((O+.01)*np.exp(r)-.01).clip(0)*(1-m)[...,None]
+def nearby(E,s,k=8):
+    """a place that neither finished picture shows, because something has just moved there or away: take the light from the sure places round it"""
+    h,w=s.shape;z=max(1.,w/432);u=cv2.GaussianBlur((s<.35).astype(np.float32),(0,0),1.8*z);u=np.clip((u-.45)/.35,0,1)
+    if u.max()<=0:return E
+    c=s*(1-u)*(s>.6);d=(w//k,h//k);sm=lambda a:cv2.resize(a,d,interpolation=cv2.INTER_AREA);N,D=sm((E*c[...,None]).astype(np.float32)),sm(c.astype(np.float32));R=np.zeros_like(N);W=np.zeros_like(D)
+    for sg,g in((1.5*z,1.),(4*z,.06),(12*z,.004),(40*z,.0003)):R+=g*cv2.GaussianBlur(N,(0,0),sg);W+=g*cv2.GaussianBlur(D,(0,0),sg)
+    u=cv2.GaussianBlur(u,(0,0),1.2*z)[...,None];return E*(1-u)+cv2.resize(R/(W+1e-7)[...,None],(w,h),interpolation=cv2.INTER_LINEAR)*u
 class Plates:
     def __init__(s,keep=6):s.c={};s.keep=keep
     def room(s,fn,clean):
@@ -42,7 +49,7 @@ class Plates:
             a,b,q=mix;(Ea,Aa),(Eb,Ab)=s.room(a,clean),s.room(b,clean);load(fn,0);AL=np.ctypeslib.as_array(L.ptr(5),shape=(n*3,))
             I=lambda A:np.exp(-14*np.abs(A-AL).reshape(-1,3).sum(1)).reshape(h,w);ma,mb=I(Aa),I(Ab);Ea,Eb=Ea.reshape(h,w,3),Eb.reshape(h,w,3)                                       # how sure we are that each finished picture shows the same thing here
             Ea,Eb=lend(Ea,Eb,ma,mb),lend(Eb,Ea,mb,ma);wa,wb=(1-q)*np.maximum(ma,mb)+1e-5,q*np.maximum(ma,mb)+1e-5
-            np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=((Ea*wa[...,None]+Eb*wb[...,None])/(wa+wb)[...,None]).ravel()*(AL+.02)
+            np.ctypeslib.as_array(L.ptr(0),shape=(n*3,))[:]=nearby((Ea*wa[...,None]+Eb*wb[...,None])/(wa+wb)[...,None],np.maximum(ma,mb)).ravel()*(AL+.02)
         PS=np.ctypeslib.as_array(L.ptr(3),shape=(n*4,)).reshape(h,w,4);PO=np.ctypeslib.as_array(L.ptr(4),shape=(n*4,)).reshape(h,w,4)
         ws,wo=PS[...,3:],PO[...,3:];P=np.where(wo>.04,PO[...,:3],PS[...,:3]);s.D=((P-CAM.astype(np.float32))@FW.astype(np.float32)).astype(np.float32);return s.wh
 def travel(img,D,dolly,truck,rise=0.):
