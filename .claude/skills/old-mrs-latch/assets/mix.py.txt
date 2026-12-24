@@ -1,0 +1,26 @@
+"""Sound for episode @@N@@, @@TITLE@@. Every sound takes its time from ep@@N@@.py. python3 ep@@N@@mix.py -> out/@@TAG@@.wav"""
+import sys;sys.path.insert(0,'voice')
+import numpy as np,sound as sd,sfx2 as fx,ep@@N@@ as c
+from mixlib import build,bed
+from ep1mix import bp,flip,rustle,SR
+from ep7mix import n_,fade
+def items():
+    """(second, sound, loudness). A sound for everything that moves on the table, and one for each swing"""
+    V,E,SW=c.V,c.E,c.SW;I=[(a-.10,sd.swing(.92),.95) for a in SW]+[(a+.06,flip(i+1),.46) for i,a in enumerate(SW)]
+    I+=[(.30,fx.tock(1,.6,.8),.50),(c.CUT[1]+.02,sd.whoosh(.45),.36),(c.COME-.02,sd.whoosh(.85),.60)]      # CHANGE
+    return I
+def beds():
+    """one quiet sound of a place for each scene. Nothing at all behind the last line"""
+    return [(fade(fx.wind(c.CUT[1],.02),.4,.4),.02)]                                                       # CHANGE
+def sound(want=16.5):
+    """her voice always wins: whatever plays under a line is turned down until that line has room"""
+    I=[(a,s,v) for a,s,v in items() if a+len(s)/SR<c.END+1.5];G=np.ones(len(I));B=bed(c.END,beds())
+    for k in range(9):
+        y,rep=build(c.LN,c.V,[(a,s,v*q) for (a,s,v),q in zip(I,G)],B,c.END);low=[i for i,r in enumerate(rep) if r<want-1]
+        if not low:break
+        for i in low:
+            for j,(a,s,v) in enumerate(I):
+                if a<c.E[i]-.06 and a+min(len(s)/SR,.9 if len(s)<3*SR else 9.)>c.V[i]:G[j]*=10**(-min(6,want-rep[i])/20)
+    return y,rep
+if __name__=='__main__':
+    y,rep=sound();sd.save('out/@@TAG@@.wav',y);print('voice above the rest, dB:',[round(float(r),1) for r in rep],'lowest',round(float(min(rep)),1),'(at least 15)','seconds',round(len(y)/SR,2),'end',round(c.END,2))

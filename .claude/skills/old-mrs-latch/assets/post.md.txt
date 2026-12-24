@@ -1,0 +1,30 @@
+# Episode @@N@@: @@TITLE@@
+
+**File:** `out/Episode @@N@@ - @@TITLE@@.mp4` (not filmed yet)
+**Post:** DATE, 8 PM Manila. **Turn on the AI label in every app.**
+
+## YouTube title
+
+(under 60 letters, one fact, no question)
+
+## Caption (all three apps)
+
+(two or three short sentences, then: The proof is in the pinned comment.)
+
+#three #plain #tags
+
+## Pinned comment
+
+(what is true, what is legend, what we made up, what is disputed)
+
+## Pinned comment, short (TikTok cuts long comments)
+
+(under 150 letters)
+
+## Keys
+
+@@KEYS@@
+
+## Sources opened
+
+-

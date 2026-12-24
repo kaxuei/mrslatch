@@ -1,0 +1,76 @@
+"""Episode @@N@@, @@TITLE@@. Made from the starter: every line marked CHANGE holds a borrowed example.
+python3 ep@@N@@.py lines | clock | stills 432 1.2,5.4"""
+import sys;sys.path.insert(0,'voice')
+from reel6 import *
+from cast8 import *                                            # people of 1860 to 1930: F8, coat8, hats, arms, and everything from cast5, dress3 and dress6
+from chess6 import turn,nods,step,pop,arc
+from spy6 import settle,fit
+from rock6 import squash,blink
+from ep7 import over                                           # something in front of a dark shape: a thin line of light runs round it
+from ep8 import halo                                           # the same, for a person in front of a wall or a door
+@@YOU@@                                       # @@YOUNOTE@@
+from mixlib import layout
+# ---------------------------------------------------------------- the clock. Everything takes its time from here
+# her words, the recording in voice/, from second, to second, silence before it
+LN=@@LINES@@      # CHANGE. python3 <skill>/scripts/words.py v@@N@@a gives the seconds
+V,E=layout(LN);END=round((E[-1]+2.3)*24)/24                    # V: where each line starts, E: where it ends
+CUT=[0,V[2]-.60,END]                                           # where a new table comes: one scene between two cuts
+SW=[E[0]+.12,E[1]+.10,V[3]-.42]                               # the lamp swings. The first one by about 3 seconds, at least 3 in the film, and each one shows something new
+SWS=[(SW[0],SW[1]),(SW[2],)]                                   # which swings belong to which scene
+COME=E[-1]+.35                                                 # the viewer's own shadow slides in
+LIGHT=@@LIGHT@@;snap=(-1.2,1.2)
+def lx(t):
+    """where the lamp is"""
+    i=min(len(SWS)-1,int(np.searchsorted(CUT,t+1e-6,'right'))-1);s=-1.2 if sum(len(x) for x in SWS[:i])%2==0 else 1.2;v=s
+    for k in SWS[i]:
+        if t>k-.3:v=lamp(t,k,s,-s)
+        s=-s
+    return v
+q2=lambda t:round(float(t),2);sk=st                            # round every number in a state, or each frame is drawn again for nothing
+# ---------------------------------------------------------------- her words, cut out of a shadow. x, y: the middle, w: how wide the shadow is there, z: the largest size
+ONE=dict(x=-.30,y=1.62,w=1.16,z=.25);TWO=dict(x=.30,y=1.62,w=1.16,z=.25);LOW=dict(x=.0,y=1.50,w=1.30,z=.27)      # CHANGE
+PG=[(fit(@@W1@@,**ONE),-1,SW[0]+.04),(fit(@@W2@@,**TWO),V[1]-.06,SW[1]+.04),      # CHANGE. lines, on, off. 99: until the cut
+ (fit(@@W3@@,**ONE),V[2]-.06,SW[2]+.04),(fit(@@W4@@,**LOW),V[3]-.06,99)]
+def page(t):
+    o=np.zeros((H,W),np.uint8)
+    for l,a,b in PG:
+        c=(CUT+[END])[np.searchsorted(CUT,max(a,0)+.2,'right')]
+        if a-1e-6<=t<min(b,c):o=np.maximum(o,say(l,t,a,b))
+    return o
+# ---------------------------------------------------------------- the scenes. pose: what the real things do. state: what the shadow does. draw: draws it
+class S1:
+    """CHANGE: what the first table shows"""
+    id='@@TABLE1@@';soft=(1.,.72,.92,1.25);cam=((.20,1.05),(-.12,.10),(.08,.16))
+    def pose(s,t):a=on2(t);return @@POSE1@@
+    def state(s,t):
+        a=on2(t)
+        if a<SW[0]+.22:return ('first',q2(.05+nods(a,1.6,.08,.6)),q2(turn(a,SW[0])[1] if a>SW[0] else 1.))
+        if a<SW[1]+.22:return ('second',q2(ss(V[1]+.3,V[1]+.7,a)),q2(turn(a,SW[0])[1] if a<SW[0]+.45 else turn(a,SW[1])[1] if a>SW[1] else 1.))
+        return ('third',q2(nods(a,SW[1]+.7,.10,.6)),q2(turn(a,SW[1])[1] if a<SW[1]+.45 else 1.))
+    def draw(s,st):
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10)               # behind and sharp: B, middle: P and F, nearest and soft: N, which carries the foot on the table
+        if st[0]=='first':
+            _,nd,tk=st;caller8(F,-.30,-.10,.0074,1,nd);squash(F,tk,0);settle(N,[F],.53,-.30,.80,lo=-2.4);return [P,B,F,N],[]
+        if st[0]=='second':_,hat,tk=st;dandy8(F,.30,-.10,.0074,-1,0.,hat)
+        else:_,nd,tk=st;postman8(F,-.10,-.20,.0080,1,nd)
+        squash(F,tk,0);settle(N,[F],.53,-.30,.80,lo=-2.4);return [P,B,F,N],[]
+class S2:
+    """CHANGE: what the last table shows. A state that starts with 'end' brings the viewer in"""
+    id='@@TABLE2@@';soft=(1.,.72,.92,1.25);cam=((.10,1.02),(.10,.10),(.06,.16))
+    def pose(s,t):a=on2(t);return @@POSE2@@
+    def state(s,t):
+        a=on2(t)
+        if a<SW[2]+.20:return ('first',q2(nods(a,V[2]+.3,.10,.6)),q2(turn(a,SW[2])[1] if a>SW[2] else 1.))
+        far=round(1-float(ss(0,1,step(a,COME,12))),3);return ('end',q2(turn(a,SW[2])[1] if a<SW[2]+.45 else 1.),far,q2(ss(COME+1.0,COME+1.3,a)))      # the last two: how far away the viewer still is, and their keyhole
+    def draw(s,st):
+        P,B,F,N=Sh(),Sh(-.84),Sh(-.36),Sh(-.10)
+        if st[0]=='first':_,nd,tk=st;caller8(F,-.30,-.10,.0074,1,nd,1.)
+        else:_,tk,_,_=st;dandy8(F,.0,-.10,.0080,1)
+        squash(F,tk,0);settle(N,[F],.53,-.10,.80,lo=-2.4);return [P,B,F,N],[]
+SC=[S1(),S2()];VER={}
+LOOK=[1.2,round(SW[0]+.2,2),round(V[1]+1.,2),round(SW[1]+.7,2),round(V[2]+.6,2),round(V[3]+.8,2),round(END-.3,2)]
+if __name__=='__main__':
+    if sys.argv[1]=='lines':
+        for i,(a,b,l) in enumerate(zip(V,E,LN)):print(i,round(a,2),round(b,2),l[0])
+        print('cuts',[round(c,2) for c in CUT],'swings',[round(c,2) for c in SW],'end',END)
+    else:r=Reel(globals(),'@@TAG@@',light=LIGHT,cam=MID,you=you);r.main()

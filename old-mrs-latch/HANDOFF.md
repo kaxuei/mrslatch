@@ -11,9 +11,9 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 | Episode 3, The chess machine | Done and sent on December 23. It goes out on December 25. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
 | Episode 4, The rock | Repaired and sent. Post December 26, 8 PM Manila. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
 | Episode 5, The crossword spy | Repaired and sent. Post December 27, 8 PM Manila. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
-| The colander, December 28 | Stop 3 is approved: the words, and about 9 US cents of voice for these three together. Her voice is recorded: `voice/v7a`, `v7b2`, `v7c`, `v7d`, 2.1 cents (`v7b` was too high). Every word checked. Next is stop 4. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
-| The house, December 29 | Stop 3 is approved. Her voice is recorded: `voice/v8a`, `v8b2`, `v8c`, 2.4 cents (`v8b` was too low). Every word checked. Next is stop 4. Script in the same file |
-| The Hidebehind, December 30 | Stop 3 is approved. Her voice is recorded: `voice/v9a` to `v9c`, 1.7 cents. Every word checked. Next is stop 4. Script in the same file |
+| The colander, December 28 | Stop 3 is approved: the words, and about 9 US cents of voice for these three together. Her voice is recorded: `voice/v7a`, `v7b2`, `v7c`, `v7d`, 2.1 cents (`v7b` was too high). Every word checked. Staged in `ep7.py`, with sound in `ep7mix.py`. Text in `post/ep7_post.md`. The stop 4 pictures are sent and wait for a yes. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
+| The house, December 29 | Stop 3 is approved. Her voice is recorded: `voice/v8a`, `v8b2`, `v8c`, 2.4 cents (`v8b` was too low). Every word checked. Staged in `ep8.py`, with sound in `ep8mix.py`. Text in `post/ep8_post.md`. The stop 4 pictures are sent and wait for a yes. Script in the same file |
+| The Hidebehind, December 30 | Stop 3 is approved. Her voice is recorded: `voice/v9a` to `v9c`, 1.7 cents. Every word checked. Its tables are drawn (`fstump`, `fmug9`, `fclaw`, `flant`, `flogs` in `draw.cpp`, painted by `props9.py`). Next are the shadows, then stop 4. Script in the same file |
 | Something new | Only when I ask |
 
 **The order I asked for on December 23:** finish episode 3 (done), then make the film tools faster (done, see `SPEED.md`), and only then film episodes 4 and 5 and go on with the three new ones.
@@ -23,6 +23,8 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 **A new video** goes through all four stops.
 
 Talk to me in short, plain sentences and show me pictures. I often read on my phone.
+
+The steps, the tools and what has gone wrong before are in the skill `old-mrs-latch` (`.claude/skills/old-mrs-latch/`). Use its tools.
 
 Before you start, tell me in a sentence or two what you plan to do. While you work, give me a short update alongside your next tool call whenever you start a major new part of the work, change your plan, or launch something slow.
 

@@ -1,6 +1,6 @@
 # Old Mrs Latch: the working files
 
-Making a new video with Claude Code? Open this folder there and start with `HANDOFF.md`. The standing rules are in `CLAUDE.md`.
+Making a new video with Claude Code? Open this repository there and say what you want, such as "make the next Old Mrs Latch episode". The skill in `.claude/skills/old-mrs-latch/` knows the steps and has the tools: one gets a fresh computer ready, one starts a new episode, and one films it and checks it. The current job is in `HANDOFF.md`, and the standing rules are in `CLAUDE.md`.
 
 Everything needed to make episodes 1 to 5 and the two test films again, or to start episode 6. The programs use every processor core. Put `THREADS=4` in front of a command to hold them back.
 
