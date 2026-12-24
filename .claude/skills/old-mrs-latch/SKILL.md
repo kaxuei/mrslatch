@@ -39,7 +39,7 @@ Formats for the ideas, the script and the post text, and the rules for facts, ar
 
 ## Making one, step by step
 
-`S` stands for this skill's `scripts` folder. Run these from the project folder. Each script prints its own help when you run it without arguments.
+`S` stands for this skill's `scripts` folder. Run these from the project folder. Each one except `setup.py` prints its help when you run it without arguments.
 
 1. **Voice**, after a yes to the words and the cost: `references/voice-and-sound.md`. Then `python3 S/words.py v10a v10b` prints when each word is said.
 2. **Start the files:** `python3 S/new_episode.py 10 "The clock" blue` (red for a true secret, blue for a monster). You get a story file, a sound file and post text that already run, with borrowed lines and people. Replace every line marked CHANGE.
