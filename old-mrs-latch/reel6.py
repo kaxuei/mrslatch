@@ -3,7 +3,7 @@ A story file sets CUT, SC, lx, page, snap, VER and ends with: Reel(globals(),'b2
 Each scene has id, soft, cam, pose(t), state(t), draw(state). A state that starts with 'end' is ('end', ..., how far the viewer has come in, their keyhole).
 A scene may also have dawn(t): None, or how far the sunlight has come in from the right (3 is out of sight, -9 is everywhere), and lit(t): the state its light turns everything into.
 after: the room as the sunlight leaves it, when the things on the table change too."""
-import hashlib,studio
+import re,hashlib,studio
 from eng6 import *
 MID=((0,7.4,15.4),(0,1.98,-.70),27.)
 def look(cam,tgt,fov):
@@ -19,7 +19,7 @@ class Reel:
         """what is on the table and where the lamp is, for one drawing"""
         S=s.G['SC'][i];p=S.pose(t);d=S.id
         if isinstance(p,tuple):d,p=p
-        l=s.G['lx'](t);n=min(s.G['snap'],key=lambda v:abs(v-l));l=n if abs(l-n)<.011 else l;return (d,'%.3f'%l,p)
+        p=re.sub(r'-(0(?:\.0*)?)(?=,|$)',r'\1',p);l=s.G['lx'](t);n=min(s.G['snap'],key=lambda v:abs(v-l));l=n if abs(l-n)<.011 else l;return (d,'%.3f'%l,p)          # -0.00 and 0.00 are the same picture
     def span(s,i):C=s.G['CUT'];return int(math.ceil(C[i]*12-1e-6)),int(math.ceil(C[i+1]*12-1e-6))
     def plan(s,i):
         """every drawing of a scene, and for the quick ones the two finished pictures they borrow the room's light from"""
@@ -28,10 +28,11 @@ class Reel:
             p=s.spec(i,k/12)
             if R and R[-1][0]==p:R[-1][2]=k+1
             else:R.append([p,k,k+1])
-        full=[r for r in R if r[2]-r[1]>=6] or [R[0]];full+=[R[-1]]*(getattr(s.G['SC'][i],'rest',False) and R[-1] not in full);keep={r[0] for r in full};D={}
+        kind=lambda p:tuple(x for x in p[2].split(',') if '.' not in x)                       # whole numbers in a pose mean another object, such as a bone where the roast was. Never borrow light across that, or its ghost stays on the plate
+        full=[r for r in R if r[2]-r[1]>=6] or [R[0]];full+=[max((r for r in R if kind(r[0])==k),key=lambda r:r[2]-r[1]) for k in dict.fromkeys(kind(r[0]) for r in R) if not any(kind(f[0])==k for f in full)];full.sort(key=lambda r:r[1]);full+=[R[-1]]*(getattr(s.G['SC'][i],'rest',False) and R[-1] not in full);keep={r[0] for r in full};D={}
         for p,x,y in R:
             if p in keep:D[p]=None;continue
-            A=[r for r in full if r[2]<=x][-1:] or full[:1];B=[r for r in full if r[1]>=y][:1] or full[-1:];la,lb,l=float(A[0][0][1]),float(B[0][0][1]),float(p[1]);q=(l-la)/(lb-la) if abs(lb-la)>.1 else (x-A[0][2]+1)/max(1,B[0][1]-A[0][2]+1);D[p]=(A[0][0],B[0][0],round(float(np.clip(q,0,1)),3))
+            U=[r for r in full if kind(r[0])==kind(p)];A=[r for r in U if r[2]<=x][-1:] or U[:1];B=[r for r in U if r[1]>=y][:1] or U[-1:];la,lb,l=float(A[0][0][1]),float(B[0][0][1]),float(p[1]);q=(l-la)/(lb-la) if abs(lb-la)>.1 else (x-A[0][2]+1)/max(1,B[0][1]-A[0][2]+1);D[p]=(A[0][0],B[0][0],round(float(np.clip(q,0,1)),3))
         return D
     def buf(s,w,p):
         """a drawing kept in buf/, or in the folder BUFDIR (such as /dev/shm/b) when the disk is full"""

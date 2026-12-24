@@ -855,8 +855,8 @@ static int scene(int c,char**a){string sc=a[1];
  if(sc=="fcan"){ // pose: how much candle is left, how far the flame leans, colander lifted, colander turned
   blue();mid();colander(-.62f,.50f,1.16f,-3.1416f,.25f+Q(3),Q(2));put(49,{1.22f,0,.92f},.7f,0,1.30f,{-.46f,-.01f,-.46f},{.62f,1.60f,.46f},Q(0,1.1f),1,.4f,.75f);objs.back().c=Q(1);
   put(50,{-1.70f,0,1.70f},.5f,0,.96f,{-.27f,-.02f,-.27f},{.40f,.62f,.27f},1,0,.4f,.8f);put(10,{-.62f,0,2.30f},-.12f,0,1.22f,{-.24f,-.03f,-.18f},{1.26f,.16f,.18f},0,0,.5f,.8f);nuts(Q(0,1.1f)<.7f);}
- if(sc=="froos"){ // three clay roosters. pose: how far each one has hopped
-  blue();mid();static const float R3[3][4]={{-1.16f,.40f,.20f,1.00f},{.08f,.62f,-.14f,1.06f},{1.32f,.42f,.10f,1.14f}};for(int i=0;i<3;i++)put(48,{R3[i][0],Q(i),R3[i][1]},R3[i][2],.35f*Q(i),R3[i][3],{-.86f,-.01f,-.27f},{.60f,1.38f,.27f},(float)i,0,.5f,.75f);
+ if(sc=="froos"){ // three clay roosters. pose: how far each one has hopped, how far the black one has turned round
+  blue();mid();static const float R3[3][4]={{-1.16f,.40f,.20f,1.00f},{.08f,.62f,-.14f,1.06f},{1.32f,.42f,.10f,1.14f}};for(int i=0;i<3;i++)put(48,{R3[i][0],Q(i),R3[i][1]},R3[i][2]+(i==2?3.0f*Q(3):0.f),.35f*Q(i),R3[i][3],{-.86f,-.01f,-.27f},{.60f,1.38f,.27f},(float)i,0,.5f,.75f);
   put(49,{-1.62f,0,1.86f},2.2f,0,.92f,{-.46f,-.01f,-.46f},{.62f,1.60f,.46f},.035f,0,.4f,.75f);put(50,{1.72f,0,1.76f},.5f,0,.92f,{-.27f,-.02f,-.27f},{.40f,.62f,.27f},1,0,.4f,.8f);
   static const float W[5][4]={{.52f,1.84f,.6f,1},{.96f,2.20f,1.9f,0},{-.66f,2.36f,.2f,1},{-.24f,2.08f,2.4f,1},{1.36f,2.62f,1.4f,1}};for(auto&w:W)put(51,{w[0],0,w[1]},w[2],0,1.05f,{-.17f,-.01f,-.15f},{.17f,.25f,.15f},w[3],0,.2f,.8f,false);}
  if(sc=="fend"){}

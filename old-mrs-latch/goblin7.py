@@ -47,13 +47,13 @@ def hand7(o,p,a,kind='spread',k=1.,v=.985,bend=0.,fold=0):
     if kind=='claw':o.solid([x for q,l in((-13,1.),(-4,1.1),(5,1.06),(13,.9)) for x in F([(22,q),(50*l,q-9),(70*l,q+8),(73*l,q+32*l)],[7.,6.4,5.4,4.2])]+F([(4,14),(18,30),(34,34)],[7,6,4.6],.8),v);o.open([st([Q(24,q),Q(46,q-6)],1.5) for q in(-8,1,9)],.40)
     if kind=='fist':o.solid([x for q in(-12,-4,4,12) for x in F([(18,q),(37,q-1),(34,q+8)],[7.2,6.6,5.4],.35)]+F([(2,-14),(20,-20),(34,-10)],[7,6.2,5],.4),v);o.open([st([Q(20,q),Q(38,q-1)],1.5) for q in(-8,0,8)],.42)
     if kind=='flat':o.solid([x for q,l in((-9,80),(-2,88),(5,82),(11,68)) for x in F([(22,q),(l*.55,q-3),(l,q+2)],[7,6.2,4.4])]+F([(4,-12),(22,-26),(44,-28)],[7,6,4.6],.8),v);o.open([st([Q(24,q),Q(66,q)],1.3) for q in(-5,2,8)],.40)
-def arm7(o,sh,el,wr,kind='spread',a=None,k=1.,hk=1.,v=.985,seed=4,bend=0.,fold=0):
-    """a long thin arm with a fringe of hair under it. a: which way the hand points"""
-    sh,el,wr=(np.array(p,float) for p in(sh,el,wr));o.solid(round_([tuple(sh),tuple((sh+el)/2),tuple(el)],[21*k,16*k,12.5*k])+round_([tuple(el),tuple((el+wr)/2),tuple(wr)],[13.5*k,12*k,8.6*k])+[ell(*el,15*k,14*k)],v);r=np.random.RandomState(seed)
-    for p,q,w0,w1,n in((sh,el,17,11,7),(el,wr,11,7,9)):
+def arm7(o,sh,el,wr,kind='spread',a=None,k=1.,hk=1.,v=.985,seed=4,bend=0.,fold=0,part=3):
+    """a long thin arm with a fringe of hair under it. a: which way the hand points. part: 1 only the upper arm (when it is behind something), 2 only the rest, 3 all"""
+    sh,el,wr=(np.array(p,float) for p in(sh,el,wr));o.solid((round_([tuple(sh),tuple((sh+el)/2),tuple(el)],[21*k,16*k,12.5*k]) if part&1 else [])+(round_([tuple(el),tuple((el+wr)/2),tuple(wr)],[13.5*k,12*k,8.6*k]) if part&2 else [])+[ell(*el,15*k,14*k)],v);r=np.random.RandomState(seed)
+    for p,q,w0,w1,n in((sh,el,17,11,7),(el,wr,11,7,9))[part==2:2-(part==1)]:
         d=q-p;L_=np.hypot(*d);d=d/max(L_,1e-6);m=np.array([-d[1],d[0]]);m=m if m[1]>0 or abs(m[1])<.15 else -m;o.solid([lock(tuple(p+d*L_*t+m*w0*.6*k),tuple(p+d*(L_*t+9*k)+m*(w0+15*r.rand())*k),tuple(p+d*(L_*t+(16+12*r.rand())*k)+m*(w0+16+16*r.rand())*k),5.4*k) for t in np.linspace(.05,.86,n)],v)
         o.open([st([tuple(p+d*L_*t+m*-3),tuple(p+d*(L_*t+18*k)+m*2)],1.7) for t in(.22,.48,.72)],.34)
-    hand7(o,tuple(wr),math.atan2(*(wr-el)[::-1]) if a is None else a,kind,hk,v,bend,fold)
+    if part&2:hand7(o,tuple(wr),math.atan2(*(wr-el)[::-1]) if a is None else a,kind,hk,v,bend,fold)
 def warts(o,L_):o.solid(o.h([ell(x,y,r,r) for x,y,r in L_]))
 def lang(o,mood='round',eye=1.,look=0.,mouth=0.,ear=0.,ear2=0.,wind=0.,v=.99,tongue=0.):
     j=30*mouth;h=o.h
