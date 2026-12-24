@@ -13,11 +13,13 @@ from mixlib import layout
 # ---------------------------------------------------------------- the clock. Everything takes its time from here
 # her words, the recording in voice/, from second, to second, silence before it
 LN=@@LINES@@      # CHANGE. python3 <skill>/scripts/words.py v@@N@@a gives the seconds
-V,E=layout(LN);END=round((E[-1]+2.3)*24)/24                    # V: where each line starts, E: where it ends
+V,E=layout(LN);END=round((E[-1]+2.0)*24)/24                    # V: where each line starts, E: where it ends
+TWIST=1                                                        # CHANGE. the line where the lie falls (the first line is 0). It has to end before second 6.5
 CUT=[0,V[2]-.60,END]                                           # where a new table comes: one scene between two cuts
-SW=[E[0]+.12,E[1]+.10,V[3]-.42]                               # the lamp swings. The first one by about 3 seconds, at least 3 in the film, and each one shows something new
+SW=[E[0]+.12,E[1]+.10,V[3]-.42]                               # the lamp swings after the opening one. At least 3 in the film, and each one shows something new
 SWS=[(SW[0],SW[1]),(SW[2],)]                                   # which swings belong to which scene
 COME=E[-1]+.35                                                 # the viewer's own shadow slides in
+OPEN=.10                                                       # the film starts this many seconds into a swing, so the first frame already moves
 LIGHT=@@LIGHT@@;snap=(-1.2,1.2)
 def lx(t):
     """where the lamp is"""
@@ -25,11 +27,12 @@ def lx(t):
     for k in SWS[i]:
         if t>k-.3:v=lamp(t,k,s,-s)
         s=-s
-    return v
+    return lamp(t+OPEN,0.,1.2,-1.2) if t<1.6 else v
+wake=lambda a:q2(.34+.66*ss(0,.30,a))                          # the first shadow opens out of the swing in the first third of a second
 q2=lambda t:round(float(t),2);sk=st                            # round every number in a state, or each frame is drawn again for nothing
 # ---------------------------------------------------------------- her words, cut out of a shadow. x, y: the middle, w: how wide the shadow is there, z: the largest size
 ONE=dict(x=-.30,y=1.62,w=1.16,z=.25);TWO=dict(x=.30,y=1.62,w=1.16,z=.25);LOW=dict(x=.0,y=1.50,w=1.30,z=.27)      # CHANGE
-PG=[(fit(@@W1@@,**ONE),-1,SW[0]+.04),(fit(@@W2@@,**TWO),V[1]-.06,SW[1]+.04),      # CHANGE. lines, on, off. 99: until the cut
+PG=[(fit(@@W1@@,**ONE),.15,SW[0]+.04),(fit(@@W2@@,**TWO),V[1]-.06,SW[1]+.04),      # CHANGE. lines, on, off. 99: until the cut
  (fit(@@W3@@,**ONE),V[2]-.06,SW[2]+.04),(fit(@@W4@@,**LOW),V[3]-.06,99)]
 def page(t):
     o=np.zeros((H,W),np.uint8)
@@ -40,11 +43,11 @@ def page(t):
 # ---------------------------------------------------------------- the scenes. pose: what the real things do. state: what the shadow does. draw: draws it
 class S1:
     """CHANGE: what the first table shows"""
-    id='@@TABLE1@@';soft=(1.,.72,.92,1.25);cam=((.20,1.05),(-.12,.10),(.08,.16))
+    id='@@TABLE1@@';soft=(1.,.72,.92,1.25);cam=((.50,1.15),(-.06,.10),(.08,.16))
     def pose(s,t):a=on2(t);return @@POSE1@@
     def state(s,t):
         a=on2(t)
-        if a<SW[0]+.22:return ('first',q2(.05+nods(a,1.6,.08,.6)),q2(turn(a,SW[0])[1] if a>SW[0] else 1.))
+        if a<SW[0]+.22:return ('first',q2(.05+nods(a,.5,.10,.5)+nods(a,1.6,.08,.6)),q2(turn(a,SW[0])[1]) if a>SW[0] else wake(a))
         if a<SW[1]+.22:return ('second',q2(ss(V[1]+.3,V[1]+.7,a)),q2(turn(a,SW[0])[1] if a<SW[0]+.45 else turn(a,SW[1])[1] if a>SW[1] else 1.))
         return ('third',q2(nods(a,SW[1]+.7,.10,.6)),q2(turn(a,SW[1])[1] if a<SW[1]+.45 else 1.))
     def draw(s,st):
@@ -56,7 +59,7 @@ class S1:
         squash(F,tk,0);settle(N,[F],.53,-.30,.80,lo=-2.4);return [P,B,F,N],[]
 class S2:
     """CHANGE: what the last table shows. A state that starts with 'end' brings the viewer in"""
-    id='@@TABLE2@@';soft=(1.,.72,.92,1.25);cam=((.10,1.02),(.10,.10),(.06,.16))
+    id='@@TABLE2@@';soft=(1.,.72,.92,1.25);cam=((.45,1.05),(.06,-.08),(.06,.16))
     def pose(s,t):a=on2(t);return @@POSE2@@
     def state(s,t):
         a=on2(t)
@@ -68,7 +71,11 @@ class S2:
         else:_,tk,_,_=st;dandy8(F,.0,-.10,.0080,1)
         squash(F,tk,0);settle(N,[F],.53,-.10,.80,lo=-2.4);return [P,B,F,N],[]
 SC=[S1(),S2()];VER={}
-LOOK=[1.2,round(SW[0]+.2,2),round(V[1]+1.,2),round(SW[1]+.7,2),round(V[2]+.6,2),round(V[3]+.8,2),round(END-.3,2)]
+# ---------------------------------------------------------------- close-ups. A scene with view=(where the camera is, what it looks at, its angle) fills the screen with one thing. references/scenes.md, "Close-ups"
+import reel6;_frame=reel6.One.frame
+def _near(s,n):look(*getattr(SC[s.R.which(n/FPS)],'view',MID));return _frame(s,n)
+reel6.One.frame=_near
+LOOK=[0.,.12,.5,1.2,round(SW[0]+.2,2),round(V[1]+1.,2),round(SW[1]+.7,2),round(V[2]+.6,2),round(V[3]+.8,2),round(END-.3,2)]
 if __name__=='__main__':
     if sys.argv[1]=='lines':
         for i,(a,b,l) in enumerate(zip(V,E,LN)):print(i,round(a,2),round(b,2),l[0])

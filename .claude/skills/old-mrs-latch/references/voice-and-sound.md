@@ -30,14 +30,37 @@ One call holds one piece of about 20 seconds. Longer pieces drift to a higher vo
 
 In the story file, `LN` holds one entry per line: text, recording, first second, last second, and the silence before it. Everything else takes its time from there: `V[i]` is when line i starts, `E[i]` when it ends. Never type a bare number of seconds for something that belongs to a line, or it will slip when a pause changes.
 
-Leave .5 to 1.1 seconds between lines, and more where the picture has something to show. Leave the longest pause before the last line.
+- First line at .30, so the latch is heard before her.
+- .35 to .60 between lines inside a thought, .60 to 1.0 where the picture has something to show. Never over 1.3.
+- The longest pause comes before the last line, up to 2 seconds, with nothing behind it.
+- She keeps her slow voice. What gets shorter is the empty time: episodes 2 to 8 were silent for about a third of their length.
 
 ## Sounds
 
-`epNmix.py` lists each sound as (second, sound, loudness). All of them are made from scratch in `sound.py`, `sfx2.py`, `ep7mix.py` and `ep8mix.py`. Read their one-line descriptions before you write a new one.
+`epNmix.py` lists every sound. `hit(12.4,'knock1',.7)` puts the **loudest moment** of a sound on second 12.4, so a door that creaks for a second and then falls shut lands on the frame where it shuts.
 
-- Give one sound to each lamp swing and each thing that moves. Tie them to the same names (`SW[2]`, `COME`) as the picture.
-- Give each scene one quiet sound of its place. Have nothing behind the last line.
-- `sound()` turns a sound down by itself when it covers her. The printed "lowest" must be at least 15.
-- There is no music.
-- `fin.py` sets the final loudness to about -16 LUFS.
+**Where a sound comes from, in this order:**
+
+1. **The box:** about 90 sounds that come with the skill. `python3 S/sfx.py list door`. They need no installation, no internet and no credit.
+2. **earshot,** for what the box lacks: `python3 S/setup.py sounds` once, then `python3 S/sfx.py make cork "a cork pulled out of a bottle"`. It knows 922 sounds, and the everyday ones are learned from recordings. It always gives you a file, even for a thing it does not know ("a wooden chair falling over" came back as an invented whoosh). `sfx.py` prints CAREFUL then: take another one.
+3. **A real recording** from Openverse: `python3 S/openverse.py "enamel bowl"`, then `openverse.py get 3 bowl_down`. Only public domain, unless you ask for more, and then the credit line goes into the pinned comment.
+4. **Home-made** from `sound.py`, `sfx2.py`, `ep7mix.py`, only for what nobody can record, such as a goblin's stomach: `home(12.4,fx.grumble(.8),.5,'grumble')`.
+
+The person compared five sounds on December 24, 2026 and chose the new ones over the home-made ones. Old episodes keep theirs unless they ask.
+
+**The signature:** `hit(.12,'latch',.62)` opens every video. The same file, loudness and second each time. Never change it, and use it nowhere else.
+
+**What gets a sound:**
+
+- Each lamp swing, and each thing that touches, falls, opens or breaks. A thing that only appears usually gets none.
+- The sound of what the object is made of: paper is paper, enamel is a pan. Not the sound of a feeling.
+- 4 to 9 sounds in ten seconds. More, and none is noticed. Never two at once that matter.
+- The biggest sound belongs to the turn. Take away everything around it for half a second first.
+- Things that repeat take turns: `takes([3.1,3.6,4.1],['step_wood1','step_wood2','step_wood3'],.5)`.
+- One quiet place for each scene with `bed_of('wind',seconds,.005)`. .003 is hardly there, .008 is weather. Complete silence sounds like a mistake, except behind the last line, where it is the point.
+- Never lay a new sound over an old one for the same thing. Replace it.
+- No music.
+
+**Checks:** `sound()` turns an effect down by itself when it covers her, then the place. The printed "lowest" must be at least 15. `python3 S/ears.py ep10` measures whether each sound is on its frame, looks for holes and for sounds used too often, and names three seconds for the person to listen to. With `python3 S/setup.py ears` (about 2 GB, once per computer) it also runs earshot's listening models over the finished film. They judge, they don't enjoy: say "measured", never "it sounds good".
+
+`fin.py` sets the final loudness to about -16 LUFS. The effects alone are kept in `out/<tag>_sfx.wav`, in case the person wants to mix them again.

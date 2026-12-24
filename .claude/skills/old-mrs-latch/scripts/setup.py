@@ -1,6 +1,8 @@
 """Get a fresh computer ready: checks the tools, installs the fonts, builds the programs, paints the printed things.
 python3 setup.py          do it all (safe to run again: it skips what is done)
-python3 setup.py check    only look, change nothing"""
+python3 setup.py check    only look, change nothing
+python3 setup.py sounds   install earshot, which makes the sounds the box does not have (about 350 MB)
+python3 setup.py ears     the same, plus the models that listen (about 2 GB, needs huggingface.co)"""
 import glob
 import importlib.util
 import os
@@ -11,6 +13,16 @@ import sys
 import time
 
 import project
+
+EARSHOT = 'git+https://github.com/Leonxlnx/earshot@613c86743cc912c1dbbbf7a8c54ac472184b5b05'       # the version that was read and tried on December 24, 2026 (MIT)
+for word, extra in (('sounds', ''), ('ears', '[listen,images]')):
+    if word in sys.argv:
+        pip = [sys.executable, '-m', 'pip', 'install', '-q']
+        if extra and subprocess.run(pip + ['torch', '--index-url', 'https://download.pytorch.org/whl/cpu']).returncode:
+            print('The small torch could not be reached, so the normal one is used')
+        if subprocess.run(pip + [f'earshot{extra} @ {EARSHOT}']).returncode:
+            sys.exit('earshot could not be installed. The person may have to allow package installs in the network settings (claude.ai, Settings, Capabilities). The box in assets/sounds works without it.')
+        sys.exit(subprocess.run([sys.executable, '-m', 'earshot', 'make', 'a knock on a door', '-o', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'earshot_test.wav')]).returncode)
 
 only_look = 'check' in sys.argv
 P = project.enter()
@@ -86,5 +98,6 @@ if not only_look:
 
 fast = os.path.exists('draw')
 g = [l for l in open('/proc/meminfo') if l.startswith('MemAvailable')][0].split()[1]
+print('sounds: the box is there,', 'earshot is installed' if importlib.util.find_spec('earshot') else 'earshot is not installed (only needed for a sound the box lacks: setup.py sounds)')
 print('ready.', 'fast program' if fast else 'slow program (no AVX-512 here, so drawing takes 4 to 10 times longer)',
       '| cores', os.cpu_count(), '| free memory', round(int(g) / 2**20, 1), 'GB')

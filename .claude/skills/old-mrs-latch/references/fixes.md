@@ -15,8 +15,15 @@
 | A helper stops during filming | Memory ran out | `film_full.py` tries again with fewer helpers. Run one film at a time, and clear your own folders in `/dev/shm` |
 | "No space left on device" | Saved drawings fill the disk or the memory | Delete the drawings you made in `buf/` and `/dev/shm`. Finished films and story files stay |
 | Her voice is higher in one piece | The piece was too long, or an unlucky take | Pieces of 20 seconds, and record that one again |
+| Few people stay after the first seconds | The film opens on a still picture | `opening.py`. Start inside a swing with `OPEN`, and give the first object a small movement |
+| The first words lie on the bare wall | They come before the opening shadow is wide | Their "on" time is .15, not -1 |
+| A strip of horizontal lines at the left or right edge | The camera slides past the picture | `scenes.md`, "Edges": less sideways, or start further in |
+| Her voice is less than 15 dB above the rest in every line | The place is too loud | `bed_of(...,.005)`. The number is its real loudness, not a factor |
+| A sound comes too early or too late | It was placed by its start | `hit()` places its loudest moment. For a row such as three knocks use `start=True` |
+| `KeyError: no sound "..."` | The name is not in the box | The message lists all names. `sfx.py make` adds one |
+| earshot or Openverse can't be reached | The cloud computer blocks package installs or the site | Use the box. The person can allow them on claude.ai under Settings, Capabilities, and a new chat picks it up |
 | `quality.py` fails "small figures" | Figures under a quarter of the frame | Raise `u`, or show fewer people closer |
 
 ## How fast it should be
 
-On a 4-core cloud computer: tables alone 10 seconds, 7 small pictures 10 seconds, small film 5 to 10 minutes, stop 4 about 10 minutes, full film 20 to 30 minutes. If it takes much longer, check that `./draw` exists. Without AVX-512 the slow program does the work, and the pictures are just as good. `SPEED.md` explains the rest. Speed never comes from fewer samples, smaller frames or skipped checks.
+On a 4-core cloud computer: tables alone 10 seconds, 7 small pictures 10 seconds, small film 5 to 10 minutes, sitting 2 about 10 minutes for each video, full film 20 to 30 minutes. If it takes much longer, check that `./draw` exists. Without AVX-512 the slow program does the work, and the pictures are just as good. `SPEED.md` explains the rest. Speed never comes from fewer samples, smaller frames or skipped checks.

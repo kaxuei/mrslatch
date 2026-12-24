@@ -1,0 +1,952 @@
+{
+ "bottle": {
+  "file": "bottle.ogg",
+  "seconds": 0.63,
+  "peak": 0.015,
+  "sharp": true,
+  "what": "two bottles clinking",
+  "source": "earshot bottle/clink",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "breath": {
+  "file": "breath.ogg",
+  "seconds": 0.55,
+  "peak": 0.275,
+  "sharp": true,
+  "what": "a quick breath of fright",
+  "source": "earshot gasp/breath",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "camera": {
+  "file": "camera.ogg",
+  "seconds": 0.31,
+  "peak": 0.1,
+  "sharp": true,
+  "what": "an old camera shutter",
+  "source": "earshot camera/shutter",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "card1": {
+  "file": "card1.ogg",
+  "seconds": 0.31,
+  "peak": 0.11,
+  "sharp": true,
+  "what": "a card dealt onto a table",
+  "source": "earshot paper/card",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "card2": {
+  "file": "card2.ogg",
+  "seconds": 0.32,
+  "peak": 0.15,
+  "sharp": true,
+  "what": "a card dealt onto a table",
+  "source": "earshot paper/card",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "card3": {
+  "file": "card3.ogg",
+  "seconds": 0.35,
+  "peak": 0.14,
+  "sharp": true,
+  "what": "a card dealt onto a table",
+  "source": "earshot paper/card",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "cat": {
+  "file": "cat.ogg",
+  "seconds": 1.35,
+  "peak": 0.5,
+  "sharp": false,
+  "what": "a cat meowing",
+  "source": "earshot cat/meow",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "chain": {
+  "file": "chain.ogg",
+  "seconds": 2.45,
+  "peak": 0.995,
+  "sharp": false,
+  "what": "a chain rattling",
+  "source": "earshot chain/rattle",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "clock": {
+  "file": "clock.ogg",
+  "seconds": 1.59,
+  "peak": 0.0,
+  "sharp": true,
+  "what": "a mechanical clock ticking",
+  "source": "earshot clock/ticktock",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "clock_tick": {
+  "file": "clock_tick.ogg",
+  "seconds": 0.42,
+  "peak": 0.065,
+  "sharp": true,
+  "what": "one tick of a mechanical clock",
+  "source": "earshot clock/mechanical",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "cloth": {
+  "file": "cloth.ogg",
+  "seconds": 0.6,
+  "peak": 0.42,
+  "sharp": false,
+  "what": "cloth rustling",
+  "source": "earshot cloth/rustle",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "coin_cup": {
+  "file": "coin_cup.ogg",
+  "seconds": 0.65,
+  "peak": 0.1,
+  "sharp": true,
+  "what": "a coin falling into a cup",
+  "learned": true,
+  "source": "earshot coin/cup",
+  "license": "free to use, no credit needed"
+ },
+ "coins": {
+  "file": "coins.ogg",
+  "seconds": 1.84,
+  "peak": 0.02,
+  "sharp": true,
+  "what": "a handful of coins falling on the floor",
+  "learned": true,
+  "source": "earshot coins/floor",
+  "license": "free to use, no credit needed"
+ },
+ "crow": {
+  "file": "crow.ogg",
+  "seconds": 1.41,
+  "peak": 0.33,
+  "sharp": false,
+  "what": "a crow cawing",
+  "source": "earshot crow/caw",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "cutlery": {
+  "file": "cutlery.ogg",
+  "seconds": 0.38,
+  "peak": 0.075,
+  "sharp": true,
+  "what": "cutlery on a plate",
+  "source": "earshot cutlery/plate",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "dog": {
+  "file": "dog.ogg",
+  "seconds": 0.88,
+  "peak": 0.14,
+  "sharp": true,
+  "what": "a dog barking",
+  "source": "earshot dog/bark",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "door_creak": {
+  "file": "door_creak.ogg",
+  "seconds": 2.97,
+  "peak": 1.655,
+  "sharp": true,
+  "what": "a door creaking on its hinges",
+  "source": "earshot door/creak",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "door_open": {
+  "file": "door_open.ogg",
+  "seconds": 1.98,
+  "peak": 0.125,
+  "sharp": true,
+  "what": "a door opening, handle and latch",
+  "source": "earshot door/opening",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "door_shut": {
+  "file": "door_shut.ogg",
+  "seconds": 2.04,
+  "peak": 1.265,
+  "sharp": true,
+  "what": "a heavy door falling shut",
+  "source": "earshot door/shut",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "door_slam": {
+  "file": "door_slam.ogg",
+  "seconds": 0.64,
+  "peak": 0.075,
+  "sharp": true,
+  "what": "a door slammed",
+  "source": "earshot door/slam",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "drawer": {
+  "file": "drawer.ogg",
+  "seconds": 1.37,
+  "peak": 0.8,
+  "sharp": true,
+  "what": "a wooden drawer slid open and shut",
+  "source": "earshot drawer/wood",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "drip1": {
+  "file": "drip1.ogg",
+  "seconds": 0.92,
+  "peak": 0.27,
+  "sharp": false,
+  "what": "a drop falling into water",
+  "learned": true,
+  "source": "earshot water/plop",
+  "license": "free to use, no credit needed"
+ },
+ "drip2": {
+  "file": "drip2.ogg",
+  "seconds": 1.17,
+  "peak": 0.145,
+  "sharp": true,
+  "what": "a drop falling into water",
+  "learned": true,
+  "source": "earshot water/plop",
+  "license": "free to use, no credit needed"
+ },
+ "drop_heavy": {
+  "file": "drop_heavy.ogg",
+  "seconds": 1.33,
+  "peak": 0.02,
+  "sharp": true,
+  "what": "something heavy falling on the floor",
+  "source": "earshot heavy_drop/floor",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "envelope": {
+  "file": "envelope.ogg",
+  "seconds": 2.27,
+  "peak": 1.56,
+  "sharp": false,
+  "what": "an envelope torn open",
+  "source": "earshot envelope/tear",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "fire": {
+  "file": "fire.ogg",
+  "seconds": 13.84,
+  "peak": 1.025,
+  "sharp": true,
+  "what": "a campfire crackling, 14 seconds, no loop",
+  "learned": true,
+  "source": "earshot fire/camp",
+  "license": "free to use, no credit needed"
+ },
+ "floor_creak": {
+  "file": "floor_creak.ogg",
+  "seconds": 1.03,
+  "peak": 0.71,
+  "sharp": false,
+  "what": "a floorboard creaking",
+  "source": "earshot floor/creak",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "glass_break": {
+  "file": "glass_break.ogg",
+  "seconds": 0.59,
+  "peak": 0.065,
+  "sharp": true,
+  "what": "a glass breaking",
+  "source": "earshot glass/break",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "glass_cheers": {
+  "file": "glass_cheers.ogg",
+  "seconds": 0.75,
+  "peak": 0.09,
+  "sharp": true,
+  "what": "two wine glasses clinked",
+  "learned": true,
+  "source": "earshot glass/cheers",
+  "license": "free to use, no credit needed"
+ },
+ "glass_tap": {
+  "file": "glass_tap.ogg",
+  "seconds": 0.31,
+  "peak": 0.1,
+  "sharp": true,
+  "what": "a fingernail on a glass",
+  "learned": true,
+  "source": "earshot glass/tap",
+  "license": "free to use, no credit needed"
+ },
+ "growl": {
+  "file": "growl.ogg",
+  "seconds": 7.03,
+  "peak": 3.825,
+  "sharp": false,
+  "what": "a big animal growling",
+  "source": "earshot bear/growl",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "hammer": {
+  "file": "hammer.ogg",
+  "seconds": 1.82,
+  "peak": 1.12,
+  "sharp": true,
+  "what": "a hammer hitting a nail",
+  "source": "earshot hammer/nail",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "heart": {
+  "file": "heart.ogg",
+  "seconds": 3.4,
+  "peak": 0.965,
+  "sharp": true,
+  "what": "a heartbeat",
+  "source": "earshot heart/beat",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "horse": {
+  "file": "horse.ogg",
+  "seconds": 2.43,
+  "peak": 1.19,
+  "sharp": true,
+  "what": "a horse trotting",
+  "source": "earshot horse/trot",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "key_down1": {
+  "file": "key_down1.ogg",
+  "seconds": 0.6,
+  "peak": 0.11,
+  "sharp": true,
+  "what": "a key put down on a wooden table",
+  "source": "earshot key/table",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "key_down2": {
+  "file": "key_down2.ogg",
+  "seconds": 0.55,
+  "peak": 0.05,
+  "sharp": true,
+  "what": "a key put down on a wooden table",
+  "source": "earshot key/table",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "key_down3": {
+  "file": "key_down3.ogg",
+  "seconds": 0.39,
+  "peak": 0.07,
+  "sharp": true,
+  "what": "a key put down on a wooden table",
+  "source": "earshot key/table",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "keys": {
+  "file": "keys.ogg",
+  "seconds": 3.94,
+  "peak": 2.935,
+  "sharp": true,
+  "what": "a bunch of keys jingled",
+  "source": "earshot keys/bunch",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "knock": {
+  "file": "knock.ogg",
+  "seconds": 0.98,
+  "peak": 0.64,
+  "sharp": true,
+  "what": "three knocks on a wooden door",
+  "source": "earshot knock/door",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "knock1": {
+  "file": "knock1.ogg",
+  "seconds": 0.35,
+  "peak": 0.025,
+  "sharp": true,
+  "what": "one knock on a door",
+  "source": "earshot door/knock",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "knock_hollow": {
+  "file": "knock_hollow.ogg",
+  "seconds": 0.23,
+  "peak": 0.01,
+  "sharp": true,
+  "what": "one knock on hollow wood",
+  "source": "earshot knock/hollow",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "knock_table": {
+  "file": "knock_table.ogg",
+  "seconds": 0.75,
+  "peak": 0.075,
+  "sharp": true,
+  "what": "a knuckle knocking on a table",
+  "learned": true,
+  "source": "earshot knock/table",
+  "license": "free to use, no credit needed"
+ },
+ "latch": {
+  "file": "latch.ogg",
+  "seconds": 0.63,
+  "peak": 0.06,
+  "sharp": true,
+  "what": "an old door latch lifted, a small wooden creak and the door settling",
+  "source": "earshot recipe/latch",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "leaves1": {
+  "file": "leaves1.ogg",
+  "seconds": 0.75,
+  "peak": 0.075,
+  "sharp": false,
+  "what": "a step on dry leaves",
+  "learned": true,
+  "source": "earshot step/leaves",
+  "license": "free to use, no credit needed"
+ },
+ "leaves2": {
+  "file": "leaves2.ogg",
+  "seconds": 0.74,
+  "peak": 0.015,
+  "sharp": true,
+  "what": "a step on dry leaves",
+  "learned": true,
+  "source": "earshot step/leaves",
+  "license": "free to use, no credit needed"
+ },
+ "lock_key": {
+  "file": "lock_key.ogg",
+  "seconds": 0.66,
+  "peak": 0.49,
+  "sharp": true,
+  "what": "a key turned in an old lock",
+  "source": "earshot lock/key",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "lock_latch": {
+  "file": "lock_latch.ogg",
+  "seconds": 0.26,
+  "peak": 0.045,
+  "sharp": true,
+  "what": "a metal latch snapped shut",
+  "source": "earshot lock/latch",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "match": {
+  "file": "match.ogg",
+  "seconds": 1.96,
+  "peak": 0.075,
+  "sharp": true,
+  "what": "a match struck and lit",
+  "source": "earshot match/light",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "metal_drop": {
+  "file": "metal_drop.ogg",
+  "seconds": 1.01,
+  "peak": 0.125,
+  "sharp": true,
+  "what": "a piece of metal dropped",
+  "source": "earshot metal/drop",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "night": {
+  "file": "night.ogg",
+  "seconds": 13.89,
+  "peak": 5.89,
+  "sharp": true,
+  "what": "crickets at night, 14 seconds, no loop",
+  "source": "earshot night/crickets",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "owl": {
+  "file": "owl.ogg",
+  "seconds": 1.03,
+  "peak": 0.54,
+  "sharp": false,
+  "what": "an owl hooting",
+  "source": "earshot owl/hoot",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "page1": {
+  "file": "page1.ogg",
+  "seconds": 0.95,
+  "peak": 0.41,
+  "sharp": true,
+  "what": "a page turned",
+  "source": "earshot page/turn",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "page2": {
+  "file": "page2.ogg",
+  "seconds": 0.92,
+  "peak": 0.415,
+  "sharp": true,
+  "what": "a page turned",
+  "source": "earshot page/turn",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "page3": {
+  "file": "page3.ogg",
+  "seconds": 1.65,
+  "peak": 0.735,
+  "sharp": true,
+  "what": "a page turned",
+  "source": "earshot page/turn",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "pan": {
+  "file": "pan.ogg",
+  "seconds": 0.48,
+  "peak": 0.0,
+  "sharp": true,
+  "what": "a metal pan hit once",
+  "source": "earshot saucepan/hit",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "paper_crumple": {
+  "file": "paper_crumple.ogg",
+  "seconds": 1.83,
+  "peak": 0.365,
+  "sharp": true,
+  "what": "a sheet of paper crumpled",
+  "source": "earshot paper/ball",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "paper_tear": {
+  "file": "paper_tear.ogg",
+  "seconds": 0.79,
+  "peak": 0.2,
+  "sharp": true,
+  "what": "a sheet of paper torn",
+  "source": "earshot paper/rip",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "pencil": {
+  "file": "pencil.ogg",
+  "seconds": 3.0,
+  "peak": 0.695,
+  "sharp": true,
+  "what": "a pencil writing on paper",
+  "source": "earshot pencil/write",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "plate": {
+  "file": "plate.ogg",
+  "seconds": 0.63,
+  "peak": 0.23,
+  "sharp": true,
+  "what": "a plate put down on a table",
+  "source": "earshot plate/set",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "puff": {
+  "file": "puff.ogg",
+  "seconds": 0.68,
+  "peak": 0.355,
+  "sharp": true,
+  "what": "a breath that blows something out",
+  "learned": true,
+  "source": "earshot blow/puff",
+  "license": "free to use, no credit needed"
+ },
+ "rain": {
+  "file": "rain.ogg",
+  "seconds": 13.85,
+  "peak": 3.995,
+  "sharp": true,
+  "what": "rain on a street, 14 seconds, no loop",
+  "learned": true,
+  "source": "earshot rain/street",
+  "license": "free to use, no credit needed"
+ },
+ "room": {
+  "file": "room.ogg",
+  "seconds": 13.97,
+  "peak": 2.78,
+  "sharp": true,
+  "what": "a quiet room, 14 seconds, no loop",
+  "source": "earshot room_tone/quiet",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "rooster": {
+  "file": "rooster.ogg",
+  "seconds": 1.67,
+  "peak": 0.61,
+  "sharp": false,
+  "what": "a rooster crowing",
+  "source": "earshot rooster/crow",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "saw": {
+  "file": "saw.ogg",
+  "seconds": 2.68,
+  "peak": 2.125,
+  "sharp": true,
+  "what": "a saw cutting wood",
+  "source": "earshot saw/wood",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "sea": {
+  "file": "sea.ogg",
+  "seconds": 13.85,
+  "peak": 9.0,
+  "sharp": true,
+  "what": "waves on rocks, 14 seconds, no loop",
+  "source": "earshot waves/rocks",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "splash": {
+  "file": "splash.ogg",
+  "seconds": 0.52,
+  "peak": 0.095,
+  "sharp": true,
+  "what": "something small falling into water",
+  "learned": true,
+  "source": "earshot splash/plunge",
+  "license": "free to use, no credit needed"
+ },
+ "stamp": {
+  "file": "stamp.ogg",
+  "seconds": 0.28,
+  "peak": 0.005,
+  "sharp": true,
+  "what": "a rubber stamp pressed down",
+  "source": "earshot stamp/press",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "steam": {
+  "file": "steam.ogg",
+  "seconds": 6.04,
+  "peak": 2.585,
+  "sharp": true,
+  "what": "a steam engine puffing",
+  "source": "earshot steam_engine/chuff",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "step_gravel1": {
+  "file": "step_gravel1.ogg",
+  "seconds": 0.46,
+  "peak": 0.13,
+  "sharp": true,
+  "what": "a step on gravel",
+  "learned": true,
+  "source": "earshot step/pebbles",
+  "license": "free to use, no credit needed"
+ },
+ "step_gravel2": {
+  "file": "step_gravel2.ogg",
+  "seconds": 0.33,
+  "peak": 0.065,
+  "sharp": true,
+  "what": "a step on gravel",
+  "learned": true,
+  "source": "earshot step/pebbles",
+  "license": "free to use, no credit needed"
+ },
+ "step_gravel3": {
+  "file": "step_gravel3.ogg",
+  "seconds": 0.53,
+  "peak": 0.02,
+  "sharp": true,
+  "what": "a step on gravel",
+  "learned": true,
+  "source": "earshot step/pebbles",
+  "license": "free to use, no credit needed"
+ },
+ "step_snow1": {
+  "file": "step_snow1.ogg",
+  "seconds": 0.79,
+  "peak": 0.425,
+  "sharp": false,
+  "what": "a step in fresh snow",
+  "learned": true,
+  "source": "earshot step/powder",
+  "license": "free to use, no credit needed"
+ },
+ "step_snow2": {
+  "file": "step_snow2.ogg",
+  "seconds": 0.79,
+  "peak": 0.44,
+  "sharp": false,
+  "what": "a step in fresh snow",
+  "learned": true,
+  "source": "earshot step/powder",
+  "license": "free to use, no credit needed"
+ },
+ "step_snow3": {
+  "file": "step_snow3.ogg",
+  "seconds": 0.81,
+  "peak": 0.445,
+  "sharp": false,
+  "what": "a step in fresh snow",
+  "learned": true,
+  "source": "earshot step/powder",
+  "license": "free to use, no credit needed"
+ },
+ "step_twigs1": {
+  "file": "step_twigs1.ogg",
+  "seconds": 0.75,
+  "peak": 0.465,
+  "sharp": true,
+  "what": "a step on twigs in a forest",
+  "source": "earshot step/twigs",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "step_twigs2": {
+  "file": "step_twigs2.ogg",
+  "seconds": 0.55,
+  "peak": 0.085,
+  "sharp": true,
+  "what": "a step on twigs in a forest",
+  "source": "earshot step/twigs",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "step_wood1": {
+  "file": "step_wood1.ogg",
+  "seconds": 0.54,
+  "peak": 0.06,
+  "sharp": true,
+  "what": "a step on a wooden floor",
+  "source": "earshot step/floorboard",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "step_wood2": {
+  "file": "step_wood2.ogg",
+  "seconds": 0.53,
+  "peak": 0.105,
+  "sharp": true,
+  "what": "a step on a wooden floor",
+  "source": "earshot step/floorboard",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "step_wood3": {
+  "file": "step_wood3.ogg",
+  "seconds": 0.51,
+  "peak": 0.015,
+  "sharp": true,
+  "what": "a step on a wooden floor",
+  "source": "earshot step/floorboard",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "street": {
+  "file": "street.ogg",
+  "seconds": 13.96,
+  "peak": 8.485,
+  "sharp": false,
+  "what": "a street far away, 14 seconds, no loop",
+  "source": "earshot city/distant",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "swing1": {
+  "file": "swing1.ogg",
+  "seconds": 0.56,
+  "peak": 0.38,
+  "sharp": false,
+  "what": "a hanging lamp swinging, air and a small creak",
+  "source": "earshot recipe/swing_a",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "swing2": {
+  "file": "swing2.ogg",
+  "seconds": 0.64,
+  "peak": 0.395,
+  "sharp": false,
+  "what": "a hanging lamp swinging back",
+  "source": "earshot recipe/swing_b",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "thud": {
+  "file": "thud.ogg",
+  "seconds": 0.15,
+  "peak": 0.025,
+  "sharp": true,
+  "what": "a low soft thud",
+  "source": "earshot thump/door",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "thunder": {
+  "file": "thunder.ogg",
+  "seconds": 11.69,
+  "peak": 1.635,
+  "sharp": true,
+  "what": "a long low roll of thunder far away",
+  "learned": true,
+  "source": "earshot thunder/roll",
+  "license": "free to use, no credit needed"
+ },
+ "train": {
+  "file": "train.ogg",
+  "seconds": 4.88,
+  "peak": 1.98,
+  "sharp": false,
+  "what": "a train passing close by",
+  "source": "earshot train/pass",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "tree_fall": {
+  "file": "tree_fall.ogg",
+  "seconds": 8.83,
+  "peak": 1.85,
+  "sharp": true,
+  "what": "a tree falling",
+  "source": "earshot tree/fall",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "typewriter1": {
+  "file": "typewriter1.ogg",
+  "seconds": 0.53,
+  "peak": 0.355,
+  "sharp": true,
+  "what": "one key of a typewriter",
+  "source": "earshot typewriter/key",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "typewriter2": {
+  "file": "typewriter2.ogg",
+  "seconds": 0.53,
+  "peak": 0.015,
+  "sharp": true,
+  "what": "one key of a typewriter",
+  "source": "earshot typewriter/key",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "whoosh": {
+  "file": "whoosh.ogg",
+  "seconds": 0.36,
+  "peak": 0.235,
+  "sharp": false,
+  "what": "a soft whoosh of air",
+  "source": "earshot whoosh/soft",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "whoosh_low": {
+  "file": "whoosh_low.ogg",
+  "seconds": 1.94,
+  "peak": 0.54,
+  "sharp": true,
+  "what": "a deep slow whoosh",
+  "source": "earshot whoosh/deep",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "wind": {
+  "file": "wind.ogg",
+  "seconds": 13.91,
+  "peak": 11.44,
+  "sharp": false,
+  "what": "wind howling through a gap in a window, 14 seconds, no loop",
+  "source": "earshot wind/window",
+  "license": "free to use, no credit needed",
+  "learned": false
+ },
+ "wind_trees": {
+  "file": "wind_trees.ogg",
+  "seconds": 13.87,
+  "peak": 1.135,
+  "sharp": false,
+  "what": "wind in the trees, 14 seconds, no loop",
+  "source": "earshot wind/trees",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "wings": {
+  "file": "wings.ogg",
+  "seconds": 1.91,
+  "peak": 0.53,
+  "sharp": true,
+  "what": "a bird flapping away",
+  "source": "earshot wings/flap",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "wolf": {
+  "file": "wolf.ogg",
+  "seconds": 4.35,
+  "peak": 0.7,
+  "sharp": false,
+  "what": "a wolf howling far away",
+  "source": "earshot wolf/howl",
+  "license": "free to use, no credit needed",
+  "learned": true
+ },
+ "wood_crack": {
+  "file": "wood_crack.ogg",
+  "seconds": 1.85,
+  "peak": 0.015,
+  "sharp": true,
+  "what": "a stick snapped in two",
+  "source": "earshot twigs/snap",
+  "license": "free to use, no credit needed",
+  "learned": true
+ }
+}

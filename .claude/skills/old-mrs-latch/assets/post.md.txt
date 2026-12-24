@@ -1,7 +1,8 @@
 # Episode @@N@@: @@TITLE@@
 
 **File:** `out/Episode @@N@@ - @@TITLE@@.mp4` (not filmed yet)
-**Post:** DATE, 8 PM Manila. **Turn on the AI label in every app.**
+**Post:** DATE, 8 PM / 11 PM / 7 AM Manila (the next one in the posting test). Schedule it in the app. **Turn on the AI label in every app.**
+**Cover:** second (the moment with the truth on the wall and the words readable), chosen in each app
 
 ## YouTube title
 
@@ -9,17 +10,21 @@
 
 ## Caption (all three apps)
 
-(two or three short sentences, then: The proof is in the pinned comment.)
+(one or two short sentences. A fact with a person or a number in it, no question. Then: The proof is in the pinned comment.)
 
-#three #plain #tags
+#topic @@TAGS@@ #animation
 
 ## Pinned comment
 
-(what is true, what is legend, what we made up, what is disputed)
+(what is true, what is legend, what we made up, what is disputed. Last line: the honest question from "Someone will argue")
 
 ## Pinned comment, short (TikTok cuts long comments)
 
-(under 150 letters)
+(under 150 letters, with the question)
+
+## Who would send this to whom
+
+(one line, only for us)
 
 ## Keys
 
@@ -28,3 +33,11 @@
 ## Sources opened
 
 -
+
+## Sounds that need a credit
+
+(none, unless openverse.py says so)
+
+## After two days
+
+`results.py tag tiktok:ID ep=@@N@@ kind=@@KIND@@ opening=moving`

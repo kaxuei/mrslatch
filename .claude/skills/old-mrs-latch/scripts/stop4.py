@@ -1,4 +1,4 @@
-"""What stop 4 needs: one finished full-size picture per moment, and the first five seconds moving with sound.
+"""What sitting 2 needs (the look): one finished full-size picture per moment, and the first five seconds moving with sound.
 python3 stop4.py ep8 "The house" 4.6,15.4,32.0,39.0,57.4,67.3
 Pictures go to out/s4_ep8/, the film to "out/The house - first 5 seconds.mp4". Run the sound file first."""
 import os

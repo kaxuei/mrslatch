@@ -7,13 +7,14 @@
 3. The four layers
 4. Shadow people
 5. Words
-6. Lamp swings and the ending
-7. New real objects
-8. Before you call a scene finished
+6. The opening, lamp swings and the ending
+7. Close-ups
+8. New real objects
+9. Before you call a scene finished
 
 ## 1. How a story file works
 
-Copy the pattern of `ep8.py` (red) or `ep7.py` (blue). `new_episode.py` gives you a small one that runs. `reel6.py` does the filming and works out which drawings it needs.
+`new_episode.py` gives you a small one that runs, with the new opening. For staging, copy the pattern of `ep8.py` (red) or `ep7.py` (blue), but not their first seconds. `reel6.py` does the filming and works out which drawings it needs.
 
 A scene is a class with `id` (the table), `soft`, `cam`, and three parts:
 
@@ -67,13 +68,30 @@ Look at what exists first: `cast8.py` (1860 to 1930), `cast5.py` (1944, school, 
 - Two or three lines, split where she would breathe. Long sentences come in two or three pieces.
 - No real object may stand in front of them. Check with `look.py`, not only in the drawing.
 
-## 6. Lamp swings and the ending
+## 6. The opening, lamp swings and the ending
 
-`SW` holds the swing times and `SWS` says which scene each belongs to. In the middle of a swing the shadow is squashed thin (`turn` and `squash`), and that is the moment to change it into something else. Put the change at about `SW[i]+.20`.
+**The opening.** `OPEN=.10` starts the film a tenth of a second into a swing, and `wake(a)` lets the first shadow open out of it in a third of a second. The words come at second .15, when the shadow is wide enough to hold them. Before that they would lie on the bare wall. Look at the first second yourself: `look.py ep10 0,0.083,0.167,0.25,0.33,0.5`. The first object should do something too, however small: a page lifts, a flame leans, a lid settles.
+
+`TWIST` names the line where the lie falls. `opening.py` checks that it ends by second 6.5.
+
+**Swings.** `SW` holds the swing times and `SWS` says which scene each belongs to. In the middle of a swing the shadow is squashed thin (`turn` and `squash`), and that is the moment to change it into something else. Put the change at about `SW[i]+.20`.
 
 A state that starts with `'end'` brings in the viewer's own shadow. Its last two numbers are how far away they still are (1 to 0) and their keyhole. Import `you` from `chess6` for a red story and from `ep7` for a blue one, or write one that does something, such as the hand that knocks in `ep8.py`.
 
-## 7. New real objects
+## 7. Close-ups
+
+One or two in a video, for the moment the story turns: a finger over a hole, a claw on a trunk, a name on a label. The camera keeps its place and looks through a longer lens, so the lamp and the shadows stay right. The table and the scene need the **same three numbers**: what the camera looks at (x, y) and its angle.
+
+1. In `draw.cpp`, once, right after the line with `auto mid=`:
+   `auto close=[&](float x,float y,float f){mid();tgt={x,y,-.70f};fov=f;};`
+2. A table of its own for the close-up. Copy the table, give it a new name, and replace `mid();` with `close(-.10f,1.9f,15.f);`. Then `sh build.sh`.
+3. In the scene: `id='fstumpC';view=((0,7.4,15.4),(-.10,1.9,-.70),15.)`. The starter already hands `view` to the camera.
+
+27 is the usual angle. 15 makes everything 1.8 times as large and is the closest that has been tried. At 15, letters of size .16 look as large as .29 elsewhere, and the picture is about 1.9 units wide instead of 3.4. Keep the camera calm: `cam=((.45,.95),(-.03,.05),(.02,.05))`.
+
+**Edges.** `cam` is (in, sideways, up), each from start to end. Moving sideways further than about .135 of what it has moved in (.074 at angle 15) slides past the picture, and the last column gets smeared. The House and The Colander had 12 to 17 smeared columns at the start of their scenes. `opening.py` checks it.
+
+## 8. New real objects
 
 They live in `draw.cpp` only. Each has a shape (a distance function), a paint, and a place in a scene.
 
@@ -87,9 +105,11 @@ They live in `draw.cpp` only. Each has a shape (a distance function), a paint, a
 - Sheets of paper need about .0125 between them, or the lower one pokes through.
 - Three to six things on a table: one large, some small ones that belong to the story, and room for the shadow's foot.
 
-## 8. Before you call a scene finished
+## 9. Before you call a scene finished
 
 - Look at it full size and zoom in on hands, faces, hems and joints.
 - Look at the frames of every swing: `frames.py film.mp4 sheet.png 3.0-4.0`.
 - Cover the words. Is it clear who each person is and what just changed?
 - Is there a flat dark strip from edge to edge? Then give the shadow a shape.
+- Look at the outermost 20 columns on both sides at the start and the end of each scene.
+- Is this the same composition as the scene before? Change near or far, left or right, one or many.

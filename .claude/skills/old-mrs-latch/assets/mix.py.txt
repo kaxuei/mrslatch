@@ -1,26 +1,30 @@
-"""Sound for episode @@N@@, @@TITLE@@. Every sound takes its time from ep@@N@@.py. python3 ep@@N@@mix.py -> out/@@TAG@@.wav"""
+"""Sound for episode @@N@@, @@TITLE@@. Every sound takes its time from ep@@N@@.py. python3 ep@@N@@mix.py
+-> out/@@TAG@@.wav (everything), out/@@TAG@@_sfx.wav (the effects alone), out/@@TAG@@_cues.json (what is heard when). Then: python3 <skill>/scripts/ears.py ep@@N@@"""
 import sys;sys.path.insert(0,'voice')
-import numpy as np,sound as sd,sfx2 as fx,ep@@N@@ as c
+import json,numpy as np,sound as sd,sfx2 as fx,ep@@N@@ as c
 from mixlib import build,bed
-from ep1mix import bp,flip,rustle,SR
-from ep7mix import n_,fade
+from realsfx import hit,home,takes,bed_of,SR                    # the names of all sounds: python3 <skill>/scripts/sfx.py list
 def items():
-    """(second, sound, loudness). A sound for everything that moves on the table, and one for each swing"""
-    V,E,SW=c.V,c.E,c.SW;I=[(a-.10,sd.swing(.92),.95) for a in SW]+[(a+.06,flip(i+1),.46) for i,a in enumerate(SW)]
-    I+=[(.30,fx.tock(1,.6,.8),.50),(c.CUT[1]+.02,sd.whoosh(.45),.36),(c.COME-.02,sd.whoosh(.85),.60)]      # CHANGE
+    """what is heard when. hit(second, name, loudness) puts the loudest moment of a sound on that second"""
+    V,E,SW=c.V,c.E,c.SW
+    I=[hit(.12,'latch',.62)]                                    # her signature: the same latch in every video, on the opening swing. Never change it
+    I+=takes([a+.18 for a in SW],['swing1','swing2'],.62)+takes([a+.02 for a in SW],['card1','card2','card3'],.30)      # the lamp, and the words that shut
+    I+=[hit(c.CUT[1]+.06,'whoosh',.34),hit(V[1]+.40,'step_twigs1',.40),hit(c.COME+.30,'whoosh_low',.42)]      # CHANGE. one sound for each thing that moves, and none for what does not
     return I
 def beds():
-    """one quiet sound of a place for each scene. Nothing at all behind the last line"""
-    return [(fade(fx.wind(c.CUT[1],.02),.4,.4),.02)]                                                       # CHANGE
+    """one quiet place for each scene, (sound, second it starts). It stops before the last line, so nothing at all is behind her"""
+    return [(bed_of('wind_trees',c.V[-1]-.25,.005),0.)]                                                    # CHANGE
 def sound(want=16.5):
     """her voice always wins: whatever plays under a line is turned down until that line has room"""
-    I=[(a,s,v) for a,s,v in items() if a+len(s)/SR<c.END+1.5];G=np.ones(len(I));B=bed(c.END,beds())
+    I=[d for d in items() if d['at']+len(d['x'])/SR<c.END+1.5];G=np.ones(len(I));B=bed(c.END,beds())
     for k in range(9):
-        y,rep=build(c.LN,c.V,[(a,s,v*q) for (a,s,v),q in zip(I,G)],B,c.END);low=[i for i,r in enumerate(rep) if r<want-1]
+        y,rep=build(c.LN,c.V,[(d['at'],d['x'],d['v']*q) for d,q in zip(I,G)],B,c.END);low=[i for i,r in enumerate(rep) if r<want-1]
         if not low:break
         for i in low:
-            for j,(a,s,v) in enumerate(I):
-                if a<c.E[i]-.06 and a+min(len(s)/SR,.9 if len(s)<3*SR else 9.)>c.V[i]:G[j]*=10**(-min(6,want-rep[i])/20)
-    return y,rep
+            J=[j for j,d in enumerate(I) if d['at']<c.E[i]-.06 and d['at']+min(len(d['x'])/SR,.9 if len(d['x'])<3*SR else 9.)>c.V[i]]
+            for j in J:G[j]*=10**(-min(6,want-rep[i])/20)
+            if not J or k>3:B[int(max(0,c.V[i]-.3)*SR):int((c.E[i]+.3)*SR)]*=.8      # nothing left to turn down but the place itself
+    sd.save('out/@@TAG@@_sfx.wav',sd.mix(c.END,[(d['at'],d['x'],d['v']*q) for d,q in zip(I,G)],B))
+    json.dump([dict(hit=round(d['hit'],3),at=round(d['at'],3),name=d['name'],v=round(d['v']*q,3),sharp=d['sharp']) for d,q in zip(I,G)],open('out/@@TAG@@_cues.json','w'));return y,rep
 if __name__=='__main__':
     y,rep=sound();sd.save('out/@@TAG@@.wav',y);print('voice above the rest, dB:',[round(float(r),1) for r in rep],'lowest',round(float(min(rep)),1),'(at least 15)','seconds',round(len(y)/SR,2),'end',round(c.END,2))
