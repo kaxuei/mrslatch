@@ -2,21 +2,68 @@
 
 You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Reels and YouTube Shorts. Look up today's date first.
 
-**The job:** do the first unfinished line in this table. It has to pass every check under "Done means".
+## Start here
 
-| Video | State on December 23, 2026 |
-| --- | --- |
-| Episode 6, The paper fairies | Finished. Title, caption and comments are in `post/ep6_post.md` |
-| Episode 2, The butter | Repaired. Post it on December 24. Title, caption and comments are in `post/ep2_post.md` |
-| Episode 3, The chess machine | Done and sent on December 23. It goes out on December 25. Staged in `chess6.py`, with sound in `chess6mix.py`. Text in `post/ep3_post.md` |
-| Episode 4, The rock | Repaired and sent. Post December 26, 8 PM Manila. Staged in `rock6.py`, with sound in `rock6mix.py`. Text in `post/ep4_post.md` |
-| Episode 5, The crossword spy | Repaired and sent. Post December 27, 8 PM Manila. Staged in `spy6.py`, with sound in `spy6mix.py`. Text in `post/ep5_post.md` |
-| The colander, December 28 | Stop 3 is approved: the words, and about 9 US cents of voice for these three together. Her voice is recorded: `voice/v7a`, `v7b2`, `v7c`, `v7d`, 2.1 cents (`v7b` was too high). Every word checked. Staged in `ep7.py`, with sound in `ep7mix.py`. Text in `post/ep7_post.md`. The stop 4 pictures are sent and wait for a yes. Script in `ideas/scripts_december28.md`, idea in `ideas/december28.md` |
-| The house, December 29 | Stop 3 is approved. Her voice is recorded: `voice/v8a`, `v8b2`, `v8c`, 2.4 cents (`v8b` was too low). Every word checked. Staged in `ep8.py`, with sound in `ep8mix.py`. Text in `post/ep8_post.md`. The stop 4 pictures are sent and wait for a yes. Script in the same file |
-| The Hidebehind, December 30 | Stop 3 is approved. Her voice is recorded: `voice/v9a` to `v9c`, 1.7 cents. Every word checked. Its tables are drawn (`fstump`, `fmug9`, `fclaw`, `flant`, `flogs` in `draw.cpp`, painted by `props9.py`). Next are the shadows, then stop 4. Script in the same file |
-| Something new | Only when I ask |
+1. **Get the right copy.** All the work is on the branch `claude/laughing-einstein-i06ur2`. The main copy (`main`) holds only the first, nearly empty commit. If you don't see this file's folder, run `git fetch origin claude/laughing-einstein-i06ur2` and check that branch out.
+2. **Load the skill `old-mrs-latch`** (`.claude/skills/old-mrs-latch/`). It has the steps, the tools and the cure for everything that has gone wrong before. Below, `S` means its `scripts` folder: `../.claude/skills/old-mrs-latch/scripts` from this folder.
+3. **Get the computer ready:** `python3 S/setup.py` from this folder, about a minute. Skip it for ideas and scripts.
+4. **Check what I answered** under "Waiting for my answer", then do the first unfinished line in the table. If The colander and The house still wait for my yes, ask me, and build The Hidebehind in the meantime. Every video has to pass "Done means".
 
-**The order I asked for on December 23:** finish episode 3 (done), then make the film tools faster (done, see `SPEED.md`), and only then film episodes 4 and 5 and go on with the three new ones.
+## Where things stand (December 24, 2026, 1 PM Manila)
+
+I post every video myself at 8 PM Manila time. The text for each one is in `post/`.
+
+| Post on | Video | State | Files |
+| --- | --- | --- | --- |
+| Posted | Episode 6, The paper fairies | Done | `ep6.py`, `post/ep6_post.md` |
+| December 24 | Episode 2, The butter | Repaired and sent | `butter6.py`, `post/ep2_post.md` |
+| December 25 | Episode 3, The chess machine | Repaired and sent | `chess6.py`, `post/ep3_post.md` |
+| December 26 | Episode 4, The rock | Repaired and sent | `rock6.py`, `post/ep4_post.md` |
+| December 27 | Episode 5, The crossword spy | Repaired and sent | `spy6.py`, `post/ep5_post.md` |
+| December 28 | The colander | **At stop 4.** Waits for my yes | `ep7.py`, `ep7mix.py`, `post/ep7_post.md`, `ideas/look/ep7_the_colander.jpg` |
+| December 29 | The house | **At stop 4.** Waits for my yes | `ep8.py`, `ep8mix.py`, `post/ep8_post.md`, `ideas/look/ep8_the_house.jpg` |
+| December 30 | The Hidebehind | **Being built.** Voice and tables are done | See "Next to build" |
+| Later | Something new | Only when I ask | |
+
+For the last three, the words and the voice cost are approved and every line is recorded: 2.1, 2.4 and 1.7 US cents. Nothing more needs to be paid. The scripts and their sources are in `ideas/scripts_december28.md`.
+
+### Waiting for my answer
+
+I had not answered these when this was written. Ask again if I haven't said yes:
+
+1. May all the work be copied into `main`? Until then, a new chat that starts from `main` finds nothing.
+2. May The colander be filmed in full?
+3. May The house be filmed in full?
+
+### After a yes
+
+| Video | Command | Say this when you hand it over |
+| --- | --- | --- |
+| The colander | `python3 S/full.py ep7 "Episode 7 - The colander"` | The goblin wears the colander as a hat, where the script said it hangs from the rim. A pause was added so the black rooster can crow. |
+| The house | `python3 S/full.py ep8 "Episode 8 - The house"` | The pigeon is a running joke. There are no keys, because nobody can count who knew. The ball is "they say". |
+
+Run one at a time, and `python3 S/dry.py ep7` (or `ep8`) first. Each takes about 20 to 30 minutes. Then go through "Done means". Nobody has heard the finished sound of either one: ask me to listen to her voice, the rooster and the knocking.
+
+### Next to build: The Hidebehind
+
+Blue, a monster, no keys, 18 lines. This doesn't need an answer from me until its stop 4.
+
+- **Start:** `python3 S/new_episode.py 9 "The Hidebehind" blue` makes `ep9.py`, `ep9mix.py` and `post/ep9_post.md`.
+- **Voice:** `voice/v9a` holds lines 1 to 5, `v9b` lines 6 to 12, `v9c` lines 13 to 18. Each starts with "These three men never existed.", which gets cut off. `python3 tk.py v9a` inside `voice/` prints the times.
+- **Tables, all drawn in `draw.cpp`:** `fstump` (axe in the stump), `fmug9` (tin mugs with names), `fclaw` (scratched log and a lost cap), `flant` (lantern, map, compass), `flogs` (every tree cut down). `python3 S/tables.py list` explains the numbers each one takes. Run `python3 props9.py` first to paint the names, the dial and the map. `flogs` has not been looked at with its logs in place, and the tuft of hair in `fclaw` looks a little shiny. Look at both.
+- **Shadows, not started:** `ideas/3_the_hidebehind.jpg` is the picture I picked. Its code is in `ideas/code/pv.py`: `trunk`, `pines`, `beast` and `claw`. Fur, claws and hands are in `goblin7.py`. `ep7.py` is the blue episode to copy.
+- **The beast:** we see parts of it, never all of it, and one eye of light. At the end a second head rises behind the viewer's own shadow.
+- **We made up** the camp that cut down every tree, and the ending. The pinned comment has to say so.
+
+### Then: look at the finished episodes
+
+I asked for a look at every episode and a list of ways to improve, and then questions. Episodes 1, 2 and 6 are done, and I chose to leave them as they are. Look at 3, 4 and 5 and bring me a short list. `ideas/look/` has 20 frames of each.
+
+### What is not in the project
+
+The finished videos are too big for it and exist only where I saved them and on the computer that made them. That computer gets wiped. Any of them can be filmed again from its files.
+
+## How the work goes
 
 **A repair** keeps the story, the words and her voice, so it costs nothing. Draw everything we see again, with `reel6.py`. Skip stops 2 and 3, and start at stop 4.
 
@@ -24,18 +71,16 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 
 Talk to me in short, plain sentences and show me pictures. I often read on my phone.
 
-The steps, the tools and what has gone wrong before are in the skill `old-mrs-latch` (`.claude/skills/old-mrs-latch/`). Use its tools.
-
 Before you start, tell me in a sentence or two what you plan to do. While you work, give me a short update alongside your next tool call whenever you start a major new part of the work, change your plan, or launch something slow.
 
-## First, before you ask me anything
+## When I ask for a new story or a repair
 
 1. Read `CLAUDE.md` (the rules) and `README.md` (how to run it).
 2. Open the pictures in `reference/` and look at them. Number 4 is the finish to match.
 3. Load the `creator-profile` skill, so you don't ask what it already answers.
-4. Check that g++, ffmpeg, the Python packages and the fonts work here, and treg if she has to speak new lines. On Windows, this needs WSL. If something is missing, give me the exact steps to install it. Change nothing else yet.
+4. Run `python3 S/setup.py check`. It names anything that is missing. Check treg too, if she has to speak new lines. On Windows, this needs WSL. If something is missing, give me the exact steps to install it. Change nothing else yet.
 
-For a repair, tell me your plan and start. Otherwise ask round one and wait.
+For a repair, tell me your plan and start. For a new story, ask round one and wait. Skip all of this for the videos in the table above, which are past those questions.
 
 ## Four stops
 
@@ -66,8 +111,8 @@ If your setup check found a problem, tell me with these questions. Ask a second 
 1. Run `antialgorithm` first. List its past moves, roll an idea seed, and write one line for each idea that starts "The default here is". The look is locked, so use it on the story, the object, the plot and the shots.
 2. Use `creative-ideation` to make at least 12 ideas. Throw away the first 5.
 3. Check each idea against what this account has already done:
-   - Used: the Brontë sisters, the nisse and the butter, the chess machine, the Reynisdrangar trolls, the 1944 crossword, the Cottingley fairies.
-   - Three of the six were about a hidden person. Don't make that the main idea again.
+   - Used: the Brontë sisters, the nisse and the butter, the chess machine, the Reynisdrangar trolls, the 1944 crossword, the Cottingley fairies, the kallikantzaroi and the colander, the false house at Leinster Gardens, the Hidebehind.
+   - Three of the first six were about a hidden person. Don't make that the main idea again.
    - "Now you do" and "Now you know too" are used up as last lines.
    - Use the date only if the story still works in July.
 4. Run `council` once on your best 6. Show me 4 that differ in kind. One can be the safe one, if you label it.
@@ -155,7 +200,18 @@ Load each one when its step starts. The names may have a prefix here. If one is 
 
 ## Time
 
-Measured on a 4-core cloud computer: test pictures 1 minute, small film 4 minutes, one full-size finished drawing 33 to 75 seconds, a quick one about 2 seconds in a row with its neighbors, a full-size film about half an hour, sound 3 seconds, export and checks 2 minutes. The drawings live in memory and are cleared piece by piece. `SPEED.md` says why this is so much faster than the 106 minutes of episode 3.
+Measured on a 4-core cloud computer:
+
+| Step | Time |
+| --- | --- |
+| Get a new computer ready | 1 minute |
+| Test pictures | under 1 minute |
+| Small film of the whole story | 4 to 10 minutes |
+| Stop 4: 12 pictures and the first 5 seconds | 6 minutes |
+| Full film | 17 to 23 minutes |
+| Sound, export and checks | 2 to 3 minutes |
+
+`SPEED.md` says why this is so much faster than the 106 minutes of episode 3.
 
 Time one background here first, then give me an honest finish time. Until I approve the script and the look, work small.
 
