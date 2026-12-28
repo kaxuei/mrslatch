@@ -268,8 +268,9 @@ def bloom(a, power=.35, over=.72):
     a = a.astype(np.float32)
     hot = np.clip(a.max(2, keepdims=True) - over, 0, 1) / (1 - over) * a
     out, k = a.copy(), a.shape[1] / 1080
-    for size, w in ((6, .5), (20, .3), (60, .2)):
-        out += cv2.GaussianBlur(hot, (0, 0), max(size * k, .5)) * w * power * 2
+    for size, w, n in ((6, .5, 2), (20, .3, 6), (60, .2, 15)):       # a wide soft glow looks the same worked out on a small copy
+        q = cv2.resize(hot, (max(a.shape[1] // n, 1), max(a.shape[0] // n, 1)), interpolation=cv2.INTER_AREA)
+        out += cv2.resize(cv2.GaussianBlur(q, (0, 0), max(size * k / n, .5)), a.shape[1::-1], interpolation=cv2.INTER_CUBIC) * w * power * 2
     return np.clip(out, 0, 1)
 
 

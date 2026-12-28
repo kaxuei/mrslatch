@@ -72,7 +72,7 @@ Both looks are places of the first film. To draw one moment: `python stage.py ep
 
 ### The three films (December 28, 2026)
 
-`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card, `final` is full size with more light and wants a card. On Windows, MAKE.bat asks which one you want.
+`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card (2 rounds of light, steadied with the picture before: `between.steady`), `final` is full size with more light and wants a card. On Windows, MAKE.bat asks which one you want.
 
 | File | What it does |
 | --- | --- |

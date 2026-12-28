@@ -37,8 +37,11 @@ class Camera:
         g.links.new(r.outputs['Object Index'], c.inputs[3])
         g.links.new(c.outputs[0], f.inputs[0])
 
-    def draw(self):
-        """The picture, and x, y, z and thing for each pixel."""
+    def draw(self, more=1):
+        """The picture, and x, y, z and thing for each pixel. more: this many times the usual light."""
+        c = self.s.cycles
+        self.rounds = getattr(self, 'rounds', c.samples)
+        c.samples, c.seed = self.rounds * more, c.seed + 1
         self.s.render.filepath = self.name + 'picture.png'
         bpy.ops.render.render(write_still=True)
         m = bpy.data.images.load(self.name + 'where.exr')
@@ -131,6 +134,19 @@ def carry(a, where, old, new):
         for v, u, o in zip((DX, DY, Z), q, n):
             v[c] = (u[c] + o[c]) / 2
     return cv2.remap(a, xx - DX, yy - DY, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE), Z, K
+
+
+def steady(a, where, new, last):
+    """Few rounds of light leave soft blotches, and they would flicker. The light on whatever stood still is averaged with the picture before.
+    Only the light: every edge stays from the new picture, and where the light really changed the new picture wins."""
+    b, Z, K = carry(*last, new)
+    k = np.rint(where[..., 3]).astype(np.int32)
+    ok = (Z > 0) & (K == k) & np.isin(k, [0, *(i for i, q in new.look.items() if last[2].look.get(i) == q)])
+    d = b.astype(np.float32) - a
+    g = cv2.GaussianBlur(np.abs(cv2.GaussianBlur(d.mean(2), (0, 0), 5)), (0, 0), 3)
+    w = cv2.erode((.7 * np.exp(-(g / 8) ** 2) * ok).astype(np.float32), BLOCK)[..., None]
+    d = cv2.GaussianBlur(w * d, (0, 0), 1.5) * (w > 0)
+    return np.clip(a + d, 0, 255).round().astype(np.uint8)
 
 
 def between(last, new, after=None):

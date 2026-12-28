@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(HERE)
 sys.path[:0] = [HERE]
 import bpy
+import cv2
 import numpy as np
 
 import between
@@ -82,6 +83,23 @@ check('the camera moves and the picture moves with it', np.abs(q[:, :80].astype(
 check('nobody moved: no new picture', not between.must_draw(old, new, 2))
 pixel.stamp('t', 5.)
 check('somebody changed: a new picture', between.must_draw(old, between.View(S), 2))
+# the glow
+lit = np.zeros((960, 540, 3), np.float32)
+lit[400:440, 250:300] = (.6, .9, 1.)
+hot, slow = np.clip(lit.max(2, keepdims=True) - .7, 0, 1) / .3 * lit, lit.copy()
+for size, w in ((3, .5), (10, .3), (30, .2)):
+    slow += cv2.GaussianBlur(hot, (0, 0), size) * w * .9
+check('the quick glow is the same glow', np.abs(pixel.bloom(lit, .45, .7) - np.clip(slow, 0, 1)).max() * 255 < 2.5, f'{np.abs(pixel.bloom(lit, .45, .7) - np.clip(slow, 0, 1)).max() * 255:.1f} of 255 apart')
+# light from the picture before
+flat = np.full((160, 90, 3), 100, np.uint8)
+pixel.STAMP.clear()
+v = between.View(S)
+spots = (flat + cv2.GaussianBlur(np.random.default_rng(3).normal(0, 60, flat.shape).astype(np.float32), (0, 0), 6)).clip(0, 255).astype(np.uint8)
+one = between.steady(spots, where, v, (flat, where, v))
+check('blotches of light calm down where nobody moved', np.abs(one.astype(int) - 100)[20:-20, 20:-20].mean() < .55 * np.abs(spots.astype(int) - 100)[20:-20, 20:-20].mean())
+check('a lamp that goes on is seen at once', (between.steady(flat + 100, where, v, (flat, where, v)) == 200).all())
+pixel.stamp('t', 6.)
+check('somebody who moved keeps nothing of the old picture', (between.steady(spots, where, between.View(S), (flat, where, v)) == spots).all())
 sky = dict(at=np.array([[.05, .9, .05]]), long=np.array([.05]), lean=0, hits=np.zeros((0, 3)), when=np.zeros(0))
 grey = np.full((160, 90, 3), 60, np.uint8)
 check('rain falls in front of things, never through them', (between.rain(grey.copy(), Z * 0 + 9, new, sky) != grey).any() and (between.rain(grey.copy(), Z * 0 + 1, new, sky) == grey).all())

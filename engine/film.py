@@ -1,7 +1,7 @@
 """One command for the pixel films: python film.py already_home preview | sharp | full | final
 preview: small and quick, to judge the movement (360 x 640)
 sharp:   648 x 1152, made larger at the end
-full:    full size (1080 x 1920) with few rounds of light; this is the one to post from a computer without a graphics card
+full:    full size (1080 x 1920) with few rounds of light, helped by the picture before; this is the one to post from a computer without a graphics card
 final:   full size with many rounds of light; this one wants a graphics card
 A picture is only drawn when somebody moves. The others are worked out from the one before (between.py). It picks up where it stopped. Pictures are in out/<name>_<kind>/, the video next to them."""
 import glob
@@ -11,7 +11,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KIND = {'preview': (360, 640, 6), 'sharp': (648, 1152, 6), 'full': (1080, 1920, 4), 'final': (1080, 1920, 20)}      # width, height, rounds of light
+KIND = {'preview': (360, 640, 6), 'sharp': (648, 1152, 6), 'full': (1080, 1920, 2), 'final': (1080, 1920, 20)}      # width, height, rounds of light
 
 
 def main(name, kind='preview', workers=2):

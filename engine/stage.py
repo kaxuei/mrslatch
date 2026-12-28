@@ -411,7 +411,8 @@ def main():
             if last and n < len(frames) - 1 and not between.must_draw(last[2], v, len(wait) + 1):
                 wait.append((i, v, sky))
                 continue
-            this = *now[2].draw(), v
+            a, where = now[2].draw(1 if last else 2)                # the first one has no picture before it to lean on
+            this = between.steady(a, where, v, last) if last else a, where, v
             drawn += 1
             for j, u, q in wait:
                 a, Z, guess = between.between(last, u, this)
