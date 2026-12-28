@@ -1,5 +1,5 @@
 """Cuts the two finished banner pictures: python brand/cut.py rack.png street.png folder
-folder/tiktok_banner.png (1920 x 1080), cover_1_home.png, cover_2_suitcase.png, cover_3_bank.png (1080 x 1920 each, for TikTok and Instagram), and phone.png: how it looks on a profile."""
+folder/tiktok_banner.png (1920 x 1080), cover_1_home.png, cover_2_suitcase.png, cover_3_bank.png (1080 x 1920 each, for TikTok and Instagram, numbered as they are posted: the first post ends up on the right), and phone.png: how it looks on a profile."""
 import sys
 
 import cv2
@@ -11,7 +11,7 @@ if rack.shape[:2] != (1080, 1920) or street.shape[:2] != (1920, 3240):
 cv2.imwrite(f'{to}/tiktok_banner.png', rack)
 W = 1080
 covers = [street[:, i * W:(i + 1) * W] for i in range(3)]
-for c, n in zip(covers, ('1_home', '2_suitcase', '3_bank')):
+for c, n in zip(covers, ('3_bank', '2_suitcase', '1_home')):
     cv2.imwrite(f'{to}/cover_{n}.png', c)
 S = 3                                                          # a phone is 390 wide; drawn three times as sharp
 fit = lambda p, w, h: cv2.resize(p, (w * S, h * S), interpolation=cv2.INTER_AREA)

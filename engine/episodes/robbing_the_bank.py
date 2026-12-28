@@ -921,7 +921,7 @@ LINES = PACE.lines([
     say('police', 2.46, 'long', 'HOW LONG IS|THE QUEUE?', .20, 'near', db=-1),
     say('give', 1.20, 'account', 'CAN I OPEN|AN ACCOUNT?', .20, 'near'),
     say('lean', .18, 'much', 'HOW MUCH HAVE|YOU GOT?', .68, 'near'),
-    say('proud', .12, 'savings', 'ALL MY SAVINGS.', .157, 'near'),
+    say('proud', .12, 'savings', 'ALL MY SAVINGS.', .150, 'near'),
     say('all', 2.10, 'nobody2', 'NOBODY MOVE.', .20, 'near')])
 NAMES = {q['name']: i for i, q in enumerate(LINES)}
 

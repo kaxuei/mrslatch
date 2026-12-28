@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks', f'{HERE}/brand']
 import bpy
 import numpy as np
+from mathutils import Vector as V
 
 import cutouts
 import folk
@@ -164,8 +165,9 @@ street.ground = turf
 
 
 class Night(Street):
-    """One street, three films: your house, the airport, the bank. You run through the middle."""
-    LEFT, WIDE = -1.75, 2.9                                       # where the first piece starts, how wide one piece is
+    """One street, three films: the bank, the airport, your house. A profile shows the newest post on the left, so the first film stands on the right.
+    You run home from the bank, and you are already there."""
+    LEFT, WIDE = -7.55, 2.9                                       # where the first piece starts, how wide one piece is
 
     def more(self):
         super().more()
@@ -197,13 +199,13 @@ class Night(Street):
 
     # ---- the three places ----
     def house(self):
-        x0, x1 = -2.0, 1.12
+        x0, x1 = -1.74, 1.70
         W = N(x1 - x0)
         slab('house', facade(W, N(3.16), [(-x0 - .33, -x0 + .33, .71, 1.83)]), ((x0 + x1) / 2, 1.02, 0), .06, pixel=P)
-        r = slab('roof', shingles(N(3.5), N(1.5), 4), ((x0 + x1) / 2 - .10, .60, 3.02), .05, pixel=P)
+        r = slab('roof', shingles(N(3.5), N(1.5), 4), ((x0 + x1) / 2 - .03, .60, 3.02), .05, pixel=P)
         r.rotation_euler = (math.radians(-38), 0, 0)
-        slab('gutter', planks(N(3.5), N(.09), GREY, 120, 12, wear=.35), ((x0 + x1) / 2 - .10, .54, 2.96), .08, pixel=P)
-        slab('corner', planks(N(.12), N(3.1), GREY, 40, 9, wear=.3, along=True), (x1 - .02, .98, 0), .06, pixel=P)
+        slab('gutter', planks(N(3.5), N(.09), GREY, 120, 12, wear=.35), ((x0 + x1) / 2 - .03, .54, 2.96), .08, pixel=P)
+        slab('corner', planks(N(.12), N(3.1), GREY, 40, 9, wear=.3, along=True), (x0 + .02, .98, 0), .06, pixel=P)
         rim = lambda x, y: (x >= 8) & (x < N(.78) - 8) & (y >= 8) & (y < N(1.24) - 8)
         slab('frame_', planks(N(.78), N(1.24), WHITE, 400, 5, rim, wear=.24), (0, .97, .66), .06, pixel=P)
         self.lamp((0, 1.10, 1.78), (0, 1.6, 1.25), .12, 9, (1, .80, .54))
@@ -222,7 +224,7 @@ class Night(Street):
         self.lamp((at[0], at[1] - .55, at[2] + s.h * P + .10), (at[0], at[1], at[2] + .5), .3, 2.6, (1, .84, .60))
 
     def airport(self):
-        L, R = 1.14, 4.06
+        L, R = -4.66, -1.76
         X = (L + R) / 2
         slab('hall', pane(N(R - L), N(3.0), 81, STEEL, 22), (X, .62, 0), .08, pixel=P)
         slab('apron', apron(300, 176, 8), (X, 2.4, -.42), .02, pixel=.0225)
@@ -237,11 +239,11 @@ class Night(Street):
         self.lamp((X, 1.4, 2.7), (X, 2.4, .9), .6, 34, (.44, .66, 1))
 
     def bank(self):
-        L, R = 4.08, 7.4
-        X = 5.55
+        L, R = -8.0, -4.68
+        X = -6.10
         wall = Skin(N(R - L), N(3.0), 3)
         wall.tone(np.clip(.44 + (wall.blotch(40, 4) - .5) * .34 + (wall.blotch(10, 5) - .5) * .16 - .24 * ((wall.y % 30 == 0) | ((wall.x + (wall.y // 30 % 2) * 26) % 52 == 0)), 0, 1), MARBLE, .4)
-        D = 5.98                                                  # the door
+        D = -6.55                                                 # the door
         col = lambda x: (x - L) / P
         wall.a = ~((abs(wall.x - col(D)) < N(.46)) & (wall.y > wall.h - N(1.86)))
         slab('bank', wall, ((L + R) / 2, .98, 0), .10, pixel=P)
@@ -253,10 +255,10 @@ class Night(Street):
         gl.glow[:] = 1.5
         slab('gold', gl, (D, 1.25, 0), .02, pixel=.0125)
         c = column(N(2.0))
-        for x in (4.42, 5.16, 6.80):
+        for x in (-7.40, -5.76, -5.02):
             slab('column', c, (x, .52, .14), .30, pixel=P)
         slab('beam', plate(N(R - L), N(.94), MARBLE, 6, (0, 0), .3, .50), ((L + R) / 2, .46, 2.12), .40, pixel=P)
-        slab('ped', pediment(N(3.3), N(1.0)), (5.62, .42, 3.06), .30, pixel=P)
+        slab('ped', pediment(N(3.3), N(1.0)), (-6.22, .42, 3.06), .30, pixel=P)
         slab('step', stones(N(R - L), N(.14), pal('4a3f36', '7a6a58', 'a8967c', 'd2c0a0'), 30, 8), ((L + R) / 2, .20, 0), 1.0, pixel=P)
         self.sign(("EVERYONE'S", 'ROBBING', 'THE BANK'), (X, .20, 2.02), 'ffe9a4', GREEN[:3], 'eebd55')
         self.lamp((D, .55, 1.55), (D, -1.4, .2), .5, 60, (1, .72, .38))
@@ -265,8 +267,8 @@ class Night(Street):
     def air_(self):
         """The sky, the rain, a string of lamps from roof to roof, and the money you are losing."""
         sky = bpy.data.objects['sky']
-        sky.location, sky.scale = (1.6, 26, -15.0), (-1.12, 1, 1.12)
-        bpy.data.objects['ground'].location.x = 2.4
+        sky.location, sky.scale = (-4.2, 26, -15.0), (-1.12, 1, 1.12)
+        bpy.data.objects['ground'].location.x = -3.2
         self.only = bpy.data.collections['you']
         r = np.random.default_rng(3)
         x0, x1 = self.LEFT - .4, self.LEFT + 3 * self.WIDE + .5
@@ -282,16 +284,14 @@ class Night(Street):
                 b.c[:], b.glow[:] = pal('ffd48a', 'ffb65a', 'ffe6b8')[k % 3], 9
                 b.c[b.y < 3], b.glow[b.y < 3] = STEEL[1], 0
                 slab('bulb', b, (a + L * u, -.10, 3.22 + .5 - .03 - 26 * P * (1 - (2 * u - 1) ** 2) - .12), .05, pixel=P)
-        for x in (-.3, 2.6, 5.5):
+        for x in (-6.1, -3.2, -.3):
             self.lamp((x, -.75, 3.30), None, .10, 9, (1, .74, .42))
-        self.moon.location = (-1.0, -5.5, 6.0)
-        self.moon.data.energy = 420
-        self.lamp((6.4, -5.0, 5.0), (3.4, .4, .8), 1.8, 260, (.46, .64, 1))
-        self.lamp((2.2, -3.0, 2.2), (2.9, -.4, 1.1), .7, 46, (1, .92, .82), True)
-        self.lamp((5.2, -3.0, 2.2), (5.2, 0, 1.0), .8, 80, (1, .90, .78), True)
+        self.lamp((-7.0, -5.0, 5.0), (-4.0, .4, .8), 1.8, 260, (.46, .64, 1))
+        self.lamp((-3.6, -3.0, 2.2), (-2.9, -.4, 1.1), .7, 46, (1, .92, .82), True)
+        self.lamp((-5.8, -3.0, 2.2), (-5.8, 0, 1.0), .8, 80, (1, .90, .78), True)
         b = Bits('notes', 90, pal('8fc47c')[0].tolist(), .10, .7)
         t = r.random(90) ** 1.1
-        p = np.stack([1.80 - 1.15 * t + r.normal(0, .06, 90), -.25 + r.normal(0, .35, 90), .62 + 1.1 * np.sqrt(t) * r.uniform(.1, 1.5, 90) - .35 * t], 1)
+        p = np.stack([-4.0 - 1.15 * t + r.normal(0, .06, 90), -.25 + r.normal(0, .35, 90), .62 + 1.1 * np.sqrt(t) * r.uniform(.1, 1.5, 90) - .35 * t], 1)
         p[:, 2] = np.maximum(p[:, 2], .02)
         q, e = r.uniform(0, 7, 90), r.uniform(.35, 1, 90)
         size = P * 8 / 2
@@ -303,7 +303,7 @@ class Night(Street):
         m.a = np.hypot(m.x - 45.5, m.y - 45.5) < 45.5
         m.tone(np.clip(.80 - .35 * (m.blotch(13, 8) > .56) + (m.blotch(5, 3) - .5) * .2, 0, 1), pal('8f8a7a', 'cfc7a8', 'f0e6c4', 'fff8e0'), .4)
         m.glow[:] = .9
-        slab('moon_', m, (5.18, 25.8, 8.39), .02, pixel=.037)
+        slab('moon_', m, (-.62, 25.8, 8.39), .02, pixel=.037)
         self.bag = slab('bag', case(3, True), (0, 0, 0), .10, pixel=P)
         self.queue = [Actor(self, f'q{i}', {'p': self.line[k][v]}, size=z) for i, (k, v, z) in enumerate((('gran', 'stare', 1.), ('boss', 'stare', 1.04), ('kid', 'tilt', .74), ('teal', 'tilt', 1.)))]
 
@@ -312,14 +312,14 @@ class Night(Street):
         self.weather(1.3)
         r = np.random.default_rng(9)
         n = 420
-        p = np.stack([r.uniform(-2.2, 7.6, n), r.choice([-2.2, -1.1, -.1, .2], n) + r.uniform(0, .3, n), r.uniform(.1, 4.4, n)], 1)
+        p = np.stack([r.uniform(-8.0, 1.8, n), r.choice([-2.2, -1.1, -.1, .2], n) + r.uniform(0, .3, n), r.uniform(.1, 4.4, n)], 1)
         X, D = self.LEFT + 1.5 * self.WIDE, 9.1
         k = D / (D + p[:, 1])                                     # where the camera sees each drop
         x, z = X + (p[:, 0] - X) * k, 1.65 + (p[:, 2] - 1.65) * k
         off = np.zeros(n, bool)
-        for cx in (-.32, 2.60, 5.55):
+        for cx in (-6.1, -3.2, -.32):
             off |= (abs(x - cx) < 1.22) & (z > 1.90) & (z < 3.40)
-        off |= (abs(x) < .42) & (z > .6) & (z < 1.95)
+        off |= (abs(x) < .50) & (z > .6) & (z < 1.95)
         p[off, 2] = -9
         long = .05 + .07 * r.random(n)
         self.rain.set(p, np.tile([.0032, 0, 0], (n, 1)), np.stack([long * .10, 0 * long, long], 1))
@@ -327,10 +327,10 @@ class Night(Street):
     def window(self):
         """They are all at the window, and you are one of them."""
         self.him.look_like(eye='pin', brow='up', mouth='grin')
-        self.him.pose(at=(-.09, 1.36, -.02), yaw=0, look=0, nod=2, tilt=5, lean=3, hands={'L': (.235, -.05, .72), 'R': (-.16, -.24, 1.16)}, elbows={'R': (-.8, .1, -.6)}, points={'R': (0, -.1, 1)}, palms={'R': (0, -1, 0)}, curl={'R': .08, 'L': .5})
+        self.him.pose(at=(.135, 1.36, -.02), yaw=0, look=0, nod=2, tilt=5, lean=3, hands={'L': (.235, -.05, .72), 'R': (-.275, -.20, 1.13)}, elbows={'R': (-.8, .1, -.6)}, points={'R': (0, -.1, 1)}, palms={'R': (0, -1, 0)}, curl={'R': .08, 'L': .5})
         for o in (*self.kin.values(), *self.fly.values()):
             o.hide_render = True
-        for k, x, y, z, q in (('mum', -.33, 1.66, .95, 1.), ('gran', -.035, 1.64, .97, 1.)):
+        for k, x, y, z, q in (('mum', .06, 1.66, .95, 1.), ('gran', .355, 1.64, .97, 1.)):
             o = self.fly[k]
             o.hide_render, o.location, o.scale = False, (x, y, z), (q, 1, q)
 
@@ -344,15 +344,17 @@ class Night(Street):
         for o in (self.street, self.porch):
             o.data.energy = 0
         self.spill.data.energy = 50
-        self.moon.data.energy, self.moon.location = 300, (-1.0, -5.5, 6.0)
+        self.moon.data.energy, self.moon.location = 300, (.4, -5.5, 6.0)
+        self.moon.rotation_euler = (V((-4.6, .5, -.3)) - V((.4, -5.5, 6.0))).to_track_quat('-Z', 'Y').to_euler()
+        self.back.data.energy = 0
         self.haze.hide_render = True
-        x = 2.98
+        x = -2.82
         self.who.look_like(**HOWL)
         self.who.pose(at=(x, -.42, 0), yaw=78, **{**folk.run(6 / 8), 'look': -52, 'nod': 3})
         self.bag.location, self.bag.rotation_euler, self.bag.scale = (x - 1.02, -.40, .20), (0, math.radians(15), 0), (-1.42, 1, 1.42)
         self.edge.location, self.cold.location = (x - .50, -.54, 1.25), (x + .5, -.54, 1.45)
-        for a, (qx, qy, z) in zip(self.queue, ((5.42, -.02, .14), (4.98, -.12, .14), (4.62, -.36, 0), (6.44, -.06, .14))):
-            a.show('p', qx, z, qy)
+        for a, (qx, qy, z) in zip(self.queue, ((-6.02, -.02, .14), (-5.58, -.12, .14), (-5.22, -.36, 0), (-7.04, -.06, .14))):
+            a.show('p', qx, z, qy, left=True)
         X, D = self.LEFT + 1.5 * self.WIDE, 9.6
         self.look((X, .5 - D, 1.65), (X, .5, 1.65), 36 * D / (self.WIDE * 1920 / 1080), 11, focus=D - .7)
 
