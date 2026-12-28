@@ -159,7 +159,7 @@ def sandwich():
     x, y = s.x, s.y
     s.a = (x > 0) & (x < 19) & (y < 12) & (y > abs(x - 9.5) * .12)
     s.tone(np.clip(.75 - y / 24, 0, 1), pal('8a5a24', 'c8924a', 'ecc684', 'fbe6b8'), .3)
-    s.c[(y == 5)], s.c[(y == 6)], s.c[(y == 7)] = pal('5fae4a')[0], pal('e8503a')[0], pal('ffd25a')[0]
+    s.c[(y == 4) | (y == 5)], s.c[y == 6], s.c[y == 7] = pal('5fae4a')[0], pal('e8503a')[0], pal('ffd25a')[0]
     s.a &= np.hypot(x - 19, y - 3) > 4.4                          # one bite is gone
     return s
 
@@ -180,7 +180,7 @@ THINGS = {'gran': (('bag', handbag),), 'kid': (('pop', lolly),), 'guard': (('lun
 
 def make(k, **q):
     def person():
-        things = {n: slab(f'{k}_{n}', f(), (0, 0, 0), .014, pixel=.0105) for n, f in THINGS.get(k, ())}
+        things = {n: slab(f'{k}_{n}', f(), (0, 0, 0), .014, pixel=.0165 if n == 'lunch' else .0105) for n, f in THINGS.get(k, ())}
         return CAST[k][0](**{**CAST[k][1], **q}, things=things)
     return person
 
@@ -248,7 +248,7 @@ COP = {
 LUNCH = {'lunch': ((.10, -.31, 1.05), -8, 0)}
 eats = lambda **q: {**S(yaw=8, hands={'L': (.12, -.27, 1.04), 'R': (-.24, -.05, .72)}, points={'L': (-.5, -.5, .6)}, curl={'L': .55}, held=LUNCH), **q}
 GUARD = {**COP, 'chew0': (eats(nod=8, look=12), S(mask=None, eye='half', brow='calm', mouth='oo', more=('blush',))), 'chew1': (eats(nod=6, look=12), S(mask=None, eye='half', brow='calm', mouth='press', more=('blush',))),
-         **{f'break_{m}': (eats(look=24, tilt=6, nod=-2, hands={'L': (.20, -.30, .90), 'R': (-.24, -.05, .72)}, held={'lunch': ((.18, -.34, .92), -8, 0)}), S(mask=None, eye='half', brow='calm', mouth=m)) for m in TALK},
+         **{f'break_{m}': (eats(look=24, tilt=6, nod=-2, hands={'L': (.20, -.30, .90), 'R': (-.24, -.05, .72)}, held={'lunch': ((.20, -.36, .98), -8, 0)}), S(mask=None, eye='half', brow='calm', mouth=m)) for m in TALK},
          **{k: (eats(nod=4, hands={'L': (.12, -.27, 1.00), 'R': COP[k][0]['hands']['R']}, points={'L': (-.5, -.5, .6), 'R': (.2, .1, 1)}, curl={'L': .55, 'R': .6}, held={'lunch': ((.10, -.31, 1.01), -8, 0)}), COP[k][1]) for k in ('pull0', 'pull1', 'pull2')},
          'lunchtime': (eats(nod=4, hands={'L': (.12, -.27, 1.00), 'R': (-.24, -.05, .72)}, held={'lunch': ((.10, -.31, 1.01), -8, 0)}), S(mask=1))}
 
@@ -298,7 +298,7 @@ class Bank(Stage):
     who = {}
 
     def more(self):
-        self.pics = {k: cutouts.sprites(f'bank5_{k}', make(k, far=True), q, P) for k, q in self.who.items()}
+        self.pics = {k: cutouts.sprites(f'bank6_{k}', make(k, far=True), q, P) for k, q in self.who.items()}
 
     def beam(self, name, x, z, w=2.2, h=2.9, c=(1, .74, .42), y=.3, k=.30):
         Y, X = np.mgrid[0:160, 0:160] / 160.
@@ -533,7 +533,8 @@ class Lobby(Bank):
         q = t - PULL
         pose = f'chew{int(h * 6) % 2}' if t < .14 else f"break_{said('brk')}" if q < 0 else 'pull0' if q < .14 else 'pull1' if q < .24 else 'pull2' if q < .38 else 'lunchtime'
         self.person('guard', pose, -1.72, .45)
-        self.follow(-1.72, .45)
+        self.follow(-1.40, .10)
+        self.level('fill', 1.9)                                   # the cap keeps the light off the face
         self.look((-1.58, -1.95 + .30 * SM(t / 2.3), 1.40), (-1.64, .45, 1.38), 37, 2.4, roll=-1.5, t=t)
 
     def police(self, t):
