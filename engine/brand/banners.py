@@ -36,7 +36,7 @@ class Rack(Zipped):
         w.up *= .6
         slab('wall', w, (0, .42, 0), .05, pixel=P)
         slab('skirt', planks(N(6), N(.16), pal('081222', '10253f', '1a3a58', '2a5678'), 300, 4), (0, .38, 0), .06, pixel=P)
-        slab('rail', planks(N(6), N(.13), WOOD, 160, 6, wear=.12), (0, .34, 1.345), .06, pixel=P)
+        slab('rail', planks(N(6), N(.13), WOOD, 160, 6, wear=.12), (0, .34, 1.235), .06, pixel=P)
         f = slab('floor', tiles(N(6), N(3), 30, pal('0e1826', '1a2a3e', '2b4058', '435d76', '6a86a0'), 4, .12, .5), (0, -2.4, -.02), .02, pixel=P, tile=.004)
         f.rotation_euler = (math.radians(-90), 0, 0)
         r = np.random.default_rng(12)
@@ -46,7 +46,7 @@ class Rack(Zipped):
             q = (abs(hook.x - 4) < 1.6) & (hook.y < 17) | (np.hypot(hook.x - 4, hook.y - 3) < 3.3) | (np.hypot(hook.x - 4, hook.y - 17) < 4.2) & (hook.y > 15)
             hook.tone(np.clip(.85 - hook.y / 40, 0, 1), BRASS, .3)
             hook.a, hook.rough[:] = q, .2
-            slab('hook', hook, (x, .28, 1.29), .05, pixel=P)
+            slab('hook', hook, (x, .28, 1.175), .05, pixel=P)
             if i == self.WHO:
                 continue
             p = self.person(f'coat{i}', hollow=True)
