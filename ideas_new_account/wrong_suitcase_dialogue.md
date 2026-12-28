@@ -1,6 +1,6 @@
 # The wrong suitcase: the dialogue
 
-**Draft, December 28, 2026. Waiting for a yes.** About 45 seconds. Every line is also on screen, so the film works with the sound off.
+**Approved by the user on December 28, 2026.** About 52 seconds, slow. One addition they asked for: in the last slow pan something looks out of the money bag for half a second. One eye, never more. Every line is also on screen, so the film works with the sound off.
 
 **The rule of the voices:** you are calm about the money and scared about your own bag. You talk to the bag as if it were a big dog. The bag never speaks. The airport voice stays polite the whole time.
 

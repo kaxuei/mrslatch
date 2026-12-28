@@ -1,6 +1,6 @@
 # Everyone's robbing the bank: the dialogue
 
-**Draft, December 28, 2026. Waiting for a yes.** About 45 seconds. Every line is also on screen, so the film works with the sound off.
+**Approved by the user on December 28, 2026.** About 38 seconds, quick. Every line is also on screen, so the film works with the sound off.
 
 **The rule of the voices:** you are the only one who is excited. Everybody else talks as if they were waiting at the post office.
 

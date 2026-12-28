@@ -361,3 +361,97 @@ class Holder(folk.Person):
 
     def objects(self):
         return super().objects() + [o for q in self.things.values() for o in q]
+
+
+# ---------- phones that talk, and things in an airport or a bank ----------
+def call_screen(rows=('ME',), sub='00:03'):
+    """Somebody is talking. The middle is left free: that is where the voice moves (Voice)."""
+    w, h = 54, 100
+    s = Skin(w, h, 3)
+    s.tone(np.clip(.15 + s.y / h * .5, 0, 1), pal('0c1526', '14233c', '1d3252', '2a4a72'), .5)
+    s.glow[:] = .9
+    text(s, rows, w / 2, 9, pal('f2f7ff')[0], 2.4, big=2)
+    text(s, (sub,), w / 2, 34, pal('9cc4dc')[0], 1.4)
+    red = np.hypot(s.x - w / 2 + .5, s.y - 86) < 7.5
+    s.c[red], s.glow[red] = pal('e5383b')[0], 2.4
+    rim = (s.x < 2) | (s.x > w - 3) | (s.y < 3) | (s.y > h - 4)
+    s.c[rim], s.glow[rim], s.rough[rim] = pal('10131a')[0], 0, .2
+    s.a = ~((np.minimum(s.x, w - 1 - s.x) + np.minimum(s.y, h - 1 - s.y)) < 4)
+    return s
+
+
+def photo_screen(thing, rows, dark=0.):
+    """A picture somebody sent: one thing, alone under a lamp."""
+    w, h = 54, 100
+    s = Skin(w, h, 5)
+    beam = np.clip(1 - abs(s.x - w / 2 + .5) / (5 + s.y * .30), 0, 1) * (s.y > 12)
+    s.tone(np.clip(.10 + beam * .75 + (s.blotch(9, 3) - .5) * .2 - .3 * (s.y > 82), 0, 1), pal('060b16', '12203a', '3a4a5e', 'a08f6e', 'f0d49a'), .5)
+    s.glow[:] = .9 - .5 * dark
+    text(s, rows, w / 2, 5, pal('ffb65a')[0], 2.4)
+    j, i = np.nonzero(thing.a)
+    y, x = j + 88 - thing.h, i + (w - thing.w) // 2
+    q = (y >= 0) & (y < h) & (x >= 0) & (x < w)
+    s.c[y[q], x[q]], s.glow[y[q], x[q]] = thing.c[j[q], i[q]], np.maximum(.8 - .5 * dark, thing.glow[j[q], i[q]] * .3)
+    rim = (s.x < 2) | (s.x > w - 3) | (s.y < 3) | (s.y > h - 4)
+    s.c[rim], s.glow[rim], s.rough[rim] = pal('10131a')[0], 0, .2
+    s.a = ~((np.minimum(s.x, w - 1 - s.x) + np.minimum(s.y, h - 1 - s.y)) < 4)
+    return s
+
+
+def trolley():
+    """An airport cart, seen from the side."""
+    s = Skin(74, 82, 6)
+    s.tone(np.clip(.6 + (s.blotch(5, 2) - .5) * .5, 0, 1), pal('2d3b52', '50647c', '8296a8', 'c0ced4'), .4)
+    x, y = s.x, s.y
+    post = (abs(x - 9 - (y - 6) * .10) < 1.6) & (y > 5) & (y < 72)
+    grip = (y > 4) & (y < 9) & (x > 3) & (x < 14)
+    tray = (y > 68) & (y < 72) & (x > 12) & (x < 70)
+    nose = (abs(x - 69) < 1.6) & (y > 58) & (y < 72)
+    shelf = (y > 30) & (y < 33) & (x > 10) & (x < 34) | (abs(x - 33) < 1.4) & (y > 23) & (y < 33)
+    wheel = (np.hypot(x - 18, y - 76) < 5.2) | (np.hypot(x - 62, y - 76) < 5.2)
+    s.a = post | grip | tray | nose | shelf | wheel
+    s.c[grip], s.c[wheel] = pal('d23a34')[0], pal('141a26')[0]
+    hub = (np.hypot(x - 18, y - 76) < 1.8) | (np.hypot(x - 62, y - 76) < 1.8)
+    s.c[hub] = pal('8296a8')[0]
+    return s
+
+
+def poster(rows, ground, ink, w=60, h=78, art=None, big=1, seed=2):
+    """A printed sheet in a thin frame. art(s) draws on it."""
+    s = Skin(w, h, seed)
+    s.tone(np.clip(.6 + (s.blotch(9, seed) - .5) * .5 - .2 * (s.y / h), 0, 1), pal(*ground), .4)
+    if art is not None:
+        art(s)
+    rim = (s.x < 2) | (s.x > w - 3) | (s.y < 2) | (s.y > h - 3)
+    s.c[rim] = pal('2b3444')[0]
+    s.rough[:] = .3
+    return text(s, rows, w / 2, h - 6 - 13 * big * len(rows), pal(ink)[0], 0., big)
+
+
+def notice(rows, ground='d8b23a', ink='1c1a20', w=None):
+    w = w or max(len(r) for r in rows) * 7 + 12
+    s = Skin(w, len(rows) * 13 + 9, 3)
+    s.tone(np.clip(.6 + (s.blotch(6, 2) - .5) * .5, 0, 1), np.clip(pal(ground) * A([.6, .8, 1., 1.12])[:, None], 0, 1), .4)
+    rim = (s.x < 1) | (s.x > w - 2) | (s.y < 1) | (s.y > s.h - 2)
+    s.c[rim] = pal(ink)[0]
+    return text(s, rows, w / 2, 3, pal(ink)[0])
+
+
+def shoe():
+    """One shoe, alone on the floor."""
+    s = Skin(26, 13, 3)
+    x, y = s.x, s.y
+    s.a = ((x < 10) & (y > 1) & (y < 11)) | ((x >= 10) & (y > 3 + (x - 10) * .34) & (y < 11) & (x < 25)) | ((y >= 10) & (y < 12) & (x < 25) & ~((x > 8) & (x < 11) & (y > 10)))
+    s.tone(np.clip(.7 - y / 13 * .7 + (s.blotch(3, 2) - .5) * .4, 0, 1), pal('0b0b10', '1c1a22', '3a3640', '7a7480'), .3)
+    s.c[(x > 2) & (x < 9) & (y > 1) & (y < 4)] = pal('05050a')[0]
+    s.rough[:] = .25
+    return s
+
+
+def phone_back(w=12, h=24):
+    s = Skin(w, h, 1)
+    s.tone(np.clip(.4 + (s.blotch(4, 2) - .5) * .3, 0, 1), pal('10141d', '1b2230', '2f3a4c'), .3)
+    s.c[:, 0], s.c[0, :] = pal('d8efff')[0], pal('7fa8c8')[0]
+    s.c[2:6, w - 5:w - 2] = pal('5d6f86')[0]
+    s.a = ~((np.minimum(s.x, w - 1 - s.x) + np.minimum(s.y, h - 1 - s.y)) < 1)
+    return s
