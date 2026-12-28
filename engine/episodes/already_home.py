@@ -558,7 +558,7 @@ def cues():
             cue(6.36, 'e_switch_2', 'hit', -6, cut=.5, with_=[cue(0, 'e_switch_1', 'hit', -9, pitch=-5, cut=.6)], label='light switch')]
     # through the window
     out += [cue(7.08, 'window_1', 'hit', 1.5, anchor='peak', with_=[cue(0, 'slam_1', 'hit', -4, lowpass=420), cue(.30, 'shards_2', 'foley', -4)], label='window'),
-            cue(7.93, 'body_1', 'hit', -4, with_=[cue(0, 'e_wet_2', 'foley', -2, pitch=-4)], label='landing')]
+            cue(7.96, 'body_1', 'hit', -4, with_=[cue(0, 'e_wet_2', 'foley', -2, pitch=-4)], label='landing')]
     out += [step(8.25 + i * .263, i + 7, 0) for i in range(6) if i != 3]
     out += [cue(9.01, 'e_bulb', 'hit', 0, label='street lamp pops', pan=-.2)]
     # the dead end
