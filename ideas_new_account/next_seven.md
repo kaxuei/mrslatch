@@ -1,0 +1,182 @@
+# The next seven films
+
+Written December 29, 2026. **Not approved yet.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day.
+
+## 4. Getaway driving test
+
+Saturday, January 2, 11 PM. Comedy. The bank film goes on. About 44 seconds.
+
+**Rule of the picture:** Everybody follows the traffic rules, even in a police chase.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| You, shouting | Drive! | The bank doors fly open. You run out in your mask with the bag and dive into a waiting car |
+| Driver, shaking | Mirror. Signal. | He checks the mirror. Tick, tock, goes the light. The car rolls off at walking speed |
+| Examiner, pleased | Very good. | A woman with a clipboard sits next to him. There is a big red L on the roof |
+| You, whispering | Is this your test? | You slide down in the back seat |
+| Driver, whispering | My seventh. |  |
+| Police chief, through a megaphone | Pull over! | Ten police cars, sirens on, all at 20. There is a line on the road, so nobody may pass |
+| Examiner, strict | When it's safe. | He signals. Behind him all ten police cars signal too |
+| Old lady, kind | Thank you, dear. | A zebra crossing. She walks over with her knitting. The whole chase stops and waits. It takes a while |
+| Examiner, bored | Emergency stop, please. | She slaps the dashboard. The car stands on its nose. In slow motion ten police cars fly over your head, one after another. The bag opens: one coin |
+| Examiner, warm | You passed! | He cries. He hugs the chief. The police carry him away on their shoulders |
+| Examiner, sweet | Mirror. Signal. | She pulls down the same mask as yours, and shoots off with your bag |
+| Robber 95, shouting | Drive! | You stand in the road, holding the L. The bank doors fly open behind you. Somebody jumps on your back |
+
+**From the other films:** The bag holds the one coin from the safe. The robber at the end has ticket 95. You were 94.
+
+- YouTube title: My getaway driver was taking his driving test
+- Caption: You robbed the bank. You jumped into the getaway car. Your driver is in the middle of his driving test. #shortfilm #pixelart #comedy
+- Pinned comment: How much was in the bag? The bank film shows you.
+
+## 5. Late for your funeral
+
+Sunday, January 3, 11 PM. Creepy, then a chase. About 41 seconds.
+
+**Rule of the picture:** They are all very polite. They never run faster than they have to.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| Vicar, kind | You're late. | Church steps, low sun. You walk past. Fifty people in black turn round at the same moment |
+| You, laughing a little | For what? | Your own photo, with flowers around it. An open coffin. It is empty |
+| Girl, reading from a card | Your funeral. Five past three. | She gives you the card. The church clock says one minute past three |
+| You, scared | I'm not dead! |  |
+| Vicar, looks at his watch | Not yet. | No sound at all. One of them takes a step. Then all fifty do |
+| Old lady, running, cheerful | Mind the flowers! | They come after you in step, with the coffin on their shoulders, through the market and under the washing |
+| Tall man, out of breath | It's very comfy! | The coffin slides down the long stairs like a sledge, right beside you. He pats the pillow |
+| Girl, upset | We already cut the cake! | The main road. They stand all around you. The clock strikes: five past three |
+|  |  | The girl grabs your sleeve and pulls. A truck roars through the place where you stood. Slow motion: horn, coat, cards in the air |
+| Vicar, let down | Oh well. | Everybody looks at their watch. Six minutes past. They shake your hand and pack up the flowers. Somebody gives you cake |
+| Vicar, kind | You're late. | The truck driver climbs out, pale, and sits down on the church steps. Fifty people in black turn round |
+
+**From the other films:** The old lady is here too. So is the missing poster, on the church door.
+
+- YouTube title: They said I was late for my own funeral
+- Caption: You walk past a church. Fifty people in black turn round and tell you you're late. The coffin is empty. #shortfilm #pixelart #horror
+- Pinned comment: Would you run, or stay for the cake?
+
+## 6. The pilot's on his break
+
+Monday, January 4, 11 PM. Comedy, everything falls. About 42 seconds.
+
+**Rule of the picture:** Only you are worried.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| Stewardess, smiling | Can anybody fly a plane? | The cabin tips forward. A cup slides away. Peanuts float past your face |
+| You, small voice | I've played the game. | Everybody on the plane points at you |
+| Pilot, muffled, behind glass | I'm on my break. | Two empty seats and a card: BACK IN 5 MINUTES. You look out. He sits on the wing with a sandwich and his legs hanging down |
+| You, shouting | We're falling! |  |
+| Pilot, checks his watch | Four more minutes. | He takes another bite |
+|  |  | You grab the stick. The plane goes sideways between the houses: under the washing, past the church, past the bank, past number 9 |
+| Airport machine, bored | Landing number thirteen. | A ticket comes out of the dashboard. Yours says 94 |
+| You, begging | Please! | The runway comes up, fast. It is much too short |
+| Pilot, cheerful | Good afternoon! | His watch beeps. He climbs in through the window, brushes off the crumbs and moves one small lever. Flat. Quiet. Everybody claps |
+| Engines, two deep voices | Our turn. | Ding. Both propellers stop. Outside, each engine opens a tiny lunch box |
+| Stewardess, smiling | Can anybody fly a plane? | Everybody points at you |
+
+**From the other films:** The guard in the bank said the same words. You fly past four places from the other films.
+
+- YouTube title: Our pilot was on his break
+- Caption: The plane is falling and nobody is flying it. The pilot is out on the wing with a sandwich. #shortfilm #pixelart #comedy
+- Pinned comment: You fly past places from my other films. How many did you catch?
+
+## 7. Open wide
+
+Tuesday, January 5, 11 PM. Creepy and cute. About 33 seconds.
+
+**Rule of the picture:** What is in your mouth looks like your own street.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| Dentist, bright | Open wide. | Through your eyes: a huge lamp swings over, then a masked face |
+| Dentist, whispering | Somebody lives in there. | The little mirror starts to shake |
+| You, mouth full | What? | We go in. Your teeth are houses with lights on. Washing hangs between two of them. A very small you comes out in slippers and looks up |
+| Dentist, too friendly | This may tickle. | The drill starts. Its shadow falls over the whole little street |
+| Small you, tiny voice | Wait! | They all run. Small you swings across on dental floss and jams an umbrella into the drill. Sparks everywhere |
+|  |  | You bite. Crack. The light goes out. Dark. Then one little window lights up again |
+| Dentist, tired | Rinse, please. | He holds out a glass of water. The little town looks at the glass. Nobody breathes |
+| You, very gently | No, thank you. | You put it down. A tiny cheer |
+| Giant voice, from above | Somebody lives in there. | Night. You stand at your own door, number 9, in slippers. The sky opens. A mirror as big as the street comes down |
+
+**From the other films:** The little door has number 9 on it, like the house in the first film.
+
+- YouTube title: My dentist found somebody living in my mouth
+- Caption: The dentist looks into your mouth and goes white. Somebody lives in there. #shortfilm #pixelart #horror
+- Pinned comment: Look at the number on the little door.
+
+## 8. Suitcase on a hook
+
+Wednesday, January 6, 11 PM. Adventure, straight up. About 37 seconds.
+
+**Rule of the picture:** The suitcase and the burger are the only bright things in a grey morning.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| You, to nobody | Whose is this? | An empty street at dawn. A red suitcase hangs on a rope. The rope goes up into the clouds. A banknote falls out |
+| Man in grey, hissing | Don't touch it! | He stands behind a lamp post. He only has one shoe |
+|  |  | One finger. The rope goes tight. Up! Street, roofs, the whole town, clouds |
+| Old lady, friendly | First time, dear? | Hundreds of ropes hang in the clouds: an ice cream, a sofa, a bus stop with three people still waiting. She hangs on a hook and knits |
+| Giant, very deep, soft | Too small. | You burst up out of a lake. Night. A giant in a yellow coat sits in a rowing boat and lays you on a ruler |
+| You, insulted | Hey! | He throws you back. You fall through all of it and land on a shop roof |
+| Man in grey, careful | What did he say? |  |
+| You, hurt | Too small. |  |
+| Man in grey, sad | Me too. | On the wall behind him are forty pencil marks. He has been measuring himself |
+| You, to nobody | Whose is this? | A shadow falls over you both. A burger as big as a car comes down on a hook. A note says EAT UP. You are both chewing already |
+
+**From the other films:** It is the man from the airport. His shoe is still lying at gate 13.
+
+- YouTube title: There was a suitcase on a hook, and I touched it
+- Caption: A red suitcase hangs in the street. The rope goes up into the clouds. Do not touch it. #shortfilm #pixelart #animation
+- Pinned comment: Where did he lose that shoe? It's in another film.
+
+## 9. Police ran past you
+
+Thursday, January 7, 11 PM. Big chase. About 35 seconds.
+
+**Rule of the picture:** Every step the tower takes is one hour. Day, night, day, night.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| Police chief, shouting | Stop! | You slide down a rope from the clock tower with a golden clock hand, longer than you are. Fifty police run at you. You shut your eyes |
+| You, confused | Stop who? | They run past you, left and right |
+| Young officer, not stopping | Not you! Run! |  |
+| Tower, like slow bells | My hand. | Dust falls on your shoulder. Behind you, very slowly, the clock tower stands up |
+|  |  | It steps over the houses. Every step the sky jumps: day, night, day. It snows in one street. The old lady is suddenly eight years old, still knitting |
+| Police chief, from under a bench | Give it back! |  |
+| You, screaming | How? | You run up its leg and along its arm, jump, and push the hand back on. Click. Everything stops |
+| Tower, soft | Thank you. |  |
+| Small old lady, sweet | It's on backwards, dear. | Everybody looks up |
+| Police chief, shouting | Stop! | Everything runs backwards: the dust, the snow, fifty police. You fly up the rope, and the golden hand is in your arms again |
+
+**From the other films:** You run past the bank. The queue is still standing there, and it is longer now.
+
+- YouTube title: The police ran straight past me
+- Caption: You stole the hand off the town clock. Fifty police are running. They are not running after you. #shortfilm #pixelart #animation
+- Pinned comment: The end is also the beginning. Did you catch it?
+
+## 10. The floor is lava
+
+Friday, January 8, 11 PM. Big, funny, then creepy. About 40 seconds.
+
+**Rule of the picture:** What the kid says comes true.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| Kid in a paper crown, very serious | The floor is lava. | The kid stands on your letterbox, number 9 |
+| You, laughing | Good one. | Your shoe starts to smoke. The street glows through every crack |
+| Old lady, standing on her garden wall | Not again. | She does not even look up from her knitting |
+| You, hanging on a lamp post | Make it stop! |  |
+| Kid, already running | Catch me first! | Over the car roofs. Each one sinks as you jump off it |
+| Police chief, on top of his car | Nobody move! | His car tips over, slowly |
+|  |  | A wave of lava comes round the corner. You ride it on a red suitcase, let go, and jump |
+| You, out of breath | Got you! | One finger on a sleeve. Cold runs out over the whole street. Black stone, steam, silence |
+| Kid, thinking | Okay. Hide and seek. | Everybody gasps. Doors shut. The lamps go out, one after another |
+| Giant voice, slow | Ten. Nine. | We look up. Behind the roofs somebody stands as high as the church, with their hands over their eyes |
+| Kid, whispering | Hide. | From inside the letterbox. The kid is looking at you |
+
+**From the other films:** It is the kid from the MISSING poster in the first film.
+
+- YouTube title: The kid said the floor is lava. It was.
+- Caption: The kid said the floor is lava. The kid was not joking. #shortfilm #pixelart #animation
+- Pinned comment: Ten seconds. Where do you hide?
