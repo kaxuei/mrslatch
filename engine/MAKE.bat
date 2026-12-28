@@ -11,8 +11,8 @@ echo.
 echo  Stories:
 for %%f in (episodes\*.py) do echo    %%~nf
 echo.
-set "name=vending"
-set /p "name= Which story? (Enter = vending) "
+set "name=already_home"
+set /p "name= Which story? (Enter = already_home) "
 echo.
 echo    1  Quick look: the whole story as one picture
 echo    2  Small moving preview

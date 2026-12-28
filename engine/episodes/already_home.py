@@ -1,4 +1,4 @@
-"""You're already home, second half: the dead end, the one who saves you, the key, the car. The first 9.6 seconds are tests/looks/street.py."""
+"""You're already home. The street, the window, then the dead end, the one who saves you, the key, the car. The first 9.6 seconds come from tests/looks/street.py."""
 import math
 import os
 import sys
@@ -14,7 +14,7 @@ import folk
 from home import CROWN, crown, kin, KIN
 from pixel import TX, Skin, pal, slab
 from stage import GREY, N, P, SM, Actor, Stage, cloud, planks, power, shine, slash, stones
-from street import ground, town
+from street import Street, ground, town
 
 A = np.array
 SHOCK, MAD, SAD = dict(eye='wide', brow='worry', mouth='oh'), dict(eye='open', brow='cross', mouth='press'), dict(eye='open', brow='worry', mouth='smile')
@@ -523,7 +523,7 @@ class Down(Stage):
 
 
 S = 9.6
-SHOTS = [(S, S + 1.6, Side, 'dead_end'), (S + 1.6, S + 4.4, Down, 'lines'), (S + 4.4, S + 7.4, Side, 'fight'), (S + 7.4, S + 11.3, Down, 'flat_him'),
+SHOTS = [(0, S, Street, 'at'), (S, S + 1.6, Side, 'dead_end'), (S + 1.6, S + 4.4, Down, 'lines'), (S + 4.4, S + 7.4, Side, 'fight'), (S + 7.4, S + 11.3, Down, 'flat_him'),
          (S + 11.3, S + 13.5, Down, 'note_shot'), (S + 13.5, S + 16.5, Down, 'family'), (S + 16.5, S + 19.2, Down, 'smallest')]
 
 

@@ -193,6 +193,16 @@ class Actor:
         power(o, how)
 
 
+def graphics_card(s):
+    """Uses the card if there is one. Without one nothing changes."""
+    from core import pick_device
+    kind, _ = pick_device(os.environ.get('CPU') == '1')
+    if kind != 'CPU':
+        s.cycles.device = 'GPU'
+        if kind == 'OPTIX':
+            s.cycles.denoiser = 'OPTIX'
+
+
 class Stage:
     """One place. Fill in more() (pictures that need an empty scene), build() (the place) and at(t) (what happens)."""
     air = (.022, .034, .068)
@@ -205,6 +215,7 @@ class Stage:
         s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces, s.cycles.transparent_max_bounces = 4, 2, 2, 16
         s.cycles.sample_clamp_indirect, s.cycles.adaptive_threshold, s.cycles.use_light_tree = 4, .03, False
         s.cycles.denoising_quality, s.cycles.denoising_prefilter = ('HIGH', 'ACCURATE') if spp > 24 else ('FAST', 'FAST')
+        graphics_card(s)
         s.render.use_persistent_data, s.render.resolution_x, s.render.resolution_y = True, w, h
         s.view_settings.view_transform, s.view_settings.look, s.view_settings.exposure = 'AgX', 'AgX - Medium High Contrast', .25
         s.world = bpy.data.worlds.new('w')
@@ -343,7 +354,7 @@ def main():
                 return
     T = time.time()
     if '%' in out:
-        a, b, i, n, every = float(rest[0]), float(rest[1]), int(rest[2]), int(rest[3]), int(rest[4]) if len(rest) > 4 else 1
+        a, b, i, n, every = float(rest[0]), film.SHOTS[-1][1] if rest[1] == 'end' else float(rest[1]), int(rest[2]), int(rest[3]), int(rest[4]) if len(rest) > 4 else 1
         os.makedirs(os.path.dirname(out), exist_ok=True)
         for k, f in enumerate(range(round(a * 24), round(b * 24), every)):
             if k % n == i and not os.path.exists(out % f):

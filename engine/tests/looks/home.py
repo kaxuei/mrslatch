@@ -185,6 +185,8 @@ class Home:
         s = self.s = bpy.context.scene
         s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', spp, True
         s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.sample_clamp_indirect, s.cycles.adaptive_threshold = 5, 3, 4, .03
+        from stage import graphics_card
+        graphics_card(s)
         s.render.use_persistent_data, s.render.resolution_x, s.render.resolution_y = True, w, h
         s.view_settings.view_transform, s.view_settings.look = 'AgX', 'AgX - Medium High Contrast'
         s.view_settings.exposure = .25

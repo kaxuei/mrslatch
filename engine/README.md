@@ -70,4 +70,21 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 
 One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `python tests/looks/street.py frames/%04d.png 432 768 12 0 9.6 0 1 1`.
 
+### The three films (December 28, 2026)
+
+`python film.py already_home preview` makes a whole film: pictures, words, sound. `sharp` is for a computer without a graphics card, `final` is full size. On Windows, MAKE.bat asks which one you want.
+
+| File | What it does |
+| --- | --- |
+| `episodes/already_home.py` | You get home late, and you're already inside |
+| `episodes/wrong_suitcase.py` | Two red bags look the same. One is full of money, the other one is yours |
+| `episodes/robbing_the_bank.py` | You pull down your mask, and so has everybody else |
+| `stage.py` | What every place needs: lamps, fog, rain, loose bits, people who move, the camera. `python stage.py episodes/x.py out.png 270 480 8 3.5 7.2` draws single moments |
+| `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
+| `finish.py` | Joins pictures, word cards and sound into a phone-ready video |
+| `film.py` | All of it in one command |
+| `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |
+
+A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, height) and `sound(s)`. The letters are Pixelify Sans, under the SIL Open Font License (`fonts/`).
+
 Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same.

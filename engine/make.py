@@ -154,6 +154,11 @@ def main():
     p.add_argument('--to', dest='b', type=float)
     a = p.parse_args()
     a.name = a.name.removesuffix('.py')
+    if os.path.exists(f'episodes/{a.name}.py') and 'SHOTS = ' in open(f'episodes/{a.name}.py').read():
+        import film
+        if a.do not in ('preview', 'final'):
+            sys.exit('For this film use preview or final.')
+        return film.main(a.name, a.do)
     if not os.path.exists(f'episodes/{a.name}.py'):
         sys.exit('No such episode. There are: ' + ', '.join(sorted(os.path.basename(f)[:-3] for f in glob.glob('episodes/*.py'))))
     os.makedirs('out', exist_ok=True)
