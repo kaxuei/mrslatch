@@ -1,17 +1,33 @@
-# Profile for the new account (draft, December 28, 2026)
+# Profile for the new account: five sets to choose from
 
-**The idea:** "you" wear the same yellow coat in every film, and it is never a good day. The profile picture is the coat with nobody in it, because the viewer is the one who wears it.
+December 28, 2026. Every picture is made with our own film engine (`engine/brand/profile.py`). Picture, name and bio can be mixed.
 
-| | |
-| --- | --- |
-| Username | `badcoatday` (first choice), `theluckycoat` (second) |
-| Name shown | Bad Coat Day |
-| TikTok bio | You're the one in the yellow coat. It's not going well. |
-| Instagram bio | You're the one in the yellow coat. It's not going well. / Short pixel films. Sound on. |
-| YouTube text | Same yellow coat, very bad day. You come home and you're already at dinner. You pick up the wrong suitcase. You rob a bank and there's a queue. Short pixel stories made in 3D, with AI voices. |
+![The five sets](five_sets.png)
 
-**Names looked up on December 28, 2026:** nobody was found under `badcoatday` or `theluckycoat` on TikTok, Instagram or YouTube. `luckycoat` is taken on TikTok and Instagram. Only the sign-up page can say for sure.
+| | Picture | Username | Name shown | Bio (TikTok takes about 80 characters) |
+| --- | --- | --- | --- | --- |
+| 1 | `1_door.png`: you, seen through the hole in your own door | `dontletyouin` | Don't Let You In | Short films about you. If you knock tonight, don't answer. You're already home. |
+| 2 | `2_zipped.png`: your coat, zipped up to your eyes | `badcoatday` | Bad Coat Day | Everything in here happens to you. Sorry about the coat. |
+| 3 | `3_mask.png`: you in the bank mask | `nobodymoveplease` | Nobody Move, Please | You came to rob the bank. So did everybody else. |
+| 4 | `4_suitcase.png`: you, holding a suitcase with teeth | `thatsnotyourbag` | That's Not Your Bag | Your coat, your house, somebody else's suitcase. |
+| 5 | `5_empty_coat.png`: the coat with nobody in it | `yourcoatisready` | Your Coat Is Ready | Put the coat on. The next one is about you. |
 
-Picture: `profile_picture.png`, made by `engine/brand/profile.py`.
+A plain bio that fits any of them: "Short films where you're the one in trouble."
 
-**Two painted versions to compare** (`treg_1_whole_coat.jpg`, `treg_2_close.jpg`), made on December 28, 2026 with an AI picture maker from a written description, 3 US cents each. The user has not picked one yet.
+## Are the names free?
+
+Looked up on December 28, 2026. "Not found" means that nobody has that page. Only the sign-up page can say for sure.
+
+| Name | TikTok | Instagram | YouTube |
+| --- | --- | --- | --- |
+| `dontletyouin` | not looked up yet | not looked up yet | not found |
+| `badcoatday` | not found | not found | not found |
+| `nobodymoveplease` | not found | not found | not found |
+| `thatsnotyourbag` | not found | not found (fewer places asked) | not found |
+| `yourcoatisready` | not found | not found | not found |
+
+Taken on at least one app: `luckycoat`, `keepyourcoaton`, `youforgotyourcoat`, `afteryoudear`, `itsmeopenup`, `thewrongyou`.
+
+## Older pictures
+
+`treg_1_whole_coat.jpg` and `treg_2_close.jpg` are two AI paintings the user asked for and did not pick.

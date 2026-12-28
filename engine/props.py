@@ -371,8 +371,8 @@ def call_screen(rows=('ME',), sub='00:03'):
     s.tone(np.clip(.15 + s.y / h * .5, 0, 1), pal('0c1526', '14233c', '1d3252', '2a4a72'), .5)
     s.glow[:] = .9
     big = 2 if len(rows[0]) < 5 else 1
-    text(s, rows, w / 2, 9 if big == 2 else 16, pal('f2f7ff')[0], 2.4, big=big)
-    text(s, (sub,), w / 2, 34, pal('9cc4dc')[0], 1.4)
+    text(s, rows, w / 2, 9 if big == 2 else 10, pal('f2f7ff')[0], 2.4, big=big)
+    text(s, (sub,), w / 2, 34 if big == 2 else 24, pal('9cc4dc')[0], 1.4)
     red = np.hypot(s.x - w / 2 + .5, s.y - 86) < 7.5
     s.c[red], s.glow[red] = pal('e5383b')[0], 2.4
     rim = (s.x < 2) | (s.x > w - 3) | (s.y < 3) | (s.y > h - 4)

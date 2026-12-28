@@ -502,7 +502,7 @@ class Stall(Port):
         self.me.fixed = {}
         # the phone: first who is calling, then what he shows you
         q = .0024
-        self.phone = {'ring': slab('ring', props.call_screen(('UNKNOWN',), 'CALLING'), (0, 0, 0), .010, pixel=q), 'talk': slab('talk', props.call_screen(('UNKNOWN',), '00:03'), (0, 0, 0), .010, pixel=q),
+        self.phone = {'ring': slab('ring', props.call_screen(('NOBODY',), 'CALLING'), (0, 0, 0), .010, pixel=q), 'talk': slab('talk', props.call_screen(('NOBODY',), '00:03'), (0, 0, 0), .010, pixel=q),
                       **{f'live{k}': slab(f'live{k}', props.photo_screen(case(k), ('LIVE',)), (0, 0, 0), .010, pixel=q) for k in (0, 1)}}
         self.wave = Bits('wave', 9, pal('9fe0ff')[0].tolist(), 3.2)
 
@@ -1117,7 +1117,7 @@ LINES = PACE.lines([
     say('grab', 1.95, 'please', '', .20, 'street', cold=True, db=-2),
     say('grab', 3.40, 'mine', "THAT ONE'S MINE.", .395, 'near'),
     say('whisper', 1.50, 'notmine', "THIS ISN'T|MINE.", .20, 'near', db=-1),
-    say('ring', 1.62, 'have', 'I HAVE|YOUR SUITCASE.', .20, 'phone'),
+    say('ring', 1.62, 'have', 'I HAVE|YOUR SUITCASE.', .66, 'phone'),
     say('beg', .15, 'back', "I'LL BRING THE|MONEY BACK!", .20, 'near'),
     say('live', .22, 'keep', 'KEEP THE MONEY.', .20, 'phone'),
     say('live', 1.36, 'take', 'JUST TAKE|YOURS BACK.', .20, 'phone'),

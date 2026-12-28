@@ -60,13 +60,14 @@ def mask_skin(w, h, seed=1, far=False):
 ROWS = ((.292, .74), (.262, .92), (.212, 1.02), (.150, 1.05), (.090, 1.02), (.040, .88), (.008, .66))
 
 
-def shell(m, slide=False, fat=1.):
+def shell(m, slide=False):
     """The mask as a bent sheet. m: 0 up on the hair, 1 down over the face."""
     a = np.radians(np.linspace(-72, 72, 9))
     g = A([[(k * .155 * math.sin(q), -k ** .5 * .176 * math.cos(q) + .012, z) for q in a] for z, k in ROWS])
+    c = A([0, .012, .150])
+    g = c + (g - c) * (1 + A([.05, .14, .04]) * m)            # out in front of the fringe, or hair pokes through the mask
     if slide:
         return g + A([0, .012 * (1 - m), .22 * (1 - m)])
-    c = A([0, .012, .150])
     q = (g - c) * (1 + .16 * (1 - m))
     return q @ turn_m((1, 0, 0), -86 * (1 - m)).T + c
 
@@ -298,7 +299,7 @@ class Bank(Stage):
     who = {}
 
     def more(self):
-        self.pics = {k: cutouts.sprites(f'bank6_{k}', make(k, far=True), q, P) for k, q in self.who.items()}
+        self.pics = {k: cutouts.sprites(f'bank7_{k}', make(k, far=True), q, P) for k, q in self.who.items()}
 
     def beam(self, name, x, z, w=2.2, h=2.9, c=(1, .74, .42), y=.3, k=.30):
         Y, X = np.mgrid[0:160, 0:160] / 160.
