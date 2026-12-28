@@ -1059,7 +1059,7 @@ class Kneel(Port):
     def more(self):
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'seat': c('modular_street_seating', wide=1.6)}
-        self.mans = cutouts.sprites('port_man4', lambda: Suit(**MAN), MANS, P)
+        self.mans = cutouts.sprites('port_man_near', lambda: Suit(**MAN), {k: MANS[k] for k in ('dazed', 'what_press')}, P / 2, far=False)        # he is close to you here
 
     def build(self):
         slab('glass', pane(N(7), N(4.2), 122), (.3, 3.2, 0), .08, pixel=P)
@@ -1067,7 +1067,7 @@ class Kneel(Port):
         self.floor(0, 8, -1.2, 5, size=40, rough=.10)
         slab('seat', self.things['seat'], (.55, 2.3, 0), .06, pixel=P)
         slab('seat', self.things['seat'], (-1.2, 2.5, 0), .06, pixel=P)
-        self.man = Actor(self, 'man', {k: self.mans[k] for k in ('dazed', 'what_press')})
+        self.man = Actor(self, 'man', {k: v for k, v in self.mans.items() if k[-1] != '!'}, pixel=P / 2)
         self.b = {k: slab(f'yours{k}', case(k, handle=False), (0, 0, 0), .16, pixel=self.PIX * 1.5) for k in range(4)}
         tag = writing(['MINE'], 1, 30, 16, ink=INK, ground=pal('b99f74', 'd8c296', 'efe0bb'), light=0)
         self.tag = slab('tag', tag, (0, 0, 0), .004, pixel=.0045, left=0)
@@ -1075,7 +1075,7 @@ class Kneel(Port):
         self.lamp('gold', (.1, .2, 2.4), (0, .8, .4), .5, 0, (1, .72, .42))
         self.lamps['gold'] = (self.lamps['gold'][0], 48)
         self.lamp('sky', (0, 3.0, 3.2), (0, 1, .4), 1.2, 110, (.48, .66, 1))
-        self.lamp('man', (.2, 1.4, 1.7), (.7, 2.4, .8), .5, 10, (.66, .82, 1), True)
+        self.lamp('man', (.2, 1.4, 1.7), (.7, 2.4, .8), .5, 24, (.80, .88, 1), True)
         self.me = folk.Person('me', lower=False)
         for k in list(self.me.parts):
             if not k.startswith(('sleeve', 'cuff', 'palm', 'finger')) or 'L' in k:

@@ -4,6 +4,7 @@ A test clip may have sound(s) in place of cues(): it fills a Real (real_sound.py
 import importlib.util
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -87,8 +88,18 @@ def sound_of(f, name, end, out):
     if sr != SR or abs(len(x) - n) > SR // 24:
         raise SystemExit(f'sfx/{name}.ogg is {len(x) / sr:.2f} s long and the film {end:.2f} s: run soundtrack.py again')
     x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]
-    sf.write(out, x, SR, subtype='PCM_16')
+    sf.write(out, x, SR, subtype='FLOAT')
     return x
+
+
+def level(wav, target=-15.5, most=5.):
+    """As loud as the other videos on a phone: everything is lifted evenly, and only the hardest blows are held back so that they don't crackle. Gives back how many dB it was lifted."""
+    run = lambda *q: subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-nostats', '-y', '-i', wav, *q], capture_output=True, text=True, check=True).stderr
+    now = float(re.findall(r'I:\s+(-?[\d.]+|-inf) LUFS', run('-af', 'ebur128', '-f', 'null', '-'))[-1])
+    up = min(max(target - now, 0), most)
+    run('-af', f'volume={up:.2f}dB,aresample=192000,alimiter=limit=0.84:attack=4:release=90:level=false:latency=true,aresample=48000', '-c:a', 'pcm_s16le', wav + '.wav')
+    os.replace(wav + '.wav', wav)
+    return up
 
 
 def main(film, frames, out, W=1080, until=0):
@@ -99,6 +110,7 @@ def main(film, frames, out, W=1080, until=0):
     if hasattr(f, 'LINES'):
         f.WORDS = sorted([*getattr(f, 'WORDS', []), *voice.words_of(os.path.splitext(os.path.basename(film))[0], f.LINES, f.SHOTS)])
     x = sound_of(f, os.path.splitext(os.path.basename(film))[0], end, out + '.wav')
+    up = level(out + '.wav')
     if until:
         end = until
         f.SHOTS = [q for q in f.SHOTS if q[0] < until]
@@ -120,7 +132,7 @@ def main(film, frames, out, W=1080, until=0):
     os.remove(out + '.wav')
     db = lambda a, b: round(float(20 * math.log10(np.sqrt((x[int(a * 48000):int(b * 48000)] ** 2).mean()) + 1e-9)))
     print(out, f'{end:.1f} s', 'missing pictures:', missing[:9] if missing else 'none')
-    print('loudness of each shot:', ' '.join(f'{a:.1f}s {db(a, b)}' for a, b, *_ in f.SHOTS), 'peak', round(float(np.abs(x).max()), 2))
+    print('loudness of each shot:', ' '.join(f'{a:.1f}s {db(a, b)}' for a, b, *_ in f.SHOTS), 'peak', round(float(np.abs(x).max()), 2), f'then all of it {up:.1f} dB louder')
 
 
 if __name__ == '__main__':

@@ -8,6 +8,7 @@ import tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
 import numpy as np
+import soundfile as sf
 
 import finish
 import voice
@@ -48,6 +49,10 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
             check(f'{name}: "{words}" stays inside one shot', any(s[0] <= a and b <= s[1] for s in f.SHOTS))
     x = finish.sound_of(f, name, end, os.path.join(tempfile.gettempdir(), 'film.wav'))
     check(f'{name}: sound is as long as the film and never cracks', abs(len(x) / 48000 - end) < .01 and np.abs(x).max() < .97)
+    wav = os.path.join(tempfile.gettempdir(), 'film.wav')
+    up = finish.level(wav)
+    y, _ = sf.read(wav)
+    check(f'{name}: loud enough for a phone ({up:.1f} dB up), no crackle, not a moment later', abs(len(y) - len(x)) < 50 and np.abs(y).max() < .87 and np.dot(x[:len(y)].ravel(), y[:len(x)].ravel()) > .97 * np.linalg.norm(x) * np.linalg.norm(y))
     first = np.sqrt((x[:24000] ** 2).mean())
     check(f'{name}: you hear something in the first half second', first > .008)
     if hasattr(f, 'cues'):

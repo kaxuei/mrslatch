@@ -201,9 +201,10 @@ OPEN = ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet', 'squint')      
 BOX = (1.30, 1.72)                                           # how wide and how high the picture of a person is, in metres
 
 
-def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True):
+def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True, far=True):
     """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}.
-    Whoever stands still also gets a picture with closed eyes, called name!"""
+    Whoever stands still also gets a picture with closed eyes, called name!
+    far: seen from far away, so the eyes are only a dark pupil. For a shot from close by: far=False, half the pixel size, and the same pixel for Actor."""
     poses = {**poses, **{k + '!': (p, {**f, 'eye': 'shut'}) for k, (p, f) in poses.items() if not k[-1].isdigit() and f.get('eye') in OPEN}}
     os.makedirs(CACHE, exist_ok=True)
     key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, open(HERE + "/folk.py").read())).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
@@ -211,7 +212,7 @@ def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True):
         from PIL import Image
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s, p = bpy.context.scene, make()
-        p.far = True
+        p.far = far
         W, H = round(BOX[0] / pixel), round(BOX[1] / pixel)
         s.render.engine, s.cycles.samples, s.cycles.use_denoising, s.render.film_transparent = 'CYCLES', 24, False, True
         s.cycles.filter_width, s.render.resolution_x, s.render.resolution_y = .35, W, H
