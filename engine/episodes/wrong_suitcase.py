@@ -1114,8 +1114,8 @@ SHOTS = PACE.shots(SHOTS)
 say = lambda shot, t, *a, **k: voice.say(AT[shot] + t, *a, **k)
 LINES = PACE.lines([
     say('grab', .06, 'bags', '', .20, 'street', cold=True, db=-2),
-    say('grab', 1.92, 'please', '', .20, 'street', cold=True, db=-2),
-    say('grab', 3.36, 'mine', "THAT ONE'S MINE.", .12, 'near'),
+    say('grab', 1.95, 'please', '', .20, 'street', cold=True, db=-2),
+    say('grab', 3.40, 'mine', "THAT ONE'S MINE.", .395, 'near'),
     say('whisper', 1.50, 'notmine', "THIS ISN'T|MINE.", .20, 'near', db=-1),
     say('ring', 1.62, 'have', 'I HAVE|YOUR SUITCASE.', .20, 'phone'),
     say('beg', .15, 'back', "I'LL BRING THE|MONEY BACK!", .20, 'near'),
@@ -1152,7 +1152,7 @@ def cues():
     # the belt
     out += [at('grab', .02, 'e_dingdong', 'chime', -7, lowpass=4200, cut=1.2, label='airport chime'),
             at('grab', 4.32, 'hinge_1', 'foley', 0, anchor='peak', cut=.6, label='takes the handle'), at('grab', 4.52, 'body_1', 'hit', -5, label='suitcase lands'),
-            at('grab', 4.62, 'e_roll', 'foley', -3, anchor='start', cut=1.2, fade_in=.08, fade_out=.8, pan=.4, label='rolls away'), tile('grab', 4.95, 0, -5, pan=.5),
+            at('grab', 4.62, 'e_roll', 'foley', -3, anchor='start', cut=1.2, fade_in=.08, fade_out=.8, pan=.4, label='rolls away'),
             at('grab', 4.90, 'e_flag', 'foley', 2, cut=.5, pitch=-4, pan=-.3, with_=[cue(0, 'rubber_2', 'foley', -7, cut=.4)], label='rubber flap'),
             at('grab', 5.40, 'zip_1', 'foley', -4, anchor='start', cut=.22, pan=-.2, label='the zip moves')]
     # open
@@ -1169,7 +1169,7 @@ def cues():
     out += [at('run', 2.02, 'e_dingdong', 'chime', -2, lowpass=4200, cut=1.3, label='airport chime'),
             at('run', 0, 'e_roll', 'foley', 0, anchor='start', loop_to=5.1, cut=5.1, fade_in=.03, fade_out=.10, pitch=2, label='wheels, fast'),
             at('run', 2.42, 'clang_1', 'hit', -5, cut=.7, label='the floor sign flies')]
-    out += [tile('run', .10 + i * .2667, i, 1) for i in range(19)]
+    out += [tile('run', .10 + i * .2667, i, 1) for i in range(19) if i != 8]          # the chime is louder than that step
     # the gate
     out += [tile('ask', .50, 7, -2, pan=-.5), tile('ask', .77, 8, 0, pan=-.45), at('ask', .98, 'rubber_1', 'foley', 0, cut=.4, pan=-.3, label='you stop'),
             at('ask', 1.10, 'breath', 'foley', -9, anchor='start', cut=.6, fade_in=.05, fade_out=.3, label='out of breath')]
@@ -1181,7 +1181,7 @@ def cues():
     out += [at('pat', t, 'body_2', 'foley', 1, pitch=3, cut=.3, label='pat') for t in (.66, 1.73, 2.10)]
     out += [at('pat', 1.35, 'e_purr', 'foley', 3, anchor='start', cut=1.45, fade_in=.3, fade_out=.3, lowpass=2600, label='it purrs'), at('pat', 1.93, 'zip_1', 'foley', -4, anchor='start', cut=.3, label='shut')]
     # and away
-    out += [tile('mine', 2.98 + i * .4167, i, -1 - 2 * i, pan=-.2 - .1 * i) for i in range(2)]
+    out += [tile('mine', 2.98, 0, -1, pan=-.2)]
     out += [at('mine', 3.06 + i * .419, 'body_1', 'foley', 2, pitch=2, cut=.3, pan=-.05 - .1 * i, with_=[cue(0, 'hinge_1', 'foley', -6, cut=.2)], label='it hops after you') for i in range(2)]
     # the other one
     out += [tile('last', .08 + i * .2667, i, -2 - 3 * i, pan=.3 + .1 * i) for i in range(4)]

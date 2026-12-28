@@ -494,7 +494,7 @@ class Lobby(Bank):
         self.swing(1)
         h = math.floor(t * 12 + 1e-6) / 12
         for i, (k, x, _) in enumerate(self.LINE):
-            at = .14 + .15 * (4 - i)
+            at = .14 + .17 * (4 - i)
             pose = ('back', 'back2')[int(h * 3 + i) % 2] if t < at else 'stare' if t < 1.05 or i else 'tell1' if talks('queue') and int(h * 5) % 2 else 'tell0'
             pose = 'tilt' if i and t > 1.3 + .2 * i and i != 2 else pose
             hop = .05 * math.sin(math.pi * np.clip((t - at) / .16, 0, 1))
@@ -658,6 +658,7 @@ class Desk(Eyes):
     """The person at the counter has seen this before."""
     def build(self):
         slab('wall', bank_wall(N(5), N(3.6)), (0, 1.9, .3), .05, pixel=P)
+        slab('skirt', plate(N(5), N(1.1), GREEN, 4, (0, 0), .2, .6), (0, 1.88, -.8), .05, pixel=P)      # no grey nothing under the counter
         slab('shelf', planks(N(3.2), N(.10), WOOD, 30, 3), (0, 1.70, 1.30), .2, pixel=P)
         for i, x in enumerate((-1.05, -.8, -.62, .66, .82, 1.08)):
             b = plate(16, 28 + i % 3 * 4, (GREEN, WOOD, pal('4a0c14', '8a1a22', 'c8302e', 'ee6a50'))[i % 3], i + 3, (0, 0), .4, .6)
@@ -828,6 +829,7 @@ class Face(Eyes):
     """What the person at the counter sees: you, giving up."""
     def build(self):
         slab('wall', bank_wall(N(6), N(4)), (0, 3.6, 0), .05, pixel=P)
+        self.floor(0, 6, .3, 3.4)
         for x in (-1.5, 1.3):
             self.beam(f'cone{x}', x, 2.9, 2.0, 2.6, y=3.0, k=.24)
         top = planks(N(2.6), N(.70), WOOD, 26, 5, wear=.12)
@@ -893,7 +895,7 @@ FILM = 'robbing_the_bank'
 T = [0]                                                        # each shot and how long it lasts
 SHOTS = []
 for _long, _place, _what in ((2.35, Lobby, 'enter'), (3.35, Lobby, 'queue'), (1.55, Lobby, 'small'), (4.05, Ticket, 'take'), (1.6, Lobby, 'after'), (2.4, Lobby, 'lunch'), (5.75, Desk, 'sigh'), (3.6, Vault, 'safe'),
-                             (4.8, Lobby, 'police'), (3.2, Face, 'give'), (1.4, Desk, 'lean'), (1.9, Face, 'proud'), (4.4, Lobby, 'all')):
+                             (4.8, Lobby, 'police'), (3.2, Face, 'give'), (1.75, Desk, 'lean'), (1.9, Face, 'proud'), (4.4, Lobby, 'all')):
     SHOTS.append((T[-1], round(T[-1] + _long, 3), _place, _what))
     T.append(SHOTS[-1][1])
 AT = {what: a for a, _, _, what in SHOTS}
@@ -905,10 +907,10 @@ LINES = PACE.lines([
     say('enter', 1.16, 'nobody', 'NOBODY MOVE!', .20, 'near', db=3),
     say('queue', 1.22, 'queue', "THERE'S A|QUEUE, DEAR.", .20, 'near'),
     say('small', .18, 'first', 'I WAS|HERE FIRST.', .20, 'near'),
-    say('take', .08, 'thirteen', 'ROBBERY NUMBER|THIRTEEN.', .14, 'phone'),
+    say('take', .08, 'thirteen', 'ROBBERY NUMBER|THIRTEEN.', .20, 'phone'),
     say('take', 2.14, 'ninety', 'NINETY-FOUR?', .20, 'ear'),
     say('after', .15, 'after', 'AFTER YOU,|DEAR.', .20, 'near'),
-    say('lunch', .12, 'brk', "I'M ON|MY BREAK.", .11, 'near'),
+    say('lunch', .12, 'brk', "I'M ON|MY BREAK.", .76, 'near'),
     say('sigh', .08, 'give', 'GIVE ME ALL|THE MONEY!', .20, 'near', db=3),
     say('sigh', 3.0, 'came', "THAT'S WHAT|I CAME FOR.", .20, 'near'),
     say('safe', .30, 'where', "WHERE'S|THE MONEY?", .20, 'near'),
@@ -937,7 +939,7 @@ def cues():
     out += [cue(.04, 'slam_2', 'hit', 1.5, with_=[cue(.0, 'e_door', 'hit', -3), cue(.14, 'shards_2', 'foley', -6)], label='doors kicked open'),
             cue(.98, 'body_1', 'hit', -6, with_=[cue(0, 'e_tile_2', 'foley', 0, cut=.3)], label='landing'), mask('enter', 1.40, 1, -2)]
     # heads turn, one after the other
-    out += [tile('queue', .22 + .15 * i, i, -3 + .8 * i, pan=.6 - .3 * i, pitch=(-3, 2, 5, 0, -1)[i]) for i in range(5)]
+    out += [tile('queue', .20 + .17 * i, i, -3 + .8 * i, pan=.6 - .3 * i, pitch=(-3, 2, 5, 0, -1)[i]) for i in range(5)]
     # the ticket
     out += [at('take', .06, 'bell_1', 'chime', 0, cut=1.0, label='next, please'), at('take', 1.30, 'tear_2', 'paper', 3, anchor='start', fit_dur=.45, label='ticket')]
     # after you, and lunch

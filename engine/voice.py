@@ -57,7 +57,7 @@ def words_of(film, lines, shots=(), hold=.45):
         on = np.flatnonzero(loud(x, .02) > .08) * .02
         a, b = on[0], on[-1]
         when = q['words'] or [a + (b - a) * .92 * j / n for j in range(n)]
-        end = q['t'] + b + hold
+        end = q['t'] + b + max(hold, .29 * n - (b - a))             # quick talkers: the words still stay long enough to read
         if i + 1 < len(lines) and abs(lines[i + 1]['high'] - q['high']) < .14:
             end = min(end, lines[i + 1]['t'] + .02)
         end = min([end, *(s[1] for s in shots if s[0] <= q['t'] < s[1])])
