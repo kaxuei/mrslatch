@@ -592,6 +592,6 @@ def cues():
     # the smallest one
     g = f + 3
     out += [cue(g + .42 + i / 3, wet[8 - i], 'foley', -7 + 1.6 * i, cut=.3, pitch=4, pan=(-.4, -.25, -.1, 0)[i], label='small step') for i in range(4)]
-    out += [cue(g + 2.22, 'flap_2', 'paper', 2, label='flat'),
-            cue(g + 2.42, 'e_boom', 'hit', 0, with_=[cue(0, 'slam_1', 'hit', -11, lowpass=300)], label='the end')]
+    out += [cue(g + 2.36, 'flap_2', 'paper', 2, label='flat'),
+            cue(g + 2.62, 'e_boom', 'hit', 0, with_=[cue(0, 'slam_1', 'hit', -11, lowpass=300)], label='the end')]
     return out

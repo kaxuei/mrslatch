@@ -574,9 +574,9 @@ class Hall(Port):
             b = slab('says', writing(rows, 2, 126, 84, ink=PALE, ground=pal('0f2f5c', '17458a', '2461b4'), glow=1.1, light=3.4), (x, .53, 1.91), .02, pixel=P)
             self.sc.append((a, b))
         self.LAMP = [x for x in np.arange(-1.6, 16, 2.6)]
-        self.cone = [self.beam(f'c{i}', x, 3.20, 2.4, 3.2, k=.30, y=.5) for i, x in enumerate(self.LAMP)]
+        self.cone = [self.beam(f'c{i}', x, 3.20, 2.4, 3.2, k=.30, y=.66) for i, x in enumerate(self.LAMP)]
         for x in self.LAMP:
-            self.lampshade(x, 3.20, .5, .52)
+            self.lampshade(x, 3.20, .66, .52)               # behind the screens, so that the words stay clear
         self.lamp('hall', (0, -.6, 3.4), None, .05, 150, (1, .76, .46))
         self.lamp('hall2', (0, -.6, 3.4), None, .05, 150, (1, .76, .46))
         self.lamp('screen', (0, .1, 2.3), None, .05, 16, (.45, .70, 1))
