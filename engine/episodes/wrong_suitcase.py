@@ -231,7 +231,13 @@ MANS = {
     'still': (S(yaw=20, hips=.72, hands={'L': (.18, 0, .72), 'R': (-.18, 0, .72)}, feet={'L': (.13, 0, 0), 'R': (-.13, 0, 0)}, toes={'L': -20, 'R': -20}), HOWL),
     **{f'what_{m}': (S(yaw=-46, hips=.15, lean=-14, nod=8, hands={'L': (.30, .26, .04), 'R': (-.12, -.40, .72)}, points={'R': (.1, -1, .1)}, palms={'R': (0, 0, -1)}, curl={'L': .1, 'R': [.6, .05, .9, .9, .9]}, feet={'L': (.13, -.52, 0), 'R': (-.13, -.40, 0)}), S(eye='wide', brow='sad', mouth='oh' if m == 'press' else m, more=('sweat', 'tears', 'dirt'))) for m in TALK},
     'dazed': (S(yaw=-46, hips=.14, lean=-22, nod=16, tilt=10, hands={'L': (.32, .28, .04), 'R': (-.32, .26, .04)}, curl={'L': .1, 'R': .1}, feet={'L': (.13, -.52, 0), 'R': (-.13, -.40, 0)}), S(eye='pin', brow='sad', mouth='ah', more=('sweat', 'dirt'))),
-    **{f'run{i}': (dict(yaw=90, **folk.run(i / 8)), HOWL) for i in range(8)}}
+    **{f'run{i}': (dict(yaw=90, **folk.run(i / 8)), HOWL) for i in range(8)},
+    # he watches you go, and then he gets up faster than his feet can
+    'after0': (S(yaw=-46, look=-26, hips=.15, lean=-12, nod=2, hands={'L': (.32, .28, .04), 'R': (-.32, .26, .04)}, curl={'L': .1, 'R': .1}, feet={'L': (.13, -.52, 0), 'R': (-.13, -.40, 0)}), S(eye='wide', brow='worry', mouth='ah', more=('sweat', 'dirt'))),
+    'after1': (S(yaw=-46, look=42, hips=.15, lean=-8, nod=0, hands={'L': (.32, .28, .04), 'R': (-.32, .26, .04)}, curl={'L': .1, 'R': .1}, feet={'L': (.13, -.50, 0), 'R': (-.13, -.36, 0)}), S(eye='wide', brow='sad', mouth='grit', more=('sweat', 'dirt'))),
+    'up0': (S(yaw=78, hips=.36, lean=58, nod=-34, hands={'L': (.20, -.50, .04), 'R': (-.20, -.44, .04)}, points={'L': (.1, -1, 0), 'R': (-.1, -1, 0)}, palms={'L': (0, 0, -1), 'R': (0, 0, -1)}, curl={'L': .1, 'R': .1}, feet={'L': (.12, -.06, 0), 'R': (-.12, .34, 0)}, toes={'R': -50}), HOWL),
+    'up1': (S(yaw=78, hips=.32, lean=64, nod=-40, hands={'L': (.22, -.56, .04), 'R': (-.26, -.30, .26)}, points={'L': (.1, -1, 0)}, palms={'L': (0, 0, -1)}, curl={'L': .1, 'R': .2}, feet={'L': (.12, .46, 0), 'R': (-.12, .20, 0)}, toes={'L': -60, 'R': -40}), HOWL),
+    'up2': (S(yaw=82, hips=.50, lean=46, nod=-28, hands={'L': (.24, -.44, .34), 'R': (-.24, .22, .62)}, curl={'L': .2, 'R': .7}, feet={'L': (.10, .40, 0), 'R': (-.10, -.18, 0)}, toes={'L': -46}), HOWL)}
 SLEEPER = dict(name='sleeper', skin='fair', hair=pal('3a1c12', '6b3318', '9c4f24', 'c97a3a', 'eeb06a'), locks=folk.long_hair, seed=11, coat=pal('1c3a34', '2f5e52', '4b8a76', '74b39a', 'aadbc0'), shoes=pal('3a1015', '7a2524', 'b03a30', 'd9604a'))
 
 
@@ -1003,30 +1009,42 @@ class Gate(Port):
         self.look((cx + .15, -z, 1.0), (cx, .3, .80 + .16 * a), 36, 2.8, focus=z + .1, t=t)
 
     def last(self, t):
-        """Nobody is left. The camera goes over slowly to the other red bag. Its zip opens by itself, and for half a second something looks back."""
+        """He gets up and runs, all the way out, past the other red bag. The camera goes with him and stays there. The bag's zip opens by itself, and for half a second something looks back."""
         self.base(0)
         self.suck(0, t)
         h = math.floor(t * 12 + 1e-6) / 12
         self.spot(.30)
-        THERE, OPENS, WIDER, EYE = 2.0, 2.75, 3.75, 4.35
+        UP, GO, PAST = .95, 1.52, 2.30
+        flees = lambda q: 1.20 + (2.5 * q - .42 * (1 - math.exp(-3 * q)) if q > 0 else 0)      # slow for two steps, then as fast as he can
+        THERE, OPENS, WIDER, EYE = 3.20, 4.75, 5.75, 6.35
         flick = 1 if not (OPENS < t < OPENS + .30) else .25 + .75 * (math.sin(t * 60) > 0)
         self.level('alone', flick)
         power(self.cone2, .30 * flick)
-        run = 1.55 + 2.7 * h                                       # he does not even look at the money
-        if run < 5:
-            self.man.show(f'run{int(h * 15) % 8}', run, y=.05)
-        self.follow(run if t < 1.0 else self.MONEY, -.24)
-        shiver = 3 * math.sin(h * 40) * (OPENS - .1 < h < OPENS + .35)
+        man = 1.10
+        if h < UP:
+            self.man.show('after0' if h < .60 else 'after1', man, 0, .02)
+        elif h < GO:
+            k = 'up0' if h < UP + .17 else 'up1' if h < UP + .38 else 'up2'
+            man = 1.10 + .10 * (h - UP) / (GO - UP)
+            self.man.show(k, man, 0, .02)
+        else:
+            man = flees(h - GO)
+            if man < 5.4:
+                self.man.show(f'run{int((h - GO) * 15) % 8}', man, y=.05)
+        self.follow(man if t < THERE - .6 else self.MONEY, -.1 if t < THERE - .6 else -.24)
+        w = max(h - PAST, 0)                                       # the wind of him makes the bag rock, once
+        shiver = 5 * math.exp(-4 * w) * math.sin(w * 13) * (w > 0) + 3 * math.sin(h * 40) * (OPENS - .1 < h < OPENS + .35)
         if h < EYE or h > EYE + .62:
             self.put(self.a, 0 if h < OPENS else 1 if h < WIDER else 2 if h < WIDER + .34 else 3, self.MONEY, 0, -.24, roll=shiver)
         else:
             e = h - EYE
             k = 'slit' if e < .08 or e > .54 else 'left' if e < .25 else 'mid'
             self.put(self.eyes_in, k, self.MONEY, 0, -.24)
-        u, v = SM(t / THERE), SM((t - THERE + .3) / 3.4)
-        cx = .55 + (self.MONEY + .06 - .55) * u
-        z = 3.5 - .9 * u - 1.05 * v
-        self.look((cx + .10 * (1 - v), -.2 - z, .95 - .40 * v), (cx, .1, .92 - .20 * u - .33 * v), 36, 2.8, focus=z, t=t)
+        END = self.MONEY + .06                                     # the camera runs with him, a little behind, and stays at the bag
+        cx = sum(1.02 + min(max(flees(t - GO - i * .05) - 1.20, 0), END - 1.20) * (END - 1.02) / (END - 1.20) for i in range(-2, 9)) / 11
+        u, v = (cx - 1.02) / (END - 1.02), SM((t - THERE - .1) / 3.0)
+        z = 3.2 - .6 * u - 1.05 * v
+        self.look((cx + .10 * (1 - v), -.2 - z, .90 - .35 * v), (cx, .1, .84 - .12 * u - .33 * v), 36, 2.8, focus=z, t=t)
 
 
 class Kneel(Port):
@@ -1104,7 +1122,7 @@ FILM = 'wrong_suitcase'
 T = [0]                                                        # each shot and how long it lasts
 SHOTS = []
 for _long, _place, _what in ((5.9, Belt, 'grab'), (1.8, Row, 'peek'), (2.1, Stall, 'cash_view'), (3.5, Row, 'whisper'), (3.3, Stall, 'ring'), (2.2, Row, 'beg'), (3.6, Stall, 'live'), (3.3, Row, 'fear'), (2.1, Row, 'dark'),
-                             (5.1, Hall, 'run'), (5.6, Gate, 'ask'), (1.7, Gate, 'zip'), (3.5, Gate, 'drop'), (2.8, Kneel, 'pat'), (3.8, Gate, 'mine'), (5.4, Gate, 'last')):
+                             (5.1, Hall, 'run'), (5.6, Gate, 'ask'), (1.7, Gate, 'zip'), (3.5, Gate, 'drop'), (2.8, Kneel, 'pat'), (3.8, Gate, 'mine'), (7.4, Gate, 'last')):
     SHOTS.append((T[-1], round(T[-1] + _long, 3), _place, _what))
     T.append(SHOTS[-1][1])
 AT = {what: a for a, _, _, what in SHOTS}
@@ -1133,8 +1151,8 @@ LINES = PACE.lines([
     say('pat', .95, 'good', 'GOOD BOY.', .20, 'ear'),
     say('mine', .25, 'what', 'WHAT IS THAT?', .29, 'near', pan=.35),
     say('mine', 2.30, 'mine2', 'MINE.', .29, 'near', pan=-.2),
-    say('last', 1.30, 'bags', 'MANY BAGS|LOOK ALIKE.', .20, 'street', cold=True, db=-3),
-    say('last', 3.55, 'please', 'PLEASE|CHECK YOURS.', .20, 'street', cold=True, db=-3)])
+    say('last', 3.30, 'bags', 'MANY BAGS|LOOK ALIKE.', .20, 'street', cold=True, db=-3),
+    say('last', 5.55, 'please', 'PLEASE|CHECK YOURS.', .20, 'street', cold=True, db=-3)])
 NAMES = {q['name']: i for i, q in enumerate(LINES)}
 
 
@@ -1184,6 +1202,8 @@ def cues():
     out += [tile('mine', 2.98, 0, -1, pan=-.2)]
     out += [at('mine', 3.06 + i * .419, 'body_1', 'foley', 2, pitch=2, cut=.3, pan=-.05 - .1 * i, with_=[cue(0, 'hinge_1', 'foley', -6, cut=.2)], label='it hops after you') for i in range(2)]
     # the other one
-    out += [tile('last', .08 + i * .2667, i, -2 - 3 * i, pan=.3 + .1 * i) for i in range(4)]
-    out += [at('last', 2.78, 'e_switch_2', 'foley', -8, pitch=5, cut=.4, label='lamp flickers'), at('last', 2.80, 'zip_1', 'foley', 0, anchor='start', cut=.40, label='its zip'), at('last', 3.76, 'zip_1', 'foley', 1, anchor='start', cut=.55, pitch=-2, label='wider')]
+    out += [at('last', .98, 'cloth_1', 'foley', 0, cut=.4, pan=.05, label='he turns over'), at('last', 1.16, 'rubber_1', 'foley', 0, cut=.35, pan=.05, label='his foot slips')]
+    out += [tile('last', 1.60 + i * .2667, i, 1 - 2.2 * max(i - 3, 0), pan=min(.1 + .12 * i, .8)) for i in range(8)]
+    out += [at('last', 2.40, 'hinge_1', 'foley', -5, cut=.3, pan=.1, label='the other bag rocks')]
+    out += [at('last', 4.78, 'e_switch_2', 'foley', -8, pitch=5, cut=.4, label='lamp flickers'), at('last', 4.80, 'zip_1', 'foley', 0, anchor='start', cut=.40, label='its zip'), at('last', 5.76, 'zip_1', 'foley', 1, anchor='start', cut=.55, pitch=-2, label='wider')]
     return PACE.cues(out)
