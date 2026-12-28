@@ -31,11 +31,11 @@ def kin(tag, yaw, look, stand=False, eye='wide', mouth='smile', brow='calm', cal
         p = props.Holder(tag, lower=False, things={'phone': slab('phone', props.tiny_phone(12, 24), (0, 0, 0), .012, pixel=.0062)} if call else None, **KIN[tag])
         p.look_like(eye=eye, brow=brow, mouth=mouth, more=more)
         if call:
-            p.pose(yaw=yaw, look=look, held={'phone': ((.166, -.075, 1.235), 78, 0)}, **{**SEAT, 'hands': {**SEAT['hands'], 'L': (.205, -.085, 1.215)}, 'elbows': {**SEAT['elbows'], 'L': (.6, -.5, -.8)}, 'points': {**SEAT['points'], 'L': (-.10, .04, 1)}, 'palms': {**SEAT['palms'], 'L': (-1, 0, 0)}, 'curl': {'R': .25, 'L': .5}})
+            p.pose(yaw=yaw, look=look, held={'phone': ((.166, -.075 - .10, 1.235 - .335), 78, 0)}, **{**SEAT, 'hands': {**SEAT['hands'], 'L': (.205, -.085 - .10, 1.215 - .335)}, 'elbows': {**SEAT['elbows'], 'L': (.6, -.5, -.8)}, 'points': {**SEAT['points'], 'L': (-.10, .04, 1)}, 'palms': {**SEAT['palms'], 'L': (-1, 0, 0)}, 'curl': {'R': .25, 'L': .5}})
             return p.objects()
         p.pose(yaw=yaw, look=look, **({**SEAT, 'hands': {'L': (.20, -.16, .78), 'R': (-.20, -.16, .78)}, 'lean': 4} if stand else SEAT))
         return p.objects()
-    return cutouts.cut_person(f'{tag}_{yaw}_{look}_{stand}_{eye}_{mouth}_{brow}_{call}_{len(more)}_c', make)
+    return cutouts.cut_person(f'{tag}_{yaw}_{look}_{stand}_{eye}_{mouth}_{brow}_{call}_{len(more)}_d', make)
 
 
 # ---------- painted by hand (in code) ----------

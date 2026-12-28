@@ -619,6 +619,7 @@ class Street(Home):
             self.show(False)
             self.weather(t)
             self.eyes.location.y += .14 * SM(q / 2.6)
+            self.eyes.data.lens = 43 + 15 * SM((q - .5) / 1.7)              # the whole family first, then closer and closer
             r = SM((t - self.EYES - self.RACK) / .30)          # first the phone in your hand, then up to the window
             self.eyes.data.dof.focus_distance, self.eyes.data.dof.aperture_fstop = .375 * (1 - r) + 2.7 * r, 9
             self.hold(t - self.EYES)

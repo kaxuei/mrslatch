@@ -482,12 +482,13 @@ class Down(Stage):
     def flat(self, p, line, y0, soft=.14):
         """Everything below the line has lost its depth."""
         for k, q in p.parts.items():
-            head = k in ('head', 'nose') or k.startswith(('ear', 'hair'))        # the head goes in one piece, or the hair would sink into the face
+            # legs from the feet up, then the body with its clothes and arms in one piece, then the head: so nothing cuts through anything
+            head, legs = k in ('head', 'nose') or k.startswith(('ear', 'hair')), k.startswith(('leg', 'roll', 'shoe', 'sole', 'tongue'))
             me = q.o.data
             c = np.empty(len(me.vertices) * 3, np.float32)
             me.vertices.foreach_get('co', c)
             c = c.reshape(-1, 3)
-            w = np.clip((line - (1.30 if head else c[:, 2])) / (.34 if head else soft), 0, 1)
+            w = np.clip((line - c[:, 2]) / soft, 0, 1) if legs else np.full(len(c), np.clip((line - (1.30 if head else .72)) / (.34 if head else .44), 0, 1))
             w = w * w * (3 - 2 * w)
             c[:, 1] = y0 + (c[:, 1] - y0) * (1 - w * .97)
             me.vertices.foreach_set('co', c.ravel())
@@ -532,8 +533,10 @@ class Down(Stage):
         self.level('street', 1.8 if k > .5 or q > 0 else 1.1)
         self.level('face', 3.4 * k if q <= 0 else 1.7)
         power(self.halo, .8 * k)
-        to = np.interp(t, (0, .7, 1.0, 1.5, 1.8, 2.4, 2.7, 3.05, 3.5, 3.85, 4.0), (0, 0, .05, .05, .26, .26, 0, -.34, -.34, .40, 0))        # you look for them
-        self.eye(t, (0, -.30 - .10 * SM(t / 1.2), 1.12), (to, 2, .80 + .26 * SM((t - BOO + .15) / .2)), 28, 5, focus=2.2 if q < 0 else .50, shake=jolt)
+        to = np.interp(t, (0, .7, 1.0, 1.5, 1.8, 2.5, 2.8, 3.05, 3.5, 3.85, 4.0), (0, 0, .02, .02, .40, .40, 0, -.34, -.34, .40, 0))        # you look for them
+        low = np.interp(t, (0, .75, 1.3, 2.7, 3.05, 4.0), (.80, .68, .60, .56, .78, .80))               # and you look at the one who speaks, closer each time
+        lens = np.interp(t, (0, .75, 1.30, 1.75, 2.45, 2.80, 3.05, 4.0), (28, 30, 38, 38, 45, 45, 30, 28))
+        self.eye(t, (0, -.30 - .10 * SM(t / 1.2), 1.12), (to, 2, low + .26 * SM((t - BOO + .15) / .2)), lens, 5, focus=2.2 if q < 0 else .50, shake=jolt)
 
     def flat_him(self, t):
         """Who are you? He gives you the key, tells you, waves, and goes flat from the feet up."""
@@ -593,7 +596,7 @@ class Down(Stage):
         h = math.floor(t * 12 + 1e-6) / 12
         T = 27.65 + h
         speak = voice.mouth(FILM, LINES[THERE], T, voice.mouth(FILM, LINES[CAR], T, 'ah' if h < .9 else 'smile'))
-        for k, x0, x1, y1, late, seed in (('mum', -.14, -.20, .92, 0, 0), ('dad', .58, .46, 1.55, .25, .3), ('gran', -.62, -.74, 1.95, .35, .6)):
+        for k, x0, x1, y1, late, seed in (('mum', -.14, -.20, .92, 0, 0), ('dad', .58, .46, 1.55, .25, .3), ('gran', .22, .15, 2.15, .35, .6)):
             u = np.clip((h - late) / 1.75, 0, 1)
             y = 4.9 - (4.9 - y1) * (1 - (1 - u) ** 1.5)
             q = folk.walk(h * 1.5 + seed, stride=.24) if u < .97 else dict(lean=8, nod=4)
