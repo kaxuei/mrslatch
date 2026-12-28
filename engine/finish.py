@@ -1,4 +1,4 @@
-"""Puts pictures, words and sound together: python finish.py episodes/film.py frames_folder out.mp4 [width]
+"""Puts pictures, words and sound together: python finish.py episodes/film.py frames_folder out.mp4 [width] [only the first seconds]
 The film file holds WORDS = [(from, to, 'line|line', height 0 to 1)] and sound(s), which fills a Sound."""
 import importlib.util
 import math
@@ -61,13 +61,17 @@ def write(p, t, words):
     return p
 
 
-def main(film, frames, out, W=1080):
+def main(film, frames, out, W=1080, until=0):
     spec = importlib.util.spec_from_file_location('film', film)
     f = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(f)
     end, H = f.SHOTS[-1][1], W * 16 // 9
     s = Sound(end)
     f.sound(s)
+    if until:
+        end = until
+        s.n = int(until * 48000)
+        f.SHOTS = [q for q in f.SHOTS if q[0] < until]
     x = s.save(out + '.wav')
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-i', out + '.wav',
            '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
@@ -91,4 +95,4 @@ def main(film, frames, out, W=1080):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4], *map(int, sys.argv[4:5]))
+    main(*sys.argv[1:4], *map(int, sys.argv[4:6]))
