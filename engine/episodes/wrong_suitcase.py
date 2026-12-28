@@ -203,6 +203,21 @@ class Port(Stage):
         g = slab('floor', tiles(N(w), N(d), size, TILE, seed, rough), (x, y0, -.02), .02, pixel=P, tile=.004)
         g.rotation_euler = (math.radians(-90), 0, 0)
 
+    def lampshade(self, x, z, y=.3, wide=.44, cord=1.4):
+        """A steel lamp with a bright bulb, so the light comes from somewhere. z: the height of its rim."""
+        w, h = N(wide), 15
+        s = Skin(w + w % 2, h, 3)
+        m = abs(s.x - s.w / 2 + .5)
+        s.tone(np.clip(.78 - m / s.w * 1.1 + .25 * (s.y == h - 4), 0, 1), STEEL, .3)
+        s.a = m < np.where(s.y < 3, 3, 4 + (s.y - 2) * (s.w / 2 - 4) / (h - 5))
+        s.rough[:] = .3
+        q = s.y > h - 4                                           # the bulb looks out under the rim
+        s.a[q] = m[q] < s.w / 2 - 5
+        s.c[q], s.glow[q] = pal('ffe2a8')[0], 9
+        slab('shade', s, (x, y - .03, z - .03), .12, pixel=P)
+        if cord:
+            slab('cord', plate(2, N(cord), STEEL, 2, (0, 0), 0, .5), (x, y, z + .13), .02, pixel=P)
+
     def beam(self, name, x, z, w=2.2, h=2.9, c=(1, .74, .42), y=.3, k=.34):
         Y, X = np.mgrid[0:160, 0:160] / 160.
         b = np.clip(1 - abs(X - .5) * 2 / (.22 + Y * .78), 0, 1) ** .8 * (1 - Y) ** 1.1 * np.clip(Y * 14, 0, 1)
@@ -259,7 +274,8 @@ class Belt(Port):
         self.other = [slab(f'bag{i}', bag(*q), (0, .30, .48), .16, pixel=P) for i, q in enumerate(BAG)]
         self.cases()
         for x in (-1.9, .9):
-            self.beam(f'beam{x}', x, 3.4, k=.24)
+            self.beam(f'beam{x}', x, 2.62, h=2.62, k=.24)
+            self.lampshade(x, 2.62)
         self.lamp('top', (.9, -.7, 3.4), (.7, .4, .5), .6, 150, (1, .78, .50))
         self.lamp('fill', (0, -3.6, 3.6), (0, .4, .8), 2, 130, (.56, .74, 1))
         self.lamp('left', (-1.6, -.9, 3.2), (-2.0, .4, .6), .6, 120, (1, .74, .44))
@@ -558,7 +574,9 @@ class Hall(Port):
             b = slab('says', writing(rows, 2, 126, 84, ink=PALE, ground=pal('0f2f5c', '17458a', '2461b4'), glow=1.1, light=3.4), (x, .53, 1.91), .02, pixel=P)
             self.sc.append((a, b))
         self.LAMP = [x for x in np.arange(-1.6, 16, 2.6)]
-        self.cone = [self.beam(f'c{i}', x, 3.6, 2.4, 3.4, k=.30, y=.5) for i, x in enumerate(self.LAMP)]
+        self.cone = [self.beam(f'c{i}', x, 3.20, 2.4, 3.2, k=.30, y=.5) for i, x in enumerate(self.LAMP)]
+        for x in self.LAMP:
+            self.lampshade(x, 3.20, .5, .52)
         self.lamp('hall', (0, -.6, 3.4), None, .05, 150, (1, .76, .46))
         self.lamp('hall2', (0, -.6, 3.4), None, .05, 150, (1, .76, .46))
         self.lamp('screen', (0, .1, 2.3), None, .05, 16, (.45, .70, 1))
@@ -619,8 +637,11 @@ class Gate(Port):
         self.seats = [slab('seat', self.things['seat'], (x, .62, 0), .06, pixel=P) for x in (-2.3, -.65, 1.12)]
         slab('plant', self.things['plant'], (2.75, .7, 0), .06, pixel=P)
         slab('bin', self.things['bin'], (-1.42, .8, 0), .06, pixel=P)
-        self.cone = self.beam('cone', 0, 2.70, 2.2, 2.7, k=.42, y=.25)
-        self.warm = self.beam('warm', 0, 2.70, 2.2, 2.7, (1, .72, .38), k=0, y=.24)
+        self.lampshade(.1, 2.50, .52, .60, 0)                      # bolted under the sign
+        for x in (-.10, .30):
+            slab('arm', plate(3, N(.14), STEEL, 2, (0, 0), 0, .5), (x, .56, 2.60), .02, pixel=P)
+        self.cone = self.beam('cone', .1, 2.50, 2.2, 2.5, k=.42, y=.50)
+        self.warm = self.beam('warm', .1, 2.50, 2.2, 2.5, (1, .72, .38), k=0, y=.24)
         self.lamp('spot', (0, -.45, 2.62), None, .05, 95, (1, .78, .50))
         self.lamp('gold', (0, -.25, 2.62), None, .05, 0, (1, .70, .38))
         self.lamps['gold'] = (self.lamps['gold'][0], 130)
@@ -824,98 +845,53 @@ SHOTS = [(0, 3.0, Belt, 'grab'), (3.0, 5.9, Stall, 'open'), (5.9, 10.1, Stall, '
 WORDS = [(4.15, 5.75, "THIS ISN'T|YOURS.", .20), (19.15, 20.75, 'YOU OPENED IT?', .30), (24.75, 25.95, 'GOOD BOY.', .18)]
 
 
-def sound(s):
-    s.hall = .16
+HALL = (-13, .9)                                              # big, tiled, empty
+
+
+def cues():
+    """Every sound and the moment it belongs to. One clear sound for one thing you see, and nearly silence between them."""
+    from soundtrack import bed, cue
+    tile = lambda t, i, db=0., **k: cue(t, f'e_tile_{i % 9 + 1}', 'foley', db, cut=.32, label='step', **k)
+    out = [bed(0, 3.0, 'e_belt', -38, (.01, .02)), bed(3.0, 10.4, 'room', -52), bed(12.3, 20.75, 'room', -52), bed(23.95, 28.8, 'room', -54, (.4, .3))]
     # the belt
-    s.bed('belt', 0, 3.0, .55, (.02, .01))
-    s.bed('jet', 0, 3.0, .30, (.02, .01))
-    s.play('latch_2', .62, .50)
-    s.play('body_3', .88, .70)
-    s.play('latch_1', .92, .30)
-    s.bed('wheels', 1.0, 2.7, .55, (.1, .5))
-    s.steps('tile', [.98 + i * .4167 for i in range(5)], .50, .2, .84)
-    s.play('whoosh_3', 1.95, .28)
-    s.play('slam_1', 2.58, .65)
-    s.play('growl_1', 2.86, .32, dull=500, long=.12)               # so quiet that you only notice it the second time
+    out += [cue(.70, 'hinge_1', 'foley', 0, anchor='peak', cut=.6, label='takes the handle'),
+            cue(.90, 'body_1', 'hit', -5, label='suitcase lands'),
+            cue(1.0, 'e_roll', 'foley', -2, anchor='start', cut=1.7, fade_in=.08, fade_out=1.0, pan=.4, label='rolls away')]
+    out += [tile(1.40 + i * .4167, i, -4 - 5 * i, pan=.5) for i in range(2)]
+    out += [cue(1.92, 'e_flag', 'foley', 2, cut=.5, pitch=-4, pan=-.3, with_=[cue(0, 'rubber_2', 'foley', -7, cut=.4)], label='rubber flap'), cue(2.72, 'rubber_1', 'foley', 2, cut=.4, with_=[cue(0, 'body_3', 'foley', -3)], label='flap falls')]
     # open
     a = 3.0
-    s.bed('room', a, a + 7.1, .32, (.01, .02))
-    s.play('zip_2', a + .34, .60)
-    s.play('cloth', a + .55, .35)
-    s.play('body_3', a + .76, .55)
-    s.play('flap_3', a + .92, .30)
-    s.play('gasp_1', a + 1.05, .55)
-    s.bed('breath', a + 1.4, a + 2.9, .32)
-    s.pulse(a + 1.3, a + 2.9, 1.5, .55)
+    out += [cue(a + .06, 'zip_2', 'foley', 1, anchor='start', cut=.8, label='zip'), cue(a + .75, 'body_3', 'foley', 1, with_=[cue(.02, 'cloth_1', 'foley', -5, cut=.4)], label='lid'),
+            cue(a + 1.12, 'gasp_1', 'foley', -5)]
     # the phone
     b = 5.9
-    s.play('buzz_2', b + .16, .85)
-    s.play('buzz_2', b + .56, .85)
-    s.play('cloth', b + .75, .25)
-    s.play('ding', b + 1.0, .42)
-    for t in (2.40, 3.15):
-        s.play('buzz_2', b + t, .80, long=.18)
-        s.play('ding', b + t + .02, .45)
-    s.pulse(b + 1.4, b + 4.1, 1.7, .55)
-    s.play('bulb_2', b + 3.55, .10, long=.05)
-    s.play('bulb_2', b + 3.86, .12, long=.05)
-    # the lights go out
+    out += [cue(b + t, 'buzz_3', 'foley', 1, anchor='start', cut=.3, label='phone buzzes') for t in (.16, .56)]
+    out += [cue(b + t, 'buzz_3', 'foley', 2, anchor='start', cut=.3, label='message') for t in (2.40, 3.15)]
+    out += [cue(b + t, 'e_switch_2', 'foley', -9 + i, pitch=5, label='lamp flickers') for i, t in enumerate((3.55, 3.86))]
+    # the lights go out, one row after the other
     c = 10.1
-    s.bed('room', c, c + 1.72, .55, (.01, .01))
-    for i, t in enumerate((.30, .75, 1.20, 1.72)):
-        s.play('breaker', c + t, .45 + .22 * i, -.4 + .15 * i)
-        s.play('body_1', c + t, .25 + .15 * i)
-        s.play('bulb_2', c + t + .05, .20 + .06 * i, long=.35)
-    s.play('gasp_2', c + 1.95, .22)
-    s.quiet(c + 2.02, c + 2.2, .04, .004)
+    out += [cue(c + t, 'e_switch_2', 'hit', -7 + 2.4 * i, cut=.6, pan=-.4 + .15 * i, with_=[cue(0, 'e_switch_1', 'hit', -9 + 2.4 * i, pitch=-5, cut=.8)], label='lights out') for i, t in enumerate((.30, .75, 1.20, 1.72))]
     # run
     d = 12.3
-    s.play('slam_4', d + .02, .90)
-    s.bed('wheels', d, d + 4.6, .95, (.02, .02), rate=1.15)
-    s.bed('jet', d, d + 4.6, .45, (.02, .02))
-    s.steps('run', [d + .10 + i * .2667 for i in range(17)], .55)
-    s.bed('scared', d + .5, d + 4.6, .42)
-    for t in (.24, 1.32, 2.34, 3.46):
-        s.play('ding', d + t, .32, .4)
-    for i in range(6):
-        s.play('whoosh', d + .45 + i * .776, .24, -.3, long=.2)
+    out += [cue(d + .56, 'e_dingdong', 'chime', -2, lowpass=4200, cut=1.6, label='airport chime'),
+            cue(d, 'e_roll', 'foley', 1, anchor='start', loop_to=4.65, cut=4.65, fade_in=.03, fade_out=.10, pitch=2, label='wheels, fast')]
+    out += [tile(d + .10 + i * .2667, i, 1) for i in range(17)]
     # the gate
     e = 16.9
-    s.bed('jet', e, e + 3.8, .30, (.02, .02))
-    s.bed('breath', e, e + 1.7, .40)
-    s.play('growl_1', e + 1.55, .22, dull=700)
-    s.steps('run', [e + 1.76, e + 2.02], .50, -.4)
-    s.play('rubber_2', e + 2.24, .28, -.3, long=.3)
-    s.play('growl_1', e + 2.95, .34, dull=900)
-    s.pulse(e + 2.6, e + 3.6, 1.6, .55)
-    s.quiet(e + 3.72, e + 3.94, .05, .004)
-    s.play('slam_2', e + 3.96, 1.1)
-    s.play('zip_1', e + 4.02, .60, long=.3)
-    s.bed('suck', e + 3.95, e + 6.98, .80, (.04, .02), grow=.6)
-    s.play('growl_1', e + 4.62, 1.5, long=.5)
-    s.play('growl_2', e + 5.75, 1.5, long=.7)
-    s.play('scrape', e + 4.45, .50, .4, long=.5)
-    s.play('flap', e + 4.9, .40, .3)
-    s.play('flap', e + 5.35, .40, -.3)
-    # the pat
+    out += [cue(e + .10, 'breath', 'foley', -6, anchor='start', cut=1.5, fade_in=.05, fade_out=.4, label='out of breath'),
+            tile(e + 1.80, 7, -1, pan=.4), tile(e + 2.08, 8, 1, pan=.35)]
+    out += [cue(e + 3.96, 'slam_2', 'hit', 1.5, with_=[cue(-.22, 'zip_2', 'foley', 1, anchor='start', cut=.24), cue(0, 'e_boom', 'hit', -4)], label='it bursts open'),
+            cue(e + 4.0, 'e_wind', 'hit', -9, anchor='start', cut=2.96, fade_in=.25, fade_out=.05, label='it pulls'),
+            cue(e + 4.62, 'e_roar', 'hit', -2, label='roar'), cue(e + 5.75, 'growl_2', 'hit', -4, cut=.9, label='growl')]
+    # the hand
     f = 22.6
-    s.play('growl_2', f + .70, 1.5, long=.55)
-    s.quiet(f + 1.28, f + 1.66, .03, .02)
-    s.bed('room', f + 1.6, f + 6.2, .30)
-    for t in (1.78, 2.06, 2.36, 2.72):
-        s.play('body_3', f + t, .42, rate=1.35, long=.16)
-        s.play('cloth', f + t, .22, long=.12)
-    s.bed('purr', f + 1.85, f + 3.4, 1.1, (.25, .05))
+    out += [cue(f + .05, 'e_wind', 'hit', -10, anchor='start', cut=1.24, fade_in=.02, fade_out=.04, label='it pulls'),
+            cue(f + 1.30, 'body_2', 'hit', -7, label='shut')]
+    out += [cue(f + t, 'body_2', 'foley', 1, pitch=3, cut=.3, label='pat') for t in (1.78, 2.06, 2.36, 2.72)]
+    out += [cue(f + 1.95, 'e_purr', 'foley', 4, anchor='start', cut=2.6, fade_in=.3, fade_out=.8, lowpass=2600, label='it purrs')]
     # and away
     g = 26.0
-    s.steps('tile', [g + .1 + i * .4167 for i in range(6)], .50, -.2, .86)
-    s.bed('purr', g, g + .9, .55, (.02, .5))
-    s.play('pant', g + .55, .30, long=.7)
-    for i in range(4):
-        s.play('latch', g + .21 + i * .4189, .24 * .85 ** i, -.3)
-    s.play('creak_1', g + .90, .22, .3, long=.12)
-    s.play('latch_1', g + .66, .40, .3)
-    for i in range(4):
-        s.play('body_3', g + 1.28 + i * .349, .62, .1)
-        s.play('latch', g + 1.30 + i * .349, .34, .1)
-    s.quiet(g + 2.42, g + 2.8, .06, .004)
+    out += [tile(g + .10 + i * .4167, i, -1 - 1.5 * i, pan=-.2 - .08 * i) for i in range(3)]
+    out += [cue(g + .66, 'latch_1', 'foley', 0, pan=.3, label='the other one')]
+    out += [cue(g + 1.30 + i * .349, 'body_1', 'foley', 3, pitch=2, cut=.3, pan=.1, with_=[cue(0, 'hinge_1', 'foley', -6, cut=.2)], label='it hops after you') for i in range(4)]
+    return out

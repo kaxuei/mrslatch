@@ -137,6 +137,9 @@ up = lambda z, y=-.21: {'L': (.24, -.05, .72), 'R': (-.07, y, z)}
 TUG = {'R': (.2, .1, 1)}
 YOU = {
     'burst': (S(yaw=16, lean=-12, nod=16, hips=.72, hands={'L': (.42, -.10, 1.26), 'R': (-.42, .04, 1.20)}, elbows={'L': (.6, .6, -.2), 'R': (-.6, .6, -.2)}, curl={'L': .7, 'R': .7}, feet={'L': (.10, -.50, .62), 'R': (-.10, .20, .16)}, toes={'L': 40, 'R': -30}), S(mask=0, eye='open', brow='cross', mouth='press')),
+    'boot': (S(at=(-.12, 0, 0), yaw=50, lean=-26, nod=20, hips=.72, hands={'L': (.40, .10, 1.02), 'R': (-.36, -.06, 1.06)}, elbows={'L': (.8, .5, -.2), 'R': (-.8, .5, -.2)}, curl={'L': .9, 'R': .9}, feet={'L': (.05, -.72, .86), 'R': (-.08, .10, 0)}, toes={'L': 76}), S(mask=0, eye='open', brow='cross', mouth='press')),
+    'boot1': (S(yaw=36, lean=4, nod=4, hips=.70, hands={'L': (.34, .06, .98), 'R': (-.32, -.14, 1.04)}, curl={'L': .9, 'R': .9}, feet={'L': (.08, -.42, .24), 'R': (-.08, .14, 0)}, toes={'L': 20, 'R': -20}), S(mask=0, eye='open', brow='cross', mouth='press')),
+    **{f'in{i}': (S(yaw=24, **folk.run(i / 8, lean=16)), S(mask=0, eye='open', brow='cross', mouth='press')) for i in range(8)},
     'land': (S(yaw=20, lean=18, nod=-8, hips=.52, hands={'L': (.38, -.12, .94), 'R': (-.40, .02, .92)}, curl={'L': .6, 'R': .6}, feet={'L': (.24, -.16, 0), 'R': (-.24, .06, 0)}), S(mask=0, eye='open', brow='cross', mouth='press')),
     'tug0': (S(yaw=20, lean=8, nod=4, hips=.60, hands=up(1.56, -.14), points=TUG, curl={'R': .6, 'L': .7}, feet={'L': (.22, -.12, 0), 'R': (-.22, .06, 0)}), S(mask=.15, eye='open', brow='cross', mouth='press')),
     'tug1': (S(yaw=20, lean=6, nod=2, hips=.61, hands=up(1.44, -.26), points=TUG, curl={'R': .6, 'L': .7}, feet={'L': (.22, -.12, 0), 'R': (-.22, .06, 0)}), S(mask=.62)),
@@ -304,7 +307,7 @@ class Lobby(Bank):
         self.actors = {k: Actor(self, k, v, size=1) for k, v in self.pics.items() if k != 'you'}
         for k, src in (('boss2', 'boss'), ('cop1', 'guard'), ('cop2', 'guard')):
             self.actors[k] = Actor(self, k, {q: self.pics[src][q] for q in (CROWD if k == 'boss2' else ('burst', 'left', 'right', 'plain', 'done', 'want', 'want2'))})
-        self.you = Actor(self, 'you', self.pics['you'], ghosts=['burst'], color=(.6, .8, 1))
+        self.you = Actor(self, 'you', self.pics['you'], ghosts=[], color=(.6, .8, 1))
         fm = flat_mask()
         fm.glow[:] = 0
         self.pm = slab('pmask', fm, (0, 0, 0), .02, pixel=P)
@@ -352,11 +355,16 @@ class Lobby(Bank):
         self.level('door', 1)
         power(self.ray, .26 * min(1, u))
         self.chips(T + .02)
-        if T < .70:
-            q = np.clip((h - .06) / .64, 0, 1)
-            y, z = 1.7 - 2.2 * q, 1.5 * q * (1 - q)
-            self.you.show('burst', 0, z, y, roll=-7 + 9 * q)
-            self.you.ghost('burst', 0, z - .02, y + .10, how=.10)
+        g = math.floor(t * 12 + 1e-6) / 12
+        if t < .96:                                               # one boot, both doors
+            if g < .42:
+                y, pose = .40 - .08 * SM(t / .4), 'boot'
+            elif g < .50:
+                y, pose = .26, 'boot1'
+            else:
+                q = (t - .50) / .46
+                y, pose = .20 - .70 * q, f'in{int((g - .50) * 15 + 1) % 8}'
+            self.you.show(pose, .12 * (pose == 'boot'), 0, y)
         else:
             y, k = -.5, t - 1.0
             pose = 'land' if k < .16 else 'tug0' if k < .28 else 'tug1' if k < .36 else 'tug2' if k < .52 else 'point'
@@ -716,85 +724,45 @@ SHOTS = [(0, 1.9, Lobby, 'enter'), (1.9, 3.9, Lobby, 'queue'), (3.9, 6.9, Ticket
 WORDS = [(.98, 1.84, 'NOBODY MOVE!', .20), (6.96, 7.82, 'AFTER YOU,|DEAR.', .20), (15.22, 16.06, 'EVERYBODY|DOWN!', .20), (19.70, 21.25, 'CAN I OPEN|AN ACCOUNT?', .20)]
 
 
-def sound(s):
-    s.hall = .20
-    # the door
-    s.play('slam_3', .04, 1.1)
-    s.play('slam_1', .05, .8)
-    s.play('shards', .30, .35)
-    s.play('whoosh_3', .55, .45)
-    s.play('body', .98, 1.0)
-    s.play('slam_4', .99, .5)
-    s.play('shards', 1.10, .28)
-    s.play('rubber_1', 1.28, .34, long=.10)
-    s.play('latch_2', 1.42, .35)
-    s.bed('room', 1.3, 15.0, .10)
+HALL = (-15, .7)                                              # a stone hall
+
+
+def cues():
+    """Every sound and the moment it belongs to. One clear sound for one thing you see, and nearly silence between them."""
+    from soundtrack import bed, cue
+    tile = lambda t, i, db=0., **k: cue(t, f'e_tile_{i % 9 + 1}', 'foley', db, cut=.30, label='step', **k)
+    mask = lambda t, i, db=0., **k: cue(t, f'e_mask_{i}', 'foley', db, with_=[cue(0, 'cloth_1', 'foley', -6, cut=.35)], label='mask', **k)
+    tick = lambda t, i, db=-3.: cue(t, f'tick_{i % 2 + 1}', 'foley', db, label='clock', pan=.3)
+    out = [bed(1.2, 15.0, 'room', -52, (.5, .05)), bed(16.1, 24.5, 'room', -52)]
+    # one boot, both doors
+    out += [cue(.04, 'slam_2', 'hit', 1.5, with_=[cue(.0, 'e_door', 'hit', -3), cue(.14, 'shards_2', 'foley', -6)], label='doors kicked open'),
+            tile(.70, 0, -2), cue(.98, 'body_1', 'hit', -6, with_=[cue(0, 'e_tile_2', 'foley', 0, cut=.3)], label='landing'), mask(1.42, 1)]
     # heads turn
     a = 1.9
-    s.play('whoosh_1', a + .22, .35)
-    for i in range(5):
-        s.play('tile', a + .32 + .20 * i, .55 + .07 * i, -.6 + .3 * i)
-        s.play('cloth', a + .30 + .20 * i, .22, -.6 + .3 * i, long=.1)
-    s.bed('clock', a + 1.30, a + 2.0, 1.0, (.02, .02))
+    out += [tile(a + .40 + .20 * i, i, -3 + .8 * i, pan=-.6 + .3 * i, pitch=(0, 2, 5, -3, -1)[i]) for i in range(5)]
+    out += [tick(a + 1.45, 0, -1)]
     # the ticket
     b = 3.9
-    s.bed('clock', b, b + 3.0, .35, (.02, .02))
-    s.play('tear', b + 1.04, .95)
-    s.play('flap_3', b + 1.30, .32)
-    s.play('sigh_2', b + 1.95, .30)
-    s.play('bell', b + 2.44, .62)
+    out += [tick(b + .45, 1, -2), cue(b + .86, 'tear_2', 'paper', 3, anchor='start', fit_dur=.62, label='ticket'), cue(b + 2.44, 'bell_1', 'chime', 2, label='next, please')]
     # three quick cuts
     c = 6.9
-    s.play('tile', c + .16, .55)
-    s.play('cloth', c + .40, .40)
-    s.play('tile', c + .62, .35)
-    s.play('tile', c + .95, .50)
-    s.play('rubber_2', c + 1.42, .55, long=.12)
-    s.play('latch_2', c + 1.56, .40)
-    s.play('leaves', c + 2.12, .80, long=.45)
-    s.play('card', c + 2.31, .40)
+    out += [tile(c + .16, 2, 0), mask(c + 1.52, 2), cue(c + 2.24, 'e_leaves', 'foley', 4, anchor='start', cut=.5, with_=[cue(0, 'leaves_1', 'foley', 0, anchor='start', cut=.6)], label='plant')]
     # the counter
     d = 9.7
-    s.play('flap_3', d + .12, .40)
-    s.play('sigh_1', d + .95, 1.25, long=.75)
-    s.play('rubber_1', d + 1.60, .50, long=.10)
-    s.play('latch_1', d + 1.70, .35)
+    out += [cue(d + .12, 'e_slide', 'paper', 2, cut=.5, with_=[cue(.05, 'flap_2', 'paper', -4, cut=.4)], label='note slides'), cue(d + .95, 'sigh_1', 'foley', 0, cut=1.9, label='sigh'), mask(d + 1.68, 3)]
     # the safe
     e = 12.2
-    s.play('wheel_2', e + .12, .60)
-    s.play('hinge', e + .78, .75, long=.2)
-    s.play('slam_1', e + 1.03, 1.1)
-    s.play('body_1', e + 1.04, .6)
-    s.play('coin_1', e + 1.32, .55, .3)
-    s.play('gasp_1', e + 1.66, .30)
-    s.play('cloth', e + 2.05, .35)
+    out += [cue(e + .10, 'e_creak', 'foley', 0, anchor='start', cut=.9, label='safe turns'),
+            cue(e + 1.03, 'slam_1', 'hit', 1, with_=[cue(0, 'e_vault', 'hit', -4), cue(0, 'clang_2', 'foley', 0)], label='safe shuts'), cue(e + 1.36, 'coin_1', 'coin', 1, pan=.3, label='one coin')]
     # the police
     f = 15.0
-    s.bed('siren', f, f + 1.10, 2.6, (.01, .02))
-    s.play('slam_3', f + .03, .85)
-    s.play('slam_2', f + .05, .4)
-    s.steps('run', [f + .10 + .12 * i for i in range(3)], .60)
-    s.play('gasp_1', f + 1.16, .50)
-    s.bed('clock', f + 1.12, f + 3.2, .70, (.02, .02))
-    s.play('tile', f + 1.50, .30)
-    s.play('tile', f + 1.88, .30)
-    s.play('rubber_1', f + 2.42, .60, long=.2)
-    s.play('latch_2', f + 2.66, .45)
-    s.play('cloth', f + 2.98, .40)
+    out += [cue(f + .04, 'slam_3', 'hit', 0, label='doors again'), cue(f, 'siren_1', 'hit', -7, anchor='start', cut=1.12, fade_in=.02, fade_out=.04, label='siren'),
+            tick(f + 1.55, 0, -1), tick(f + 2.10, 1, -1), mask(f + 2.64, 4, 1)]
     # you give up
     g = 18.2
-    s.bed('room', g, 24.5, .11, (.01, .02))
-    s.play('rubber_2', g + .40, .50, long=.15)
-    s.play('sigh_2', g + 1.00, .60)
-    s.play('body_3', g + 1.24, .70)
-    s.play('coin_2', g + 1.28, .22)
-    s.bed('clock', g + 1.6, 21.8, .30)
+    out += [mask(g + .42, 2, 0), cue(g + 1.0, 'sigh_2', 'foley', -1, cut=.55, fade_out=.08, label='sigh'), cue(g + 1.24, 'e_slap', 'hit', -1, label='hand on the counter'), tick(g + 2.0, 0), tick(g + 2.7, 1)]
     # every head
     k = 21.4
-    s.play('gasps_1', k + .62, 1.15)
-    for i in range(7):
-        s.play('tile', k + 1.12 + .03 * i, .42, -.7 + .2 * i)
-    s.play('cloth', k + 1.16, .40)
-    s.pulse(k + 1.3, k + 2.2, 1.8, .60)
-    s.play('rubber_1', k + 2.45, .55, long=.12)
-    s.play('latch_2', k + 2.68, .45)
+    out += [cue(k + .62, 'gasps_3', 'foley', 4, label='everybody gasps'),
+            cue(k + 1.14, 'e_tile_1', 'foley', 2, cut=.3, with_=[cue(.04, 'e_tile_2', 'foley', 0, cut=.3, pitch=-3), cue(.09, 'e_tile_3', 'foley', -2, cut=.3, pitch=3)], label='they turn'), mask(k + 2.68, 1, 2)]
+    return out

@@ -30,7 +30,8 @@ POSES = {
     'land': (ONE(yaw=70, lean=38, nod=-22, hips=.34, hands={'L': (.24, -.40, .20), 'R': (-.42, .14, .78)}, curl={'L': .2, 'R': .8}, feet={'L': (.16, -.18, 0), 'R': (-.14, .14, 0)}), MAD),
     'wind': (ONE(yaw=80, lean=8, twist=-42, look=34, hips=.58, hands={'L': (-.16, .10, 1.06), 'R': (-.34, .18, 1.10)}, curl={'L': .9, 'R': .9}, feet={'L': (.10, -.26, 0), 'R': (-.10, .22, 0)}), MAD),
     'swing': (ONE(yaw=80, lean=22, twist=38, look=-26, nod=-8, hips=.54, hands={'L': (.22, -.42, .98), 'R': (.06, -.46, .94)}, curl={'L': .9, 'R': .9}, feet={'L': (.10, -.36, 0), 'R': (-.10, .28, 0)}, toes={'R': -34}), MAD),
-    'kick': (ONE(yaw=84, lean=-20, nod=14, hips=.68, hands={'L': (.32, .04, 1.04), 'R': (-.32, -.18, 1.08)}, curl={'L': .9, 'R': .9}, feet={'L': (.04, -.54, .64), 'R': (-.06, .06, 0)}, toes={'L': 46}), MAD),
+    'tuck': (ONE(at=(-.10, 0, 0), yaw=84, lean=-10, nod=6, hips=.70, hands={'L': (.24, -.30, 1.12), 'R': (-.18, -.24, 1.14)}, curl={'L': .9, 'R': .9}, feet={'L': (.05, -.26, .50), 'R': (-.06, .06, 0)}, toes={'L': 14}), MAD),
+    'kick': (ONE(at=(-.22, 0, 0), yaw=86, lean=-30, nod=24, hips=.72, hands={'L': (.34, .18, .98), 'R': (-.22, -.22, 1.10)}, elbows={'L': (.7, .7, -.2)}, curl={'L': .9, 'R': .9}, feet={'L': (.04, -.72, .90), 'R': (-.06, .10, 0)}, toes={'L': 74, 'R': -14}), MAD),
     'proud': (ONE(yaw=78, lean=4, look=-10, hands={'L': (.26, -.05, .74), 'R': (-.26, -.02, .74)}, curl={'L': .8, 'R': .8}, feet={'L': (.12, -.10, 0), 'R': (-.12, .08, 0)}), MAD)}
 BRICK = pal('160f1c', '2c1a2a', '4a2733', '6e3a3c', '94554a')
 
@@ -117,12 +118,14 @@ class Side(Stage):
         self.mist = [shine(f'mist{i}', cloud(300, 70, 30 + i, c, lambda x, y: np.clip(y * 1.5, 0, 1) * np.clip((1 - y) * 6, 0, 1)), at, (8, 1.3), q, flat=True, steps=0) for i, (at, c, q) in enumerate((((1.4, .55, .50), (.50, .52, .62), .13), ((1.4, -1.6, .40), (.40, .50, .72), .10)))]
         self.rain((-1.9, -.8, .3))
         self.you = Actor(self, 'you', self.pics, ghosts=[f'run{i}' for i in range(8)])
-        self.him = Actor(self, 'him', self.pics, ghosts=['jump', 'land', 'wind', 'swing', 'kick'], color=(1, .60, .10))
+        self.him = Actor(self, 'him', self.pics, ghosts=['jump', 'land', 'wind', 'swing', 'kick', 'tuck'], color=(1, .60, .10))
         self.cards = {k: slab(f'card_{k}', v, (0, 0, 0), .018) for k, v in self.kin.items()}
         for o in self.cards.values():
             self.only.objects.link(o)
         self.arc = slash('arc', (1, .72, .30), 2.1)
-        self.arc2 = slash('arc2', (1, .72, .30), 1.7, 170, 300)
+        yy, xx = np.mgrid[0:80, 0:80] / 40. - 1                 # a burst of light where the shoe lands
+        star = np.clip(1.15 - np.hypot(xx, yy) * (1 + 2.6 * np.abs(np.sin(np.arctan2(yy, xx) * 4 + .4)) ** .6), 0, 1)
+        self.arc2 = shine('hit_star', star[..., None] * A((1, .80, .46)), (0, 0, 0), (1.15, 1.15), 0, flat=True, steps=4)
         self.bits = [self.scraps('bits0', 150, pal('9c2b45')[0].tolist(), (-.05, -.10, .35), (.18, .05, .12), ((1.2, .8, .9), (.3, -.5, 1.5)), seed=2),
                      self.scraps('bits1', 150, pal('28505f')[0].tolist(), (.55, -.20, .75), (.12, .05, .16), ((1.0, .8, .9), (1.6, -.4, 1.2)), seed=3),
                      self.scraps('bits2', 150, pal('8d78bd')[0].tolist(), (.95, .10, .85), (.12, .05, .16), ((1.1, .8, .9), (1.0, -.5, 1.1)), seed=4),
@@ -219,19 +222,22 @@ class Side(Stage):
             him.show(k, x, y=-.14)
             if T < HIT + .12:
                 him.ghost('wind', -.34, y=-.14, how=.16)
-        elif T < KICK - .04:
-            x, k = -.02, 'land'
-            him.show(k, x, y=-.14)
-        elif T < KICK + .26:
+        elif T < KICK - .03:                                     # knee up
+            x, k = .02 + .10 * SM((T - KICK + .28) / .22), 'tuck'
+            him.show(k, x + .10, y=-.14)
+        elif T < KICK + .36:                                     # leg straight out, and hold it
             x, k = .14, 'kick'
-            him.show(k, x, y=-.14)
+            him.show(k, x + .22, y=-.14, roll=-3 * math.exp(-max(T - KICK, 0) * 9))
             if T < KICK + .10:
-                him.ghost('land', -.04, y=-.14, how=.16)
+                him.ghost('tuck', .16, y=-.14, how=.16)
+        elif T < KICK + .52:                                     # and back
+            x, k = .10, 'tuck'
+            him.show(k, x + .10, y=-.14)
         else:
             x, k = .04, 'proud'
             him.show(k, x, y=-.14, z=.006 * math.sin(T * 5))
         self.follow(x, -.14)
-        for o, a, at in ((self.arc, HIT - .05, (.20, -.20, .98)), (self.arc2, KICK - .06, (.52, -.20, .78))):
+        for o, a, at in ((self.arc, HIT - .05, (.20, -.20, .98)), (self.arc2, KICK - .02, (.90, -.24, 1.06))):
             q = T - a
             if 0 <= q < .17:
                 o.hide_render, o.location = False, at
@@ -245,7 +251,7 @@ class Side(Stage):
         self.level('warm', 1 + 3 * flash)
         self.level('lamp', 1 + .5 * flash)
         u = SM((T - 1.7) / 1.0)
-        cx = -.40 + .16 * SM((T - .5) / .5) - .16 * u
+        cx = -.40 + .16 * SM((T - .5) / .5) - .16 * u + .30 * SM((T - 1.12) / .24) * (1 - SM((T - 1.95) / .5))
         self.look((cx + .16 - .1 * u, -4.6 + .75 * u, .82 + .25 * u), (cx, .3, 1.22 - .08 * u), 40, 2.8, roll=-4 + 7 * SM((T - .6) / .25) - 3 * u, focus=4.2 - .75 * u, shake=jolt, t=t)
 
 
@@ -291,6 +297,7 @@ class Down(Stage):
         self.kin = {'mum': kin('mum', 6, 0, eye='open'), 'dad': kin('dad', 0, 0, True, eye='open'), 'gran': kin('gran', -6, 0, eye='open')}
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'bin': c('metal_trash_can', size=.82), 'bag': c('trashbag', size=.46), 'box': c('wooden_crate_01', wide=.62, turn=8), 'card': c('cardboard_box_01', wide=.5, turn=12)}
+        self.steps = cutouts.sprites('small_walk', lambda: self.child('kid', V((0, 0, 0)), 1.)[0], {f's{i}': (ONE(yaw=22, **{**folk.walk(i / 8, stride=.17, lean=3), 'nod': 2, 'look': 0, 'hips': .74, 'twist': 0}), dict(eye='wide', brow='calm', mouth='smile')) for i in range(8)}, TX / .72)
         self.small = cutouts.cut_person('small_flat2', lambda: self.child('kid', V((0, 0, 0)))[1])
 
     KID = dict(skin='warm', hair=pal('120d1a', '221629', '3a2340', '5b3856', '8d5a76'), iris=('1d3b2c', '4f9a63'), locks=folk.tousled, top='knit', seed=7, coat=pal('14414d', '1f6675', '2f8f98', '58b8b4', 'a2e0d0'), shirt=pal('7a2f1c', 'c4552f', 'f08a4b', 'ffd08a'))
@@ -342,6 +349,7 @@ class Down(Stage):
         self.real = {k: folk.Person(f'real_{k}', **KIN[k]) for k in KIN}
         self.kid, self.kid_all = self.child('kid', V((0, 0, 0)))
         self.thin = slab('thin', self.small, (0, 0, 0), .010)
+        self.toddle = [slab(f'toddle{i}', self.steps[f's{i}'], (0, 0, 0), .010) for i in range(8)]
         self.me = folk.Person('me', lower=False)
         for k in list(self.me.parts):
             if not k.endswith('R') and 'fingerR' not in k or k == 'earR':
@@ -359,7 +367,7 @@ class Down(Stage):
         note.a &= ~((note.x < 5) & (note.y < 5 - note.x)) & ~((note.x > note.w - 6) & (note.y < note.x - note.w + 6))
         note.a &= np.hypot(note.x - note.w / 2 + .5, note.y - 3) > 1.6
         self.note = slab('note', note, (0, 0, 0), .004, pixel=.0026)
-        self.all = [o for p in (self.him, *self.real.values()) for o in p.objects()] + self.kid_all + [self.thin, *self.cards.values()]
+        self.all = [o for p in (self.him, *self.real.values()) for o in p.objects()] + self.kid_all + [self.thin, *self.toddle, *self.cards.values()]
         for o in self.all:
             self.only.objects.link(o)
 
@@ -487,7 +495,7 @@ class Down(Stage):
 
     def family(self, t):
         """Round, breathing, alive."""
-        self.base(23.2 + t, car=.9, real=True, kid=t > 1.5)
+        self.base(23.2 + t, car=.9, real=True)
         h = math.floor(t * 12 + 1e-6) / 12
         for k, x0, x1, y1, late, seed in (('mum', -.20, -.26, .92, 0, 0), ('dad', .55, .42, 1.55, .25, .3), ('gran', -.62, -.72, 1.95, .35, .6)):
             u = np.clip((h - late) / 2.0, 0, 1)
@@ -502,8 +510,6 @@ class Down(Stage):
             q['tilt'] = 5 * math.sin(h * 2.2 + seed * 5)
             self.real[k].look_like(eye='shut' if (h + seed) % 1.7 < .09 else 'open', brow='worry' if h < 1.2 else 'calm', mouth='smile')
             self.real[k].pose(at=(x0 + (x1 - x0) * u, y, 0), **q)
-        for o in self.kid_all:
-            o.location = V((.12, 5.2, 0)) + (V((0, -.13, 1.44)) * .72 if 'crown' in o.name else V((0, 0, 0)))
         self.level('face', 2.6)
         self.eye(t, (.02, -.28, 1.22), (.02, 2, 1.12), 30, 5, focus=1.5 + 2.6 * (1 - SM(t / 2)), roll=1.2 * math.sin(t * 1.3))
 
@@ -516,10 +522,14 @@ class Down(Stage):
         for k in ('dad', 'gran'):
             for o in self.real[k].objects():
                 o.hide_render = True
-        o = self.thin
+        # first only a crown behind the bin, then the smallest one steps out and walks up to you
+        w = np.clip((h - .42) / 1.0, 0, 1)
+        path = A([(-.62, 3.80, 0), (-.18, 3.42, 0), (.17, 2.35, 0)])
+        x, y = (np.interp(w, (0, .38, 1), path[:, i]) for i in (0, 1))
+        turn = 90 * SM((h - 1.95) / .70)
+        o = self.toddle[int((h - .42) * 12) % 8] if 0 < w < 1 else self.thin
         o.hide_render = False
-        turn = 90 * SM((h - 1.45) / .75)
-        o.location, o.rotation_euler = (.17, 2.35, .0), (0, 0, math.radians(turn))
+        o.location, o.rotation_euler = (x, y, .0), (0, 0, math.radians(turn))
         u = SM(t / 1.6)
         self.level('face', 6)
         self.eye(t, (.06 + .02 * u, -.30 + .34 * u, 1.10 - .06 * u), (.16, 2.35, .80), 34 + 8 * u, 3, focus=2.6 - .3 * u)
@@ -527,72 +537,61 @@ class Down(Stage):
 
 S = 9.6
 SHOTS = [(0, S, Street, 'at'), (S, S + 1.6, Side, 'dead_end'), (S + 1.6, S + 4.4, Down, 'lines'), (S + 4.4, S + 7.4, Side, 'fight'), (S + 7.4, S + 11.3, Down, 'flat_him'),
-         (S + 11.3, S + 13.5, Down, 'note_shot'), (S + 13.5, S + 16.5, Down, 'family'), (S + 16.5, S + 19.2, Down, 'smallest')]
+         (S + 11.3, S + 13.5, Down, 'note_shot'), (S + 13.5, S + 16.5, Down, 'family'), (S + 16.5, S + 19.7, Down, 'smallest')]
 
 
 WORDS = [(.30, 2.45, 'YOU GOT HOME|LATE.', .20), (4.55, 6.25, "YOU'RE ALREADY|INSIDE.", .74), (7.95, 9.35, 'RUN.', .20)]
 
 
-def sound(s):
-    from street_sound import tale
-    tale(s)
-    a = S
+HALL = None                                                   # outdoors
+
+
+def cues():
+    """Every sound and the moment it belongs to. One clear sound for one thing you see, and nearly silence between them."""
+    from soundtrack import bed, cue
+    a, wet = S, [f'e_wet_{i}' for i in range(1, 10)]           # nine different footsteps
+    step = lambda t, i, db=0., **k: cue(t, wet[i % 9], 'foley', db, cut=.42, label='step in the wet', **k)
+    out = [bed(0, 4.05, 'e_rain', -41, (.02, .03)), bed(4.05, 6.50, 'rain_dull', -50, (.03, .05)), bed(7.05, a + 11.3, 'e_rain', -41, (.01, .4)), bed(a + 11.3, a + 19.7, 'e_rain', -45, (.4, .3))]
+    out += [step(.12 + i * .4167, i, -1) for i in range(7)]
+    # inside: a quiet dinner, a switch, nothing at all
+    out += [cue(4.28, 'e_plate_1', 'foley', -3, lowpass=4200), cue(5.12, 'e_plate_2', 'foley', -3, lowpass=4200),
+            cue(6.36, 'e_switch_2', 'hit', -6, cut=.5, with_=[cue(0, 'e_switch_1', 'hit', -9, pitch=-5, cut=.6)], label='light switch')]
+    # through the window
+    out += [cue(7.08, 'window_1', 'hit', 1.5, anchor='peak', with_=[cue(0, 'slam_1', 'hit', -4, lowpass=420), cue(.30, 'shards_2', 'foley', -4)], label='window'),
+            cue(7.93, 'body_1', 'hit', -4, with_=[cue(0, 'e_wet_2', 'foley', -2, pitch=-4)], label='landing')]
+    out += [step(8.25 + i * .263, i + 7, 0) for i in range(6) if i != 3]
+    out += [cue(9.01, 'e_bulb', 'hit', 0, label='street lamp pops', pan=-.2)]
     # the dead end
-    s.bed('rain', a, a + 1.6, .50, (.01, .01))
-    s.steps('run', [a + t for t in (.0, .14, .28, .42, .56)], .55, .2)
-    s.play('body', a + .86, .80)
-    s.play('cloth', a + .90, .40)
-    s.bed('scared', a + .9, a + 1.6, .45, (.05, .02))
-    # three lines
+    out += [step(a + .07, 4, 1), step(a + .36, 5, 1),
+            cue(a + .86, 'body_1', 'hit', -3, pitch=-2, label='into the wall'),
+            cue(a + 1.0, 'e_pant', 'foley', -4, anchor='start', cut=1.5, fade_in=.05, fade_out=.3, label='out of breath')]
+    # three lines that turn round
     b = a + 1.6
-    s.bed('rain_dull', b, b + 2.16, .55, (.01, .02))
-    for i in range(3):
-        s.play('flap', b + .55 + .16 * i, .50 + .08 * i, -.4 + .4 * i)
-    s.bed('breath', b, b + 1.4, .40)
-    s.play('flap_2', b + 1.40, .70)
-    s.quiet(b + 1.58, b + 2.16, .04, .004)
-    s.play('slam_2', b + 2.18, 1.1)
-    s.play('gasp_1', b + 2.42, .55)
-    s.bed('rain', b + 2.17, b + 2.8, .40, (.01, .01))
+    out += [cue(b + .56 + .16 * i, f'flap_{(2, 1, 3)[i]}', 'paper', 2 + i, anchor='peak', cut=.9, pan=(-.4, 0, .4)[i], pitch=(0, 2, -2)[i], label='card turns') for i in range(3)]
+    out += [cue(b + 2.18, 'slam_1', 'hit', 1, with_=[cue(0, 'e_boom', 'hit', -3)], label='scare')]
     # the fight
     c = b + 2.8
-    s.bed('rain', c, c + 3, .48, (.01, .01))
-    s.play('whoosh_1', c + .20, .60)
-    s.play('body', c + .36, 1.0)
-    s.play('crumple_2', c + .44, .60, long=.35)
-    s.play('whoosh_3', c + .74, .70)
-    s.play('slam_2', c + .86, .70)
-    s.play('bin_1', c + .90, .55, .3)
-    s.play('crumple_1', c + .96, .55, .3, long=.35)
-    s.play('whoosh_1', c + 1.32, .70)
-    s.play('body', c + 1.44, 1.0)
-    s.play('crumple_3', c + 1.52, .70, .4, long=.5)
-    s.bed('scared', c + 1.7, c + 3, .45)
-    # he goes flat
+    out += [cue(c + .36, 'body_1', 'hit', -4, with_=[cue(.05, 'e_ball', 'hit', -4, cut=.6)], label='lands on the card'),
+            cue(c + .76, 'e_whoosh', 'whoosh', 0),
+            cue(c + .87, 'bin_1', 'hit', -3, cut=.8, pan=.3, with_=[cue(0, 'body_2', 'hit', -4)], label='into the bin'),
+            cue(c + 1.36, 'whoosh_3', 'whoosh', 0),
+            cue(c + 1.46, 'body_1', 'hit', 0, pan=.2, with_=[cue(0, 'e_land', 'hit', -3), cue(.08, 'crumple_3', 'hit', -7, cut=.7)], label='kick'),
+            cue(c + 2.05, 'e_pant', 'foley', -5, anchor='start', cut=.95, fade_in=.05, fade_out=.2, label='out of breath')]
+    # the keys, and the hand goes flat
     d = c + 3
-    s.bed('rain_dull', d, d + 3.9, .50, (.02, .02))
-    s.bed('breath', d, d + 1.9, .28)
-    s.play('keys_1', d + 1.02, .42, -.2)
-    s.play('keys_2', d + 1.60, .60)
-    s.play('card', d + .62, .20)
-    s.play('crumple_3', d + 2.15, .26)
-    s.play('flap_1', d + 3.20, .50)
-    s.play('flap_2', d + 3.66, .40)
-    # the note, the headlights
+    out += [cue(d + 1.02, 'keys_1', 'foley', -1, pan=-.2), cue(d + 1.60, 'keys_2', 'foley', 1), cue(d + 3.50, 'flap_1', 'paper', 0, label='flat')]
+    # the note, and a car behind it
     e = d + 3.9
-    s.bed('rain', e, e + 2.2, .40, (.02, .01))
-    s.play('flap_3', e + .18, .50)
-    s.pulse(e + .5, e + 1.3, 1.4, .55)
-    s.bed('car', e + 1.0, e + 2.2, .85, (.5, .02), grow=.3)
+    out += [cue(e + .20, 'flap_3', 'paper', 1, label='the note'),
+            cue(e + .95, 'car', 'vehicle', 6, anchor='start', cut=1.5, fade_in=.8, fade_out=.35, label='car stops')]
     # the family
     f = e + 2.2
-    s.bed('rain', f, f + 3, .40, (.01, .01))
-    s.bed('car', f, f + 4.4, .28, (.02, .4))
-    s.play('slam_4', f + .10, .45)
-    s.steps('wet', [f + .25 + .30 * i for i in range(7)], .55, 0)
-    s.play('sigh_1', f + 2.25, .34)
+    out += [cue(f + .10, 'e_door', 'hit', -8, anchor='peak', lowpass=1500, label='car door')]
+    out += [step(f + .40 + .40 * i, i, -5 + 1.6 * i) for i in range(4)]
+    out += [step(f + .56 + .40 * i, i + 4, -9 + 1.4 * i, pan=.35) for i in range(4)]
     # the smallest one
     g = f + 3
-    s.bed('rain', g, g + 1.4, .34, (.01, .06))
-    s.pulse(g + .25, g + 1.3, 1.1, .50)
-    s.play('flap_2', g + 1.62, .75)
+    out += [cue(g + .42 + i / 3, wet[8 - i], 'foley', -7 + 1.6 * i, cut=.3, pitch=4, pan=(-.4, -.25, -.1, 0)[i], label='small step') for i in range(4)]
+    out += [cue(g + 2.22, 'flap_2', 'paper', 2, label='flat'),
+            cue(g + 2.42, 'e_boom', 'hit', 0, with_=[cue(0, 'slam_1', 'hit', -11, lowpass=300)], label='the end')]
+    return out

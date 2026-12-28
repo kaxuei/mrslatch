@@ -10,9 +10,9 @@ sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
 import numpy as np
 
 import finish
-from real_sound import Real
 
 bad = []
+CREDITS = {q.split(',')[0] for q in open(f'{HERE}/sounds/CREDITS.csv', encoding='utf8')}
 
 
 def check(what, ok):
@@ -39,11 +39,15 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
         check(f'{name}: "{words}" is under 8 words, on screen long enough, and fits', len(words.split()) < 8 and b - a >= .28 * len(words.split()) and wide <= 960 and high * 1920 - tall / 2 >= 200 and high * 1920 + tall / 2 <= 1700)
         if len(f.SHOTS) and a >= f.SHOTS[0][0]:
             check(f'{name}: "{words}" stays inside one shot', any(s[0] <= a and b <= s[1] for s in f.SHOTS))
-    s = Real(end)
-    f.sound(s)
-    x = s.save(os.path.join(tempfile.gettempdir(), 'film.wav'))
+    x = finish.sound_of(f, name, end, os.path.join(tempfile.gettempdir(), 'film.wav'))
     check(f'{name}: sound is as long as the film and never cracks', abs(len(x) / 48000 - end) < .01 and np.abs(x).max() < .97)
     first = np.sqrt((x[:24000] ** 2).mean())
     check(f'{name}: you hear something in the first half second', first > .008)
+    if hasattr(f, 'cues'):
+        cues = [q for q in f.cues() if not q.get('bed')]
+        files = {q['file'] for c in cues for q in (c, *c.get('layers', []))}
+        check(f'{name}: every sound exists and has a name in CREDITS.csv', all(os.path.exists(q) and os.path.basename(q)[:-4] in CREDITS for q in files))
+        check(f'{name}: at most 3 sounds in any half second, so nothing turns to mush', max(sum(c['t'] <= q['t'] < c['t'] + .5 for q in cues) for c in cues) <= 3)
+        check(f'{name}: every sound sits inside the film', all(0 <= c['t'] < end for c in cues))
 print('ALL GOOD' if not bad else f'{len(bad)} BAD')
 sys.exit(bool(bad))

@@ -25,8 +25,9 @@ POSES = {
     'turn': (dict(yaw=125, look=22, nod=-4, hands=ARMS), WORRY),
     'touch': (dict(yaw=140, look=16, lean=8, nod=-4, hands={'R': (-.10, -.40, 1.08), 'L': (.22, -.02, .72)}, elbows={'R': (-.7, .2, -.8)}, points={'R': (0, -.15, 1)},
                    palms={'R': (0, -1, 0)}, curl={'R': .12}, feet={'L': (.08, -.12, 0), 'R': (-.08, .10, 0)}), WORRY),
-    'hit0': (dict(yaw=70, lean=-26, nod=12, hips=.62, hands={'L': (.34, -.36, 1.12), 'R': (-.36, -.30, 1.20)}, curl={'L': .1, 'R': .1}, feet={'L': (.10, -.34, .16), 'R': (-.10, .02, 0)}, toes={'L': 30, 'R': 14}), SHOCK),
-    'hit1': (dict(yaw=60, lean=-38, nod=20, hips=.58, hands={'L': (.40, -.44, .98), 'R': (-.40, -.36, 1.08)}, curl={'L': .1, 'R': .1}, feet={'L': (.10, -.46, .24), 'R': (-.12, -.16, .06)}, toes={'L': 40, 'R': 30}), SHOCK),
+    'blast0': (dict(at=(-.02, 0, 0), yaw=72, lean=-34, nod=20, hips=.66, hands={'L': (.32, -.46, 1.10), 'R': (-.32, -.42, 1.20)}, curl={'L': .05, 'R': .05}, feet={'L': (.12, -.52, .40), 'R': (-.12, -.40, .16)}, toes={'L': 46, 'R': 30}), SHOCK),
+    'blast1': (dict(at=(-.02, 0, .14), yaw=68, lean=-58, nod=34, hips=.60, hands={'L': (.34, -.50, 1.06), 'R': (-.36, -.44, 1.18)}, curl={'L': .05, 'R': .05}, feet={'L': (.14, -.62, .62), 'R': (-.14, -.58, .40)}, toes={'L': 60, 'R': 40}), SHOCK),
+    'seat': (dict(at=(-.12, 0, 0), yaw=66, lean=-26, nod=14, hips=.17, hands={'L': (.36, .34, .06), 'R': (-.38, .32, .06)}, curl={'L': .05, 'R': .05}, feet={'L': (.12, -.60, .03), 'R': (-.13, -.46, 0)}, toes={'L': 30, 'R': 0}), SHOCK),
     'low': (dict(yaw=-70, lean=44, nod=-26, hips=.44, hands={'L': (.20, -.42, .20), 'R': (-.24, .16, .70)}, curl={'L': .1, 'R': .6}, feet={'L': (.08, -.20, 0), 'R': (-.08, .26, 0)}, toes={'R': -40}), SHOCK)}
 
 
@@ -419,7 +420,7 @@ class Street(Home):
         self.sp, self.sv = np.tile([0, .8, 1.3], (150, 1)) + r.normal(0, .12, (150, 3)), g(150, (-.8, 2.4), (-1.6, 1.6), (1.8, 2.0))
         self.lp, self.lv = np.tile([-2.32, .22, 2.86], (110, 1)) + r.normal(0, .05, (110, 3)), g(110, (0, 1.7), (-.6, 1.0), (.7, 1.5))
         blur = lambda k, c: shine(f'ghost_{k}', np.kron(self.you[k].a.astype(float), np.ones((1, 1)))[..., None] * A(c), (0, 0, 0), (self.you[k].a.shape[1] * P, self.you[k].a.shape[0] * P), .5, flat=True, steps=0)
-        self.ghosts = {k: blur(k, (1, .26, .05)) for k in self.you if k[:3] in ('run', 'hit', 'low')}
+        self.ghosts = {k: blur(k, (1, .26, .05)) for k in self.you if k[:3] in ('run', 'bla', 'sea', 'low')}
         self.base = {o: o.data.energy for o in (self.street, self.spill, self.porch, self.moon, self.back, self.edge, self.cold, self.face)}
         self.side_only = [o for o in s.collection.objects if o not in inside]
         s.world.color = (.022, .034, .068)
@@ -545,7 +546,7 @@ class Street(Home):
             super().at(2.9)
             self.him.look_like(eye='wide', brow='worry', mouth='oh')
             self.show(True)
-            T = np.interp(q, (0, .04, .125, .34, .84, 1.0, 2.8), (.015, .05, .05, .24, .33, .46, 2.26))         # a short freeze, a blow, slow motion, full speed
+            T = np.interp(q, (0, .04, .125, .34, .84, 1.06, 1.2, 2.8), (.015, .05, .05, .20, .35, .42, .52, 2.26))         # a short freeze, a blow, slow motion, full speed
             h = math.floor(T * 14 + 1e-6) / 14
             self.weather(7 + T)
             self.whole.hide_render, self.broken.hide_render = True, False
@@ -564,7 +565,9 @@ class Street(Home):
             self.sparks.set(*[np.concatenate(k) for k in zip(*parts)])
             # you
             if T < .36:
-                k, x, z = ('hit0' if T < .12 else 'hit1'), -.22 - 2.1 * T, .10 + 1.25 * T - 2.6 * T * T
+                k, x, z = ('blast0' if T < .08 else 'blast1'), -.22 - 2.1 * T, .12 + 2.0 * T - 6.4 * T * T
+            elif T < .455:                                       # on the seat of your trousers, still sliding
+                k, x, z = 'seat', -.98 - .5 * (h - .36), 0
             elif T < .52:
                 k, x, z = 'low', -.98 - 1.0 * (h - .36), 0
             else:
@@ -575,7 +578,7 @@ class Street(Home):
             if T > .10:                                          # two after-images, the older one weaker
                 for g, back in ((1, .075), (2, .15)):
                     TT = T - back
-                    k2, x2 = (('hit0' if TT < .12 else 'hit1'), -.22 - 2.1 * TT) if TT < .36 else ('low', -.98 - (TT - .36)) if TT < .52 else (f'run{int((TT - .52) * 14) % 8}', -1.14 - 2.45 * (TT - .52))
+                    k2, x2 = (('blast0' if TT < .08 else 'blast1'), -.22 - 2.1 * TT) if TT < .36 else ('low', -.98 - (TT - .36)) if TT < .52 else (f'run{int((TT - .52) * 14) % 8}', -1.14 - 2.45 * (TT - .52))
                     if k2 == k:
                         continue
                     o = self.ghosts[k2]

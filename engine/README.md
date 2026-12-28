@@ -81,13 +81,15 @@ One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `pyt
 | `episodes/robbing_the_bank.py` | You pull down your mask, and so has everybody else |
 | `stage.py` | What every place needs: lamps, fog, rain, loose bits, people who move, the camera. `python stage.py episodes/x.py out.png 270 480 8 3.5 7.2` draws single moments |
 | `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
-| `real_sound.py` | The films' sound. It plays only real recordings and refuses anything made from tones or noise |
-| `sounds/` | About 100 recordings, public domain (CC0), from FSD50K, the Freesound team's dataset. `CREDITS.csv` says who recorded each one |
+| `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. Needs the Real SFX skill once (`REAL_SFX` = its folder). The result is kept in `sfx/`, so your PC doesn't need it |
+| `sfx/` | The finished sound of each film |
+| `real_sound.py` | An older, simpler way to add recordings. The street test still uses it |
+| `sounds/` | About 100 public-domain recordings (CC0) from FSD50K, the Freesound team's dataset, and about 45 sounds computed by [Earshot](https://github.com/Leonxlnx/earshot), which learned them from public-domain recordings. `CREDITS.csv` says where each one is from |
 | `cut_sounds.py` | How the recordings were cut. Only needed to change them |
 | `finish.py` | Joins pictures, word cards and sound into a phone-ready video |
 | `film.py` | All of it in one command |
 | `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |
 
-A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, height) and `sound(s)`. The letters are Pixelify Sans, under the SIL Open Font License (`fonts/`).
+A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, height) and `cues()`: one clear sound for each thing you see, at most three in any half second. The letters are Pixelify Sans, under the SIL Open Font License (`fonts/`).
 
 Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same.

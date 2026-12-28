@@ -1,5 +1,6 @@
 """Puts pictures, words and sound together: python finish.py episodes/film.py frames_folder out.mp4 [width] [only the first seconds]
-The film file holds WORDS = [(from, to, 'line|line', height 0 to 1)] and sound(s), which fills a Real (real_sound.py: only recordings)."""
+The film file holds WORDS = [(from, to, 'line|line', height 0 to 1)]. Its finished sound is sfx/film.ogg, made by soundtrack.py from cues().
+A test clip may have sound(s) in place of cues(): it fills a Real (real_sound.py: only recordings)."""
 import importlib.util
 import math
 import os
@@ -11,7 +12,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from real_sound import Real
+from real_sound import Real, SR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = ImageFont.truetype(f'{HERE}/fonts/PixelifySans-Medium.ttf', 12)
@@ -61,18 +62,31 @@ def write(p, t, words):
     return p
 
 
+def sound_of(f, name, end, out):
+    """The film's sound as a wav file next to the video."""
+    if not hasattr(f, 'cues'):
+        s = Real(end)
+        f.sound(s)
+        return s.save(out)
+    import soundfile as sf
+    x, sr = sf.read(f'{HERE}/sfx/{name}.ogg')
+    n = round(end * SR)
+    if sr != SR or abs(len(x) - n) > SR // 24:
+        raise SystemExit(f'sfx/{name}.ogg is {len(x) / sr:.2f} s long and the film {end:.2f} s: run soundtrack.py again')
+    x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]
+    sf.write(out, x, SR, subtype='PCM_16')
+    return x
+
+
 def main(film, frames, out, W=1080, until=0):
     spec = importlib.util.spec_from_file_location('film', film)
     f = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(f)
     end, H = f.SHOTS[-1][1], W * 16 // 9
-    s = Real(end)
-    f.sound(s)
+    x = sound_of(f, os.path.splitext(os.path.basename(film))[0], end, out + '.wav')
     if until:
         end = until
-        s.n = int(until * 48000)
         f.SHOTS = [q for q in f.SHOTS if q[0] < until]
-    x = s.save(out + '.wav')
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-i', out + '.wav',
            '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', os.environ.get('CRF', '17'), '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
     pipe = subprocess.Popen(cmd, stdin=subprocess.PIPE)
