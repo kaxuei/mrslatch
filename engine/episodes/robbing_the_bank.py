@@ -713,7 +713,7 @@ SHOTS = [(0, 1.9, Lobby, 'enter'), (1.9, 3.9, Lobby, 'queue'), (3.9, 6.9, Ticket
          (15.0, 18.2, Lobby, 'police'), (18.2, 21.4, Face, 'give'), (21.4, 24.5, Lobby, 'all')]
 
 
-WORDS = [(.98, 1.84, 'NOBODY MOVE!', .20), (7.06, 7.80, 'AFTER YOU,|DEAR.', .20), (15.22, 16.06, 'EVERYBODY|DOWN!', .20), (19.70, 21.25, 'CAN I OPEN|AN ACCOUNT?', .20)]
+WORDS = [(.98, 1.84, 'NOBODY MOVE!', .20), (6.96, 7.82, 'AFTER YOU,|DEAR.', .20), (15.22, 16.06, 'EVERYBODY|DOWN!', .20), (19.70, 21.25, 'CAN I OPEN|AN ACCOUNT?', .20)]
 
 
 def sound(s):

@@ -821,7 +821,7 @@ SHOTS = [(0, 3.0, Belt, 'grab'), (3.0, 5.9, Stall, 'open'), (5.9, 10.1, Stall, '
          (16.9, 22.6, Gate, 'meet'), (22.6, 26.0, Kneel, 'pat'), (26.0, 28.8, Gate, 'leave')]
 
 
-WORDS = [(4.15, 5.75, "THIS ISN'T|YOURS.", .20), (19.15, 20.75, 'YOU OPENED IT?', .30), (24.75, 25.95, 'GOOD BOY.', .16)]
+WORDS = [(4.15, 5.75, "THIS ISN'T|YOURS.", .20), (19.15, 20.75, 'YOU OPENED IT?', .30), (24.75, 25.95, 'GOOD BOY.', .18)]
 
 
 def sound(s):

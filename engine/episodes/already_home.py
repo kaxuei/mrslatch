@@ -378,6 +378,8 @@ class Down(Stage):
             p.o.hide_render = not hand
         self.key.hide_render, self.note.hide_render = not key, key != 'note'
         self.level('face', 1)
+        self.level('moon', 1)
+        self.level('street', 1)
         self.level('near', 1.0 * bool(hand))
         self.car.hide_render = car <= 0
         self.level('beams', car)
@@ -431,14 +433,16 @@ class Down(Stage):
             o = self.cards['mum']
             o.hide_render = False
             hq = math.floor(q * 12 + 1e-6) / 12
-            o.location, o.rotation_euler = (.10 * (1 - SM(hq / .1)), .40 + .06 * math.sin(q * 3), .70), (0, 0, math.radians(90 - 90 * SM(hq / .09)))
+            o.location, o.rotation_euler = (.10 * (1 - SM(hq / .1)), .16 - .10 * SM(q / .6), .52), (0, 0, math.radians(90 - 90 * SM(hq / .09)))
             jolt = .012 * math.exp(-q * 5)
         k = 1 if t < 1.78 else .12 + .9 * (math.sin(t * 60) > .3) * (t < 2.0)
         self.level('lamp', k)
-        self.level('face', 3.4 * k)
+        self.level('moon', 2.1)
+        self.level('street', 1.8)
+        self.level('face', 3.4 * k if t < 2.1 else 1.5)
         power(self.halo, .8 * k)
         sway = .16 * math.sin(max(t - 1.95, 0) * 11) * (1.95 < t < 2.2)
-        self.eye(t, (0, -.30 - .10 * SM(t / 1.2), 1.12), (sway, 2, .80 + .26 * SM((t - 2.0) / .2)), 28, 5, focus=2.2 if q < 0 else .75, shake=jolt)
+        self.eye(t, (0, -.30 - .10 * SM(t / 1.2), 1.12), (sway, 2, .80 + .26 * SM((t - 2.0) / .2)), 28, 5, focus=2.2 if q < 0 else .50, shake=jolt)
 
     def flat_him(self, t):
         """He goes flat from the feet up, and the last thing left of him is a smile."""
@@ -523,7 +527,7 @@ SHOTS = [(S, S + 1.6, Side, 'dead_end'), (S + 1.6, S + 4.4, Down, 'lines'), (S +
          (S + 11.3, S + 13.5, Down, 'note_shot'), (S + 13.5, S + 16.5, Down, 'family'), (S + 16.5, S + 19.2, Down, 'smallest')]
 
 
-WORDS = [(.30, 2.45, 'YOU GOT HOME|LATE.', .20), (4.55, 6.25, "YOU'RE ALREADY|INSIDE.", .80), (7.95, 9.35, 'RUN.', .20)]
+WORDS = [(.30, 2.45, 'YOU GOT HOME|LATE.', .20), (4.55, 6.25, "YOU'RE ALREADY|INSIDE.", .74), (7.95, 9.35, 'RUN.', .20)]
 
 
 def sound(s):
