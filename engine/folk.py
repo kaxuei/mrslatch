@@ -1,0 +1,504 @@
+"""One person, built from numbers: big flat faces, pixel skins, posed by moving hands, feet and head."""
+import math
+import numpy as np
+from pixel import TX, SKIN, Part, Skin, pal, tube, turn_m, unit
+
+A = np.array
+# ---------- small drawings ----------
+EYE = {'open': ["..KKKKKKKK..", ".KKKKKKKKKKK", "KKwwIIIIwwKK", "K.wHHIIIIwK.", ".WWHHIIIIWW.", ".WWIIIJJIWW.", ".WWIIJJJIWW.",
+                "..WWIJJIWW..", "...sSSSSs..."],
+       'wide': ["..KKKKKKKK..", ".KKwwwwwwKKK", "KKwWIIIIWwKK", "K.WHHIIIIWK.", ".WWHHIIIIWW.", ".WWIIIJJIWW.", ".WWIIJJJIWW.",
+                ".WWWIJJIWWW.", "..WWWWWWWW..", "...sSSSSs..."],
+       'half': ["............", "..KKKKKKKK..", ".KLLLLLLLLKK", "KKKKKKKKKKKK", "K.wHHIIIIwK.", ".WWIIIJJIWW.", ".WWIIJJJIWW.",
+                "..WWIJJIWW..", "...sSSSSs..."],
+       'shut': ["............", "............", "............", "............", "............", "K..........K", ".KK......KKK",
+                "..KKKKKKKK.K", "............"]}
+BROW = {'calm': ["..BBBBBBB....", "BBBBBBBBBBB..", "BB......BBBBB"], 'worry': ["BBBB.........", "BBBBBBBB.....", "...BBBBBBBBB.", ".........BBBB"],
+        'cross': [".........BBBB", ".....BBBBBBBB", "BBBBBBBBBB...", "BBBBB........"]}
+MOUTH = {'calm': ["..............", "D............D", ".DDDDDDDDDDDD.", "..LLLLLLLLLL..", "...lLLLLLLl..."],
+         'smile': ["D............D", ".DDDDDDDDDDDD.", ".DTTTTTTTTTTD.", "..DTTTTTTTTD..", "...LLLLLLLL..."],
+         'oh': ["....DDDDDD....", "...DDDDDDDD...", "...DDDDDDDD...", "...DDRRRRDD...", "....DRRRRD....", "....LLLLLL...."],
+         'press': ["..............", "..............", ".DDDDDDDDDDDD.", "D..LLLLLLLL..D", ".............."]}
+# head: half of each ring, front middle to back middle. z, then (x, y)
+HEAD = [(.292, [(0, -.045), (.035, -.042), (.060, -.028), (.072, .020), (.060, .070), (.030, .092), (0, .096)]),
+        (.262, [(0, -.092), (.042, -.088), (.078, -.064), (.100, .015), (.084, .092), (.044, .124), (0, .130)]),
+        (.212, [(0, -.124), (.050, -.119), (.096, -.088), (.120, .010), (.102, .108), (.054, .145), (0, .152)]),
+        (.166, [(0, -.133), (.052, -.128), (.102, -.094), (.125, .005), (.106, .108), (.056, .146), (0, .153)]),
+        (.128, [(0, -.126), (.052, -.120), (.101, -.092), (.123, .002), (.104, .100), (.055, .136), (0, .142)]),
+        (.084, [(0, -.132), (.050, -.124), (.096, -.088), (.115, -.002), (.096, .086), (.050, .116), (0, .122)]),
+        (.044, [(0, -.129), (.043, -.119), (.082, -.080), (.099, -.008), (.080, .066), (.042, .088), (0, .092)]),
+        (.006, [(0, -.118), (.030, -.110), (.054, -.078), (.070, -.012), (.060, .046), (.032, .062), (0, .066)])]
+UB = .36
+
+
+def head_rings():
+    r = []
+    for z, h in HEAD:
+        right = [(x, y, z) for x, y in h]
+        r.append([right[6]] + [(-x, y, z) for x, y, z in right[5:0:-1]] + right[:6])
+    return A(r)
+
+
+def head_uv():
+    U, V = [], []
+    for z, h in HEAD:
+        u = [h[0][0], h[1][0], h[2][0], .175, .255, .315, UB]
+        U.append([UB - x for x in u[6:0:-1]] + [UB + x for x in u])
+        V.append([HEAD[0][0] - z] * 13)
+    return A(U), A(V)
+
+
+def oval(w, d, z, a, y=0., p=.8):
+    c, s = np.cos(a), np.sin(a)
+    return np.stack([w * np.sign(c) * abs(c) ** p, y + d * np.sign(s) * abs(s) ** p, np.full_like(a, z)], -1)
+
+
+def loft(rows, n=12, gap=None):
+    if gap is None:
+        a = math.pi / 2 + np.arange(n) / n * 2 * math.pi
+        return A([oval(w, d, z, a, y) for z, w, d, y in rows])
+    out = []
+    for i, (z, w, d, y) in enumerate(rows):
+        g = math.radians(gap if np.isscalar(gap) else gap[i])
+        out.append(oval(w, d, z, np.linspace(1.5 * math.pi + g, 3.5 * math.pi - g, n), y))
+    return A(out)
+
+
+# ---------- skins ----------
+def flesh(tone, seed=0, shade=0., nails=False):
+    def paint(w, h):
+        s = Skin(w, h, seed)
+        v = .66 + (s.blotch(6, seed) - .5) * .22 - shade
+        s.tone(v, SKIN[tone], .55)
+        if nails:
+            q = (s.y > h - 4) & (abs(s.x - w * nails) < 2.2)
+            s.line(q & (s.y < h - 1), SKIN[tone][-1], .5, .3)
+        return s
+    return paint
+
+
+def cloth(colors, seed=0, folds=1., level=.55, hem=0, weave=0., creases=()):
+    """creases: (how far down, how wide, how strong) of the folds that run round a sleeve or a leg."""
+    def paint(w, h):
+        s = Skin(w, h, seed)
+        v = level + (s.blotch(9, seed) - .5) * .34 * folds + (s.blotch(4, seed + 5) - .5) * .16
+        for at, wide, how in creases:
+            z = s.y - at * h + np.abs((s.x * 1.0 + seed * 3) % 14 - 7) * .8
+            v = v - how * np.exp(-(z / wide) ** 2) + how * .7 * np.exp(-((z + wide * 1.3) / wide) ** 2)
+        v = v + weave * (((s.x + s.y) % 2) - .5)
+        s.tone(np.clip(v, 0, 1), colors, .42)
+        s.up += ((s.x + s.y) % 2) * .2
+        if hem:
+            s.line(s.y == h - hem, colors[0], 0)
+            q = (s.y == h - hem + 1) & (s.x % 3 != 0)
+            s.line(q, colors[-1], .8)
+        return s
+    return paint
+
+
+def knit(colors, seed=0, bands=(), level=.62):
+    def paint(w, h):
+        s = Skin(w, h, seed)
+        k = (s.x + np.where((s.x // 2) % 2, s.y, -s.y)) % 4                # little v-shaped stitches
+        x, y = s.x % 6, s.y % 4
+        vee = np.isin(y * 6 + x, [0, 5, 7, 10, 14, 15])
+        v = level + (s.blotch(8, seed) - .5) * .3 + np.where(vee, .16, -.10) + (k == 0) * .03
+        s.tone(np.clip(v, 0, 1), colors, .35)
+        s.up = np.where(vee, .95, .15) + s.r.random((h, w)) * .1
+        for a, b, c in bands:
+            q = (s.y >= a * h) & (s.y < b * h)
+            t = Skin(w, h, seed).tone(np.clip(v, 0, 1), c, .35)
+            s.c[q] = t.c[q]
+        s.rough[:] = .85
+        return s
+    return paint
+
+
+def hair_skin(colors, seed=0, shine=.34):
+    def paint(w, h):
+        s = Skin(w, h, seed)
+        strand = s.r.random(w)[None] * .34 + (s.x % 3 == 0) * -.10
+        ring = np.exp(-((s.y - shine * h - (s.x * 5 % 4)) / 3.) ** 2) * .42
+        s.tone(np.clip(.40 + strand + ring - .18 * (s.y / h) + (s.blotch(5, seed) - .5) * .2, 0, 1), colors, .35)
+        s.up = np.broadcast_to(s.r.random(w)[None], (h, w)) * .9
+        s.rough[:] = .62
+        return s
+    return paint
+
+
+class Person:
+    def __init__(self, name='you', skin='warm', hair=pal('1c1018', '33191d', '552a22', '7e4128', 'b26a3a'), iris=('3a2116', 'a3672f'), locks=None,
+                 top='coat', coat=pal('6b3410', 'a8590f', 'd9860f', 'f2ad1f', 'ffd35a'), shirt=pal('10222e', '1b3a4b', '28566a', '3f8090'), trousers=pal('141b33', '22305a', '35498a', '5470b4', '89a3d6'),
+                 shoes=pal('5c1410', '9c2318', 'd43d24', 'f2684a'), seed=1, lower=True, face='open', beard=False):
+        self.name, self.tone, self.seed = name, skin, seed
+        self.hair, self.iris, self.beard = hair, [pal(c)[0] for c in iris], beard
+        self.face = dict(eye=face, brow='calm', mouth='calm')
+        self.parts, self.build = {}, {}
+        p = self.rest(top, lower)
+        self.top, self.lower = top, lower
+        S = lambda k: seed * 17 + k
+        for side in 'LR':
+            self.build[f'sleeve{side}'] = dict(paint=cloth(coat, S(1), creases=((.2, 2, .12), (.47, 3, .28), (.58, 2.5, .22), (.86, 2, .14)), level=.6) if top == 'coat'
+                                               else knit(coat, S(1), ((.30, .36, shirt), (.40, .43, shirt))), ends=(True, False))
+            self.build[f'cuff{side}'] = dict(paint=knit(shirt if top == 'coat' else coat, S(2)))
+            self.build[f'palm{side}'] = dict(paint=flesh(skin, S(3)), sss=.25)
+            for i in range(5):
+                self.build[f'finger{side}{i}'] = dict(paint=flesh(skin, S(4 + i), nails=.37), sss=.25)
+        self.build['neck'] = dict(paint=flesh(skin, S(9), .16), sss=.25)
+        self.build['shirt'] = dict(paint=self.tee(shirt) if top == 'coat' else knit(coat, S(10), ((.30, .36, shirt), (.40, .43, shirt))))
+        self.build['collar'] = dict(paint=knit(shirt if top == 'coat' else coat, S(11)))
+        if top == 'coat':
+            self.build['coat'] = dict(paint=self.coat_skin(coat), closed=False)
+            self.build['hood'] = dict(paint=cloth(coat, S(12), 1.4, .5), closed=False)
+            self.build['lining'] = dict(paint=cloth(shirt, S(13), level=.35), closed=False)
+        if lower:
+            self.build['seat'] = dict(paint=cloth(trousers, S(14), .8, .45, weave=.12))
+            for side in 'LR':
+                self.build[f'leg{side}'] = dict(paint=self.jean(trousers, side), ends=(True, True))
+                self.build[f'roll{side}'] = dict(paint=cloth(trousers, S(15), .5, .85, 2, .12))
+                self.build[f'shoe{side}'] = dict(paint=self.shoe(shoes))
+                self.build[f'sole{side}'] = dict(paint=self.sole())
+                self.build[f'tongue{side}'] = dict(paint=cloth(shoes, 3, level=.8))
+        for k, q in self.build.items():
+            closed = q.get('closed', True)
+            self.parts[k] = Part(f'{name}_{k}', p[k], q['paint'], closed, q.get('ends', (True, True)), sss=q.get('sss', 0))
+        # head: its own parts, moved as one piece
+        self.fixed = {}
+        self.fixed['head'] = head_rings()
+        self.parts['head'] = Part(f'{name}_head', self.fixed['head'], self.face_skin, uv=head_uv(), sss=.28)
+        self.fixed['nose'] = A([[(-.009, -.120, .146), (-.005, -.129, .146), (.005, -.129, .146), (.009, -.120, .146)],
+                                [(-.014, -.122, .118), (-.006, -.142, .116), (.006, -.142, .116), (.014, -.122, .118)],
+                                [(-.022, -.122, .094), (-.010, -.161, .092), (.010, -.161, .092), (.022, -.122, .094)],
+                                [(-.018, -.122, .080), (-.009, -.140, .080), (.009, -.140, .080), (.018, -.122, .080)]])
+        self.parts['nose'] = Part(f'{name}_nose', self.fixed['nose'], self.nose_skin, False, sss=.3)
+        for q, x in (('L', 1), ('R', -1)):
+            self.fixed[f'ear{q}'] = tube([(x * .116, .004, .168), (x * .130, .012, .150), (x * .132, .012, .122), (x * .117, .004, .092)],
+                                         [(.004, .012), (.010, .030), (.009, .024), (.004, .009)], 6, side=(1, 0, 0))
+            self.parts[f'ear{q}'] = Part(f'{name}_ear{q}', self.fixed[f'ear{q}'], flesh(skin, 31, .08), sss=.5)
+        for i, r in enumerate(locks(seed) if locks else tousled(seed)):
+            k = f'hair{i}'
+            self.fixed[k] = r
+            self.parts[k] = Part(f'{name}_{k}', r, hair_skin(hair, S(40 + i)))
+
+    # ---- skins that belong to one part ----
+    def tee(self, c):
+        def paint(w, h):
+            s = Skin(w, h, 4)
+            v = .5 + (s.blotch(9, 3) - .5) * .4
+            s.tone(v, c, .5)
+            light = pal('b9b7a3', 'd9d6bf', 'efecd6', 'fffbe8')
+            t = Skin(w, h, 4).tone(v + .15, light, .5)
+            q = (s.y // 6) % 2 == 0
+            s.c[q] = t.c[q]
+            return s
+        return paint
+
+    def coat_skin(self, c):
+        def paint(w, h):
+            s = Skin(w, h, 8)
+            v = .62 + (s.blotch(14, 5) - .5) * .46 + (s.blotch(5, 9) - .5) * .10 - .15 * (s.y / h > .9)
+            s.tone(np.clip(v, 0, 1), c, .38)
+            for x0 in (0, w - 5):                                 # the two front edges: a band, a zip and press studs
+                band = (s.x >= x0) & (s.x < x0 + 5)
+                s.tone(np.clip(v + .12, 0, 1), c, .5, band)
+                s.line((s.x == (x0 + 5 if x0 == 0 else x0 - 1)), c[0], 0)
+                s.line(band & (s.x == x0 + 2) & (s.y % 14 == 5), pal('cfd6d8')[0], .9, .2)
+                s.line(band & (s.x == (0 if x0 == 0 else w - 1)) & (s.y % 2 == 0), pal('8d9499')[0], .8, .3)
+            for x0 in (int(w * .085), int(w * .915) - 19):          # pockets with a flap
+                q = (s.x >= x0) & (s.x < x0 + 19) & (s.y > h * .60) & (s.y < h * .84)
+                edge = q & ((s.x == x0) | (s.x == x0 + 18) | (s.y == int(h * .84)) | (s.y == int(h * .60) + 1))
+                s.tone(np.clip(v + .08, 0, 1), c, .5, q)
+                s.line(edge, c[0], 0)
+                f = q & (s.y < h * .60 + 8)
+                s.tone(np.clip(v + .22, 0, 1), c, .5, f)
+                s.line(q & (s.y == int(h * .60) + 8), c[0], 0)
+                s.line(q & (abs(s.x - x0 - 9) < 1) & (abs(s.y - int(h * .60) - 5) < 1), pal('cfd6d8')[0], .9, .2)
+            for y0 in (int(h * .24),):
+                s.line(s.y == y0, c[1], 0)
+                s.line((s.y == y0 + 1) & (s.x % 3 > 0), c[-1], .7)
+            s.line(s.y == h - 5, c[1], 0)
+            s.line((s.y == h - 4) & (s.x % 3 > 0), c[-1], .7)
+            return s
+        return paint
+
+    def jean(self, c, side):
+        def paint(w, h):
+            s = Skin(w, h, 6 if side == 'L' else 7)
+            v = .42 + (s.blotch(8, 2) - .5) * .3
+            front = np.exp(-((s.x / w - .5) / .16) ** 2)
+            v = v + .30 * front * np.exp(-((s.y / h - .30) / .22) ** 2) + .26 * front * np.exp(-((s.y / h - .56) / .07) ** 2)
+            for at, how in ((.50, .24), (.62, .26), (.66, .16), (.90, .22), (.95, .2), (.06, .14)):
+                z = s.y - at * h + np.abs((s.x + 5) % 16 - 8) * .7
+                v = v - how * np.exp(-(z / 1.8) ** 2) + how * .6 * np.exp(-((z + 3) / 1.8) ** 2)
+            v = v + .10 * ((s.x + s.y * 2) % 3 == 0)
+            s.tone(np.clip(v, 0, 1), c, .5)
+            for x0 in (int(w * .25), int(w * .75)):
+                s.line(s.x == x0, c[0], 0)
+                s.line((s.x == x0 + 1) & (s.y % 3 > 0), pal('d9964a')[0], .7)
+            return s
+        return paint
+
+    def shoe(self, c):
+        def paint(w, h):
+            s = Skin(w, h, 5)
+            s.tone(.62 + (s.blotch(5, 1) - .5) * .3, c, .5)
+            top = abs(s.x / w - .75) if False else np.minimum(abs(s.x / w - .25), abs(s.x / w - .25 - 1))
+            s.tone(.8 + 0 * s.x, pal('b9b2a2', 'd8d2c2', 'f3eee0', 'ffffff'), .5, s.y > h * .80)
+            s.line(s.y == int(h * .80), c[0], 0)
+            s.line((top < .10) & (s.y > h * .38) & (s.y < h * .76) & (s.y % 4 < 2), pal('fff6e4')[0], .9)
+            s.line((top < .13) & (s.y > h * .38) & (s.y < h * .76) & (s.y % 4 == 2), c[0], 0)
+            s.line(s.y < h * .10, c[0], .2)
+            return s
+        return paint
+
+    def sole(self):
+        def paint(w, h):
+            s = Skin(w, h, 5)
+            s.tone(.7 + (s.blotch(4, 1) - .5) * .5, pal('8f8778', 'c9c1b0', 'ece6d8', 'fffdf6'), .5)
+            return s
+        return paint
+
+    def nose_skin(self, w, h):
+        s = Skin(w, h, 3)
+        side = abs(s.x - (w - 1) / 2) / (w / 2)
+        s.tone(np.clip(.78 - side * .28 + (s.y > h * .55) * .02 - (s.y > h * .85) * .34, 0, 1), SKIN[self.tone], .3)
+        s.line((s.y > h * .55) & (s.y < h * .78) & (side < .5), (SKIN[self.tone][3] + A([.10, -.06, -.04])).clip(0, 1), .4, .4)
+        return s
+
+    def face_skin(self, w, h):
+        P, s = SKIN[self.tone], Skin(w, h, self.seed)
+        top = HEAD[0][0]
+        X, Z = s.x * TX - UB + TX / 2, top - (s.y + .5) * TX
+        g = lambda x, z, a, b: np.exp(-((abs(X) - x) / a) ** 2 - ((Z - z) / b) ** 2)
+        v = .74 + (s.blotch(7, self.seed) - .5) * .12
+        v = v - .22 * g(.052, .148, .036, .016) - .20 * (Z < .018) - .12 * np.clip((abs(X) - .085) / .04, 0, 1) + .10 * g(.0, .20, .05, .03) + .08 * g(.062, .098, .02, .012)
+        s.tone(np.clip(v, 0, 1), P, .26)
+        blush = g(.068, .084, .026, .016) > .36 + (((s.x + s.y) % 2) * .22)
+        s.c[blush] = s.c[blush] * A([1.0, .80, .78])
+        r = np.random.default_rng(self.seed)
+        for _ in range(16):                                    # freckles
+            x, z = r.normal(0, .045), r.normal(.098, .010)
+            q = (abs(X - x) < TX * .55) & (abs(Z - z) < TX * .55)
+            s.c[q] = P[2]
+        H = self.hair
+        if self.beard:
+            q = (Z < .074 - .3 * np.clip(.045 - abs(X), 0, 1)) & (abs(X) < .30) & ~((abs(X) < .034) & (Z > .034) & (Z < .062))
+            t = Skin(w, h, 4).tone(np.clip(.45 + (s.blotch(3, 7) - .5) * .7, 0, 1), H, .5)
+            s.c[q], s.up[q] = t.c[q], t.r.random(q.sum())
+            q = (abs(X) < .042) & (Z > .062) & (Z < .076)
+            s.c[q] = t.c[q]
+        lash = H[0] * .55
+        white, dim = pal('f4f1ea')[0], pal('b9b6c4')[0]
+        K = {'K': lash, 'W': white, 'w': dim, 'I': self.iris[0], 'J': self.iris[1], 'H': (1, 1, 1, 1.2), 's': P[2], 'S': P[1] * .5 + P[2] * .5, 'L': P[3], 'B': H[0] * .6 + H[1] * .4}
+        M = {'D': pal('4a1620')[0], 'L': P[2] * A([1.12, .78, .80]), 'l': P[3], 'T': pal('f6efe2')[0], 'R': pal('c4474a')[0]}
+        cx = UB / TX
+        e, b = EYE[self.face['eye']], BROW[self.face['brow']]
+        y = (top - .152) / TX - (self.face['eye'] == 'wide')
+        s.put(round(cx + .052 / TX - 6), y, e, K)
+        s.put(round(cx - .052 / TX - 6), y, [q.replace('HHIIII', 'IIIIHH') for q in e], K, True)   # the light sits on the same side of both eyes
+        yb = (top - .186) / TX - (self.face['brow'] == 'worry') - 2 * (self.face['eye'] == 'wide')
+        s.put(round(cx + .046 / TX - 5), yb, b, K)
+        s.put(round(cx - .046 / TX - 8), yb, b, K, True)
+        s.put(round(cx - 7), (top - .062) / TX, MOUTH[self.face['mouth']], M)
+        return s
+
+    def look_like(self, **face):
+        """eye: open wide half shut. brow: calm worry cross. mouth: calm smile oh press."""
+        self.face.update(face)
+        from pixel import image
+        s = self.face_skin(self.parts['head'].skin.w, self.parts['head'].skin.h)
+        image(f'{self.name}_head_color', s.c)
+
+    # ---- pose ----
+    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69):
+        B = {}
+        yawm = turn_m((0, 0, 1), yaw)
+        hands = hands or {}
+        drop = hips - .74 + bob
+
+        def bend(p, f=None):
+            p = np.asarray(p, float)
+            z = p[..., 2]
+            f = np.clip((z - .74) / .42, 0, 1) if f is None else np.full_like(z, f)
+            a, t = np.radians(lean) * f, np.radians(twist) * f
+            x, y = p[..., 0] * np.cos(t) - p[..., 1] * np.sin(t), p[..., 0] * np.sin(t) + p[..., 1] * np.cos(t)
+            dz = z - .74
+            y2, z2 = y * np.cos(a) - dz * np.sin(a), y * np.sin(a) + dz * np.cos(a) + .74
+            return np.stack([x, y2, z2 + drop], -1)
+        n = 12
+        fat = 0 if top == 'coat' else .012
+        body = [(1.168, .070, .066, .010), (1.150, .110, .080, .008), (1.115, .160, .096, .004), (1.03, .166, .112, 0), (.93, .160, .110, 0), (.82, .158, .108, 0), (.72, .166, .114, 0)]
+        B['shirt'] = bend(loft([(z, w + fat, d + fat, y) for z, w, d, y in body], n))
+        B['collar'] = bend(loft([(1.196, .056, .056, .008), (1.200, .068, .068, .008), (1.178, .078, .076, .008), (1.160, .076, .074, .010)], n))
+        if top == 'coat':
+            rows = [(1.166, .092, .086, .010), (1.140, .138, .100, .008), (1.108, .186, .116, .004), (1.02, .192, .134, 0), (.90, .188, .134, 0), (.78, .192, .138, 0), (.66, .200, .142, 0), (.645, .194, .137, 0)]
+            gap = [26, 19, 15, 13, 14, 17, 21, 21]
+            B['coat'] = bend(loft(rows, 14, gap))
+            B['lining'] = bend(loft([(z, w - .008, d - .008, y) for z, w, d, y in rows], 14, gap))[:, ::-1]
+            B['hood'] = bend(loft([(1.190, .088, .084, .012), (1.206, .108, .118, .030), (1.186, .134, .162, .052), (1.140, .150, .168, .050), (1.104, .136, .134, .030)], 14, [30, 34, 40, 46, 50]))
+        # head
+        self.headm = yawm @ turn_m((0, 0, 1), look) @ turn_m((1, 0, 0), nod) @ turn_m((0, 1, 0), tilt)
+        base = bend(A([0, .012, 1.175]), .95)
+        self.heado = yawm @ (base + A([0, 0, .038]) + (0, -math.sin(math.radians(lean)) * .03, 0)) + A(at)
+        chin = base + A([0, 0, .038])
+        B['neck'] = tube([chin + A([0, .012, .035]), (chin + base) / 2 + A([0, .010, -.005]), base + A([0, .006, -.03])], [.054, .050, .056], 8)
+        for side, x in (('L', 1), ('R', -1)):
+            S = bend(A([x * .150, .004, 1.098]), .95)
+            W = A(hands.get(side, (x * .235, -.035, .70)), float)
+            hint = A((elbows or {}).get(side, (x * .6, .75, -.2)), float)
+            l1, l2 = .235, .225
+            d = W - S
+            D = min(np.linalg.norm(d), l1 + l2 - .002)
+            u = unit(d)
+            W = S + u * D
+            k = (l1 ** 2 - l2 ** 2 + D * D) / (2 * D)
+            o = unit(hint - u * np.dot(hint, u))
+            E = S + u * k + o * math.sqrt(max(l1 ** 2 - k * k, 0))
+            fd = unit((points or {}).get(side, unit(W - E) + A([0, -.12, -.1])))
+            pn = A((palms or {}).get(side, (-x, 0, 0)), float)
+            pn = unit(pn - fd * np.dot(pn, fd))
+            th = np.cross(fd, pn) * (1 if side == 'R' else -1)        # towards the thumb
+            j = .010 if top == 'coat' else .003
+            inn = S + A([-x * .030, 0, .012])
+            pts = [inn, S * .80 + E * .20, S * .45 + E * .55, S * .12 + E * .88 + o * .004, E * .86 + W * .14 + o * .004, E * .5 + W * .5, E * .15 + W * .85, W - unit(W - E) * .004]
+            B[f'sleeve{side}'] = tube(pts, [.054 + j, .062 + j, .056 + j, .053 + j, .052 + j, .050 + j, .049 + j, .046 + j], 8, side=(1, 0, 0) if abs(u[0]) < .8 else (0, 1, 0))
+            t = unit(W - E)
+            B[f'cuff{side}'] = tube([W - t * .012, W + t * .004, W + t * .020, W + t * .024], [.036, .040, .037, .030], 8)
+            c = (curl or {}).get(side, .35)
+            c = [c] * 5 if np.isscalar(c) else c
+            P0 = W + t * .012
+            B[f'palm{side}'] = tube([P0, P0 + fd * .030, P0 + fd * .062, P0 + fd * .084, P0 + fd * .090], [(.025, .017), (.034, .018), (.039, .017), (.038, .014), (.034, .009)], 8, math.pi / 8, side=th)
+            for i, (q, L, out) in enumerate(((.029, .064, .10), (.010, .073, .03), (-.010, .068, -.03), (-.028, .054, -.11))):
+                p = P0 + fd * (.082 - .004 * (i in (0, 3))) + th * q
+                g, path, rad = unit(fd + th * out), [p], [.0098]
+                ang = 0
+                for m, (frac, k2) in enumerate(((.46, 42), (.30, 62), (.24, 46))):
+                    ang += c[i + 1] * k2
+                    p = p + (g * math.cos(math.radians(ang)) + pn * math.sin(math.radians(ang))) * L * frac
+                    path.append(p)
+                    rad.append((.0096, .0088, .0066)[m])
+                B[f'finger{side}{i + 1}'] = tube(path, rad, 5, math.pi / 4, side=th)
+            p, g = P0 + fd * .018 + th * .024 + pn * .004, unit(fd * .72 + th * .70 + pn * .18)
+            path = [p]
+            for m, (L, k2) in enumerate(((.034, 12), (.026, 34), (.018, 26))):
+                g = unit(g + (fd * .5 + pn * .6 - th * .5) * c[0] * k2 / 40)
+                p = p + g * L
+                path.append(p)
+            B[f'finger{side}0'] = tube(path, [.0135, .0118, .0108, .0074], 5, math.pi / 4, side=pn)
+            if lower:
+                f = A((feet or {}).get(side, (x * .095, 0, 0)), float)
+                h = A([x * .078, .004, .735 + drop])
+                an = f + A([0, .018, .085])
+                l = .312
+                d = an - h
+                D = min(np.linalg.norm(d), 2 * l - .001)
+                u = unit(d)
+                kn = h + u * D / 2 + unit(A([x * .10, -1, 0]) - u * np.dot(A([x * .10, -1, 0]), u)) * math.sqrt(max(l * l - D * D / 4, 0))
+                B[f'leg{side}'] = tube([h + A([0, 0, .02]), h * .72 + kn * .28, h * .30 + kn * .70, kn, kn * .72 + an * .28, kn * .35 + an * .65, an + A([0, 0, .012])],
+                                       [(.084, .092), (.082, .088), (.069, .074), (.066, .072), (.066, .068), (.064, .064), (.062, .062)], 8, side=(1, 0, 0))
+                B[f'roll{side}'] = tube([an + A([0, 0, .040]), an + A([0, 0, .034]), an + A([0, 0, .000]), an + A([0, 0, -.004])], [.060, .069, .070, .060], 8, side=(1, 0, 0))
+                big = 1.13
+                y = lambda *v: [f + A([x * .02 * (-q[0]) / .15, q[0], q[1]]) * big for q in v]
+                B[f'shoe{side}'] = tube(y((.075, .060), (.060, .062), (.005, .066), (-.060, .050), (-.115, .040), (-.150, .034), (-.160, .030)),
+                                        [(a * big, b * big) for a, b in [(.024, .030), (.037, .046), (.043, .056), (.047, .042), (.050, .030), (.040, .022), (.022, .012)]], 9, side=(1, 0, 0))
+                B[f'sole{side}'] = tube(y((.084, .016), (.070, .016), (.005, .016), (-.060, .016), (-.118, .016), (-.158, .018), (-.170, .020)),
+                                        [(a * big, b * big) for a, b in [(.024, .014), (.042, .016), (.047, .016), (.052, .016), (.055, .016), (.044, .015), (.022, .011)]], 9, side=(1, 0, 0))
+                B[f'tongue{side}'] = tube(y((-.052, .088), (-.030, .108), (-.012, .130), (-.010, .134)), [(.020, .006), (.024, .008), (.025, .008), (.018, .003)], 5, side=(1, 0, 0))
+        if lower:
+            B['seat'] = loft([(.80 + drop, .150, .100, 0), (.75 + drop, .160, .108, .002), (.69 + drop, .158, .106, .004), (.655 + drop, .095, .066, .004)], n)
+        return {k: v @ yawm.T + A(at) for k, v in B.items()}
+
+    def pose(self, **q):
+        for k, r in self.rest(self.top, self.lower, **q).items():
+            if k in self.parts:
+                self.parts[k].move(r)
+        pivot = A([0, .02, .02])
+        for k, r in self.fixed.items():
+            self.parts[k].move((r - pivot) @ self.headm.T + self.headm @ A([0, .008, .02]) + self.heado)
+
+    def objects(self):
+        return [p.o for p in self.parts.values()]
+
+
+# ---------- hair ----------
+C0, R0 = A([0, .010, .152]), A([.136, .152, .156])
+
+
+def on_head(az, pol, r=1.):
+    a, p = np.radians(az), np.radians(pol)
+    return C0 + R0 * A([np.sin(p) * np.sin(a), -np.sin(p) * np.cos(a), np.cos(p)]) * r
+
+
+def lock(az, p0, p1, w, lift=.10, flick=0., swirl=0., hang=0., n=6, thick=.42):
+    path = []
+    for t in np.linspace(0, 1, n):
+        p = p0 + (p1 - p0) * t
+        path.append(on_head(az + swirl * t * t, p, 1 + lift * math.sin(math.pi * min(t * 1.05, 1)) + flick * t ** 3))
+    if hang:
+        e = path[-1]
+        for t in (.3, .6, .85, 1):
+            path.append(e + A([0, 0, -hang * t]) + (e - C0) * A([1, 1, 0]) * (.10 * math.sin(math.pi * t) + flick * t * t))
+    m = len(path)
+    f = np.interp(np.linspace(0, 1, m), [0, .15, .45, .75, .9, 1], [.55, .95, 1, .80, .50, .04])
+    a = math.radians(az + swirl * .5)
+    return tube(path, [(w * k, w * k * thick) for k in f], 5, side=(math.cos(a), math.sin(a), 0))
+
+
+def cap(front=48, side=92, back=122, grow=1.0):
+    az = 180 - np.arange(14) / 14 * 360                       # the back first, then round by the right-hand side of the picture
+    az = -(180 - np.arange(14) / 14 * 360) if True else az
+    rows = []
+    for i, t in enumerate((.10, .35, .60, .82, .95, 1)):
+        r = []
+        for a in az:
+            c = math.cos(math.radians(a))
+            m = side + (front - side) * max(c, 0) ** .7 + (back - side) * max(-c, 0) ** .7
+            r.append(on_head(a, m * t, grow * (1 if i < 5 else .955)))
+        rows.append(r)
+    return A(rows)
+
+
+def tousled(seed=1):
+    r = np.random.default_rng(seed)
+    out = [cap()]
+    j = lambda s: r.normal(0, s)
+    for az in (180, 150, -150, 120, -120, 96, -96):                                    # back and sides
+        out.append(lock(az + j(4), 62, 124 if abs(az) > 110 else 104, .046, .05, .10, j(8)))
+    for az in range(-170, 180, 36):                                                    # over the top
+        out.append(lock(az + j(6), 26 + j(4), 94 + j(6), .048, .11, .14 + j(.03), j(12)))
+    for az, p1, w, f, sw in ((-64, 86, .036, .06, -14), (-38, 82, .038, .05, -18), (-12, 78, .040, .06, -20), (14, 72, .036, .08, -16), (40, 76, .036, .10, 18), (66, 88, .034, .06, 12)):
+        out.append(lock(az, 14, p1, w, .15, f, sw))                                    # the fringe
+    for az, p1, w in ((-30, 62, .028), (75, 66, .030), (165, 60, .032), (-120, 64, .030)):   # tufts that stand up
+        out.append(lock(az, 12, p1, w, .16, .20, 24))
+    return out
+
+
+def long_hair(seed=2):
+    r = np.random.default_rng(seed)
+    out = [cap(44, 100, 130)]
+    j = lambda s: r.normal(0, s)
+    for az in (180, 155, -155, 130, -130, 106, -106, 86, -86):
+        out.append(lock(az, 30, 96, .052, .08, .03, j(4), .20 + j(.02)))
+    for az, p1, sw in ((-70, 98, -8), (-44, 88, -26), (-18, 70, -46), (8, 60, 40), (30, 72, 40), (56, 88, 24), (76, 98, 8)):
+        out.append(lock(az, 6, p1, .040, .12, .04, sw, .05 if abs(az) > 65 else 0))
+    return out
+
+
+def swept(seed=3):
+    r = np.random.default_rng(seed)
+    out = [cap(46, 88, 118)]
+    for az in range(-170, 180, 34):
+        out.append(lock(az, 40, 98 if abs(az) > 60 else 60, .046, .05, .02, 6))
+    for az in (-50, -28, -6, 16, 38):
+        out.append(lock(180 + az * .7, -52, 46, .042, .20, .02, 0))
+    return out
+
+
+def bun(seed=4):
+    out = [cap(46, 96, 124)]
+    for az in range(-180, 180, 30):
+        out.append(lock(az, 118 if abs(az) > 100 else (92 if abs(az) > 50 else 56), 24, .044, .05, 0, 0))
+    for az in range(0, 360, 60):
+        q = lock(az, 10, 120, .040, .04, 0, 50)
+        out.append((q - C0) * .46 + A([0, .075, .330]))
+    return out
