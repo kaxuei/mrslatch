@@ -174,6 +174,7 @@ def edged(s):
         s.glow[m] = np.maximum(s.glow[m], g)
         if s.n is not None:
             s.n[m] = n
+    s.rim = True                                               # pixel.slab
     return s
 
 

@@ -83,6 +83,14 @@ check('the camera moves and the picture moves with it', np.abs(q[:, :80].astype(
 check('nobody moved: no new picture', not between.must_draw(old, new, 2))
 pixel.stamp('t', 5.)
 check('somebody changed: a new picture', between.must_draw(old, between.View(S), 2))
+# a flat person turned sideways
+k = pixel.Skin(9, 12, 1)
+k.c[:], k.a[:], k.n = (.1, .3, .3), True, None
+o = pixel.slab('thinside', cutouts.edged(k), (0, 0, 0), .02)
+u = np.array([d.uv[:] for d in o.data.uv_layers[0].data])
+side = np.repeat([abs(q.normal.x) > .9 for q in o.data.polygons], 4)
+col = np.floor(u[side][:, 0] * 9).astype(int)
+check('the thin side of a flat person does not glow', k.glow[0].max() > .2 and k.glow[6, col].max() == 0, f'columns {sorted(set(col.tolist()))}')
 # colors of a place
 skin = np.full((4, 4, 3), (.42, .55, .78), np.float32)         # blue green red
 wall = np.full((4, 4, 3), (.55, .52, .50), np.float32)

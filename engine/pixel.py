@@ -233,14 +233,14 @@ def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011
     A = np.pad(s.a, 1)
     X = lambda i: (i - (W / 2 if left is None else left)) * pixel          # left: which column stands on the spot
     Z = lambda j: (H - j) * pixel
-    b = thick
+    b, r = thick, 2 if getattr(s, 'rim', False) else 0        # the line of light is on the front. The thin side has the colors behind it, or a card turned sideways glows like a stick
     for j in range(H):
         d = np.flatnonzero(np.diff(A[j + 1].astype(int)))
         for i, i2 in zip(d[::2], d[1::2]):
             quad([(X(i), 0, Z(j + 1)), (X(i2), 0, Z(j + 1)), (X(i2), 0, Z(j)), (X(i), 0, Z(j))], i, j, i2)
             quad([(X(i2), b, Z(j + 1)), (X(i), b, Z(j + 1)), (X(i), b, Z(j)), (X(i2), b, Z(j))], i, j, i2)
-            quad([(X(i), b, Z(j + 1)), (X(i), 0, Z(j + 1)), (X(i), 0, Z(j)), (X(i), b, Z(j))], i, j)
-            quad([(X(i2), 0, Z(j + 1)), (X(i2), b, Z(j + 1)), (X(i2), b, Z(j)), (X(i2), 0, Z(j))], i2 - 1, j)
+            quad([(X(i), b, Z(j + 1)), (X(i), 0, Z(j + 1)), (X(i), 0, Z(j)), (X(i), b, Z(j))], min(i + r, i2 - 1), j)
+            quad([(X(i2), 0, Z(j + 1)), (X(i2), b, Z(j + 1)), (X(i2), b, Z(j)), (X(i2), 0, Z(j))], max(i2 - 1 - r, i), j)
         for side in (0, 1):                                  # tops and undersides
             row = A[j + 1] & ~A[j + 2 * side]
             d = np.flatnonzero(np.diff(row.astype(int)))
