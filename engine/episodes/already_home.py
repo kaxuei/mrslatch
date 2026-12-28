@@ -521,3 +521,76 @@ class Down(Stage):
 S = 9.6
 SHOTS = [(S, S + 1.6, Side, 'dead_end'), (S + 1.6, S + 4.4, Down, 'lines'), (S + 4.4, S + 7.4, Side, 'fight'), (S + 7.4, S + 11.3, Down, 'flat_him'),
          (S + 11.3, S + 13.5, Down, 'note_shot'), (S + 13.5, S + 16.5, Down, 'family'), (S + 16.5, S + 19.2, Down, 'smallest')]
+
+
+WORDS = [(.30, 2.45, 'YOU GOT HOME|LATE.', .20), (4.55, 6.25, "YOU'RE ALREADY|INSIDE.", .80), (7.95, 9.35, 'RUN.', .20)]
+
+
+def sound(s):
+    from street_sound import tale
+    tale(s)
+    a = S
+    # the dead end
+    s.rain(a, a + 1.6, .11)
+    for t in (.0, .14, .28, .42, .56):
+        s.step(a + t, .42, .3 - t)
+    s.whoosh(a + .60, .30, .30)
+    s.thud(a + .86, .62)
+    s.heart(a + .9, a + 1.6, 3.0, .32)
+    # three lines
+    b = a + 1.6
+    s.rain(b, b + 1.36, .09, muffled=True)
+    for i in range(3):
+        s.wub(b + .05 * i, .85, .26)
+    s.breath(b, b + 1.3, .05, 1.2)
+    s.whoosh(b + 1.33, .20, .40)
+    s.quiet(b + 1.56, b + 2.16, .04, .004)
+    s.clang(b + 2.18, .9)
+    s.thud(b + 2.18, .8)
+    s.roar(b + 2.18, b + 2.8, .25)
+    # the fight
+    c = b + 2.8
+    s.rain(c, c + 3, .10)
+    s.wub(c, .5, .22)
+    s.whoosh(c + .10, .32, .5)
+    for t, v in ((.36, 1.), (.86, .95), (1.44, 1.)):
+        s.thud(c + t, v)
+        s.crinkle(c + t + .02, .55)
+    s.whoosh(c + .62, .30, .55)
+    s.clang(c + .87, .35)
+    s.wub(c + .95, .55, .34)
+    s.whoosh(c + 1.18, .26, .50)
+    s.glass(c + 1.46, .10)
+    s.creak(c + 2.1, .14)
+    s.breath(c + 1.8, c + 3, .08, .9)
+    # he goes flat
+    d = c + 3
+    s.rain(d, d + 3.9, .07, muffled=True)
+    s.breath(d, d + 2.6, .05, 1.5)
+    for t in (.42, .8, 1.2, 1.7, 2.2, 2.7):
+        s.crinkle(d + t, .10 + .03 * t)
+    s.coin(d + 1.60, .16)
+    s.wub(d + 3.05, .8, .22)
+    # the note, the headlights
+    e = d + 3.9
+    s.rain(e, e + 2.2, .08)
+    s.crinkle(e + .1, .18)
+    s.heart(e + .3, e + 1.3, 1.4, .30)
+    s.roar(e + .8, e + 2.2, .30)
+    s.creak(e + 1.75, .20)
+    s.beep(e + 1.45, .05)
+    # the family
+    f = e + 2.2
+    s.rain(f, f + 3, .08)
+    s.hum(f, f + 5.7, .02)
+    s.thud(f + .05, .35)
+    for t in np.arange(.1, 2.1, .40):
+        s.step(f + float(t), .30, -.2)
+        s.step(f + float(t) + .17, .20, .4)
+    s.breath(f + 1.5, f + 3, .06, 1.2)
+    # the smallest one
+    g = f + 3
+    s.rain(g, g + 1.4, .07)
+    s.heart(g + .2, g + 1.4, 1.1, .26)
+    s.quiet(g + 1.36, g + 2.7, .10, .004)
+    s.wub(g + 1.45, .75, .16)

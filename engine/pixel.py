@@ -207,6 +207,8 @@ def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011
             uv.extend([((i + .5) / W, y)] * 4)
         else:
             uv.extend([(i / W, 1 - (j + 1) / H), (i2 / W, 1 - (j + 1) / H), (i2 / W, 1 - j / H), (i / W, 1 - j / H)])
+    me = bpy.data.meshes.new(name)
+    name = me.name                                        # two slabs with one name would otherwise share one picture
     A = np.pad(s.a, 1)
     X = lambda i: (i - (W / 2 if left is None else left)) * pixel          # left: which column stands on the spot
     Z = lambda j: (H - j) * pixel
@@ -230,7 +232,6 @@ def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011
                 y = 1 - (j + .5) / H
                 e = [(i / W, y), (i2 / W, y), (i2 / W, y), (i / W, y)]
                 uv.extend(e if side == 0 else e[::-1])
-    me = bpy.data.meshes.new(name)
     me.from_pydata(v, [], f)
     me.uv_layers.new().data.foreach_set('uv', np.array(uv).ravel())
     me.materials.append(material(name, s, sss=sss, tile=tile))
