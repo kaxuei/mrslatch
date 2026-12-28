@@ -31,7 +31,7 @@ def loud(x, step):
 
 def say(t, name, text, high=.20, how='near', cold=False, db=0., pan=0., words=None):
     """t: when it starts. text: 'ROW ONE|ROW TWO'. how: near, phone, glass (behind a window), street, ear (a whisper right beside you).
-    cold: said by something that is not alive, so the letters are cold too. words: seconds from t at which each word is said."""
+    text can stay empty when a sign in the picture shows the words. cold: said by something that is not alive, so the letters are cold too. words: seconds from t at which each word is said."""
     return dict(t=t, name=name, text=text, high=high, how=how, cold=cold, db=db, pan=pan, words=words)
 
 
@@ -51,6 +51,8 @@ def words_of(film, lines, shots=(), hold=.45):
     """The lines as WORDS for finish.py: from, to, text, height, seconds of each word, cold. They leave with the picture they belong to."""
     out = []
     for i, q in enumerate(lines):
+        if not q['text']:                                        # a sign in the picture already says it
+            continue
         x, n = clip(film, q['name']), len(q['text'].replace('|', ' ').split())
         on = np.flatnonzero(loud(x, .02) > .08) * .02
         a, b = on[0], on[-1]

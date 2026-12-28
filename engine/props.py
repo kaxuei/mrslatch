@@ -370,7 +370,8 @@ def call_screen(rows=('ME',), sub='00:03'):
     s = Skin(w, h, 3)
     s.tone(np.clip(.15 + s.y / h * .5, 0, 1), pal('0c1526', '14233c', '1d3252', '2a4a72'), .5)
     s.glow[:] = .9
-    text(s, rows, w / 2, 9, pal('f2f7ff')[0], 2.4, big=2)
+    big = 2 if len(rows[0]) < 5 else 1
+    text(s, rows, w / 2, 9 if big == 2 else 16, pal('f2f7ff')[0], 2.4, big=big)
     text(s, (sub,), w / 2, 34, pal('9cc4dc')[0], 1.4)
     red = np.hypot(s.x - w / 2 + .5, s.y - 86) < 7.5
     s.c[red], s.glow[red] = pal('e5383b')[0], 2.4
@@ -387,9 +388,10 @@ def photo_screen(thing, rows, dark=0.):
     beam = np.clip(1 - abs(s.x - w / 2 + .5) / (5 + s.y * .30), 0, 1) * (s.y > 12)
     s.tone(np.clip(.10 + beam * .75 + (s.blotch(9, 3) - .5) * .2 - .3 * (s.y > 82), 0, 1), pal('060b16', '12203a', '3a4a5e', 'a08f6e', 'f0d49a'), .5)
     s.glow[:] = .9 - .5 * dark
-    text(s, rows, w / 2, 5, pal('ffb65a')[0], 2.4)
+    text(s, rows, w / 2 + 4, 82, pal('f2f7ff')[0], 2.0)
+    s.c[(np.hypot(s.x - 13, s.y - 89) < 2.6)], s.glow[(np.hypot(s.x - 13, s.y - 89) < 2.6)] = pal('ff3b30')[0], 3.
     j, i = np.nonzero(thing.a)
-    y, x = j + 88 - thing.h, i + (w - thing.w) // 2
+    y, x = j + 81 - thing.h, i + (w - thing.w) // 2
     q = (y >= 0) & (y < h) & (x >= 0) & (x < w)
     s.c[y[q], x[q]], s.glow[y[q], x[q]] = thing.c[j[q], i[q]], np.maximum(.8 - .5 * dark, thing.glow[j[q], i[q]] * .3)
     rim = (s.x < 2) | (s.x > w - 3) | (s.y < 3) | (s.y > h - 4)
