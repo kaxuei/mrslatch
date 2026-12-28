@@ -9,6 +9,7 @@ import bpy
 import numpy as np
 from mathutils import Vector as V
 
+import pace
 import pixel
 from pixel import BAYER, TX, Skin, pal, slab
 
@@ -349,7 +350,9 @@ def main():
                     now[0] = None
                     now[1] = None
                     now[:] = place, place(*size)
-                getattr(now[1], name)(t - a)
+                clock = getattr(film, 'PACE', None)                # slow and fast moments (pace.py)
+                pace.NOW[0] = t
+                getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
                 now[1].draw(path)
                 return
     T = time.time()

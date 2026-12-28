@@ -7,6 +7,8 @@ import os
 
 import numpy as np
 
+import pace
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 
@@ -38,7 +40,7 @@ SHUT, HALF, WIDE = 'press', ('ee', 'oo'), 'ah'
 
 def mouth(film, line, t, rest='press'):
     """The mouth for this moment. It follows the recording: loud is open, soft is half open, silence is shut."""
-    k = loud(clip(film, line['name']), 1 / 12)
+    k, t = loud(clip(film, line['name']), 1 / 12), pace.now(t)
     i = int(math.floor((t - line['t']) * 12 + 1e-6))
     if not 0 <= i < len(k) or k[i] < .10:
         return rest

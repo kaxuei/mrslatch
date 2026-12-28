@@ -32,7 +32,7 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
     end = f.SHOTS[-1][1]
     check(f'{name}: no gap between shots', all(abs(a[1] - b[0]) < 1e-6 for a, b in zip(f.SHOTS, f.SHOTS[1:])))
     check(f'{name}: every moment exists', all(hasattr(place, moment) for *_, place, moment in f.SHOTS))
-    check(f'{name}: 20 to 35 seconds', 20 <= end <= 35)
+    check(f'{name}: 20 to 60 seconds', 20 <= end <= 60)
     lines = getattr(f, 'LINES', [])
     if lines:
         said = [(q['t'], q['t'] + len(voice.clip(name, q['name'])) / voice.SR, q['name']) for q in lines]

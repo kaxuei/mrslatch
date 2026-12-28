@@ -13,6 +13,7 @@ import cutouts
 import folk
 from home import CROWN, crown, kin, KIN
 from pixel import TX, Skin, pal, slab
+import pace
 import props
 import voice
 from stage import GREY, N, P, SM, Actor, Stage, cloud, planks, power, shine, slash, stones
@@ -177,6 +178,7 @@ class Side(Stage):
         o.hide_render, o.location, o.rotation_euler = False, (x, y, z), (math.radians(pitch), math.radians(roll), math.radians(turn))
 
     def base(self, t):
+        t = pace.now(t)
         self.weather(t)
         self.him.hide()
         self.arc.hide_render = self.arc2.hide_render = True
@@ -353,12 +355,13 @@ class Down(Stage):
                        'truck': c('hand_truck', size=1.15), 'rim': c('rusted_wheel_rim_01', size=.40), 'air': c('exterior_aircon_unit', wide=.62), 'pot': c('potted_plant_02', size=.46), 'broom': c('plastic_broom', size=1.2)}
         self.steps = cutouts.sprites('small_walk', lambda: self.child('kid', V((0, 0, 0)), 1.)[0], {f's{i}': (ONE(yaw=22, **{**folk.walk(i / 8, stride=.17, lean=3), 'nod': 2, 'look': 0, 'hips': .74, 'twist': 0}), dict(eye='wide', brow='calm', mouth='smile')) for i in range(8)}, TX / .72)
         self.small = cutouts.cut_person('small_flat2', lambda: self.child('kid', V((0, 0, 0)))[1])
+        self.small2 = cutouts.cut_person('small_flat_grin', lambda: self.child('kid', V((0, 0, 0)), face=WRONG)[1])
 
     KID = dict(skin='warm', hair=pal('120d1a', '221629', '3a2340', '5b3856', '8d5a76'), iris=('1d3b2c', '4f9a63'), locks=folk.tousled, top='knit', seed=7, coat=pal('14414d', '1f6675', '2f8f98', '58b8b4', 'a2e0d0'), shirt=pal('7a2f1c', 'c4552f', 'f08a4b', 'ffd08a'))
 
-    def child(self, name, at, size=.72):
+    def child(self, name, at, size=.72, face=dict(eye='wide', brow='calm', mouth='smile')):
         p = folk.Person(name, **self.KID)
-        p.look_like(eye='wide', brow='calm', mouth='smile')
+        p.look_like(**face)
         p.pose(at=(0, 0, 0), hands={'L': (.21, -.05, .73), 'R': (-.21, -.05, .73)}, look=0, nod=2)
         c = slab(f'{name}_crown', crown(), (0, -.13, 1.44), .004, turn=0, pixel=.0068)
         c.rotation_euler = (math.radians(-8), 0, 0)
@@ -395,6 +398,8 @@ class Down(Stage):
         self.lamp('neon', (.62, 4.45, 1.70), None, .10, 6, (1, .26, .36))
         self.lamp('window', (-.85, 3.55, 2.2), None, .10, 5, (1, .62, .28))
         slab('missing', props.missing(), (-1.165, 2.75, 1.05), .006, turn=90, pixel=P)
+        self.last = [slab('last_bin', T['bin'], (.13, 2.78, 0), .10, pixel=P), slab('last_poster', props.missing(), (.13, 2.71, .10), .006, pixel=.0105)]      # only in the last shot
+        self.lamp('poster', (.45, 1.5, 1.35), (.13, 2.75, .45), .10, 7, (1, .86, .70))                          # his torch finds the poster first
         for k, x, y, z in (('barrel', .92, 3.95, 0), ('wine', .92, 3.93, .80), ('tyre', -.98, 4.0, 0), ('utility', -.98, 5.0, 0), ('milk', .96, 3.08, self.things['box'].h * P), ('gas', .98, 5.1, 0), ('rim', -.72, 4.6, 0), ('truck', .92, 6.1, 0), ('air', -.95, 6.1, 2.2), ('pot', -.80, 5.6, 0)):
             slab(k, T[k], (x, y, z), .10, pixel=P)
         slab('broom', T['broom'], (1.06, 3.5, 0), .03, pixel=P).rotation_euler = (0, math.radians(6), 0)
@@ -410,7 +415,7 @@ class Down(Stage):
         self.lamp('moon', (.4, -.8, 3.6), (0, 2.4, .8), .8, 80, (.45, .62, 1))
         self.lamp('street', (0, 9, 3.2), (0, 2, .8), 1.2, 160, (.50, .66, 1))
         self.lamp('face', (.25, -.35, 1.75), (0, 1.6, 1.0), .5, 9, (1, .84, .68), True)
-        self.lamp('small', (.74, 1.30, 1.55), (.29, 2.35, .85), .25, 9, (1, .86, .70), True)             # his torch, from beside you
+        self.lamp('small', (.92, 1.15, 1.60), (.62, 2.25, .80), .25, 9, (1, .86, .70), True)             # his torch, from beside you
         self.lamp('near', (.35, -.10, 1.62), (0, .7, 1.0), .3, .9, (1, .82, .62))
         self.lamp('beams', (0, 6.6, .95), (0, 0, 1.1), .9, 0, (1, .88, .66))
         self.lamps['beams'] = (self.lamps['beams'][0], 260)
@@ -428,7 +433,7 @@ class Down(Stage):
         things = {'dad': {'torch': torch}, 'gran': {'umbrella': props.umbrella('umbrella', ('43326b', 'd8b75c'))}, 'mum': {}}
         self.real = {k: props.Holder(f'real_{k}', things=things[k], **KIN[k]) for k in KIN}
         self.kid, self.kid_all = self.child('kid', V((0, 0, 0)))
-        self.thin = slab('thin', self.small, (0, 0, 0), .010)
+        self.thin, self.thin2 = slab('thin', self.small, (0, 0, 0), .010), slab('thin2', self.small2, (0, 0, 0), .010)
         self.toddle = [slab(f'toddle{i}', self.steps[f's{i}'], (0, 0, 0), .010) for i in range(8)]
         self.me = folk.Person('me', lower=False)
         for k in list(self.me.parts):
@@ -447,12 +452,13 @@ class Down(Stage):
         note.a &= ~((note.x < 5) & (note.y < 5 - note.x)) & ~((note.x > note.w - 6) & (note.y < note.x - note.w + 6))
         note.a &= np.hypot(note.x - note.w / 2 + .5, note.y - 3) > 1.6
         self.note = slab('note', note, (0, 0, 0), .004, pixel=.0026)
-        self.all = [o for p in (self.him, *self.real.values()) for o in p.objects()] + self.kid_all + [self.thin, self.wrong, *self.toddle, *self.cards.values()]
+        self.all = [o for p in (self.him, *self.real.values()) for o in p.objects()] + self.kid_all + [self.thin, self.thin2, self.wrong, *self.toddle, *self.cards.values()]
         for o in self.all:
             self.only.objects.link(o)
 
     # ---- helpers ----
     def base(self, t, car=0., him=False, real=False, kid=False, hand=False, key=False):
+        t = pace.now(t)                                          # the rain and the sign never slow down
         self.weather(t)
         for o in self.all:
             o.hide_render = True
@@ -467,6 +473,9 @@ class Down(Stage):
         self.key.hide_render, self.note.hide_render = not key, key != 'note'
         self.level('face', 1)
         self.level('small', 0)
+        self.level('poster', 0)
+        for o in self.last:
+            o.hide_render = True
         self.level('moon', 1)
         self.level('street', 1)
         self.level('near', 1.0 * bool(hand))
@@ -627,42 +636,59 @@ class Down(Stage):
         self.eye(t, (.02, -.28, 1.22), (.02, 2, 1.12), 30, 5, focus=1.5 + 2.6 * (1 - SM(t / 1.8)), roll=1.2 * math.sin(t * 1.3))
 
     def smallest(self, t):
-        """In her arms, over her shoulder: the smallest one. It says what the first voice said. And then it turns."""
-        self.base(30.9 + t, car=.8, real=True)
+        """In her arms. Small steps in the wet. A voice you know. She opens her eyes, and then, slowly, you turn to look."""
+        STEPS, SAYS, PAN, THERE, CLICK, TURN = .85, 2.30, 4.05, 6.95, 7.70, 8.35
+        click = CLICK <= t < CLICK + .13                         # the same switch as in the house
+        self.base(30.9 + t, car=.06 if click else .8, real=True)
         self.neon.location.z = 2.6
         h = math.floor(t * 12 + 1e-6) / 12
-        SAYS, TURN, PUSH = 1.15, 2.72, 1.95
-        hear = h > SAYS + .55                                    # she knows that voice, and she knows it cannot be
-        self.real['mum'].look_like(eye='shut' if h < SAYS + .30 else 'open' if not hear else 'aback', brow='calm' if h < SAYS + .30 else 'sad', mouth='smile' if h < SAYS + .30 else 'press' if not hear else 'oh', more=('tears',) if not hear else ('tears', 'sweat'))
-        stiff = SM((h - SAYS - .30) / .3)
-        away = SM((h - PUSH + .1) / .8)
-        self.real['mum'].pose(at=(-.115 - .42 * away, .80, -.05), yaw=-14, look=12 - 6 * stiff, tilt=9 * (1 - stiff), nod=-3 * stiff, lean=14 - 8 * stiff, bob=.004 * math.sin(h * 4), hands={'L': (.21, -.30, .80), 'R': (-.30, -.42, 1.02)}, elbows={'L': (.5, .5, -.9)}, curl={'L': .15 + .5 * stiff, 'R': .15 + .4 * stiff})
+        for o in self.last:
+            o.hide_render = False
+        # her face: happy, then listening, then she knows that voice, and she knows it cannot be
+        opened, knows = h > SAYS + .55, h > SAYS + 1.15
+        self.real['mum'].look_like(eye='shut' if not opened else 'open' if not knows else 'aback', brow='calm' if not opened else 'sad', mouth='smile' if not opened else 'press' if not knows else 'oh', more=('tears',) if not knows else ('tears', 'sweat'))
+        stiff = SM((h - SAYS - .45) / .4)
+        self.real['mum'].pose(at=(-.07, .86, -.05), yaw=-8, look=4 + 5 * SM((h - SAYS - 1.1) / .9), tilt=(8 + 2 * math.sin(h * 1.7)) * (1 - stiff), nod=3 * (1 - stiff) - 2 * stiff, lean=12 - 7 * stiff, bob=.005 * math.sin(h * 2.6),
+                              hands={'L': (.21, -.32, .84), 'R': (-.24, -.40, .98)}, elbows={'L': (.5, .5, -.9)}, curl={'L': .15 + .5 * stiff, 'R': .15 + .4 * stiff})
         for k in ('dad', 'gran'):
             for o in self.real[k].objects():
                 o.hide_render = True
-        # first only a crown behind the bin, then the smallest one steps out and walks up to you
-        w = np.clip((h - .30) / 1.0, 0, 1)
-        path = A([(-.62, 3.80, 0), (-.18, 3.42, 0), (.29, 2.35, 0)])
-        x, y = (np.interp(w, (0, .38, 1), path[:, i]) for i in (0, 1))
-        turn = 90 * SM((h - TURN) / .55)
-        rock = 3 * math.sin((h - SAYS) * 9) if SAYS < h < SAYS + 1.45 else 0          # it speaks, and its mouth stays shut
-        o = self.toddle[int((h - .30) * 12) % 8] if 0 < w < 1 else self.thin
+        # it has been standing there for a while
+        o = self.thin if t < CLICK else self.thin2
         o.hide_render = False
-        o.location, o.rotation_euler = (x, y, .0), (0, math.radians(rock), math.radians(turn))
-        # her face beside you, sharp; then the picture finds what stands behind her, and goes past her
-        v = SM((t - PUSH) / 1.0)
-        find = SM((t - .75) / .35) * (1 - SM((t - SAYS - .42) / .16)) + v
-        self.level('face', 1.05)
-        self.level('small', 2.6)
-        self.eye(t, (.06 + .10 * v, -.30 + .52 * v, 1.10 - .10 * v), (.14 + .12 * v, 2.35, .92 - .06 * v), 34 + 13 * v, 3.2, focus=1.02 + 1.55 * min(find, 1) - .42 * v)
+        turn = 90 * SM((h - TURN) / .85)
+        rock = 2.5 * math.sin((h - SAYS) * 8) if SAYS < h < SAYS + 1.6 else 0
+        o.location, o.rotation_euler = (.62, 2.25, 0), (0, math.radians(rock), math.radians(turn))
+        # the slow look: past her hair, past a poster on a bin, to a small crown
+        v = SM((t - PAN) / (THERE - PAN))
+        near = SM((t - THERE) / 2.2)
+        dark = 0 if click else 1
+        self.level('face', 1.05 * dark)
+        self.level('poster', dark * SM((t - PAN - .5) / .8) * (1 - .45 * SM((t - THERE + .4) / .5)))
+        self.level('small', 2.6 * dark * SM((t - THERE + .75) / .7))                    # first only a shape in front of the headlights
+        if click:
+            self.level('neon', 0)
+        aim = V((-.12, .86, 1.16)).lerp(V((-.02, 1.6, 1.0)), SM(v * 2)).lerp(V((.60, 2.25, .80 + .05 * near)), SM(v * 1.35 - .35))
+        self.eye(t, (.04 + .30 * v + .05 * near, -.30 + .62 * v + .16 * near, 1.12 - .14 * v), aim, 40 + 4 * near, 3.2, focus=1.14 + (1.90 - 1.14) * SM(v * 1.6 - .3) - .14 * near, roll=-1.2 * v)
 
 
 FILM = 'already_home'
-S, A1, B1, C1, D1, E1, G1, END = 10.85, 12.45, 17.10, 20.40, 25.45, 27.65, 30.90, 34.65        # where each shot starts
-SHOTS = [(0, S, Street, 'at'), (S, A1, Side, 'dead_end'), (A1, B1, Down, 'lines'), (B1, C1, Side, 'fight'), (C1, D1, Down, 'flat_him'), (D1, E1, Down, 'note_shot'), (E1, G1, Down, 'family'), (G1, END, Down, 'smallest')]
+S, A1, B1, C1, D1, E1, G1, END = 10.85, 12.45, 17.10, 20.40, 25.45, 27.65, 30.90, 40.55        # where each shot starts on the picture clock
+PACE = pace.Pace([                                             # picture second, film second
+    (0, 0), (2.75, 3.2), (4.15, 4.9),                          # a walk home, and a look through the window
+    (4.86, 6.0), (6.28, 7.9), (6.94, 8.7), (7.10, 9.0), (7.57, 10.2),       # "You're already home." Then a long quiet
+    (8.15, 10.85), (9.06, 11.9), (9.35, 12.45), (10.85, 14.1),              # the window: fast
+    (11.47, 14.75), (12.09, 15.55), (12.45, 16.2),             # the dead end
+    (13.12, 17.1), (13.17, 17.5), (13.79, 18.4), (13.95, 18.65), (14.07, 19.0), (14.83, 20.4), (14.99, 20.65), (15.23, 21.2),          # a sentence, a silence, a line
+    (15.50, 21.8), (15.53, 22.3), (15.95, 22.9), (16.30, 23.5), (16.45, 23.9), (17.10, 24.7),       # you look for her in the dark
+    (18.70, 26.35), (19.12, 27.0), (19.42, 27.4), (20.40, 29.0),            # the fight: fast, then he gets his breath back
+    (20.52, 29.4), (21.35, 30.7), (21.75, 31.2), (23.35, 33.3), (24.02, 33.95), (24.36, 34.5), (24.80, 35.3), (25.45, 36.5),           # the one who stayed
+    (27.65, 39.2), (28.65, 40.4), (29.55, 41.7), (30.90, 43.3),             # the note, the family
+    (END, 43.3 + END - 30.90)])                                # the last look, already slow by itself
+SHOTS = PACE.shots([(0, S, Street, 'at'), (S, A1, Side, 'dead_end'), (A1, B1, Down, 'lines'), (B1, C1, Side, 'fight'), (C1, D1, Down, 'flat_him'), (D1, E1, Down, 'note_shot'), (E1, G1, Down, 'family'), (G1, END, Down, 'smallest')])
 
 say = voice.say
-LINES = [
+LINES = PACE.lines([
     say(.10, 'where', 'WHERE ARE YOU?', .20, 'phone', cold=True),
     say(1.18, 'dinner', "DINNER'S|GETTING COLD.", .20, 'phone', cold=True),
     say(2.40, 'outside', "I'M RIGHT|OUTSIDE.", .20, 'street'),
@@ -679,7 +705,7 @@ LINES = [
     say(C1 + 2.95, 'out', 'SO THEY COULD|GET OUT.', .20, 'near', db=-1),
     say(E1 + 1.0, 'there', 'THERE YOU ARE!', .20, 'near'),
     say(E1 + 1.9, 'car', 'GET IN THE CAR!', .20, 'near'),
-    say(G1 + 1.15, 'kid', "DINNER'S|GETTING COLD.", .20, 'near', cold=True)]
+    say(G1 + 2.30, 'kid', "DINNER'S|GETTING COLD.", .74, 'street', cold=True, pan=.45)])
 OVER, ONE_WHO, GOT_OUT, THERE, CAR = (next(i for i, q in enumerate(LINES) if q['name'] == n) for n in ('over', 'one', 'out', 'there', 'car'))
 
 
@@ -723,13 +749,14 @@ def cues():
     out += [cue(C1 + 1.22, 'keys_1', 'foley', -3, pan=-.2), cue(C1 + 2.66, 'keys_2', 'foley', 0), cue(C1 + 4.72, 'flap_1', 'paper', 0, label='flat')]
     # the note, and a car behind it
     out += [cue(D1 + .20, 'flap_3', 'paper', 1, label='the note'),
-            cue(D1 + .95, 'car', 'vehicle', 6, anchor='start', cut=1.5, fade_in=.8, fade_out=.35, label='car stops')]
+            cue(D1 + .95, 'car', 'vehicle', 6, anchor='start', cut=1.9, fade_in=1.0, fade_out=.45, label='car stops')]
     # the family
     out += [cue(E1 + .10, 'e_door', 'hit', -8, anchor='peak', lowpass=1500, label='car door')]
     out += [step(E1 + .34 + .34 * i, i, -5 + 1.6 * i) for i in range(4)]
     out += [step(E1 + .51 + .68 * i, i + 4, -8 + 2 * i, pan=.35) for i in range(2)]
-    # the smallest one
-    out += [cue(G1 + .40 + i / 3, wet[8 - i], 'foley', -7 + 1.8 * i, cut=.3, pitch=4, pan=(-.4, -.2, 0)[i], label='small step') for i in range(3)]
-    out += [cue(G1 + 3.00, 'flap_2', 'paper', 2, label='flat'),
-            cue(G1 + 3.30, 'e_boom', 'hit', 0, with_=[cue(0, 'slam_1', 'hit', -11, lowpass=300)], label='the end')]
-    return out
+    # the smallest one: you hear it before you see it
+    out += [cue(G1 + .85 + .42 * i, wet[8 - i], 'foley', -8 + 1.8 * i, cut=.3, pitch=4, pan=(.7, .6, .5)[i], label='small step') for i in range(3)]
+    out += [cue(G1 + 7.70, 'e_switch_2', 'hit', -6, cut=.5, with_=[cue(0, 'e_switch_1', 'hit', -9, pitch=-5, cut=.6)], label='the same switch'),
+            cue(G1 + 8.72, 'flap_2', 'paper', 1, label='flat'),
+            cue(G1 + 9.22, 'e_boom', 'hit', 0, with_=[cue(0, 'slam_1', 'hit', -11, lowpass=300)], label='the end')]
+    return PACE.cues(out)

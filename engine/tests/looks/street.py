@@ -10,6 +10,7 @@ from mathutils import Vector as V
 import cutouts
 import folk
 import pixel
+import pace
 from home import SEAT, Home, kin, lamp, planks
 from props import Holder, tiny_phone
 from pixel import BAYER, Skin, pal, slab
@@ -597,7 +598,7 @@ class Street(Home):
         if t < self.EYES:                                      # ---- quiet, from the side
             super().at(.2 + t * .1)
             self.show(True)
-            self.weather(t)
+            self.weather(pace.now(t))
             if t < self.WALK:
                 x = -3.05 + held * 1.01
                 self.put(f"{'talk' if self.TALK[0] < t else 'walk'}{int(held * 12) % 10}", x)
@@ -617,7 +618,7 @@ class Street(Home):
             q = t - self.EYES - .55
             super().at(min(max(q, 0), 2.9))
             self.show(False)
-            self.weather(t)
+            self.weather(pace.now(t))
             self.eyes.location.y += .14 * SM(q / 2.6)
             self.eyes.data.lens = 43 + 15 * SM((q - .5) / 1.7)              # the whole family first, then closer and closer
             r = SM((t - self.EYES - self.RACK) / .30)          # first the phone in your hand, then up to the window
