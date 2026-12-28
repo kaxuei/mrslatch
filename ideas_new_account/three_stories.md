@@ -56,13 +56,14 @@ What they must not do, in the owner's words: nothing big at stake, too slow, no 
 | 0-2 | You kick the bank door open and pull down your mask | Low, slow motion, coat flying | NOBODY MOVE! |
 | 2-4 | Everyone in the queue turns around. Same mask. All of them | Whip along the queue | |
 | 4-7 | A sign: "ROBBERIES: TAKE A NUMBER." You get 94. The screen shows 12 | Crash zoom on your ticket | |
-| 7-11 | An old lady in the mask lets you go first. The guard pulls down his mask. So does the plant | Three quick cuts, one beat each | |
-| 11-15 | Your turn. The person at the counter sighs and pulls down a mask too | Slow push | |
-| 15-19 | The safe opens. Inside: one coin, and a man in the mask sitting on the floor. "Same time tomorrow?" | Your eyes | |
-| 19-23 | Real police burst in, lights everywhere. Everyone freezes. The chief looks around, and slowly pulls down... | Fast, then dead still | EVERYBODY DOWN! |
-| 23-25 | You are the only one left without a mask on. Everybody looks at you | From the side, all heads turn | |
+| 7-10 | An old lady in the mask lets you go first. The guard pulls down his mask. So does the plant | Three quick cuts, one beat each | |
+| 10-13 | Your turn. The person at the counter sighs and pulls down a mask too | Slow push | |
+| 13-16 | The safe opens. Inside: one coin, and a man in the mask sitting on the floor | Your eyes | |
+| 16-19 | Police burst in, lights everywhere. Everyone freezes. The chief looks around, and slowly pulls down the same mask | Fast, then dead still | EVERYBODY DOWN! |
+| 19-22 | You give up. You take your mask off and put your own wallet on the counter | Close, quiet | Can I open an account? |
+| 22-25 | Silence. Every masked head turns to you: the only person in the room who has money | From the side, all heads turn | |
 
-**Stakes in the first second:** you are robbing a bank. **Twist:** there is nobody left to rob. **It runs in a circle:** the last look at you leads back into pulling down the mask.
+**Stakes in the first second:** you are robbing a bank. **Twist:** the only one left to rob is you. **It runs in a circle:** you grab your mask and pull it back down, which is the first picture again.
 
 ---
 
