@@ -19,6 +19,7 @@ from profile import WALL, Portrait, Zipped
 from robbing_the_bank import BRASS, CROWD, GRAN, GREEN, KID, BOSS, MARBLE, WOOD, leaf, make, mask_skin
 from home import Home
 from stage import GREY, N, P, WHITE, Actor, Bits, planks, shine
+import street
 from street import Street, facade, shingles, stones
 from already_home import HOWL
 from wrong_suitcase import STEEL, apron, case, pane
@@ -143,6 +144,23 @@ def board(rows, ink, ground, edge, w=184, size=30):
     rim = (s.x < 3) | (s.x > w - 4) | (s.y < 3) | (s.y > h - 4)
     s.c[rim], s.glow[rim] = edge * .6, 0
     return s
+
+
+def turf(w, h):
+    """The street's ground, but the grass near the camera comes in slowly instead of starting at a line."""
+    s = stones(w, h, pal('151a28', '262d3e', '3b4356', '566073', '7e8896'), 17, 9, .13)
+    grass = s.blotch(34, 5) * .7 + s.blotch(8, 6) * .3 + .35 * np.exp(-((s.y - h * .06) / (h * .05)) ** 2) + .25 * np.clip((s.y / h - .80) / .20, 0, 1) > .66
+    g = Skin(w, h, 6)
+    g.tone(np.clip(.4 + (g.blotch(3, 5) - .5) * .9, 0, 1), pal('0b1c1b', '14302a', '22493a', '3a6b4c'), .5)
+    s.c[grass], s.up[grass] = g.c[grass], g.r.random((h, w))[grass]
+    s.rough[:] = np.where(s.edge < .13, .16, .34)
+    s.rough[grass] = .8
+    pool = (s.blotch(30, 15) * .75 + s.blotch(9, 17) * .25 > .60) & ~grass
+    s.c[pool], s.up[pool], s.rough[pool] = s.c[pool] * .45, .5, .03
+    return s
+
+
+street.ground = turf
 
 
 class Night(Street):

@@ -12,6 +12,20 @@ The user picked set 2 on December 28, 2026.
 
 The user does the sign-ups. The AI label goes on every video.
 
+## Banners
+
+Both were picked by the user on December 28, 2026 and are made with the film engine (`engine/brand/banners.py`, cut by `engine/brand/cut.py`).
+
+| File in `banners/` | Where it goes |
+| --- | --- |
+| `tiktok_banner.png` (1920 x 1080) | Behind the TikTok profile. Only the middle strip shows. |
+| `cover_1_home.png` (1080 x 1920) | Cover of You're already home, left square |
+| `cover_2_suitcase.png` | Cover of The wrong suitcase, middle square |
+| `cover_3_bank.png` | Cover of Everyone's robbing the bank, right square |
+| `phone.png` | How it should look on a phone. Not for posting. |
+
+The last pinned video comes first, so pin the bank first, then the suitcase, then the house.
+
 # The five sets it was picked from
 
 Every picture is made with our own film engine (`engine/brand/profile.py`). Picture, name and bio can be mixed.
