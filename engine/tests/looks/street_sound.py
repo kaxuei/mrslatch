@@ -3,43 +3,42 @@ import os
 import sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
 import numpy as np
-from sound import Sound
+from real_sound import Real
 
 WALK, EYES, BANG, END = 2.75, 4.05, 7.05, 9.6
 real = lambda T: float(np.interp(T, (.015, .05, .0501, .24, .33, .46, 2.26), (0, .04, .125, .34, .84, 1.0, 2.8)))
 
 
 def tale(s):
-    s.rain(0, EYES, .10)
-    s.rain(EYES, BANG, .10, muffled=True)                         # inside your head: the rain goes dull
-    s.rain(BANG, END, .11)
-    s.hum(0, EYES, .012)
-    for i in range(6):
-        s.step(.12 + i * .4167, .30 + .03 * (i % 2), -.25 + .08 * i)
-    s.creak(3.42, .16)
-    s.breath(EYES - .7, BANG + .4, .05, 1.9)
-    s.heart(EYES, EYES + 1.5, 1.3, .34)
-    s.heart(EYES + 1.5, EYES + 2.3, 2.0, .46)
-    s.thud(EYES + 2.26, .42)                                       # the light blinks
+    s.bed('rain', 0, EYES, .42, (.02, .1))
+    s.bed('rain_dull', EYES, BANG, .55, (.02, .02))               # inside your head: the rain goes dull
+    s.bed('rain', BANG, END, .50, (.01, .01))
+    s.steps('wet', [.12 + i * .4167 for i in range(6)], .62, -.1)
+    s.play('cloth', 2.95, .30)
+    s.play('creak_1', 3.75, .16)
+    s.bed('breath', EYES - .5, BANG - .1, .42)
+    s.pulse(EYES + .1, EYES + 1.5, 1.3, .50)
+    s.pulse(EYES + 1.5, EYES + 2.3, 2.0, .65)
+    s.play('breaker', EYES + 2.26, .34)                            # the light blinks
     s.quiet(EYES + 2.46, BANG, .04, .004)                          # they look at you, and nothing makes a sound
-    s.thud(BANG, 1.0)
-    s.glass(BANG + .01, .62)
-    s.clang(BANG, .5)
-    s.roar(BANG + .10, BANG + .90, .34)
-    s.wub(BANG + .20, .9, .30)
-    for T in np.arange(.56, 2.2, .285):
-        s.step(BANG + real(float(T)), .44, -.1)
-        s.step(BANG + real(float(T) + .02), .16, .5)
-    s.wub(BANG + 1.15, 1.35, .30)
-    s.heart(BANG + 1.0, END, 3.0, .26)
+    s.play('window_1', BANG + .02, 1.25)
+    s.play('slam_3', BANG + .03, 1.0)
+    s.play('body_1', BANG + .05, .9)
+    s.play('shards', BANG + .62, .40, .2)
+    s.play('shards', BANG + .95, .28, -.2)
+    s.play('flap', BANG + .55, .55, .3)
+    s.play('whoosh_3', BANG + .98, .50)
+    s.steps('run', [BANG + real(float(T)) for T in np.arange(.56, 2.2, .285)], .50, -.1)
+    for t in (1.25, 1.75, 2.2):
+        s.play('flap', BANG + t, .45, .4)
+    s.bed('scared', BANG + .9, END, .30)
     pop = BANG + real(1.34)
-    s.glass(pop, .34)
-    s.clang(pop, .30)
-    s.whoosh(BANG + .92, .5, .40)
+    s.play('bulb_1', pop, .85, .3)
+    s.play('shards_2', pop + .25, .30, .3)
 
 
 if __name__ == '__main__':
-    s = Sound(END)
+    s = Real(END)
     tale(s)
     x = s.save(sys.argv[1])
     db = lambda a, b: round(float(20 * np.log10(np.sqrt((x[int(a * 48000):int(b * 48000)] ** 2).mean()) + 1e-9)), 1)

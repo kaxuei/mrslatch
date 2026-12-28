@@ -3,3 +3,4 @@ numpy
 pillow
 imageio-ffmpeg
 opencv-python-headless
+soundfile

@@ -1,5 +1,5 @@
 """Puts pictures, words and sound together: python finish.py episodes/film.py frames_folder out.mp4 [width] [only the first seconds]
-The film file holds WORDS = [(from, to, 'line|line', height 0 to 1)] and sound(s), which fills a Sound."""
+The film file holds WORDS = [(from, to, 'line|line', height 0 to 1)] and sound(s), which fills a Real (real_sound.py: only recordings)."""
 import importlib.util
 import math
 import os
@@ -11,7 +11,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from sound import Sound
+from real_sound import Real
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = ImageFont.truetype(f'{HERE}/fonts/PixelifySans-Medium.ttf', 12)
@@ -66,7 +66,7 @@ def main(film, frames, out, W=1080, until=0):
     f = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(f)
     end, H = f.SHOTS[-1][1], W * 16 // 9
-    s = Sound(end)
+    s = Real(end)
     f.sound(s)
     if until:
         end = until
@@ -74,7 +74,7 @@ def main(film, frames, out, W=1080, until=0):
         f.SHOTS = [q for q in f.SHOTS if q[0] < until]
     x = s.save(out + '.wav')
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-i', out + '.wav',
-           '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
+           '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', os.environ.get('CRF', '17'), '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
     pipe = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     missing, last = [], None
     for i in range(round(end * 24)):

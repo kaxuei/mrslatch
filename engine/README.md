@@ -81,6 +81,9 @@ One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `pyt
 | `episodes/robbing_the_bank.py` | You pull down your mask, and so has everybody else |
 | `stage.py` | What every place needs: lamps, fog, rain, loose bits, people who move, the camera. `python stage.py episodes/x.py out.png 270 480 8 3.5 7.2` draws single moments |
 | `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
+| `real_sound.py` | The films' sound. It plays only real recordings and refuses anything made from tones or noise |
+| `sounds/` | About 100 recordings, public domain (CC0), from FSD50K, the Freesound team's dataset. `CREDITS.csv` says who recorded each one |
+| `cut_sounds.py` | How the recordings were cut. Only needed to change them |
 | `finish.py` | Joins pictures, word cards and sound into a phone-ready video |
 | `film.py` | All of it in one command |
 | `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |

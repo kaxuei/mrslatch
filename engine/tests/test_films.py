@@ -10,7 +10,7 @@ sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
 import numpy as np
 
 import finish
-from sound import Sound
+from real_sound import Real
 
 bad = []
 
@@ -39,7 +39,7 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
         check(f'{name}: "{words}" is under 8 words, on screen long enough, and fits', len(words.split()) < 8 and b - a >= .28 * len(words.split()) and wide <= 960 and high * 1920 - tall / 2 >= 200 and high * 1920 + tall / 2 <= 1700)
         if len(f.SHOTS) and a >= f.SHOTS[0][0]:
             check(f'{name}: "{words}" stays inside one shot', any(s[0] <= a and b <= s[1] for s in f.SHOTS))
-    s = Sound(end)
+    s = Real(end)
     f.sound(s)
     x = s.save(os.path.join(tempfile.gettempdir(), 'film.wav'))
     check(f'{name}: sound is as long as the film and never cracks', abs(len(x) / 48000 - end) < .01 and np.abs(x).max() < .97)

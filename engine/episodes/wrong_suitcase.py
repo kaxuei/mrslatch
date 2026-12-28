@@ -151,8 +151,8 @@ class Suit(folk.Person):
         return paint
 
 
-MAN = dict(name='man', skin='fair', hair=pal('0f0f16', '1d1c28', '34303f', '554d5c', '80737a'), iris=('22324a', '5f8fc0'), locks=folk.swept, seed=9,
-           coat=pal('0d1220', '18203a', '263154', '3a4870', '5b6c98'), trousers=pal('0c101c', '161d33', '232d4a', '35426a'), shoes=pal('0b0b10', '1c1a22', '3a3640', '7a7480'))
+MAN = dict(name='man', skin='fair', hair=pal('2a2430', '453b48', '675965', '8f7f86', 'bdaea9'), iris=('22324a', '5f8fc0'), locks=folk.swept, seed=9,
+           coat=pal('39435a', '5a6680', '8290a8', 'aab7ca', 'd2dce8'), trousers=pal('2c3549', '465269', '68768f', '8f9cb2'), shoes=pal('0b0b10', '1c1a22', '3a3640', '7a7480'))
 pull = lambda q, hand=(-.17, .33, .80): {**q, 'hands': {**q.get('hands', {}), 'R': hand}, 'curl': {'L': .7, 'R': .9}, 'points': {'R': (0, .5, -.9)}}
 POSES = {
     **{f'walk{i}': (dict(yaw=90, **pull(folk.walk(i / 10))), CALM) for i in range(10)},
@@ -606,7 +606,7 @@ class Gate(Port):
 
     def more(self):
         super().more()
-        self.mans = cutouts.sprites('port_man', lambda: Suit(**MAN), MANS, P)
+        self.mans = cutouts.sprites('port_man2', lambda: Suit(**MAN), MANS, P)
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'seat': c('modular_street_seating', wide=1.6), 'bin': c('metal_trash_can', size=.80), 'plant': c('potted_plant_04', size=1.0)}
 
@@ -616,7 +616,7 @@ class Gate(Port):
         self.floor(0, 11, size=40, rough=.10)
         slab('ceil', plate(N(11), N(1.5), STEEL, 6, (122, 28), .3, .30), (0, .9, 3.62), .3, pixel=P)
         slab('sign', writing(['GATE 13'], 2, 120, 34, ink=pal('ffb65a')[0], ground=pal('0a0f1a', '101828', '182238'), glow=.3, light=2.6), (.1, .80, 2.72), .06, pixel=P)
-        self.seats = [slab('seat', self.things['seat'], (x, .62, 0), .06, pixel=P) for x in (-2.3, -.45, 1.55)]
+        self.seats = [slab('seat', self.things['seat'], (x, .62, 0), .06, pixel=P) for x in (-2.3, -.65, 1.12)]
         slab('plant', self.things['plant'], (2.75, .7, 0), .06, pixel=P)
         slab('bin', self.things['bin'], (-1.42, .8, 0), .06, pixel=P)
         self.cone = self.beam('cone', 0, 2.70, 2.2, 2.7, k=.42, y=.25)
@@ -626,7 +626,7 @@ class Gate(Port):
         self.lamps['gold'] = (self.lamps['gold'][0], 130)
         self.lamp('sky', (0, -3.4, 4.6), (0, .6, .6), 1.8, 230, (.48, .66, 1))
         self.lamp('out', (2.4, 1.0, 2.0), (1.4, 0, .6), .8, 80, (.44, .66, 1))
-        self.rims(face=40)
+        self.rims(face=120)
         self.cases()
         self.you = Actor(self, 'you', self.pics)
         self.man = Actor(self, 'man', self.mans)
@@ -661,7 +661,7 @@ class Gate(Port):
         self.you.hide()
         self.man.hide()
         self.notes(0)
-        for o, x in zip(self.seats, (-2.3, -.45, 1.55)):
+        for o, x in zip(self.seats, (-2.3, -.65, 1.12)):
             o.location.x, o.rotation_euler = x, (0, 0, 0)
 
     def meet(self, t):
@@ -678,30 +678,30 @@ class Gate(Port):
         if t < BIG + .1:
             yes = 2.95 < t < 3.75
             pose = ('yes', 'yes2')[int(h * 7) % 2] if yes else ('ball', 'ball2')[int(h * 12) % 2]
-            self.man.show(pose, 1.62, .40, .42)
-            fx = 1.62
+            self.man.show(pose, 1.06, .40, .42)
+            fx = 1.06
         else:                                                      # holding on to the seat, feet in the air
             u = SM((t - BIG - .1) / .22)
-            self.man.show('cling', 1.86 - .10 * u, .62 + .10 * u + .03 * math.sin(h * 20), .30, roll=-62 * u + 4 * math.sin(h * 23))
-            fx = 1.3
+            self.man.show('cling', 1.24 - .10 * u, .62 + .10 * u + .03 * math.sin(h * 20), .30, roll=-62 * u + 4 * math.sin(h * 23))
+            fx = .95
         # you
         q = h - 1.72
         if q > 0:
-            x = -2.9 + 3.3 * q
-            if x < -1.42:
+            x = -2.52 + 3.3 * q
+            if x < -1.04:
                 i = int(h * 15) % 8
                 self.you.show(f'run{i}', x, y=-.2)
                 self.put(self.a, 0, x - .66, .05 * abs(math.sin(h * 17)), -.32, roll=30)
             else:
                 s = q - (1.48 / 3.3)
-                x = -1.42 + .34 * SM(s / .22)
+                x = -1.04 + .24 * SM(s / .22)
                 pose = 'stop' if s < .5 else 'stand' if t < BIG + .06 else 'brace'
                 self.you.show(pose, x + (.05 * k), y=-.2, roll=3 * k * math.sin(h * 19))
                 self.put(self.a, 0, x - .52, 0, -.32, roll=14 if s < .5 else 0)
             self.follow(x if t < 2.9 else x * .6 + fx * .4, -.2)
         else:
             self.follow(fx if t < 1.1 else .1, -.1)
-        for o, x in zip(self.seats, (-2.3, -.45, 1.55)):
+        for o, x in zip(self.seats, (-2.3, -.65, 1.12)):
             o.location.x += (-.10 * np.sign(x) * k + .012 * math.sin(h * 30 + x) * k)
         f = 1 if (t < .4 or t > .55) and not (1.55 < t < 1.66) else .2
         f = f * (1 - .55 * k * (math.sin(h * 40) > 0))
@@ -711,8 +711,8 @@ class Gate(Port):
         power(self.warm, 0)
         a = SM((t - .85) / .50)
         b = SM((t - 1.8) / .7)
-        cx = 1.50 * (1 - a) + .02 * a + .08 * b
-        z = 4.0 * (1 - a) + 3.7 * a + 1.0 * b - .7 * k
+        cx = 1.00 * (1 - a) + .06 * a + .08 * b
+        z = 3.5 * (1 - a) + 3.6 * a + .55 * b - .35 * k
         self.look((cx + .2, -z, .98 + .1 * b), (cx, .3, 1.02 + .20 * b), 38 - 5 * b, 2.8, roll=-2 + 2 * a + 3 * k * math.sin(t * 9), focus=z - .1, shake=.022 * k, t=t)
 
     def leave(self, t):
@@ -756,7 +756,7 @@ class Kneel(Port):
     def more(self):
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'seat': c('modular_street_seating', wide=1.6)}
-        self.mans = cutouts.sprites('port_man', lambda: Suit(**MAN), MANS, P)
+        self.mans = cutouts.sprites('port_man2', lambda: Suit(**MAN), MANS, P)
 
     def build(self):
         slab('glass', pane(N(7), N(4.2), 122), (.3, 3.2, 0), .08, pixel=P)
@@ -825,100 +825,97 @@ WORDS = [(4.15, 5.75, "THIS ISN'T|YOURS.", .20), (19.15, 20.75, 'YOU OPENED IT?'
 
 
 def sound(s):
+    s.hall = .16
     # the belt
-    s.motor(0, 3.0, .055)
-    s.hum(0, 3.0, .03)
-    s.creak(.05, .06)
-    s.thud(.62, .30)
-    s.rattle(.66, .30)
-    s.thud(.88, .55)
-    for i in range(5):
-        s.step(.98 + i * .4167, .24 * .86 ** i, .2 + .15 * i)
-    s.whoosh(1.72, .45, .26)
-    s.thud(2.58, .5)
-    s.creak(2.60, .30)
-    s.roar(2.5, 3.0, .30)
+    s.bed('belt', 0, 3.0, .55, (.02, .01))
+    s.bed('jet', 0, 3.0, .30, (.02, .01))
+    s.play('latch_2', .62, .50)
+    s.play('body_3', .88, .70)
+    s.play('latch_1', .92, .30)
+    s.bed('wheels', 1.0, 2.7, .55, (.1, .5))
+    s.steps('tile', [.98 + i * .4167 for i in range(5)], .50, .2, .84)
+    s.play('whoosh_3', 1.95, .28)
+    s.play('slam_1', 2.58, .65)
+    s.play('growl_1', 2.86, .32, dull=500, long=.12)               # so quiet that you only notice it the second time
     # open
     a = 3.0
-    s.hum(a, a + 7.1, .035)
-    s.crinkle(a + .30, .25)
-    s.whoosh(a + .42, .26, .30)
-    s.thud(a + .74, .50)
-    s.coin(a + .80, .10)
-    s.breath(a + .9, a + 2.9, .05, 1.3)
-    s.heart(a + 1.1, a + 2.9, 1.5, .32)
+    s.bed('room', a, a + 7.1, .32, (.01, .02))
+    s.play('zip_2', a + .34, .60)
+    s.play('cloth', a + .55, .35)
+    s.play('body_3', a + .76, .55)
+    s.play('flap_3', a + .92, .30)
+    s.play('gasp_1', a + 1.05, .55)
+    s.bed('breath', a + 1.4, a + 2.9, .32)
+    s.pulse(a + 1.3, a + 2.9, 1.5, .55)
     # the phone
     b = 5.9
-    for t, d in ((.0, .28), (.38, .28), (1.0, .10)):
-        s.motor(b + t, b + t + d, .10)
-    s.crinkle(b + .3, .12)
-    s.beep(b + .98, .10)
-    for t in (2.36, 3.11):
-        s.motor(b + t, b + t + .16, .11)
-        s.beep(b + t, .14)
-    s.heart(b + 1.2, b + 4.2, 1.7, .34)
-    for t in (3.52, 3.70, 3.86, 4.05):
-        s.clang(b + t, .07)
+    s.play('buzz_2', b + .16, .85)
+    s.play('buzz_2', b + .56, .85)
+    s.play('cloth', b + .75, .25)
+    s.play('ding', b + 1.0, .42)
+    for t in (2.40, 3.15):
+        s.play('buzz_2', b + t, .80, long=.18)
+        s.play('ding', b + t + .02, .45)
+    s.pulse(b + 1.4, b + 4.1, 1.7, .55)
+    s.play('bulb_2', b + 3.55, .10, long=.05)
+    s.play('bulb_2', b + 3.86, .12, long=.05)
     # the lights go out
     c = 10.1
-    s.hum(c, c + 1.70, .07)
+    s.bed('room', c, c + 1.72, .55, (.01, .01))
     for i, t in enumerate((.30, .75, 1.20, 1.72)):
-        s.thud(c + t, .45 + .15 * i)
-        s.glass(c + t, .14)
-        s.clang(c + t, .16)
-    s.quiet(c + 1.98, c + 2.2, .06, .004)
+        s.play('breaker', c + t, .45 + .22 * i, -.4 + .15 * i)
+        s.play('body_1', c + t, .25 + .15 * i)
+        s.play('bulb_2', c + t + .05, .20 + .06 * i, long=.35)
+    s.play('gasp_2', c + 1.95, .22)
+    s.quiet(c + 2.02, c + 2.2, .04, .004)
     # run
     d = 12.3
-    s.thud(d, .8)
-    s.motor(d, d + 4.6, .05)
-    s.roar(d, d + 4.6, .34)
-    for i in range(17):
-        s.step(d + .10 + i * .2667, .42, -.1 + .2 * (i % 2))
+    s.play('slam_4', d + .02, .90)
+    s.bed('wheels', d, d + 4.6, .95, (.02, .02), rate=1.15)
+    s.bed('jet', d, d + 4.6, .45, (.02, .02))
+    s.steps('run', [d + .10 + i * .2667 for i in range(17)], .55)
+    s.bed('scared', d + .5, d + 4.6, .42)
     for t in (.24, 1.32, 2.34, 3.46):
-        s.beep(d + t, .14)
+        s.play('ding', d + t, .32, .4)
     for i in range(6):
-        s.clang(d + .45 + i * .776, .16)
-        s.thud(d + .45 + i * .776, .34)
-    s.heart(d, d + 4.6, 3.0, .24)
-    for t in (.6, 1.5, 2.4, 3.3):
-        s.crinkle(d + t, .12)
+        s.play('whoosh', d + .45 + i * .776, .24, -.3, long=.2)
     # the gate
     e = 16.9
-    s.hum(e, e + 5.7, .035)
-    s.breath(e, e + 1.4, .06, .7)
-    s.quiet(e, e + .12, .001, .10)
-    for i in range(4):
-        s.creak(e + 1.1 + i * .78, .06)
-    for t in (1.76, 2.02):
-        s.step(e + t, .40, -.5)
-    s.whoosh(e + 2.12, .34, .26)
-    s.heart(e + 2.5, e + 3.9, 1.6, .30)
+    s.bed('jet', e, e + 3.8, .30, (.02, .02))
+    s.bed('breath', e, e + 1.7, .40)
+    s.play('growl_1', e + 1.55, .22, dull=700)
+    s.steps('run', [e + 1.76, e + 2.02], .50, -.4)
+    s.play('rubber_2', e + 2.24, .28, -.3, long=.3)
+    s.play('growl_1', e + 2.95, .34, dull=900)
+    s.pulse(e + 2.6, e + 3.6, 1.6, .55)
     s.quiet(e + 3.72, e + 3.94, .05, .004)
-    s.thud(e + 3.95, 1.0)
-    s.roar(e + 3.95, e + 5.7, .55)
-    s.wub(e + 3.98, 1.7, .55)
-    s.rattle(e + 4.1, .5)
-    s.rattle(e + 4.8, .5)
+    s.play('slam_2', e + 3.96, 1.1)
+    s.play('zip_1', e + 4.02, .60, long=.3)
+    s.bed('suck', e + 3.95, e + 6.98, .80, (.04, .02), grow=.6)
+    s.play('growl_1', e + 4.62, 1.5, long=.5)
+    s.play('growl_2', e + 5.75, 1.5, long=.7)
+    s.play('scrape', e + 4.45, .50, .4, long=.5)
+    s.play('flap', e + 4.9, .40, .3)
+    s.play('flap', e + 5.35, .40, -.3)
     # the pat
     f = 22.6
-    s.wub(f, 1.26, .55)
-    s.roar(f - .9, f + 1.26, .42)
-    s.quiet(f + 1.28, f + 1.62, .03, .02)
-    s.thud(f + 1.29, .26)
-    s.crinkle(f + 1.75, .16)
-    s.crinkle(f + 2.02, .16)
-    for t in (2.35, 2.72):
-        s.thud(f + t, .24)
-    s.motor(f + 1.9, f + 3.4, .040)
-    s.hum(f + 1.4, f + 6.2, .03)
+    s.play('growl_2', f + .70, 1.5, long=.55)
+    s.quiet(f + 1.28, f + 1.66, .03, .02)
+    s.bed('room', f + 1.6, f + 6.2, .30)
+    for t in (1.78, 2.06, 2.36, 2.72):
+        s.play('body_3', f + t, .42, rate=1.35, long=.16)
+        s.play('cloth', f + t, .22, long=.12)
+    s.bed('purr', f + 1.85, f + 3.4, 1.1, (.25, .05))
     # and away
     g = 26.0
-    for i in range(6):
-        s.step(g + .1 + i * .4167, .26 * .85 ** i, -.2 - .1 * i)
-        s.thud(g + .21 + i * .4189, .16 * .85 ** i)
-    s.rattle(g + .62, .32)
-    s.creak(g + .80, .28)
+    s.steps('tile', [g + .1 + i * .4167 for i in range(6)], .50, -.2, .86)
+    s.bed('purr', g, g + .9, .55, (.02, .5))
+    s.play('pant', g + .55, .30, long=.7)
     for i in range(4):
-        s.thud(g + 1.28 + i * .349, .40)
-        s.rattle(g + 1.28 + i * .349, .16)
+        s.play('latch', g + .21 + i * .4189, .24 * .85 ** i, -.3)
+    s.play('creak_1', g + .90, .22, .3, long=.12)
+    s.play('latch_1', g + .66, .40, .3)
+    for i in range(4):
+        s.play('body_3', g + 1.28 + i * .349, .62, .1)
+        s.play('latch', g + 1.30 + i * .349, .34, .1)
     s.quiet(g + 2.42, g + 2.8, .06, .004)

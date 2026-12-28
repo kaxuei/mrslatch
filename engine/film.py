@@ -24,6 +24,7 @@ def main(name, kind='preview', workers=2):
     if any([p.wait() for p in run]):
         sys.exit('The filming stopped. Run the same command again and it goes on from there.')
     print(f'filmed in {(time.time() - T) / 60:.0f} minutes')
+    os.environ.setdefault('CRF', '23' if kind == 'preview' else '17')
     subprocess.run([sys.executable, f'{HERE}/finish.py', film, folder, f'{HERE}/out/{name}_{kind}.mp4'], check=True)
 
 
