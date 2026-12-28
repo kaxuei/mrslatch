@@ -455,13 +455,16 @@ class Down(Stage):
         look = np.interp(h, (.3, .55, 1.0, 1.25), (0, 1, 1, 0))
         self.him.look_like(eye='half' if .30 < h < .55 or 1.9 < h < 1.98 else 'open', brow='worry' if h < 1.7 else 'calm', mouth='calm' if h < 1.5 else 'smile')
         puff = .012 * math.sin(h * 7) * (h < 2)
-        rh = A((-.24, -.06, .74)) * (1 - give) + A((-.12, -.42, 1.02)) * give
-        self.him.pose(at=(.02, 1.18, 0), bob=puff, nod=4 + 20 * look, lean=4, hands={'L': (.24, -.04, .74), 'R': tuple(rh)}, elbows={'R': (-.8, .4, -.6)}, points={'R': tuple(A((0, -.2, -1)) * (1 - give) + A((.1, -1, .1)) * give)}, palms={'R': (1, .2, -.4)}, curl={'R': .55, 'L': .3})
+        out = give * (1 - SM((h - 1.80) / .30))
+        rh = A((-.24, -.06, .74)) * (1 - out) + A((-.12, -.42, 1.02)) * out
+        self.him.pose(at=(.02, 1.18, 0), bob=puff, nod=4 + 20 * look, lean=4, hands={'L': (.24, -.04, .74), 'R': tuple(rh)}, elbows={'R': (-.8, .4, -.6)}, points={'R': tuple(A((0, -.2, -1)) * (1 - out) + A((.1, -1, .1)) * out)}, palms={'R': (1, .2, -.4)}, curl={'R': .55, 'L': .3})
         self.flat(self.him, line, 1.18)
-        if gone > 0:
-            self.turn(self.him.objects(), .02, 1.18, 90 * SM(gone * 1.25), z=.9 * gone ** 2, tip=-8 * gone)
+        deg = 42 * SM((h - 1.95) / .40) + 48 * SM(gone * 1.25)           # half turned, you see how thin he already is
+        if deg > 0:
+            self.turn(self.him.objects(), .02, 1.18, deg, z=.9 * gone ** 2, tip=-8 * gone)
         # the key goes from him to you
-        a, b = V((-.115 + .02, 1.18 - .50, 1.045)), V((.045, .56, 1.03))
+        self.key.hide_render = give < .02
+        a, b = V((-.22, 1.08, .69)).lerp(V((-.095, .68, 1.045)), give), V((.045, .56, 1.03))
         p = a.lerp(b, took)
         self.me.pose(at=(.50, .50 - .14 * (1 - SM((h - 1.0) / .4)), -.26), hands={'R': (-.42, .02 - .16 * (1 - SM((h - 1.0) / .4)), 1.22)}, elbows={'R': (.9, -.1, -.8)}, points={'R': (-.25, .75, .6)}, palms={'R': (-.8, 0, .4)}, curl={'R': .30 + .35 * took})
         self.key.location, self.key.rotation_euler = p + V((-.01, -.03, .02)), (0, math.radians(76), 0)
