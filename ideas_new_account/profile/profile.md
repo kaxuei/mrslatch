@@ -19,12 +19,12 @@ Both were picked by the user on December 28, 2026 and are made with the film eng
 | File in `banners/` | Where it goes |
 | --- | --- |
 | `tiktok_banner.png` (1920 x 1080) | Behind the TikTok profile. Only the middle strip shows. |
-| `cover_1_home.png` (1080 x 1920) | Cover of You're already home, left square |
-| `cover_2_suitcase.png` | Cover of The wrong suitcase, middle square |
-| `cover_3_bank.png` | Cover of Everyone's robbing the bank, right square |
+| `cover_1_home.png` (1080 x 1920) | Cover of You're already home, posted first, right square |
+| `cover_2_suitcase.png` | Cover of The wrong suitcase, posted second, middle square |
+| `cover_3_bank.png` | Cover of Everyone's robbing the bank, posted third, left square |
 | `phone.png` | How it should look on a phone. Not for posting. |
 
-The last pinned video comes first, so pin the bank first, then the suitcase, then the house.
+A profile shows the newest post on the left, so the street lines up as the videos are posted: house, suitcase, bank. The last pinned video comes first, so pin them in that same order.
 
 # The five sets it was picked from
 
