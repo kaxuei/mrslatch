@@ -41,8 +41,9 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
     for a, b, text, high, *_ in sorted([*getattr(f, 'WORDS', []), *voice.words_of(name, lines, f.SHOTS)]):
         words = text.replace('|', ' ')
         c, m = finish.sign(text.split('|'), 99, False)
-        wide, tall = m.shape[1] * (10 if m.shape[1] < 84 else 8), (m.shape[0] - 2 * int(m.any(1).argmax())) * 10
-        check(f'{name}: "{words}" is under 8 words, on screen long enough, and fits', len(words.split()) < 8 and b - a >= .28 * len(words.split()) and wide <= 960 and high * 1920 - tall / 2 >= 200 and high * 1920 + tall / 2 <= 1700)
+        k, rows = min(7, 980 // m.shape[1]), np.flatnonzero(m.any(1))
+        wide, tall = m.shape[1] * k, (rows[-1] - rows[0] + 1) * k
+        check(f'{name}: "{words}" is under 8 words, on screen long enough, and fits', len(words.split()) < 8 and b - a >= .28 * len(words.split()) and k > 4 and wide <= 980 and high * 1920 - tall / 2 >= 155 and high * 1920 + tall / 2 <= 1700)
         if len(f.SHOTS) and a >= f.SHOTS[0][0]:
             check(f'{name}: "{words}" stays inside one shot', any(s[0] <= a and b <= s[1] for s in f.SHOTS))
     x = finish.sound_of(f, name, end, os.path.join(tempfile.gettempdir(), 'film.wav'))

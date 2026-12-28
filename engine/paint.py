@@ -12,7 +12,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def plate(w, h, colors, seed=1, every=(64, 0), wear=.5, light=.5, rough=.35):
     """Painted metal or laminate in panels."""
     s = Skin(w, h, seed)
-    v = light + (s.blotch(40, seed) - .5) * .34 + (s.blotch(5, seed + 2) - .5) * .12
+    r = np.random.default_rng(seed)
+    v = light + (s.blotch(60, seed) - .5) * .12 + (s.blotch(5, seed + 2) - .5) * .08
+    if any(every):                                             # no two panels were painted on the same day
+        px, py = s.x // (every[0] or w), s.y // (every[1] or h)
+        v = v + (r.random((py.max() + 1, px.max() + 1))[py, px] - .5) * .16
+    if w > 60 and h > 60:                                      # water ran down from the top, trolleys scraped along at knee height, dirt sits at the foot
+        run = (r.random(w) < .05 * wear) * r.random(w) * h * .45
+        v = v - .17 * (s.y < run) * (s.y > 2)
+        for _ in range(int(w * wear / 34)):
+            x, y, n = r.integers(w), int(h - r.normal(58, 9)), r.integers(5, 26)
+            v = v + .16 * ((s.y == y) & (s.x > x) & (s.x < x + n)) - .14 * ((s.y == y + 1) & (s.x > x) & (s.x < x + n))
+        v = v - .20 * np.clip((s.y - h + 26) / 26, 0, 1) * s.blotch(6, seed + 7)
     seam = np.zeros((h, w), bool)
     if every[0]:
         seam |= s.x % every[0] == 0
@@ -20,7 +31,12 @@ def plate(w, h, colors, seed=1, every=(64, 0), wear=.5, light=.5, rough=.35):
     if every[1]:
         seam |= s.y % every[1] == 0
         v = v + .10 * (s.y % every[1] == 1)
-    v = v - .34 * seam - .22 * (s.blotch(9, seed + 5) > 1 - wear * .30)
+    v = v - .34 * seam
+    if every[0] and every[1] == 0 and h > 60:                  # two screws at the top and bottom of every panel
+        k = s.x % every[0]
+        v = v + .22 * (((k == 4) | (k == every[0] - 4)) & ((s.y % 80 == 6) | (s.y % 80 == 74)))
+    chip = (r.random((h, w)) < .5 * wear) & ((s.y < 1) | (s.y > h - 2) | (s.x < 1) | (s.x > w - 2))      # paint goes first at the edges
+    v = v + .20 * chip
     s.tone(np.clip(v, 0, 1), colors, .4)
     s.up = np.where(seam, 0, .6)
     s.rough[:] = rough
@@ -32,7 +48,7 @@ def tiles(w, h, size, colors, seed=1, rough=.16, light=.5):
     s = Skin(w, h, seed)
     k = np.random.default_rng(seed).random((h // size + 2, w // size + 2))[s.y // size, s.x // size]
     gap = (s.x % size == 0) | (s.y % size == 0)
-    s.tone(np.clip(light + (k - .5) * .22 + (s.blotch(30, seed) - .5) * .3 - .3 * gap, 0, 1), colors, .4)
+    s.tone(np.clip(light + (k - .5) * .26 + (s.blotch(50, seed) - .5) * .12 - .3 * gap + .10 * ((s.x % size == 1) | (s.y % size == 1)) - .16 * (k > .93) * (abs((s.x % size) - (s.y % size) * .7 - 3) < 1), 0, 1), colors, .4)
     s.rough = np.where(gap, .6, rough + s.blotch(18, seed + 3) * .22)
     return s
 

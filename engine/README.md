@@ -68,11 +68,11 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `tests/looks/street_sound.py` | Its sound |
 | `tests/test_pixel.py` | Checks sizes, steps and feet in a few seconds |
 
-One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `python tests/looks/street.py frames/%04d.png 432 768 12 0 9.6 0 1 1`.
+Both looks are places of the first film. To draw one moment: `python stage.py episodes/already_home.py out.png 432 768 12 8.6`.
 
 ### The three films (December 28, 2026)
 
-`python film.py already_home preview` makes a whole film: pictures, words, sound. `sharp` is for a computer without a graphics card, `final` is full size. On Windows, MAKE.bat asks which one you want.
+`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card, `final` is full size with more light and wants a card. On Windows, MAKE.bat asks which one you want.
 
 | File | What it does |
 | --- | --- |
@@ -80,6 +80,7 @@ One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `pyt
 | `episodes/wrong_suitcase.py` | Two red bags look the same. One is full of money, the other one is yours |
 | `episodes/robbing_the_bank.py` | You pull down your mask, and so has everybody else |
 | `stage.py` | What every place needs: lamps, fog, rain, loose bits, people who move, the camera. `python stage.py episodes/x.py out.png 270 480 8 3.5 7.2` draws single moments |
+| `between.py` | Draws a picture only when somebody moves and works out the ones after it from the last one. Adds the rain. Each film leaves a `film.log` that says how many pictures were drawn |
 | `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
 | `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. Needs the Real SFX skill once (`REAL_SFX` = its folder). The result is kept in `sfx/`, so your PC doesn't need it |
 | `sfx/` | The finished sound of each film |
@@ -90,6 +91,19 @@ One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `pyt
 | `film.py` | All of it in one command |
 | `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |
 
-A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, height) and `cues()`: one clear sound for each thing you see, at most three in any half second. The letters are Pixelify Sans, under the SIL Open Font License (`fonts/`).
+A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, height) and `cues()`: one clear sound for each thing you see, at most three in any half second. The words are Lilita One and the signs are Pixelify Sans, both under the SIL Open Font License (`fonts/`). The last of two rows is gold: put the important words there.
 
-Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same.
+### How the look is made (remaster, December 28, 2026)
+
+| What you see | Where |
+| --- | --- |
+| A thin line of light around people | `cutouts.edged` |
+| Coats and hair that swing, blinking, breathing | `cloth` and `hair` in `folk.Person.pose`, `folk.swing`, `stage.breath` |
+| Hits: a short freeze, one stretched picture, a flash | the film's clock, `Actor(..., fast={'kick': (1, 0)})`, `self.burst` |
+| Wet ground that mirrors the lamps | `street.ground` |
+| Every place has its own colors | `colors = (shadow, middle, light, how strong)` on a place |
+| Lamps that keep their color, light and mist in steps | `pixel.deep`, `stage.shine` |
+
+Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same. When you move the points of a thing by hand, call `pixel.stamp`, or `between.py` thinks nothing changed.
+
+The pictures in `brand/` were drawn before the remaster, at commit 28c9e36.

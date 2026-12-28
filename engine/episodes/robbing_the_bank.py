@@ -259,9 +259,14 @@ def bank_wall(w, h):
     """Warm stone above, green panels below, brass lines between."""
     s = Skin(w, h, 3)
     x = s.x % 92
-    v = .50 + (s.blotch(46, 4) - .5) * .34 + (s.blotch(12, 5) - .5) * .16 - .22 * ((s.y % 44 == 0) | (s.x % 92 == 0)) + .10 * (s.y % 44 == 1)
-    vein = abs(s.blotch(26, 8) - .5) < .006
-    s.tone(np.clip(v - .12 * vein, 0, 1), MARBLE, .4)
+    row = s.y // 44
+    bx = (s.x + (row % 2) * 46) // 92                         # blocks, laid like bricks, each cut from another stone
+    X, Y, r = (s.x + (row % 2) * 46) % 92, s.y % 44, np.random.default_rng(4)
+    k, tilt, off = (r.random((row.max() + 1, bx.max() + 1))[row, bx] for _ in range(3))
+    vein = abs(X * (.35 + tilt * .8) - Y + 40 * off - 14 + np.sin(X * .16 + off * 9) * 3.2 + (s.blotch(5, 8) - .5) * 5) < .8
+    v = .54 + (k - .5) * .20 + (s.blotch(60, 4) - .5) * .10 - .26 * ((Y == 0) | (X == 0)) + .14 * ((Y == 1) | (X == 1)) - .10 * (Y == 43) - .16 * vein * (k > .35)
+    s.tone(np.clip(v, 0, 1), MARBLE, .4)
+    s.tone(np.clip(.72 - abs(s.y % 9 - 4) * .10 + (s.x % 18 < 2) * .2, 0, 1), BRASS, .3, (s.y > h - 262) & (s.y < h - 253))      # a brass line above the heads
     low = s.y > h - 92
     y = s.y - (h - 92)
     panel = (x > 8) & (x < 84) & (y > 14) & (y < 80)
@@ -296,6 +301,7 @@ def flat_mask():
 
 class Bank(Stage):
     air = (.060, .046, .034)
+    colors = ('1a1012', 'a9713a', 'ffe6b0', .18)
     who = {}
 
     def more(self):
@@ -421,7 +427,7 @@ class Lobby(Bank):
         self.actors = {k: Actor(self, k, v, size=1) for k, v in self.pics.items() if k != 'you'}
         for k, src in (('boss2', 'boss'), ('cop1', 'guard'), ('cop2', 'guard')):
             self.actors[k] = Actor(self, k, {q: self.pics[src][q] for q in (CROWD if k == 'boss2' else ('shout_press', 'shout_ah', 'left', 'right', 'plain', 'done', 'want', 'want2'))})
-        self.you = Actor(self, 'you', self.pics['you'], ghosts=[], color=(.6, .8, 1))
+        self.you = Actor(self, 'you', self.pics['you'])
         fm = flat_mask()
         fm.glow[:] = 0
         self.pm = slab('pmask', fm, (0, 0, 0), .02, pixel=P)
@@ -466,6 +472,7 @@ class Lobby(Bank):
         h = math.floor(T * 24 + 1e-6) / 24
         u = np.interp(T, (.0, .22, .40, .60), (.05, 1.06, .96, 1))
         self.swing(u)
+        self.burst = .5 * math.exp(-t * 26)
         self.level('door', 1)
         power(self.ray, .26 * min(1, u))
         self.chips(T + .02)
@@ -544,6 +551,7 @@ class Lobby(Bank):
         h = math.floor(t * 12 + 1e-6) / 12
         u = np.interp(t, (.0, .16, .30, .45), (.10, 1.06, .96, 1))
         self.swing(u)
+        self.burst = .35 * math.exp(-t * 26)
         self.level('door', 1)
         power(self.ray, .22 * min(u, 1))
         self.chips(t + .02)
@@ -907,10 +915,10 @@ SHOTS = PACE.shots(SHOTS)
 say = lambda shot, t, *a, **k: voice.say(AT[shot] + t, *a, **k)
 LINES = PACE.lines([
     say('enter', 1.16, 'nobody', 'NOBODY MOVE!', .20, 'near', db=3),
-    say('queue', 1.22, 'queue', "THERE'S A|QUEUE, DEAR.", .20, 'near'),
-    say('small', .18, 'first', 'I WAS|HERE FIRST.', .20, 'near'),
+    say('queue', 1.22, 'queue', "THERE'S A|QUEUE, DEAR.", .275, 'near'),
+    say('small', .18, 'first', 'I WAS|HERE FIRST.', .68, 'near'),
     say('take', .08, 'thirteen', 'ROBBERY NUMBER|THIRTEEN.', .715, 'phone'),
-    say('take', 2.14, 'ninety', 'NINETY-FOUR?', .70, 'ear'),
+    say('take', 2.14, 'ninety', 'NINETY-FOUR?', .12, 'ear'),
     say('after', .15, 'after', 'AFTER YOU,|DEAR.', .20, 'near'),
     say('lunch', .12, 'brk', "I'M ON|MY BREAK.", .76, 'near'),
     say('sigh', .08, 'give', 'GIVE ME ALL|THE MONEY!', .20, 'near', db=3),
@@ -919,7 +927,7 @@ LINES = PACE.lines([
     say('safe', 2.32, 'halves', 'HALVES?', .20, 'near', pan=-.3),
     say('police', .20, 'down', 'EVERYBODY|DOWN!', .20, 'near', db=4),
     say('police', 2.46, 'long', 'HOW LONG IS|THE QUEUE?', .20, 'near', db=-1),
-    say('give', 1.20, 'account', 'CAN I OPEN|AN ACCOUNT?', .20, 'near'),
+    say('give', 1.20, 'account', 'CAN I OPEN|AN ACCOUNT?', .15, 'near'),
     say('lean', .18, 'much', 'HOW MUCH HAVE|YOU GOT?', .68, 'near'),
     say('proud', .12, 'savings', 'ALL MY SAVINGS.', .150, 'near'),
     say('all', 2.10, 'nobody2', 'NOBODY MOVE.', .20, 'near')])

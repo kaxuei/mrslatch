@@ -1,11 +1,18 @@
 """People: 3D, few flat faces, skins made of square pixels. The world: flat pixel pictures with real thickness.
 Every pixel is the same size everywhere (TX), and each one is a tiny tile that catches the light."""
 import math
+import zlib
 import bpy
 import numpy as np
 
 TX = .005                                                   # one pixel is 5 mm
+STAMP = {}                                                  # what every thing that can change looks like now (between.py)
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 + 1 / 32
+
+
+
+def stamp(name, q):
+    STAMP[name] = q if np.isscalar(q) else zlib.crc32(np.ascontiguousarray(q).tobytes())
 
 
 # ---------- pixels ----------
@@ -64,6 +71,8 @@ class Skin:
 def image(name, a, data=False):
     h, w = a.shape[:2]
     m = bpy.data.images.get(name)
+    if m:
+        stamp(name, a)
     if m and tuple(m.size) != (w, h):
         bpy.data.images.remove(m)
         m = None
@@ -77,6 +86,13 @@ def image(name, a, data=False):
     return m
 
 
+def deep(c, k=1.7):
+    """The same color, stronger. A lamp painted almost white would burn out to plain white."""
+    c = np.asarray(c, float)
+    m = np.maximum(c.max(-1, keepdims=True), 1e-6)
+    return m * (c / m) ** k
+
+
 def material(name, s, sss=0., tile=.0011, metal=0.):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -88,8 +104,11 @@ def material(name, s, sss=0., tile=.0011, metal=0.):
         n.image, n.interpolation, n.extension = image(f'{name}_{tag}', a, data), 'Closest', 'EXTEND'
         n.name = tag
         return n
+    hot = s.glow > 1.05
+    if hot.any():
+        s.c[hot] = deep(s.c[hot])
     c = tex(s.c, 'color', False)
-    x = tex(np.dstack([s.up, np.clip(s.rough, 0, 1), s.glow]), 'more', True)
+    x = tex(np.dstack([s.up, np.clip(s.rough, 0, 1), np.where(hot, np.minimum(1 + (s.glow - 1) * .55, 3.4), s.glow)]), 'more', True)
     sp = t.nodes.new('ShaderNodeSeparateColor')
     L.new(x.outputs[0], sp.inputs[0])
     L.new(c.outputs[0], b.inputs['Base Color'])
@@ -160,7 +179,9 @@ class Part:
         bpy.context.scene.collection.objects.link(self.o)
 
     def move(self, rings):
-        self.o.data.vertices.foreach_set('co', np.asarray(rings, float).ravel())
+        q = np.asarray(rings, float)
+        stamp(self.o.name, q)
+        self.o.data.vertices.foreach_set('co', q.ravel())
         self.o.data.update()
 
 
@@ -250,3 +271,13 @@ def bloom(a, power=.35, over=.72):
     for size, w in ((6, .5), (20, .3), (60, .2)):
         out += cv2.GaussianBlur(hot, (0, 0), max(size * k, .5)) * w * power * 2
     return np.clip(out, 0, 1)
+
+
+def grade(a, dark, middle, light, k=.2, rich=.15):
+    """Every place has its own colors: shadows lean to `dark`, lamps to `light`. a: 0 to 1, blue green red. rich: more color in the middle tones."""
+    y = a @ np.array([.0722, .7152, .2126], np.float32)
+    n = np.linspace(0, 1, 256)
+    c = np.stack([np.interp(n, (0, .5, 1), q) for q in pal(dark, middle, light).T[::-1]], 1)
+    c = np.clip(c * (n / np.maximum(c @ np.array([.0722, .7152, .2126]), 1e-3))[:, None], 0, 1.2).astype(np.float32)
+    out = a * (1 - k) + c[np.clip(y * 255, 0, 255).astype(np.uint8)] * k
+    return np.clip(y[..., None] + (out - y[..., None]) * (1 + rich * 4 * y * (1 - y))[..., None], 0, 1)

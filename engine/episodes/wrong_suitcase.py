@@ -217,6 +217,7 @@ POSES = {
     **{f'order_{m}': (S(yaw=66, lean=16, nod=8, hips=.62, hands={'L': (.27, .02, .82), 'R': (-.12, -.46, 1.02)}, points={'R': (.05, -1, -.35)}, palms={'R': (.2, 0, -1)}, curl={'L': .95, 'R': [.6, .04, .95, .95, .95]}, feet={'L': (.13, -.22, 0), 'R': (-.13, .14, 0)}), S(eye='squint', brow='angry', mouth='scream' if m == 'ah' else 'grit' if m == 'press' else m)) for m in TALK[:3]},
     'proud': (S(yaw=60, lean=4, look=-10, hands={'L': (.27, -.05, .80), 'R': (-.27, -.05, .80)}, elbows={'L': (.9, .4, -.2), 'R': (-.9, .4, -.2)}, curl={'L': .7, 'R': .7}, feet={'L': (.13, -.06, 0), 'R': (-.13, .06, 0)}), S(eye='squint', brow='cross', mouth='press')),
     **{f'over_{m}': (S(yaw=-62, look=112, lean=3, nod=2, twist=14, hands={'L': (.22, -.10, .74), 'R': (-.18, .24, .84)}, curl={'L': .4, 'R': .9}, feet={'L': (.10, -.14, 0), 'R': (-.10, .10, 0)}), S(eye='half', brow='calm', mouth='calm' if m == 'press' else m)) for m in TALK}}
+POSES = folk.swing(POSES, haul=(.02, -.06, 0), stop=(-.09, 0, -.04), brace=(.08, 0, .04), reach=(.03, 0, .01))
 FREEZE = S(eye='wide', brow='sad', mouth='press', more=('sweat',))
 HUG = dict(hands={'L': (.12, -.38, .72), 'R': (-.12, -.38, .72)}, curl={'L': .6, 'R': .6}, feet={'L': (.10, -.26, .0), 'R': (-.10, -.24, .0)})
 MANS = {
@@ -238,12 +239,14 @@ MANS = {
     'up0': (S(yaw=78, hips=.36, lean=58, nod=-34, hands={'L': (.20, -.50, .04), 'R': (-.20, -.44, .04)}, points={'L': (.1, -1, 0), 'R': (-.1, -1, 0)}, palms={'L': (0, 0, -1), 'R': (0, 0, -1)}, curl={'L': .1, 'R': .1}, feet={'L': (.12, -.06, 0), 'R': (-.12, .34, 0)}, toes={'R': -50}), HOWL),
     'up1': (S(yaw=78, hips=.32, lean=64, nod=-40, hands={'L': (.22, -.56, .04), 'R': (-.26, -.30, .26)}, points={'L': (.1, -1, 0)}, palms={'L': (0, 0, -1)}, curl={'L': .1, 'R': .2}, feet={'L': (.12, .46, 0), 'R': (-.12, .20, 0)}, toes={'L': -60, 'R': -40}), HOWL),
     'up2': (S(yaw=82, hips=.50, lean=46, nod=-28, hands={'L': (.24, -.44, .34), 'R': (-.24, .22, .62)}, curl={'L': .2, 'R': .7}, feet={'L': (.10, .40, 0), 'R': (-.10, -.18, 0)}, toes={'L': -46}), HOWL)}
+MANS = folk.swing(MANS, cling=(.12, .02, .05), fly=(.10, -.05, .05), kick=(-.06, .03, -.04))
 SLEEPER = dict(name='sleeper', skin='fair', hair=pal('3a1c12', '6b3318', '9c4f24', 'c97a3a', 'eeb06a'), locks=folk.long_hair, seed=11, coat=pal('1c3a34', '2f5e52', '4b8a76', '74b39a', 'aadbc0'), shoes=pal('3a1015', '7a2524', 'b03a30', 'd9604a'))
 
 
 class Port(Stage):
     """What every airport place shares: cold light, the two bags, you."""
     air = (.030, .044, .078)
+    colors = ('03191c', '2c8078', 'e6fff2', .24)
     who = tuple(POSES)
 
     def more(self):
@@ -618,7 +621,7 @@ class Row(Port):
         roll.c *= .8
         slab('roll', roll, (.90, .60, 1.06), .08, pixel=P)
         for x, z, rows, big in ((.98, 1.30, ('CALL', 'NOBODY'), 1),):      # what somebody wrote on the wall
-            slab('scrawl', props.graffito(rows, '12203a', 104, 56), (.52, .93, 1.42), .01, pixel=.0086)
+            slab('scrawl', props.graffito(rows, '12203a', 104, 56), (.52, .93, 1.39), .01, pixel=.0086)
         slab('floorsign', self.wet, (-1.30, -.55, 0), .04, pixel=P)
         # the open bag on your knees, seen from the front: the box, and the lid that hides the money from us
         w, l = 46, 27
@@ -777,7 +780,7 @@ class Hall(Port):
         self.rims(face=40)
         self.cases()
         self.away(self.b)
-        self.you = Actor(self, 'you', self.pics, ghosts=tuple(q for q in self.who if q.endswith('press')), color=(1, .56, .10))
+        self.you = Actor(self, 'you', self.pics)
         self.notes = self.stream('notes', 150, pal('a9d09a')[0].tolist(), .5, 5.0)
 
     def where(self, t):
@@ -789,7 +792,6 @@ class Hall(Port):
         i = int(h * 15) % 8
         m = said('feet', said('run'))
         self.you.show(f"shout{i}_{'ee' if m == 'oo' else m}", x, y=-.22)
-        self.you.ghost(f'shout{(i - 1) % 8}_press', x - .26, y=-.22, how=.09)
         self.put(self.a, 1 if t > .5 else 0, x - .66, .05 * abs(math.sin(h * 17)), -.02, roll=30 + 9 * math.sin(h * 13))
         self.notes(t, lambda b: (self.where(b) - .55, -.06, .55))
         self.follow(x, -.22)
@@ -962,6 +964,7 @@ class Gate(Port):
         elif h < IN:
             u = (h - FLY) / (IN - FLY)
             self.man.show('fly', 1.14 - 1.0 * u, .72 + .75 * u, .10, roll=-62 - 100 * u)
+            self.burst = .35 * math.exp(-max(IN - .04 - t, 0) * 30)
         elif h < SPIT:                                             # head first
             jerk = .05 * abs(math.sin(h * 14)) * k
             self.man.show('still' if k < .4 else f'kick{int(h * 8) % 2}', .02 * math.sin(h * 25) * k, 1.42 - jerk - .10 * SM((h - IN) / .8), .06, roll=180 + 5 * math.sin(h * 18) * k)
@@ -969,6 +972,7 @@ class Gate(Port):
             u = min((h - SPIT) / .42, 1)
             self.man.show('fly' if u < .8 else 'dazed', .05 + 1.05 * u, 1.35 * (1 - u) + .55 * math.sin(math.pi * u), .02, roll=(180 - 180 * u) if u < .8 else 0)
         m = said('drop')
+        self.burst = max(self.burst, .45 * math.exp(-t * 26))
         x = -.86 + .06 * k
         self.you.show('brace' if h < 1.0 else f"order_{'ee' if m == 'oo' else m}" if h < 3.1 else 'proud', x, y=-.2, roll=3 * k * math.sin(h * 19) * (h < 1.0))
         self.put(self.a, 0, -1.42, 0, -.32)
@@ -1133,23 +1137,23 @@ say = lambda shot, t, *a, **k: voice.say(AT[shot] + t, *a, **k)
 LINES = PACE.lines([
     say('grab', .06, 'bags', '', .20, 'street', cold=True, db=-2),
     say('grab', 1.95, 'please', '', .20, 'street', cold=True, db=-2),
-    say('grab', 3.40, 'mine', "THAT ONE'S MINE.", .395, 'near'),
-    say('whisper', 1.50, 'notmine', "THIS ISN'T|MINE.", .20, 'near', db=-1),
+    say('grab', 3.40, 'mine', "THAT ONE'S MINE.", .115, 'near'),
+    say('whisper', 1.50, 'notmine', "THIS ISN'T|MINE.", .14, 'near', db=-1),
     say('ring', 1.62, 'have', 'I HAVE|YOUR SUITCASE.', .66, 'phone'),
-    say('beg', .15, 'back', "I'LL BRING THE|MONEY BACK!", .20, 'near'),
+    say('beg', .15, 'back', "I'LL BRING THE|MONEY BACK!", .14, 'near'),
     say('live', .22, 'keep', 'KEEP THE MONEY.', .20, 'phone'),
     say('live', 1.36, 'take', 'JUST TAKE|YOURS BACK.', .20, 'phone'),
-    say('fear', .45, 'open', 'DID YOU|OPEN IT?', .20, 'near'),
-    say('fear', 1.95, 'little', 'ONLY A LITTLE.', .20, 'phone'),
-    say('run', .15, 'run', "DON'T RUN!", .20, 'near', db=2),
-    say('run', .92, 'feet', 'FEET OFF|THE FLOOR!', .20, 'near', db=2),
+    say('fear', .45, 'open', 'DID YOU|OPEN IT?', .14, 'near'),
+    say('fear', 1.95, 'little', 'ONLY A LITTLE.', .13, 'phone'),
+    say('run', .15, 'run', "DON'T RUN!", .115, 'near', db=2),
+    say('run', .92, 'feet', 'FEET OFF|THE FLOOR!', .14, 'near', db=2),
     say('run', 2.35, 'yellow', 'PASSENGER IN THE|YELLOW COAT.', .20, 'street', cold=True, db=-1),
     say('run', 4.32, 'hurry', 'PLEASE HURRY.', .20, 'street', cold=True, db=-1),
     say('ask', 1.72, 'why', 'WHY DID YOU|OPEN IT?', .29, 'near'),
-    say('ask', 4.02, 'asked', 'IT ASKED ME TO.', .29, 'near', pan=.35),
+    say('ask', 4.02, 'asked', 'IT ASKED ME TO.', .21, 'near', pan=.35),
     say('drop', 1.00, 'drop', 'HEY!|DROP IT!', .29, 'near', db=4),
-    say('pat', .95, 'good', 'GOOD BOY.', .20, 'ear'),
-    say('mine', .25, 'what', 'WHAT IS THAT?', .29, 'near', pan=.35),
+    say('pat', .95, 'good', 'GOOD BOY.', .24, 'ear'),
+    say('mine', .25, 'what', 'WHAT IS THAT?', .21, 'near', pan=.35),
     say('mine', 2.30, 'mine2', 'MINE.', .29, 'near', pan=-.2),
     say('last', 3.30, 'bags', 'MANY BAGS|LOOK ALIKE.', .20, 'street', cold=True, db=-3),
     say('last', 5.55, 'please', 'PLEASE|CHECK YOURS.', .20, 'street', cold=True, db=-3)])

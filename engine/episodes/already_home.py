@@ -12,12 +12,12 @@ from mathutils import Matrix, Vector as V
 import cutouts
 import folk
 from home import CROWN, crown, kin, KIN
-from pixel import TX, Skin, pal, slab
+from pixel import TX, Skin, pal, slab, stamp
 import pace
 import props
 import voice
-from stage import GREY, N, P, SM, Actor, Stage, cloud, planks, power, shine, slash, stones
-from street import Street, ground, lay, part, town
+from stage import GREY, N, P, SM, Actor, Stage, cloud, low, planks, power, shine, slash, stones
+from street import NIGHT, Street, ground, wet, lay, part, town
 
 A = np.array
 SHOCK, MAD, SAD = dict(eye='wide', brow='worry', mouth='oh'), dict(eye='open', brow='cross', mouth='press'), dict(eye='open', brow='worry', mouth='smile')
@@ -46,6 +46,8 @@ POSES = {
     'proud': (ONE(yaw=70, lean=4, look=-30, hands={'L': (.26, -.05, .74), 'R': (-.26, -.02, .74)}, curl={'L': .8, 'R': .8}, feet={'L': (.12, -.10, 0), 'R': (-.12, .08, 0)}), dict(eye='squint', brow='angry', mouth='press', more=HURT)),
     'wipe': (ONE(yaw=70, lean=2, look=-22, nod=6, hands={'L': (.27, -.02, .76), 'R': (-.02, -.20, 1.24)}, elbows={'R': (-.9, -.4, .1)}, points={'R': (.9, 0, .3)}, palms={'R': (0, 1, 0)}, curl={'L': .9, 'R': .8}, feet={'L': (.13, -.14, 0), 'R': (-.13, .10, 0)}), dict(eye='squint', brow='angry', mouth='press', more=HURT)),
     **{f'say_{m}': (POINT, dict(eye='squint', brow='angry', mouth=m, more=HURT)) for m in ('press', 'ah', 'ee', 'oo')}}
+POSES = folk.swing(POSES, skid=(-.09, 0, -.04), wall=(-.05, 0, -.02), pant=(.01, 0, 0), jump=(.12, .02, .05), land=(.09, 0, .02), wind=(.01, -.07, -.01), swing=(.04, .08, .03),
+                   tuck=(.05, 0, .01), kick=(.10, .02, .03))
 BRICK = pal('160f1c', '2c1a2a', '4a2733', '6e3a3c', '94554a')
 
 
@@ -101,6 +103,7 @@ def CARDS(face=SWEET):
 
 class Side(Stage):
     """The dead end, seen from the side."""
+    colors = NIGHT
     def more(self):
         self.pics = cutouts.sprites('home2', lambda: folk.Person('you'), POSES, P)
         self.kin = CARDS(WRONG)
@@ -115,7 +118,7 @@ class Side(Stage):
         slab('end', bricks(N(2.4), N(4.6), 2), (-1.62, 0, 0), .34, turn=90, pixel=P)
         slab('cap', bricks(N(.36), N(4.6), 3), (-1.80, -1.205, 0), .02, pixel=P)
         slab('top', planks(N(7.6), N(.10), GREY, 60, 4, wear=.3), (1.9, 1.02, 4.58), .2, pixel=P)
-        g = slab('ground', ground(N(9), N(6.4)), (1.6, -4.4, -.02), .02, pixel=P, tile=.004)
+        g = wet(slab('ground', ground(N(9), N(6.4)), (1.6, -4.4, -.02), .02, pixel=P, tile=.004))
         g.rotation_euler = (math.radians(-90), 0, 0)
         for k, x, y, z in (('air', 2.62, .96, 2.30), ('power', .36, 1.02, 1.30), ('bin', 1.62, .70, 0), ('bag', 2.08, .60, 0), ('box', -1.10, .74, 0), ('crate', -1.16, .72, .60), ('card', 2.62, .68, 0), ('bag', -.62, .86, 0)):
             slab(k, self.things[k], (x, y, z), .05, pixel=P)
@@ -154,13 +157,13 @@ class Side(Stage):
         self.rims(face=46)
         y, x = np.mgrid[0:200, 0:200] / 200.
         halo = np.clip(1 - np.hypot(x - .5, y - .5) * 2, 0, 1) ** 2.2
-        self.halo = shine('halo', halo[..., None] * A((1, .64, .30)), (.55, .70, 2.50), (2.2, 2.2), .8, flat=True, steps=0)
+        self.halo = shine('halo', halo[..., None] * A((1, .64, .30)), (.55, .70, 2.50), (2.2, 2.2), .55, steps=0)
         beam = np.clip(1 - abs(x - .5) * 2 / (.16 + y * .84), 0, 1) ** .8 * (1 - y) ** 1.1 * np.clip(y * 14, 0, 1)
-        self.beam = shine('beam', beam[..., None] * A((1, .64, .30)), (.55, .66, 1.28), (2.4, 2.5), .40, flat=True, steps=0)
-        self.mist = [shine(f'mist{i}', cloud(300, 70, 30 + i, c, lambda x, y: np.clip(y * 1.5, 0, 1) * np.clip((1 - y) * 6, 0, 1)), at, (8, 1.3), q, flat=True, steps=0) for i, (at, c, q) in enumerate((((1.4, .55, .50), (.50, .52, .62), .13), ((1.4, -1.6, .40), (.40, .50, .72), .10)))]
+        self.beam = shine('beam', beam[..., None] * A((1, .64, .30)), (.55, .66, 1.28), (2.4, 2.5), .40, steps=0)
+        self.mist = [shine(f'mist{i}', cloud(300, 70, 30 + i, c, low(at[2], 1.3)), at, (8, 1.3), q, flat=True, steps=0) for i, (at, c, q) in enumerate((((1.4, .55, .50), (.50, .52, .62), .13), ((1.4, -1.6, .40), (.40, .50, .72), .10)))]
         self.rain((-1.9, -.8, .3))
-        self.you = Actor(self, 'you', self.pics, ghosts=[f'run{i}' for i in range(8)])
-        self.him = Actor(self, 'him', self.pics, ghosts=['jump', 'land', 'wind', 'swing', 'kick', 'tuck'], color=(1, .60, .10))
+        self.you = Actor(self, 'you', self.pics)
+        self.him = Actor(self, 'him', self.pics, fast={'jump': (-.7, -.75), 'swing': (1, .1), 'kick': (1, 0)})
         self.cards = {k: slab(f'card_{k}', v, (0, 0, 0), .018) for k, v in self.kin.items()}
         for o in self.cards.values():
             self.only.objects.link(o)
@@ -200,11 +203,7 @@ class Side(Stage):
         h = math.floor(t * 12 + 1e-6) / 12
         if h < .62:
             x, k = 1.25 - 2.75 * h, f"{'rear' if h < .34 else 'run'}{int(h * 14 + 3) % 8}"
-            if t > .1:
-                self.you.show(k, x, y=-.24)
-                self.you.ghost(f'run{int(h * 14 + 2) % 8}', x + .22, y=-.24, how=.16)
-            else:
-                self.you.show(k, x, y=-.24)
+            self.you.show(k, x, y=-.24)
         elif h < .86:
             x = -.455 - .56 * SM((h - .62) / .24)
             self.you.show('skid', x, y=-.24)
@@ -221,7 +220,7 @@ class Side(Stage):
 
     def fight(self, t):
         # a short freeze on each hit makes it feel heavy
-        T = float(np.interp(t, (0, .36, .44, .86, .96, 1.44, 1.54, 3.5), (0, .36, .372, .80, .815, 1.30, 1.315, 3.26)))
+        T = float(np.interp(t, (0, .36, .46, .86, 1.0, 1.44, 1.62, 3.5), (0, .36, .372, .80, .815, 1.30, 1.315, 3.26)))
         h = math.floor(T * 12 + 1e-6) / 12
         self.base(17.1 + T)
         for o in self.rat:
@@ -258,12 +257,8 @@ class Side(Stage):
         # him
         if T < LAND:
             u = h / LAND
-            x, z, k = 1.30 - 1.55 * u, 2.3 * (1 - u * u) + .5 * u * (1 - u), 'jump'
+            x, z, k = 1.30 - 1.55 * u, 2.3 * (1 - u * u) + .5 * u * (1 - u), 'jump~'
             him.show(k, x, z, y=-.14, left=False, roll=-14 * (1 - u))
-            for g in (1, 2):
-                q = max(u - .16 * g, 0)
-                if g == 1:
-                    him.ghost(k, 1.30 - 1.55 * q, 2.3 * (1 - q * q) + .5 * q * (1 - q), y=-.14, how=.22)
         elif T < HIT - .26:
             x, k = -.25, 'land'
             him.show(k, x, y=-.14)
@@ -272,17 +267,13 @@ class Side(Stage):
             him.show(k, x, y=-.14)
         elif T < KICK - .28:
             x, k = -.18 + .10 * SM((T - HIT) / .15), 'swing'
-            him.show(k, x, y=-.14)
-            if T < HIT + .12:
-                him.ghost('wind', -.34, y=-.14, how=.16)
+            him.show(k + '~' * (T < HIT + .025), x, y=-.14)
         elif T < KICK - .03:                                     # knee up
             x, k = .02 + .10 * SM((T - KICK + .28) / .22), 'tuck'
             him.show(k, x + .10, y=-.14)
         elif T < KICK + .36:                                     # leg straight out, and hold it
             x, k = .14, 'kick'
-            him.show(k, x + .22, y=-.14, roll=-3 * math.exp(-max(T - KICK, 0) * 9))
-            if T < KICK + .10:
-                him.ghost('tuck', .16, y=-.14, how=.16)
+            him.show(k + '~' * (T < KICK + .025), x + .22, y=-.14, roll=-3 * math.exp(-max(T - KICK, 0) * 9))
         elif T < KICK + .52:                                     # and back
             x, k = .10, 'tuck'
             him.show(k, x + .10, y=-.14)
@@ -302,6 +293,7 @@ class Side(Stage):
         B[2](T - KICK)
         jolt = sum(.075 * math.exp(-(T - a) * 11) for a in (LAND, HIT, KICK) if T >= a)
         flash = sum(math.exp(-(T - a) * 22) for a in (LAND, HIT, KICK) if T >= a)
+        self.burst = .5 * max(math.exp(-(t - a) * 22) if t >= a - .01 else 0 for a in (.875, 1.458))      # the seconds when the freeze begins
         self.level('warm', 1 + 3 * flash)
         self.level('lamp', 1 + .5 * flash)
         u = SM((T - 1.7) / 1.0)
@@ -347,6 +339,8 @@ KLLLKKLLLKKKKKKLLKLLKKK.
 
 class Down(Stage):
     """The same alley through your own eyes."""
+    colors = NIGHT
+
     def more(self):
         self.kin, self.grin = CARDS(), kin('mum', 6, 0, **WRONG)
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
@@ -374,7 +368,7 @@ class Down(Stage):
     def build(self):
         slab('left', bricks(N(9), N(4.6), 4), (-1.2, 3.3, 0), .05, turn=90, pixel=P)
         slab('right', bricks(N(9), N(4.6), 5), (1.2, 3.3, 0), .05, turn=-90, pixel=P)
-        g = slab('ground', ground(N(9), N(15)), (0, -2, -.02), .02, pixel=P, tile=.004)
+        g = wet(slab('ground', ground(N(9), N(15)), (0, -2, -.02), .02, pixel=P, tile=.004))
         g.rotation_euler = (math.radians(-90), 0, 0)
         for k, x, y, z, turn in (('bin', -1.02, 3.5, 0, 0), ('bag', -.90, 4.3, 0, 0), ('box', .98, 3.1, 0, 0), ('card', .92, 4.6, 0, 0), ('bag', .92, 5.6, 0, 0)):
             slab(k, self.things[k], (x, y, z), .06, pixel=P, turn=turn)
@@ -421,8 +415,8 @@ class Down(Stage):
         self.lamps['beams'] = (self.lamps['beams'][0], 260)
         y, x = np.mgrid[0:200, 0:200] / 200.
         halo = lambda p: np.clip(1 - np.hypot(x - .5, y - .5) * 2, 0, 1) ** p
-        self.halo = shine('halo', halo(2.2)[..., None] * A((1, .64, .30)), (-.92, 2.38, 2.46), (2, 2), .8, flat=True, steps=0)
-        self.mist = [shine(f'mist{i}', cloud(300, 90, 40 + i, (.42, .52, .74), lambda x, y: np.clip(y * 1.4, 0, 1) * np.clip((1 - y) * 6, 0, 1)), (0, yy, .8), (6, 2.4), q, flat=True, steps=0) for i, (yy, q) in enumerate(((1.5, .05), (3.6, .10), (6.0, .18), (9.5, .30)))]
+        self.halo = shine('halo', halo(2.2)[..., None] * A((1, .64, .30)), (-.92, 2.38, 2.46), (2, 2), .55, steps=0)
+        self.mist = [shine(f'mist{i}', cloud(300, 90, 40 + i, (.42, .52, .74), low(.8, 2.4)), (0, yy, .8), (6, 2.4), q, flat=True, steps=0) for i, (yy, q) in enumerate(((1.5, .05), (3.6, .10), (6.0, .18), (9.5, .30)))]
         self.glare = [shine(f'glare{i}', halo(2.6)[..., None] * A((1, .90, .70)), (sx * .66, 6.9, .62), (3.0, 3.0), 0, flat=True, steps=0) for i, sx in enumerate((-1, 1))]
         self.car = slab('car', car(N(1.9), N(1.45)), (0, 7.0, 0), .5, pixel=P)
         self.rain((1.0, 1.7, 2.6, 3.8, 5.4), (-1.6, 3.2), .04, 420)
@@ -503,6 +497,7 @@ class Down(Stage):
             c[:, 1] = y0 + (c[:, 1] - y0) * (1 - w * .97)
             me.vertices.foreach_set('co', c.ravel())
             me.update()
+            stamp(me.name, c)
 
     def turn(self, objs, x, y, deg, z=0., tip=0.):
         m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(deg), 4, 'Z') @ Matrix.Rotation(math.radians(tip), 4, 'X') @ Matrix.Translation((-x, -y, 0))
@@ -693,16 +688,16 @@ LINES = PACE.lines([
     say(1.18, 'dinner', "DINNER'S|GETTING COLD.", .20, 'phone', cold=True),
     say(2.40, 'outside', "I'M RIGHT|OUTSIDE.", .20, 'street'),
     say(3.42, 'sweetheart', 'NO, SWEETHEART.', .20, 'phone', cold=True, words=[.06, .60]),
-    say(4.86, 'home', "YOU'RE ALREADY|HOME.", .20, 'phone', cold=True),
+    say(4.86, 'home', "YOU'RE ALREADY|HOME.", .14, 'phone', cold=True),
     say(7.65, 'run', 'RUN!', .33, 'glass', db=4),
     say(9.18, 'death', "YOU'LL CATCH|YOUR DEATH!", .20, 'street', cold=True, pan=.25),
     say(A1 + .72, 'shoes', 'SHOES OFF.', .20, 'street', cold=True),
     say(A1 + 1.62, 'hands', 'HANDS WASHED.', .20, 'street', cold=True, pan=.45),
     say(A1 + 3.08, 'sit', 'SIT DOWN.', .20, 'ear', cold=True, pan=.75, db=-1),
-    say(B1 + 2.02, 'over', "DINNER'S OVER.", .20, 'street', words=[.42, .74]),
-    say(C1 + .12, 'who', 'WHO ARE YOU?', .20, 'near'),
-    say(C1 + 1.35, 'one', 'THE ONE|WHO STAYED.', .20, 'near'),
-    say(C1 + 2.95, 'out', 'SO THEY COULD|GET OUT.', .20, 'near', db=-1),
+    say(B1 + 2.02, 'over', "DINNER'S OVER.", .12, 'street', words=[.42, .74]),
+    say(C1 + .12, 'who', 'WHO ARE YOU?', .17, 'near'),
+    say(C1 + 1.35, 'one', 'THE ONE|WHO STAYED.', .16, 'near'),
+    say(C1 + 2.95, 'out', 'SO THEY COULD|GET OUT.', .155, 'near', db=-1),
     say(E1 + 1.0, 'there', 'THERE YOU ARE!', .20, 'near'),
     say(E1 + 1.9, 'car', 'GET IN THE CAR!', .20, 'near'),
     say(G1 + 2.30, 'kid', "DINNER'S|GETTING COLD.", .74, 'street', cold=True, pan=.45)])

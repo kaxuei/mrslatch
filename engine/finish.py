@@ -16,33 +16,44 @@ import voice
 from real_sound import Real, SR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = ImageFont.truetype(f'{HERE}/fonts/PixelifySans-Medium.ttf', 12)
-CREAM, GOLD, INK, ICE, LILAC = (np.array([int(c[i:i + 2], 16) for i in (4, 2, 0)], float) for c in ('fff0cf', 'f7c879', '140d1c', 'e4f1ff', '9fb6e6'))   # blue, green, red
+FONT = ImageFont.truetype(f'{HERE}/fonts/Lilita.ttf', 17)
+WHITE, GOLD, ICE, INK = (np.array([int(c[i:i + 2], 16) for i in (4, 2, 0)], float) for c in ('fff3da', 'ffc93c', 'e2f0ff', '140d1c'))   # blue, green, red
 
 
 def sign(lines, shown, late, cold=False):
-    """The first `shown` words as chunky pixels: color and cover. late: the newest word sits one pixel low."""
-    w, h = max(int(FONT.getlength(q)) for q in lines) + 6, len(lines) * 13 + 6
-    im = Image.new('1', (w, h))
-    d = ImageDraw.Draw(im)
-    d.fontmode = '1'
-    n = 0
-    for i, q in enumerate(lines):
-        x = (w - FONT.getlength(q)) // 2
+    """The first `shown` words as fat pixels: color and cover. The last of two rows is gold. late: the newest word sits one pixel low."""
+    rows, n = [], 0
+    for q in lines:
+        x, put = 0, []
         for word in q.split(' '):
             n += 1
-            if n <= shown:
-                d.text((x, 1 + i * 13 + (late and n == shown)), word, 1, FONT)
-            x += FONT.getlength(word + ' ')
-    a = np.pad(np.array(im), 2)
+            for ch in word:
+                put.append((ch, x, n))
+                x += round(FONT.getlength(ch)) + 1
+            x += 6
+        rows.append((put, x - 7))
+    w, h = max(x for _, x in rows) + 6, len(lines) * 16 + 8
+    a, gold = np.zeros((h, w), bool), np.zeros((h, w), bool)
+    for i, (put, x) in enumerate(rows):
+        im = Image.new('1', (w, h))
+        d = ImageDraw.Draw(im)
+        d.fontmode = '1'
+        for ch, cx, k in put:
+            if k <= shown:
+                X, Y = 3 + (w - 6 - x) // 2 + cx, 2 + i * 16 + (late and k == shown)
+                d.text((X, Y), ch, 1, FONT)
+                if ch == '!':                                   # at this size its dot would melt into the line above it
+                    d.rectangle((X, Y + 11, X + 4, Y + 12), fill=0)
+        a |= np.array(im)
+        if i and i == len(rows) - 1:
+            gold |= np.array(im)
+    a, gold = np.pad(a, 2), np.pad(gold, 2)
     ink = np.zeros_like(a)
-    for y, x in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1), (2, -1), (2, 0), (2, 1)):
-        ink |= np.roll(a, (y, x), (0, 1))
+    for y in (-1, 0, 1, 2):
+        for x in (-1, 0, 1):
+            ink |= np.roll(a, (y, x), (0, 1))
     c = np.zeros((*a.shape, 3))
-    c[ink] = INK
-    row = np.arange(a.shape[0])[:, None] + 0 * a
-    c[a] = ICE if cold else CREAM
-    c[a & ((row - 5) % 13 > 6)] = LILAC if cold else GOLD
+    c[ink], c[a], c[gold] = INK, ICE if cold else WHITE, GOLD
     return c, a | ink
 
 
@@ -56,7 +67,7 @@ def write(p, t, words):
         when, cold = more if more else ([i * .11 for i in range(k)], False)
         n = max(sum(t - a >= w - 1e-6 for w in when), 1)
         c, m = sign(lines, n, t - a - when[n - 1] < .045, cold)
-        k = max(1, round(W / 1080 * (10 if m.shape[1] < 84 else 8)))
+        k = max(1, W * min(7, 980 // m.shape[1]) // 1080)
         c, m = (np.repeat(np.repeat(q, k, 0), k, 1) for q in (c, m))
         y, x = int(H * high - m.shape[0] / 2), (W - m.shape[1]) // 2
         q = p[y:y + m.shape[0], x:x + m.shape[1]]

@@ -1,6 +1,7 @@
 """One person, built from numbers: big flat faces, pixel skins, posed by moving hands, feet and head."""
 import math
 import numpy as np
+import pace
 from pixel import TX, SKIN, Part, Skin, pal, tube, turn_m, unit
 
 A = np.array
@@ -173,7 +174,7 @@ class Person:
         self.name, self.tone, self.seed = name, skin, seed
         self.hair, self.iris, self.beard = hair, [pal(c)[0] for c in iris], beard
         self.face = dict(eye=face, brow='calm', mouth='calm')
-        self.parts, self.build = {}, {}
+        self.parts, self.build, self.shut = {}, {}, False
         p = self.rest(top, lower)
         self.top, self.lower = top, lower
         S = lambda k: seed * 17 + k
@@ -362,12 +363,23 @@ class Person:
         """eye: open wide half shut happy squint pin wet aside aback fear. brow: calm worry cross sad angry up.
         mouth: calm smile oh press ah ee oo scream grit laugh frown smirk grin. more: tears sweat scratch dirt blush."""
         self.face.update({'more': (), **face})
+        self.paint_face()
+
+    def blinks(self):
+        """Stares do not blink: that is how you know the wrong ones."""
+        return pace.NOW[0] is not None and self.face['eye'] in ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet') and (pace.NOW[0] + self.seed * .73) % 3.6 < .14
+
+    def paint_face(self):
         from pixel import image
+        eye, self.shut = self.face['eye'], self.blinks()
+        if self.shut:
+            self.face['eye'] = 'shut'
         s = self.face_skin(self.parts['head'].skin.w, self.parts['head'].skin.h)
+        self.face['eye'] = eye
         image(f'{self.name}_head_color', s.c)
 
     # ---- pose ----
-    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69, toes=None):
+    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69, toes=None, cloth=(0, 0)):
         B = {}
         yawm = turn_m((0, 0, 1), yaw)
         hands = hands or {}
@@ -392,6 +404,9 @@ class Person:
             gap = [26, 19, 15, 13, 14, 17, 21, 21]
             B['coat'] = bend(loft(rows, 14, gap))
             B['lining'] = bend(loft([(z, w - .008, d - .008, y) for z, w, d, y in rows], 14, gap))[:, ::-1]
+            for k in ('coat', 'lining'):                       # the hem stays behind (cloth: back, sideways), the shoulders do not
+                f = np.clip((1.02 - A([q[0] for q in rows])) / .375, 0, 1)[:, None] ** 1.6
+                B[k] = B[k] + A([cloth[1], cloth[0], abs(cloth[0]) * .30]) * (f[..., None])
             B['hood'] = bend(loft([(1.190, .088, .084, .012), (1.206, .108, .118, .030), (1.186, .134, .162, .052), (1.140, .150, .168, .050), (1.104, .136, .134, .030)], 14, [30, 34, 40, 46, 50]))
         # head
         self.headm = yawm @ turn_m((0, 0, 1), look) @ turn_m((1, 0, 0), nod) @ turn_m((0, 1, 0), tilt)
@@ -470,12 +485,21 @@ class Person:
             B['seat'] = loft([(.80 + drop, .150, .100, 0), (.75 + drop, .160, .108, .002), (.69 + drop, .158, .106, .004), (.655 + drop, .095, .066, .004)], n)
         return {k: v @ yawm.T + A(at) for k, v in B.items()}
 
-    def pose(self, **q):
+    def pose(self, hair=(0, 0), **q):
+        """cloth and hair: how far the hem and the ends of the hair stay behind, back and sideways, in metres."""
+        t = None if pace.NOW[0] is None else math.floor(pace.NOW[0] * 6) / 6
+        air = 0 if t is None else .0035 * math.sin(t * 2.1 + self.seed)          # everybody breathes
         for k, r in self.rest(self.top, self.lower, **q).items():
             if k in self.parts:
+                if air and k in ('coat', 'lining', 'shirt', 'collar', 'hood'):
+                    r = r + A([0, 0, air]) * np.clip((r[..., 2:] - r[..., 2].min()) / .3, 0, 1)
                 self.parts[k].move(r)
+        if 'head' in self.parts and self.blinks() != self.shut:
+            self.paint_face()
         pivot = A([0, .02, .02])
         for k, r in self.fixed.items():
+            if any(hair) and k[:4] == 'hair' and k != 'hair0':
+                r = r + A([hair[1], hair[0], abs(hair[0]) * .35]) * (np.linspace(0, 1, len(r)) ** 1.4)[:, None, None]
             self.parts[k].move((r - pivot) @ self.headm.T + self.headm @ A([0, .008, .02]) + self.heado)
 
     def objects(self):
@@ -566,6 +590,12 @@ def bun(seed=4):
     return out
 
 
+def swing(poses, **how):
+    """Clothes and hair for the big moves. how: name=(coat back, coat sideways, hair back). A name covers all its versions (say covers say_ah)."""
+    at = lambda k: how.get(k) or how.get(k.split('_')[0].rstrip('0123456789'))
+    return {k: (dict(p, cloth=at(k)[:2], hair=(at(k)[2], at(k)[1] * .3)) if at(k) else p, f) for k, (p, f) in poses.items()}
+
+
 def walk(ph, stride=.21, lean=9, arms=.17):
     """One moment of a walk. ph: 0 to 1 is two steps."""
     feet, toes = {}, {}
@@ -581,6 +611,7 @@ def walk(ph, stride=.21, lean=9, arms=.17):
         feet[side], toes[side] = (x, y, z), up
     c = math.cos(2 * math.pi * ph)
     return dict(feet=feet, toes=toes, hips=.688 + .014 * math.sin(4 * math.pi * ph - .9), lean=lean, twist=9 * c, nod=5, look=-7 * c,
+                cloth=(.024 + .022 * math.sin(4 * math.pi * ph - 1.2), .016 * math.sin(2 * math.pi * ph - .8)), hair=(.012 + .011 * math.sin(4 * math.pi * ph - 1.7), 0),
                 hands={'L': (.225, -.05 + arms * c, .735 + .035 * abs(c)), 'R': (-.225, -.05 - arms * c, .735 + .035 * abs(c))}, curl={'L': .75, 'R': .75})
 
 
@@ -601,4 +632,5 @@ def run(ph, stride=.34, lean=24):
     arm = lambda k: (-.07 - .27 * max(0, -k) + .24 * max(0, k), .86 + .20 * max(0, -k) + .02 * max(0, k))
     (yl, zl), (yr, zr) = arm(c), arm(-c)
     return dict(feet=feet, toes=toes, hips=.665 + .035 * air, lean=lean, twist=15 * c, nod=-14, look=-10 * c,
+                cloth=(.095 + .035 * math.sin(4 * math.pi * ph - 1.4), .02 * math.sin(2 * math.pi * ph)), hair=(.034 + .016 * math.sin(4 * math.pi * ph - 2), 0),
                 hands={'L': (.21, yl, zl), 'R': (-.21, yr, zr)}, elbows={'L': (.5, 1., -.35), 'R': (-.5, 1., -.35)}, curl={'L': .95, 'R': .95})

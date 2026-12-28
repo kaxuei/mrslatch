@@ -14,6 +14,7 @@ import pace
 from home import SEAT, Home, kin, lamp, planks
 from props import Holder, tiny_phone
 from pixel import BAYER, Skin, pal, slab
+from stage import Bits, cloud, drops, low, power, shine
 
 A = np.array
 P = .012                                                       # one pixel outside: 12 mm
@@ -51,6 +52,7 @@ POSES = {
     'blast1': (dict(at=(-.02, 0, .14), yaw=68, lean=-58, nod=34, hips=.60, hands={'L': (.34, -.50, 1.06), 'R': (-.36, -.44, 1.18)}, curl={'L': .05, 'R': .05}, feet={'L': (.14, -.62, .62), 'R': (-.14, -.58, .40)}, toes={'L': 60, 'R': 40}), SHOCK),
     'seat': (dict(at=(-.12, 0, 0), yaw=66, lean=-26, nod=14, hips=.17, hands={'L': (.36, .34, .06), 'R': (-.38, .32, .06)}, curl={'L': .05, 'R': .05}, feet={'L': (.12, -.60, .03), 'R': (-.13, -.46, 0)}, toes={'L': 30, 'R': 0}), SHOCK),
     'low': (dict(yaw=-70, lean=44, nod=-26, hips=.44, hands={'L': (.20, -.42, .20), 'R': (-.24, .16, .70)}, curl={'L': .1, 'R': .6}, feet={'L': (.08, -.20, 0), 'R': (-.08, .26, 0)}, toes={'R': -40}), SHOCK)}
+POSES = folk.swing(POSES, blast=(-.12, 0, -.05), seat=(-.05, 0, -.03), low=(.09, 0, .03), swap=(.01, .02, 0))
 
 
 # ---------- pictures drawn in code ----------
@@ -152,16 +154,26 @@ def shingles(w, h, seed):
     return s
 
 
+def wet(o):
+    """A film of water on top: it mirrors the lamps and whoever stands there."""
+    b = next(n for n in o.active_material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    for k, v in (('Coat Weight', 1.), ('Coat IOR', 2.2), ('Coat Roughness', .06)):
+        b.inputs[k].default_value = v
+    return o
+
+
 def ground(w, h):
     s = stones(w, h, pal('151a28', '262d3e', '3b4356', '566073', '7e8896'), 17, 9, .13)
     grass = s.blotch(34, 5) * .7 + s.blotch(8, 6) * .3 + .35 * np.exp(-((s.y - h * .06) / (h * .05)) ** 2) + .25 * (s.y > h * .82) > .66
     g = Skin(w, h, 6)
     g.tone(np.clip(.4 + (g.blotch(3, 5) - .5) * .9, 0, 1), pal('0b1c1b', '14302a', '22493a', '3a6b4c'), .5)
     s.c[grass], s.up[grass] = g.c[grass], g.r.random((h, w))[grass]
-    s.rough[:] = np.where(s.edge < .13, .16, .34)
+    s.up = s.up * .22
+    s.c *= .80                                                 # wet stone is darker, and it shines
+    s.rough[:] = np.where(s.edge < .13, .04, .05 + s.blotch(12, 21) * .15)
     s.rough[grass] = .8
-    pool = (s.blotch(30, 15) * .75 + s.blotch(9, 17) * .25 > .60) & ~grass
-    s.c[pool], s.up[pool], s.rough[pool] = s.c[pool] * .45, .5, .03
+    pool = (s.blotch(30, 15) * .75 + s.blotch(9, 17) * .25 > .54) & ~grass
+    s.c[pool], s.up[pool], s.rough[pool] = s.c[pool] * .50, .5, .02
     return s
 
 
@@ -261,50 +273,6 @@ def town(w, h, seed, tone, lit, step=70):
 
 
 # ---------- light you can see ----------
-def shine(name, rgb, at, size, power, turn=0., tilt=0., flat=False, steps=9, mask=None):
-    """A sheet that only adds light: fog, beams, halos, after-images. rgb: how bright each spot is, 0 to 1."""
-    h, w = rgb.shape[:2]
-    if steps:
-        y, x = np.mgrid[0:h, 0:w]
-        rgb = np.floor(rgb * steps + BAYER[y % 4, x % 4].reshape(h, w, *[1] * (rgb.ndim - 2)) * .999) / steps
-    im = bpy.data.images.new(name, w, h, alpha=False, float_buffer=True)
-    im.colorspace_settings.name = 'Non-Color'
-    k = rgb if rgb.ndim == 3 else np.repeat(rgb[..., None], 3, 2)
-    im.pixels.foreach_set(np.concatenate([k, np.ones((h, w, 1))], 2)[::-1].astype(np.float32).ravel())
-    im.pack()
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    t = m.node_tree
-    t.nodes.clear()
-    i, e, c, a, o = (t.nodes.new(f'ShaderNode{n}') for n in ('TexImage', 'Emission', 'BsdfTransparent', 'AddShader', 'OutputMaterial'))
-    i.image, i.interpolation, i.extension = im, 'Closest' if steps else 'Linear', 'CLIP'
-    e.inputs[1].default_value = power
-    for x, y in ((i.outputs[0], e.inputs[0]), (e.outputs[0], a.inputs[0]), (c.outputs[0], a.inputs[1]), (a.outputs[0], o.inputs[0])):
-        t.links.new(x, y)
-    me = bpy.data.meshes.new(name)
-    X, Z = size[0] / 2, size[1] / 2
-    me.from_pydata([(-X, 0, -Z), (X, 0, -Z), (X, 0, Z), (-X, 0, Z)], [], [(0, 1, 2, 3)])
-    me.uv_layers.new().data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
-    me.materials.append(m)
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    ob.location, ob.rotation_euler = at, (math.radians(tilt), 0, math.radians(turn))
-    ob.visible_shadow = ob.visible_diffuse = False
-    ob.visible_glossy = not flat
-    return ob
-
-
-def power(o, v):
-    o.active_material.node_tree.nodes['Emission'].inputs[1].default_value = v
-
-
-def cloud(w, h, seed, color, fade=lambda x, y: 1):
-    s = Skin(w, h, seed)
-    y, x = np.mgrid[0:h, 0:w]
-    v = np.clip(s.blotch(46, seed) * .6 + s.blotch(20, seed + 1) * .3 + s.blotch(8, seed + 2) * .1 - .28, 0, 1) * 1.6
-    return np.clip(v * fade(x / w, y / h), 0, 1)[..., None] * A(color)
-
-
 def flowers(w, h, seed):
     s = tufts(w, h, seed, pal('0f2a1c', '1e4a2e', '37754a', '6aa562'), 1.0)
     r = np.random.default_rng(seed)
@@ -315,31 +283,6 @@ def flowers(w, h, seed):
             y, x = min(max(ys[i] + dy, 0), h - 1), min(max(xs[i] + dx, 0), w - 1)
             s.c[y, x], s.a[y, x] = c * (1 if dy + dx < 1 else .8), True
     return s
-
-
-class Bits:
-    """Many small flat squares that can sit anywhere: rain, sparks, glass, splashes."""
-    def __init__(self, name, n, color, glow, rough=.4):
-        self.n = n
-        me = self.me = bpy.data.meshes.new(name)
-        me.from_pydata(np.zeros((n * 4, 3)).tolist(), [], np.arange(n * 4).reshape(-1, 4).tolist())
-        m = bpy.data.materials.new(name)
-        m.use_nodes = True
-        b = m.node_tree.nodes['Principled BSDF']
-        b.inputs['Base Color'].default_value, b.inputs['Roughness'].default_value = (*color, 1), rough
-        b.inputs['Emission Color'].default_value, b.inputs['Emission Strength'].default_value = (*color, 1), glow
-        me.materials.append(m)
-        self.o = bpy.data.objects.new(name, me)
-        bpy.context.scene.collection.objects.link(self.o)
-        self.o.visible_shadow = self.o.visible_diffuse = False
-
-    def set(self, at, u, v):
-        """at: middles, u and v: half sides, all (n, 3)."""
-        q = np.zeros((self.n, 4, 3), np.float32)
-        k = min(len(at), self.n)
-        q[:k] = np.stack([at - u - v, at + u - v, at + u + v, at - u + v], 1)[:k]
-        self.me.vertices.foreach_set('co', q.ravel())
-        self.me.update()
 
 
 def part(s, a, b):
@@ -365,7 +308,11 @@ def caller():
     return Holder('you', things={'phone': slab('phone', tiny_phone(), (0, 0, 0), .014, pixel=P)})
 
 
+NIGHT = ('0a1030', '2f5f80', 'ffcf86', .16)                      # shadows, middle, lamps, how strong: the colors of this place (pixel.grade)
+
+
 class Street(Home):
+    sky, burst, colors = None, 0., NIGHT
     def more(self):
         self.you = cutouts.sprites('you2', caller, POSES, P)
         wrong = dict(eye='pin', mouth='grin', brow='up')
@@ -427,7 +374,7 @@ class Street(Home):
         for i, (x, w_, z, sag) in enumerate(((-2.3, 6.4, 3.05, 34), (-4.4, 5.0, 3.35, 22))):
             slab(f'cable{i}', props.cable(n(w_), n(.7), sag, i), (x, .9 + .5 * i, z), .006, pixel=P)
         # --- around it ---
-        g = slab('ground', ground(n(12.4), n(5.2)), (0, -3.2, 0), .02, pixel=P, tile=.004)
+        g = wet(slab('ground', ground(n(12.4), n(5.2)), (0, -3.2, 0), .02, pixel=P, tile=.004))
         g.rotation_euler = (math.radians(-90), 0, 0)
         g.location = (-2.4, -3.2, -.02)
         DARK = pal('0a1716', '10251f', '1a3a2c', '2f5c3f')
@@ -470,20 +417,20 @@ class Street(Home):
         self.wall_lamp = lamp((-1.16, .66, 1.74), None, .04, 7, self.lampc)
         self.moon = lamp((-3.5, -3.6, 5.2), (0, .6, .8), 1.6, 150, (.42, .60, 1))
         self.back = lamp((-4.6, 5.0, 4.6), (-.6, 0, 1.0), 1.2, 260, (.45, .64, 1))
-        self.edge = lamp((0, -.30, 1.35), None, .05, 1.9, (1, .74, .50))                 # warm edge on you, from the window
-        self.cold = lamp((-1.2, -.34, 1.7), None, .05, 1.8, (.50, .70, 1))
-        self.face = lamp((-1.2, -2.6, 2.2), (0, 0, 1), .8, 40, (.80, .84, 1))
+        self.edge = lamp((0, -.30, 1.35), None, .05, 3.0, (1, .74, .50))                 # warm edge on you, from the window
+        self.cold = lamp((-1.2, -.34, 1.7), None, .05, 2.8, (.50, .70, 1))
+        self.face = lamp((-1.2, -2.6, 2.2), (0, 0, 1), .8, 62, (.80, .84, 1))
         for o in (self.edge, self.cold, self.face):
             o.light_linking.receiver_collection = only
         # --- air ---
         y, x = np.mgrid[0:200, 0:200] / 200.
         halo = lambda p: np.clip(1 - np.hypot(x - .5, y - .5) * 2, 0, 1) ** p
-        self.halo = shine('halo', halo(2.2)[..., None] * A(self.lampc), (-2.32, .28, 2.95), (2.4, 2.4), .9, flat=True, steps=0)
-        self.glow2 = shine('glow2', halo(2.4)[..., None] * A(self.lampc), (-1.16, .80, 1.80), (.9, .9), .5, flat=True, steps=0)
+        self.halo = shine('halo', halo(2.2)[..., None] * A(self.lampc), (-2.32, .28, 2.95), (2.4, 2.4), .62, steps=0)
+        self.glow2 = shine('glow2', halo(2.4)[..., None] * A(self.lampc), (-1.16, .80, 1.80), (.9, .9), .5, steps=0)
         beam = np.clip(1 - abs(x - .5) * 2 / (.18 + y * .82), 0, 1) ** .8 * (1 - y) ** 1.1 * np.clip(y * 14, 0, 1)
         self.beam = shine('beam', beam[..., None] * A(self.lampc), (-2.32, .34, 1.50), (2.5, 2.9), .42, flat=True, steps=0)
-        self.haze = shine('haze', halo(1.5)[..., None] * A(self.winc), (0, .60, 1.25), (2.2, 2.6), .30, flat=True, steps=0)
-        self.mist = [shine(f'mist{i}', cloud(n(w_) // 2, n(h_) // 2, 30 + i, c, lambda x, y: np.clip(y * 1.5, 0, 1) * np.clip((1 - y) * 6, 0, 1)), at, (w_, h_), q, flat=True, steps=0)
+        self.haze = shine('haze', halo(1.5)[..., None] * A(self.winc), (0, .60, 1.25), (2.2, 2.6), .30, steps=0)
+        self.mist = [shine(f'mist{i}', cloud(n(w_) // 2, n(h_) // 2, 30 + i, c, low(at[2], h_)), at, (w_, h_), q, flat=True, steps=0)
                      for i, (at, w_, h_, c, q) in enumerate((((-1, 6.2, 1.4), 12, 3.6, (.30, .46, .80), .34), ((-1, 3.2, 1.0), 9, 2.6, (.34, .48, .78), .20), ((0, .10, .42), 7, 1.1, (.55, .52, .56), .10), ((0, -1.7, .38), 6, .9, (.40, .50, .72), .10)))]
         spot = {k: self.kin[k].location.copy() for k in self.kin}
         self.fly = {k: slab(f'fly_{k}', v, spot[k], .018) for k, v in self.stare.items()}
@@ -494,9 +441,7 @@ class Street(Home):
         self.whole = bpy.data.objects['rim']
         self.broken = slab('broken', planks(n(.78), n(1.24), WHITE, 400, 5, jag, wear=.30), (0, .97, .66), .06, pixel=P)
         r = self.r = np.random.default_rng(5)
-        self.rain = Bits('rain', 420, (.62, .74, .95), .45)
         self.drops = r.random((420, 4))
-        self.splash = Bits('splash', 240, (.70, .80, .95), .7)
         self.sparks = Bits('sparks', 260, (1, .36, .07), 5)
         self.glass = Bits('glass', 420, (.62, .72, .80), .28, .08)
         self.wood = Bits('wood', 120, pal('b9c2c6')[0].tolist(), 0, .6)
@@ -508,8 +453,6 @@ class Street(Home):
         self.wv = g(120, (-.7, 1.6), (-2.2, 1.2), (1.4, 1.5))
         self.sp, self.sv = np.tile([0, .8, 1.3], (150, 1)) + r.normal(0, .12, (150, 3)), g(150, (-.8, 2.4), (-1.6, 1.6), (1.8, 2.0))
         self.lp, self.lv = np.tile([-2.32, .22, 2.86], (110, 1)) + r.normal(0, .05, (110, 3)), g(110, (0, 1.7), (-.6, 1.0), (.7, 1.5))
-        blur = lambda k, c: shine(f'ghost_{k}', np.kron(self.you[k].a.astype(float), np.ones((1, 1)))[..., None] * A(c), (0, 0, 0), (self.you[k].a.shape[1] * P, self.you[k].a.shape[0] * P), .5, flat=True, steps=0)
-        self.ghosts = {k: blur(k, (1, .26, .05)) for k in self.you if k[:3] in ('run', 'bla', 'sea', 'low')}
         self.base = {o: o.data.energy for o in (self.street, self.spill, self.porch, self.wall_lamp, self.moon, self.back, self.edge, self.cold, self.face)}
         self.side_only = [o for o in s.collection.objects if o not in inside]
         s.world.color = (.022, .034, .068)
@@ -520,7 +463,7 @@ class Street(Home):
     def show(self, side):
         for o in self.side_only:
             o.hide_render = not side
-        for o in (*self.fly.values(), self.broken, *self.ghosts.values(), self.sparks.o, self.glass.o, self.wood.o):
+        for o in (*self.fly.values(), self.broken, self.sparks.o, self.glass.o, self.wood.o):
             o.hide_render = True
         for o in self.kin.values():
             o.hide_render = False
@@ -540,20 +483,7 @@ class Street(Home):
         self.face.location.x = x - 1.2
 
     def weather(self, t, slow=1.):
-        d = self.drops
-        T = t * slow
-        fall = 5.2 + d[:, 3] * 2
-        z = 5.4 - ((d[:, 2] * 5.6 + T * fall) % 5.6)
-        y = A([-1.9, -.7, .35, 1.9, 3.2])[(d[:, 1] * 5).astype(int)] + (d[:, 1] * 37 % 1) * .4
-        x = -4 + d[:, 0] * 8 + z * .10
-        at = np.stack([x, y, z], 1)
-        long = (.05 + .07 * d[:, 3]) * slow + .012
-        self.rain.set(at, np.tile([.0032, 0, 0], (420, 1)), np.stack([long * .10, 0 * x, long], 1))
-        k = np.floor(T * 6 + d[:80, 3]) + 1                                   # small crowns where drops land
-        q = (T * 6 + d[:80, 3]) % 1
-        px, py = -3 + ((d[:80, 0] * 7 + k * 2.399) % 1) * 6, -1.9 + ((d[:80, 1] * 5 + k * 1.618) % 1) * 2.6
-        at = np.concatenate([np.stack([px + s * (.010 + q * .035), py, .012 + np.sin(q * math.pi) * (.045 if s == 0 else .024)], 1) for s in (-1, 0, 1)])
-        self.splash.set(at, np.tile([.004, 0, 0], (240, 1)), np.tile([0, 0, .004], (240, 1)))
+        self.sky = drops(self.drops, t, A([-1.9, -.7, .35, 1.9, 3.2]), (-4, 8), .10, slow=slow)
         for i, m in enumerate(self.mist):
             m.location.x = (-1, -1, 0, 0)[i] + math.sin(t * .25 + i) * .3 + t * (.02 + .05 * i)
 
@@ -644,6 +574,7 @@ class Street(Home):
                         o.data.energy *= .08
         else:                                                  # ---- explosive, from the side
             q = t - self.BANG
+            self.burst = .55 * math.exp(-q * 24)
             super().at(2.9)
             self.him.look_like(eye='wide', brow='angry', mouth='scream', more=())
             self.show(True)
@@ -676,16 +607,6 @@ class Street(Home):
             y = .26 - .5 * SM(T / .5)
             self.put(k, x, max(z, 0), y)
             self.me_x = x
-            if T > .10:                                          # two after-images, the older one weaker
-                for g, back in ((1, .075), (2, .15)):
-                    TT = T - back
-                    k2, x2 = (('blast0' if TT < .08 else 'blast1'), -.22 - 2.1 * TT) if TT < .36 else ('low', -.98 - (TT - .36)) if TT < .52 else (f'run{int((TT - .52) * 14) % 8}', -1.14 - 2.45 * (TT - .52))
-                    if k2 == k:
-                        continue
-                    o = self.ghosts[k2]
-                    o.hide_render = False
-                    o.location = (x2, y + .03 * g, self.you[k2].a.shape[0] * P / 2 + max(z, 0) * .8)
-                    power(o, (.20, .08)[g - 1])
             # the family come out of the window, thin as cards
             for i, (k, dx, dy, spin, late, lag, flip) in enumerate((('mum', -.28, -.30, 2.0, .00, .62, .95), ('gran', .62, -.12, -2.0, .03, .72, .75), ('dad', .22, -.74, 2.0, .05, .66, 1.15))):
                 u = SM((T - late) / .32) ** .8
@@ -721,23 +642,3 @@ class Street(Home):
             power(self.haze, .30)
         power(self.halo, .9)
         power(self.beam, .42)
-
-
-if __name__ == '__main__':
-    out, w, h, spp = sys.argv[1], *map(int, sys.argv[2:5])
-    T = time.time()
-    r = Street(w, h, spp)
-    print('built', round(time.time() - T, 1), flush=True)
-    if '%' in out:                                            # film: first second, last second, which worker, how many workers, every how many frames
-        a, b, i, n, every = *map(float, sys.argv[5:7]), *map(int, sys.argv[7:10])
-        for k, f in enumerate(range(int(a * 24), int(b * 24), every)):
-            if k % n == i and not os.path.exists(out % f):
-                r.at(f / 24)
-                r.draw(out % f)
-        print('done', round(time.time() - T, 1), flush=True)
-    else:
-        for t in sys.argv[5:]:
-            T = time.time()
-            r.at(float(t))
-            r.draw(out.replace('.png', f'_{float(t):.2f}.png'))
-            print(t, round(time.time() - T, 1), flush=True)

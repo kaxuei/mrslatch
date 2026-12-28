@@ -8,6 +8,7 @@ sys.path[:0] = [HERE]
 import bpy
 import numpy as np
 
+import between
 import cutouts
 import folk
 import pixel
@@ -54,5 +55,35 @@ for name, way, n, reach in (('walk', folk.walk, 10, .20), ('run', folk.run, 8, .
     check(f'{name}: feet never jump', max(gaps) < reach, f'biggest step between pictures {max(gaps):.2f} m')
 a, b = (np.array([v.co[:] for v in (p.pose(**folk.run(x)), p.parts['soleL'].o)[1].data.vertices]) for x in (0., 1.))
 check('the run is a perfect circle', np.abs(a - b).max() < 1e-4)
+# clothes swing, the shoulders do not
+r = [np.array([v.co[:] for v in (p.pose(cloth=(b, 0)), p.parts['coat'].o)[1].data.vertices]) for b in (0., .1)]
+move = np.abs(r[1] - r[0]).max(1)
+check('the hem swings and the shoulders stay', move[r[0][:, 2] < .75].max() > .08 and move[r[0][:, 2] > 1.05].max() < 1e-4)
+# streaks: the person stays where it was, the colors only trail behind
+t = cutouts.smear(s, 1, 0, 10)
+check('streaks trail behind and cover nothing of the person', t.a[:, 10:-10][s.a].all() and t.a[:, :10].any() and not t.a[:, -10:].any())
+# pictures worked out from the one before
+S = bpy.context.scene
+S.render.resolution_x, S.render.resolution_y = 90, 160
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+S.collection.objects.link(cam)
+cam.location, cam.rotation_euler, S.camera = (.04, -.6, .05), (np.pi / 2, 0, 0), cam
+cam.data.sensor_fit = 'VERTICAL'
+old = between.View(S)
+yy, xx = np.mgrid[0:160, 0:90].astype(np.float32)
+where = np.stack([(xx - 45) / old.f * .6 + .04, 0 * xx, (80 - yy) / old.f * .6 + .05, 0 * xx + S.objects.find('t') + 1], 2)
+a = np.random.default_rng(1).integers(0, 255, (160, 90, 3), np.uint8)
+q, Z, guess = between.between((a, where, old), old)
+check('nothing moved, nothing changed', np.abs(q.astype(int) - a).max() <= 1 and guess == 0)
+cam.location.x += 6 * .6 / old.f                               # six pixels to the right
+new = between.View(S)
+q, Z, guess = between.between((a, where, old), new)
+check('the camera moves and the picture moves with it', np.abs(q[:, :80].astype(int) - a[:, 6:86]).mean() < 2 and .05 < guess < .08, f'guessed {guess:.1%}')
+check('nobody moved: no new picture', not between.must_draw(old, new, 2))
+pixel.stamp('t', 5.)
+check('somebody changed: a new picture', between.must_draw(old, between.View(S), 2))
+sky = dict(at=np.array([[.05, .9, .05]]), long=np.array([.05]), lean=0, hits=np.zeros((0, 3)), when=np.zeros(0))
+grey = np.full((160, 90, 3), 60, np.uint8)
+check('rain falls in front of things, never through them', (between.rain(grey.copy(), Z * 0 + 9, new, sky) != grey).any() and (between.rain(grey.copy(), Z * 0 + 1, new, sky) == grey).all())
 print('\n' + ('ALL GOOD' if not bad else f'{len(bad)} FAILED: ' + ', '.join(bad)))
 sys.exit(bool(bad))

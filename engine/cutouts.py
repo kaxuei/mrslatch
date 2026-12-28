@@ -161,14 +161,49 @@ def cut_person(tag, make, pixel=TX, colors=40):
     if not os.path.exists(f'{CACHE}/{key}.npz'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         shoot(make(), 0, 0, pixel, key, colors=colors)
-    return skin_of(key)
+    return edged(skin_of(key))
 
 
+def edged(s):
+    """The outline turns sideways and a little lighter, so the lamps next to a person draw a thin line of light around them."""
+    a = np.pad(s.a, 1)
+    in_, light = a[1:-1, 1:-1], np.clip(s.c.mean(2, keepdims=True) * 2.2, 0, 1) * .65 + .35
+    warm, cold = np.array((1, .74, .42)), np.array((.50, .72, 1))
+    for m, n, c, g in ((in_ & ~a[1:-1, 2:], (.97, .54, .66), cold, .24), (in_ & ~a[:-2, 1:-1], (.50, .92, .76), warm, .32), (in_ & ~a[1:-1, :-2], (.03, .54, .66), warm, .32)):
+        s.c[m] = np.clip(s.c[m] * .40 + c * light[m] * .60, 0, 1)
+        s.glow[m] = np.maximum(s.glow[m], g)
+        if s.n is not None:
+            s.n[m] = n
+    return s
+
+
+def smear(s, dx, dy=0, long=26):
+    """One picture of a very fast move: the colors stay behind as streaks. dx, dy: where the move goes (right, up)."""
+    H, W = s.a.shape
+    t = Skin(W + 2 * long, H, 1)
+    t.a[:], t.n = False, None if s.n is None else np.full((H, W + 2 * long, 3), (.5, .5, 1.))
+    r = np.repeat(np.random.default_rng(4).random(H // 3 + 1) ** .8, 3)[:H]
+    for j in range(long):
+        y, x = np.nonzero(s.a & (r[:, None] * long >= j))
+        Y, X = y + round(dy * j), x + long - round(dx * j)
+        ok = (Y >= 0) & (Y < H)
+        y, x, Y, X = y[ok], x[ok], Y[ok], X[ok]
+        new = ~t.a[Y, X]
+        y, x, Y, X = y[new], x[new], Y[new], X[new]
+        t.a[Y, X], t.c[Y, X], t.up[Y, X], t.glow[Y, X] = True, s.c[y, x] * (1 - .45 * j / long), s.up[y, x], np.maximum(s.glow[y, x], .10 * (j > 0))
+        if s.n is not None:
+            t.n[Y, X] = s.n[y, x]
+    return t
+
+
+OPEN = ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet', 'squint')          # eyes that blink
 BOX = (1.30, 1.72)                                           # how wide and how high the picture of a person is, in metres
 
 
 def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True):
-    """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}."""
+    """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}.
+    Whoever stands still also gets a picture with closed eyes, called name!"""
+    poses = {**poses, **{k + '!': (p, {**f, 'eye': 'shut'}) for k, (p, f) in poses.items() if not k[-1].isdigit() and f.get('eye') in OPEN}}
     os.makedirs(CACHE, exist_ok=True)
     key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, open(HERE + "/folk.py").read())).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
     if not all(os.path.exists(f) for f in key.values()):
@@ -217,5 +252,5 @@ def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True):
         s = skin_of(os.path.basename(f)[:-4])
         if not faces:
             s.n = None
-        out[name] = s
+        out[name] = edged(s)
     return out

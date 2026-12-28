@@ -322,26 +322,3 @@ class Home:
         self.eyes.location = (x, -.36 + .06 * sm(t / 3), 1.20 + .004 * math.sin(t * 2.1))
         self.eyes.rotation_euler = (V((.01 - .05 * step, 2.5, 1.10)) - self.eyes.location).to_track_quat('-Z', 'Y').to_euler()
         self.bulb.data.energy = 21 * (1 + .03 * math.sin(t * 9))
-
-    def draw(self, path):
-        from stage import save
-        save(self.s, path)
-
-
-if __name__ == '__main__':
-    out, w, h, spp = sys.argv[1], *map(int, sys.argv[2:5])
-    T = time.time()
-    r = Home(w, h, spp)
-    print('built', round(time.time() - T, 1), flush=True)
-    if '%' in out:                                            # a moving piece: from second, to second, one of every n workers
-        a, b, i, n = float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8])
-        for f in range(int(a * 24), int(b * 24)):
-            if f % n == i and not os.path.exists(out % f):
-                r.at(f / 24)
-                r.draw(out % f)
-    else:
-        for t in sys.argv[5:]:
-            T = time.time()
-            r.at(float(t))
-            r.draw(out.replace('.png', f'_{float(t):.2f}.png'))
-            print(t, round(time.time() - T, 1), flush=True)

@@ -9,6 +9,8 @@ import bpy
 import numpy as np
 from mathutils import Vector as V
 
+import between
+import cutouts
 import pace
 import pixel
 from pixel import BAYER, TX, Skin, pal, slab
@@ -99,9 +101,16 @@ def fence(w, h):
 def shine(name, rgb, at, size, power, turn=0., tilt=0., flat=False, steps=9, mask=None):
     """A sheet that only adds light: fog, beams, halos, after-images. rgb: how bright each spot is, 0 to 1."""
     h, w = rgb.shape[:2]
+    steps = steps or 10                                        # light falls off in steps, like everything else
+    if rgb.ndim == 3:
+        rgb = pixel.deep(rgb, 1.5)
     if steps:
         y, x = np.mgrid[0:h, 0:w]
-        rgb = np.floor(rgb * steps + BAYER[y % 4, x % 4].reshape(h, w, *[1] * (rgb.ndim - 2)) * .999) / steps
+        v = rgb.max(2) if rgb.ndim == 3 else rgb               # the brightness goes in steps, the color stays; only the border between two steps is dotted
+        u = np.sqrt(np.maximum(v, 0)) * steps                  # small steps where it is faint, so the rim never shows as a disc
+        q = np.floor(u)
+        k = ((q + (np.clip((u - q - .3) / .7, 0, 1) > BAYER[y % 4, x % 4] * .98 + .01)) / steps) ** 2 / np.maximum(v, 1e-6)
+        rgb = rgb * (k[..., None] if rgb.ndim == 3 else k)
     im = bpy.data.images.new(name, w, h, alpha=False, float_buffer=True)
     im.colorspace_settings.name = 'Non-Color'
     k = rgb if rgb.ndim == 3 else np.repeat(rgb[..., None], 3, 2)
@@ -126,10 +135,12 @@ def shine(name, rgb, at, size, power, turn=0., tilt=0., flat=False, steps=9, mas
     ob.location, ob.rotation_euler = at, (math.radians(tilt), 0, math.radians(turn))
     ob.visible_shadow = ob.visible_diffuse = False
     ob.visible_glossy = not flat
+    ob['air'] = 1                                          # only light: it is never in front of anything
     return ob
 
 
 def power(o, v):
+    pixel.stamp(f'power {o.name}', round(float(v), 2))
     o.active_material.node_tree.nodes['Emission'].inputs[1].default_value = v
 
 
@@ -138,6 +149,11 @@ def cloud(w, h, seed, color, fade=lambda x, y: 1):
     y, x = np.mgrid[0:h, 0:w]
     v = np.clip(s.blotch(46, seed) * .6 + s.blotch(20, seed + 1) * .3 + s.blotch(8, seed + 2) * .1 - .28, 0, 1) * 1.6
     return np.clip(v * fade(x / w, y / h), 0, 1)[..., None] * A(color)
+
+
+def low(z, h):
+    """The fade of a sheet of mist with its middle at height z: thin at the top, gone where it meets the ground."""
+    return lambda x, y: np.clip(y * 1.5, 0, 1) * np.clip(((z + h / 2) / h - .01 - y) * 5, 0, 1)
 
 
 class Bits:
@@ -161,47 +177,76 @@ class Bits:
         q = np.zeros((self.n, 4, 3), np.float32)
         k = min(len(at), self.n)
         q[:k] = np.stack([at - u - v, at + u - v, at + u + v, at - u + v], 1)[:k]
+        pixel.stamp(self.o.name, q)
         self.me.vertices.foreach_set('co', q.ravel())
         self.me.update()
 
 
+def breath(s):
+    """Breathing out: everything above the belt one pixel lower."""
+    y = np.flatnonzero(s.a.any(1))
+    k = (y[0] + y[-1]) // 2
+    t = Skin(s.w, s.h, 1)
+    for q in ('c', 'a', 'n', 'glow', 'up', 'rough'):
+        v = getattr(s, q)
+        if v is not None:
+            v = v.copy()
+            v[1:k + 1] = v[:k].copy()
+            v[0] = 0
+            setattr(t, q, v)
+    return t
+
+
 class Actor:
     """A person as game pictures. pics: {pose: picture} from cutouts.sprites."""
-    def __init__(self, stage, tag, pics, size=1., ghosts=(), color=(1, .26, .05)):
-        self.stage, self.size = stage, size
+    def __init__(self, stage, tag, pics, size=1., fast={}):
+        """fast: {pose: (right, up)}, the poses that are hit so fast that they leave streaks. They are shown as pose~"""
+        self.stage, self.size, self.beat = stage, size, sum(map(ord, tag)) * .37 % 3
+        pics = {**pics, **{f'{k}~': cutouts.smear(pics[k], *d) for k, d in fast.items()}, **{k + '+': breath(v) for k, v in pics.items() if not k[-1].isdigit() and k[-1] != '!'}}
         self.pics = {k: slab(f'{tag}_{k}', v, (0, 0, 0), .024, pixel=P, tile=.0009) for k, v in pics.items()}
         for o in self.pics.values():
             stage.only.objects.link(o)
-        self.trail = {k: shine(f'{tag}_trail_{k}', pics[k].a.astype(float)[..., None] * A(color), (0, 0, 0), (pics[k].a.shape[1] * P, pics[k].a.shape[0] * P), .2, flat=True, steps=0) for k in ghosts}
-        self.high = {k: v.a.shape[0] * P / 2 for k, v in pics.items()}
         self.hide()
 
     def hide(self):
-        for o in (*self.pics.values(), *self.trail.values()):
+        for o in self.pics.values():
             o.hide_render = True
 
     def show(self, pose, x, z=0., y=0., left=False, roll=0., turn=0.):
         self.hide()
-        o = self.pics[pose]
+        t = pace.now(0.) + self.beat
+        alive = pose + '!' if t % 3.4 < .13 else pose + '+' if t % 2.9 < 1.25 else pose          # blink, breathe out
+        o = self.pics[alive if alive in self.pics else pose]
         o.hide_render, o.location = False, (x, y, z)
         o.scale = (-self.size if left else self.size, 1, self.size)
         o.rotation_euler = (0, math.radians(roll), math.radians(turn))
         return o
 
-    def ghost(self, pose, x, z=0., y=0., left=False, how=.2):
-        o = self.trail[pose]
-        o.hide_render, o.location, o.scale = False, (x, y + .03, z + self.high[pose] * self.size), (-self.size if left else self.size, 1, self.size)
-        power(o, how)
 
-
-def save(s, path):
-    """Draws the picture. It gets its real name only when it is finished, so a film that was stopped never keeps half a picture."""
+def save(a, path, Z=None, view=None, sky=None, place=None, glare=0.):
+    """Rain, the glow around bright things, and into the folder. It gets its real name only when it is finished, so a stopped film never keeps half a picture."""
     import cv2
-    part = f'{path}.part.png'
-    s.render.image_settings.file_format, s.render.filepath = 'PNG', part
-    bpy.ops.render.render(write_still=True)
-    cv2.imwrite(part, (pixel.bloom(cv2.imread(part) / 255., .45, .70) * 255).round().astype(np.uint8))
-    os.replace(part, path)
+    if sky:
+        a = between.rain(a, Z, view, sky)
+    a = pixel.bloom(a / 255., .45, .70)
+    if place is not None and place.colors:
+        a = pixel.grade(a, *place.colors)
+    if glare > .01:                                            # a blow lights up everything for a moment
+        a = np.clip(a * (1 + 1.6 * glare) + np.array((.16, .24, .32)) * glare, 0, 1)
+    cv2.imwrite(path + '.part.png', (a * 255).round().astype(np.uint8))
+    os.replace(path + '.part.png', path)
+
+
+def drops(d, t, rows, box, wind, fall=5.6, slow=1.):
+    """Where the rain is. d: four random numbers for each drop."""
+    T = t * slow
+    z = 5.4 - ((d[:, 2] * fall + T * (5.2 + d[:, 3] * 2)) % fall)
+    y = rows[(d[:, 1] * len(rows)).astype(int)] + (d[:, 1] * 37 % 1) * .4
+    at = np.stack([box[0] + d[:, 0] * box[1] + z * wind, y, z], 1)
+    e = d[:110]                                                # small crowns where drops land
+    k, q = np.floor(T * 5 + e[:, 3]) + 1, (T * 5 + e[:, 3]) % 1
+    hits = np.stack([box[0] + ((e[:, 0] * 7 + k * 2.399) % 1) * box[1], rows.min() * .6 + ((e[:, 1] * 5 + k * 1.618) % 1) * 2.6, 0 * q + .012], 1)
+    return dict(at=at, long=(.075 + .085 * d[:, 3]) * slow + .008, lean=wind, hits=hits, when=q)
 
 
 def graphics_card(s):
@@ -219,6 +264,9 @@ def graphics_card(s):
 class Stage:
     """One place. Fill in more() (pictures that need an empty scene), build() (the place) and at(t) (what happens)."""
     air = (.022, .034, .068)
+    sky = None                                                 # the rain of this moment
+    burst = 0.                                                 # how much a blow lights everything up right now
+    colors = None                                              # shadows, middle, light, how strong (pixel.grade)
 
     def __init__(self, w, h, spp):
         self.more()
@@ -260,10 +308,10 @@ class Stage:
         o, e = self.lamps[name]
         o.data.energy = e * k
 
-    def rims(self, warm=(1, .74, .50), cold=(.50, .70, 1), face=40, tone=(.80, .84, 1), side=1):
+    def rims(self, warm=(1, .74, .50), cold=(.50, .70, 1), face=62, tone=(.80, .84, 1), side=1):
         """Three small lamps only the people feel. They follow whoever matters."""
-        self.lamp('warm', (0, 0, 1), None, .05, 1.9, warm, True)
-        self.lamp('cold', (0, 0, 1), None, .05, 1.8, cold, True)
+        self.lamp('warm', (0, 0, 1), None, .05, 3.0, warm, True)
+        self.lamp('cold', (0, 0, 1), None, .05, 2.8, cold, True)
         self.lamp('face', (-1.2, -2.6, 2.2), (0, 0, 1), .8, face, tone, True)
         self.side = side
 
@@ -274,20 +322,10 @@ class Stage:
 
     # ---- weather ----
     def rain(self, rows, box=(-4, 8), wind=.10, n=420):
-        self.wet = Bits('rain', n, (.62, .74, .95), .45), Bits('splash', 240, (.70, .80, .95), .7)
         self.drops, self.rows, self.box, self.wind = self.r.random((n, 4)), A(rows), box, wind
 
     def weather(self, t):
-        d, n = self.drops, len(self.drops)
-        z = 5.4 - ((d[:, 2] * 5.6 + t * (5.2 + d[:, 3] * 2)) % 5.6)
-        y = self.rows[(d[:, 1] * len(self.rows)).astype(int)] + (d[:, 1] * 37 % 1) * .4
-        x = self.box[0] + d[:, 0] * self.box[1] + z * self.wind
-        long = .062 + .07 * d[:, 3]
-        self.wet[0].set(np.stack([x, y, z], 1), np.tile([.0032, 0, 0], (n, 1)), np.stack([long * self.wind, 0 * x, long], 1))
-        k, q = np.floor(t * 6 + d[:80, 3]) + 1, (t * 6 + d[:80, 3]) % 1
-        px, py = self.box[0] + ((d[:80, 0] * 7 + k * 2.399) % 1) * self.box[1], self.rows.min() * .6 + ((d[:80, 1] * 5 + k * 1.618) % 1) * 2.6
-        at = np.concatenate([np.stack([px + s * (.010 + q * .035), py, .012 + np.sin(q * math.pi) * (.045 if s == 0 else .024)], 1) for s in (-1, 0, 1)])
-        self.wet[1].set(at, np.tile([.004, 0, 0], (240, 1)), np.tile([0, 0, .004], (240, 1)))
+        self.sky = drops(self.drops, t, self.rows, self.box, self.wind)
 
     # ---- loose pieces ----
     def fall(self, p, v, T, drag=.6, floor=.012, g=4.6):
@@ -330,8 +368,6 @@ class Stage:
         q.rotate_axis('Z', math.radians(roll + (r.normal() * shake * 14 if shake else 0)))
         self.eyes.rotation_euler = q
 
-    def draw(self, path):
-        save(self.s, path)
 
 
 def slash(name, color, size, a=200, b=340, wide=.30):
@@ -343,40 +379,78 @@ def slash(name, color, size, a=200, b=340, wide=.30):
     return shine(name, np.clip(v * 1.4, 0, 1)[..., None] * A(color), (0, 0, 0), (size, size), 2.4, flat=True, steps=4)
 
 
+CHUNK = 36                                                     # one worker takes this many pictures in a row
+
+
 def main():
     """python stage.py episodes/film.py out.png width height samples second...        pictures
-    python stage.py episodes/film.py frames/%04d.png width height samples from to worker workers [every]        a film"""
+    python stage.py episodes/film.py frames/%04d.png width height samples from to    a film; start it several times and they share the work"""
     spec = importlib.util.spec_from_file_location('film', sys.argv[1])
     film = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(film)
     out, size, rest = sys.argv[2], tuple(map(int, sys.argv[3:6])), sys.argv[6:]
-    now = [None, None]
+    clock, now = getattr(film, 'PACE', None), [None, None, None]    # slow and fast moments (pace.py)
 
-    def picture(t, path):
-        for a, b, place, name in film.SHOTS:
-            if a - 1e-6 <= t < b - 1e-6:
-                if now[0] is not place:
-                    now[0] = None
-                    now[1] = None
-                    now[:] = place, place(*size)
-                clock = getattr(film, 'PACE', None)                # slow and fast moments (pace.py)
-                pace.NOW[0] = t
-                getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
-                now[1].draw(path)
-                return
-    T = time.time()
-    if '%' in out:
-        a, b, i, n, every = float(rest[0]), film.SHOTS[-1][1] if rest[1] == 'end' else float(rest[1]), int(rest[2]), int(rest[3]), int(rest[4]) if len(rest) > 4 else 1
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        for k, f in enumerate(range(round(a * 24), round(b * 24), every)):
-            if k % n == i and not os.path.exists(out % f):
-                picture(f / 24, out % f)
-        print('done', round(time.time() - T, 1), flush=True)
-    else:
+    def moment(t):
+        """Puts everything where it is at second t."""
+        a, _, place, name = next(q for q in film.SHOTS if q[0] - 1e-6 <= t < q[1] - 1e-6)
+        if now[0] is not place:
+            now[:] = None, None, None
+            pixel.STAMP.clear()
+            pace.NOW[0] = None
+            now[:2] = place, place(*size)
+            now[2] = between.Camera(now[1].s)
+        pace.NOW[0], now[1].burst = t, 0.
+        getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
+        return between.View(now[1].s), dict(sky=now[1].sky, place=now[1], glare=now[1].burst)
+
+    def take(frames):
+        last, wait, drawn, worst = None, [], 0, 0.
+        for n, i in enumerate(frames):
+            v, sky = moment(i / 24)
+            if last and n < len(frames) - 1 and not between.must_draw(last[2], v, len(wait) + 1):
+                wait.append((i, v, sky))
+                continue
+            this = *now[2].draw(), v
+            drawn += 1
+            for j, u, q in wait:
+                a, Z, guess = between.between(last, u, this)
+                worst = max(worst, guess)
+                save(a, out % j, Z, u, **q)
+            Z = v.see(this[1][..., :3])[2]
+            Z[this[1][..., 3] < .5] = 1e4
+            save(this[0].copy(), out % i, Z, v, **sky)
+            last, wait = this, []
+        return drawn, worst
+
+    if '%' not in out:
         for t in rest:
             T = time.time()
-            picture(float(t), out.replace('.png', f'_{float(t):05.2f}.png'))
+            v, sky = moment(float(t))
+            a, where = now[2].draw()
+            Z = v.see(where[..., :3])[2]
+            save(a, out.replace('.png', f'_{float(t):05.2f}.png'), np.where(where[..., 3] < .5, 1e4, Z), v, **sky)
             print(t, round(time.time() - T, 1), flush=True)
+        return
+    folder, (a, b) = os.path.dirname(out), (float(rest[0]), film.SHOTS[-1][1] if rest[1] == 'end' else float(rest[1]))
+    os.makedirs(folder, exist_ok=True)
+    jobs = []
+    for x, y, place, _ in film.SHOTS:
+        f = [i for i in range(math.ceil(x * 24 - 1e-4), math.ceil(y * 24 - 1e-4)) if round(a * 24) <= i < round(b * 24)]
+        n = max(1, round(len(f) / CHUNK))
+        jobs += [(place.__name__, [int(i) for i in q]) for q in np.array_split(f, n) if len(q)]
+    while True:
+        left = [q for q in jobs if not all(os.path.exists(out % i) for i in q[1]) and not os.path.exists(f'{folder}/{q[1][0]:04d}.taken')]
+        left.sort(key=lambda q: now[0] is None or q[0] != now[0].__name__)      # stay in the same place as long as possible
+        if not left:
+            break
+        try:
+            os.close(os.open(f'{folder}/{left[0][1][0]:04d}.taken', os.O_CREAT | os.O_EXCL))
+        except FileExistsError:
+            continue
+        T = time.time()
+        drawn, worst = take(left[0][1])
+        print(f'{left[0][0]} {left[0][1][0]}-{left[0][1][-1]}: drew {drawn} of {len(left[0][1])}, guessed at most {worst:.2%}, {time.time() - T:.0f} s', flush=True)
 
 
 if __name__ == '__main__':
