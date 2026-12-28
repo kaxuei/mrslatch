@@ -310,7 +310,7 @@ class Person:
         image(f'{self.name}_head_color', s.c)
 
     # ---- pose ----
-    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69):
+    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69, toes=None):
         B = {}
         yawm = turn_m((0, 0, 1), yaw)
         hands = hands or {}
@@ -388,7 +388,10 @@ class Person:
             if lower:
                 f = A((feet or {}).get(side, (x * .095, 0, 0)), float)
                 h = A([x * .078, .004, .735 + drop])
-                an = f + A([0, .018, .085])
+                up = (toes or {}).get(side, 0.)                       # toes up (+) on the heel, heel up (-) on the ball of the foot
+                spot, tip = f + A([0, .075 if up > 0 else -.085, 0]), turn_m((1, 0, 0), -up)
+                lift = A([0, 0, (.030 if up > 0 else .096) * abs(math.sin(math.radians(up)))])      # the tip stays on the ground, not in it
+                an = (f + A([0, .018, .085]) - spot) @ tip.T + spot + lift
                 l = .312
                 d = an - h
                 D = min(np.linalg.norm(d), 2 * l - .001)
@@ -404,6 +407,8 @@ class Person:
                 B[f'sole{side}'] = tube(y((.084, .016), (.070, .016), (.005, .016), (-.060, .016), (-.118, .016), (-.158, .018), (-.170, .020)),
                                         [(a * big, b * big) for a, b in [(.024, .014), (.042, .016), (.047, .016), (.052, .016), (.055, .016), (.044, .015), (.022, .011)]], 9, side=(1, 0, 0))
                 B[f'tongue{side}'] = tube(y((-.052, .088), (-.030, .108), (-.012, .130), (-.010, .134)), [(.020, .006), (.024, .008), (.025, .008), (.018, .003)], 5, side=(1, 0, 0))
+                for k in ('shoe', 'sole', 'tongue'):
+                    B[k + side] = (B[k + side] - spot) @ tip.T + spot + lift
         if lower:
             B['seat'] = loft([(.80 + drop, .150, .100, 0), (.75 + drop, .160, .108, .002), (.69 + drop, .158, .106, .004), (.655 + drop, .095, .066, .004)], n)
         return {k: v @ yawm.T + A(at) for k, v in B.items()}
@@ -502,3 +507,41 @@ def bun(seed=4):
         q = lock(az, 10, 120, .040, .04, 0, 50)
         out.append((q - C0) * .46 + A([0, .075, .330]))
     return out
+
+
+def walk(ph, stride=.21, lean=9, arms=.17):
+    """One moment of a walk. ph: 0 to 1 is two steps."""
+    feet, toes = {}, {}
+    for side, x, q in (('L', .07, ph % 1), ('R', -.07, (ph + .5) % 1)):
+        if q < .5:
+            y, z = -stride * (1 - 4 * q), 0
+            up = 24 * max(0, 1 - q / .10) if q < .10 else -38 * max(0, (q - .34) / .16) ** 1.4
+        else:
+            u = (q - .5) * 2
+            e = u * u * (3 - 2 * u)
+            y, z = stride * (1 - 2 * e), .115 * math.sin(math.pi * u ** .8)
+            up = -38 * (1 - u) ** 1.5 + 24 * max(0, (u - .6) / .4)
+        feet[side], toes[side] = (x, y, z), up
+    c = math.cos(2 * math.pi * ph)
+    return dict(feet=feet, toes=toes, hips=.688 + .014 * math.sin(4 * math.pi * ph - .9), lean=lean, twist=9 * c, nod=5, look=-7 * c,
+                hands={'L': (.225, -.05 + arms * c, .735 + .035 * abs(c)), 'R': (-.225, -.05 - arms * c, .735 + .035 * abs(c))}, curl={'L': .75, 'R': .75})
+
+
+def run(ph, stride=.34, lean=24):
+    """One moment of a run. ph: 0 to 1 is two steps. Both feet leave the ground twice."""
+    feet, toes = {}, {}
+    for side, x, q in (('L', .06, ph % 1), ('R', -.06, (ph + .5) % 1)):
+        if q < .36:                                          # pushing
+            u = q / .36
+            y, z, up = -stride * .55 * (1 - u) + stride * .95 * u, 0, -48 * max(0, u - .4) / .6
+        else:                                                # flying: heel up to the seat, knee forward, reach
+            u = (q - .36) / .64
+            y = stride * .95 * math.cos(math.pi * min(1, u * 1.15)) - stride * .25 * math.sin(math.pi * u)
+            z = .34 * math.sin(math.pi * min(1, u * 1.05)) ** 1.1 * (1 - .35 * u)
+            up = -62 * (1 - u) ** .8 + 16 * u
+        feet[side], toes[side] = (x, y, max(0, z)), up
+    c, air = math.cos(2 * math.pi * ph + .5), math.sin(4 * math.pi * ph - 1.0)
+    arm = lambda k: (-.07 - .27 * max(0, -k) + .24 * max(0, k), .86 + .20 * max(0, -k) + .02 * max(0, k))
+    (yl, zl), (yr, zr) = arm(c), arm(-c)
+    return dict(feet=feet, toes=toes, hips=.665 + .035 * air, lean=lean, twist=15 * c, nod=-14, look=-10 * c,
+                hands={'L': (.21, yl, zl), 'R': (-.21, yr, zr)}, elbows={'L': (.5, 1., -.35), 'R': (-.5, 1., -.35)}, curl={'L': .95, 'R': .95})

@@ -28,6 +28,7 @@ class Skin:
         self.rough = np.full((self.h, self.w), .7) + (self.r.random((self.h, self.w)) - .5) * .25
         self.glow = np.zeros((self.h, self.w))
         self.a = np.ones((self.h, self.w), bool)
+        self.n = None                                          # which way each pixel faces, for flat pictures of round things
 
     def tone(self, v, colors, dither=.75, where=None):
         n = len(colors)
@@ -99,6 +100,10 @@ def material(name, s, sss=0., tile=.0011, metal=0.):
     u.inputs['Distance'].default_value, u.inputs['Strength'].default_value = tile, .55
     L.new(sp.outputs[0], u.inputs['Height'])
     L.new(u.outputs[0], b.inputs['Normal'])
+    if s.n is not None:
+        q, k = tex(s.n, 'faces', True), t.nodes.new('ShaderNodeNormalMap')
+        L.new(q.outputs[0], k.inputs['Color'])
+        L.new(k.outputs[0], u.inputs['Normal'])
     b.inputs['Metallic'].default_value = metal
     if sss:
         b.inputs['Subsurface Weight'].default_value, b.inputs['Subsurface Scale'].default_value = sss, .02
@@ -188,7 +193,7 @@ def turn_m(axis, deg):
 
 
 # ---------- the flat world ----------
-def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011):
+def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011, left=None):
     """A flat pixel picture with real thickness, cut out along its pixels. at: middle of its foot. Faces -y."""
     H, W = s.a.shape
     v, f, uv = [], [], []
@@ -203,7 +208,7 @@ def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011
         else:
             uv.extend([(i / W, 1 - (j + 1) / H), (i2 / W, 1 - (j + 1) / H), (i2 / W, 1 - j / H), (i / W, 1 - j / H)])
     A = np.pad(s.a, 1)
-    X = lambda i: (i - W / 2) * pixel
+    X = lambda i: (i - (W / 2 if left is None else left)) * pixel          # left: which column stands on the spot
     Z = lambda j: (H - j) * pixel
     b = thick
     for j in range(H):
@@ -243,4 +248,4 @@ def bloom(a, power=.35, over=.72):
     out, k = a.copy(), a.shape[1] / 1080
     for size, w in ((6, .5), (20, .3), (60, .2)):
         out += cv2.GaussianBlur(hot, (0, 0), max(size * k, .5)) * w * power * 2
-    return 1 - np.exp(-out * 1.0) if False else np.clip(out, 0, 1)
+    return np.clip(out, 0, 1)

@@ -53,3 +53,21 @@ On Windows, write `v\Scripts\python` instead of `v/bin/python`.
 - Human shapes: Blender Studio's Human Base Meshes, CC0.
 - Letters: Archivo, Titan One and Lilita One from Google Fonts (SIL Open Font License), and TeX Gyre Adventor (GUST Font License). All are free to use in videos that earn money.
 - The brands on the packets are made up.
+
+## The new look: pixel people in a flat world (December 28, 2026, being tested)
+
+People are real 3D bodies with few faces and a drawn pixel skin. From the side they become game sprites: flat pixel pictures that still know their shape, so every lamp in the scene lights them properly. The world is flat pixel pieces with real thickness, standing at different depths.
+
+| File | What it does |
+| --- | --- |
+| `pixel.py` | Pixel pictures (`Skin`), few-color painting, 3D parts with square pixels (`Part`), flat pieces with thickness (`slab`), glow |
+| `folk.py` | A person from numbers: face, hair, clothes, any pose, `walk(0..1)` and `run(0..1)` |
+| `cutouts.py` | Turns free CC0 objects from Poly Haven, and our own people, into flat pixel pictures (`cut`, `sprites`) |
+| `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
+| `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |
+| `tests/looks/street_sound.py` | Its sound |
+| `tests/test_pixel.py` | Checks sizes, steps and feet in a few seconds |
+
+One picture: `python tests/looks/street.py out.png 432 768 12 8.6`. A film: `python tests/looks/street.py frames/%04d.png 432 768 12 0 9.6 0 1 1`.
+
+Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same.

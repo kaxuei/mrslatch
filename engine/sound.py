@@ -127,6 +127,34 @@ class Sound:
         d = b - a
         self.put(a, self.ends(self.noise(d, 24, 170), .1, .05) * np.linspace(.12, 1, int(d * SR)) ** 2, vol)
 
+    def rain(self, a, b, vol, muffled=False):
+        d = b - a
+        lo, hi = (90, 700) if muffled else (500, 9000)
+        for pan in (-.8, .8):
+            x = self.noise(d, lo, hi) * .5
+            for _ in range(int(d * (14 if muffled else 60))):        # single drops you can pick out
+                i, g = int(self.r.integers(0, max(1, len(x) - 900))), float(self.r.uniform(.2, 1)) ** 2
+                f = float(self.r.uniform(300, 700) if muffled else self.r.uniform(1400, 5200))
+                x[i:i + 900] += g * np.sin(2 * np.pi * f * np.arange(900) / SR) * np.exp(-np.arange(900) / 130)
+            self.put(a, self.ends(x, .03, .03), vol, pan)
+
+    def step(self, t, vol, pan=0.):
+        """A shoe on wet stone."""
+        q = self.time(.16)
+        self.put(t, np.sin(2 * np.pi * (70 * q + 1.2 * (1 - np.exp(-q * 40)))) * np.exp(-q * 32), vol, pan)
+        self.put(t + .012, self.noise(.16, 700, 5200) * np.exp(-q * 26), vol * .55, pan)
+
+    def glass(self, t, vol):
+        self.put(t, self.noise(.5, 1800, 14000) * np.exp(-self.time(.5) * 9), vol)
+        for _ in range(46):
+            f, at = float(self.r.uniform(2100, 8600)), float(self.r.exponential(.22))
+            self.put(t + at, self.ring(.35, [(f, 1), (f * 1.52, .6), (f * 2.31, .35)], float(self.r.uniform(14, 34))), vol * float(self.r.uniform(.05, .28)) * np.exp(-at), float(self.r.uniform(-.8, .8)))
+
+    def wub(self, t, d, vol):
+        """A stiff sheet spinning through the air."""
+        q = self.time(d)
+        self.put(t, self.ends(self.noise(d, 90, 900) * (.5 + .5 * np.sin(2 * np.pi * (6 * q + 7 * q * q / d))) ** 3, .04, .1), vol)
+
     # ---------- the finished file ----------
     def quiet(self, a, b, down=.10, up=.02):
         """Everything stops from a to b. Use it once, right before the biggest moment."""

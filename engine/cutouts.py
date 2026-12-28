@@ -28,13 +28,14 @@ def fetch(name):
     return main
 
 
-def few_colors(c, a, n=28, dither=.05, seed=0):
+def few_colors(c, a, n=28, dither=.05, seed=0, k=None):
     """Brings a picture down to n colors, the way pixel art is painted."""
     p = c[a]
     r = np.random.default_rng(seed)
-    k = p[r.choice(len(p), min(n, len(p)), False)].copy()
+    known = k is not None
+    k = k if known else p[r.choice(len(p), min(n, len(p)), False)].copy()
     q = p[r.choice(len(p), min(6000, len(p)), False)]
-    for _ in range(14):
+    for _ in range(0 if known else 14):
         i = ((q[:, None] - k[None]) ** 2).sum(2).argmin(1)
         for j in range(len(k)):
             if (i == j).any():
@@ -46,7 +47,36 @@ def few_colors(c, a, n=28, dither=.05, seed=0):
     for y0 in range(0, H, 32):
         b = v[y0:y0 + 32].reshape(-1, 1, 3)
         out[y0:y0 + 32] = k[((b - k[None]) ** 2).sum(2).argmin(1)].reshape(-1, W, 3)
-    return out
+    return out if not known else (out, k)
+
+
+def faces_pass(s, f):
+    """The same picture again, but each pixel says which way the surface looks."""
+    m = bpy.data.materials.get('faces') or bpy.data.materials.new('faces')
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    g, a, b = t.nodes.new('ShaderNodeNewGeometry'), t.nodes.new('ShaderNodeVectorMath'), t.nodes.new('ShaderNodeSeparateXYZ')
+    c, e, o = t.nodes.new('ShaderNodeCombineXYZ'), t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeOutputMaterial')
+    a.operation = 'MULTIPLY_ADD'
+    a.inputs[1].default_value, a.inputs[2].default_value = (.5, -.5, .5), (.5, .5, .5)
+    for x, y in ((g.outputs['Normal'], a.inputs[0]), (a.outputs[0], b.inputs[0]), (b.outputs[0], c.inputs[0]), (b.outputs[2], c.inputs[1]), (b.outputs[1], c.inputs[2]), (c.outputs[0], e.inputs[0]), (e.outputs[0], o.inputs[0])):
+        t.links.new(x, y)
+    v, old, spp = bpy.context.view_layer, s.view_settings.view_transform, s.cycles.samples
+    v.material_override, s.view_settings.view_transform, s.cycles.samples, s.render.filepath = m, 'Raw', 8, f
+    bpy.ops.render.render(write_still=True)
+    v.material_override, s.view_settings.view_transform, s.cycles.samples = None, old, spp
+    from PIL import Image
+    q = np.asarray(Image.open(f)).astype(float)[..., :3] / 255
+    os.remove(f)
+    return q
+
+
+def keep(path, **q):
+    """Saved in one step, so two workers can never read half a file."""
+    tmp = f'{path[:-4]}_{os.getpid()}.npz'
+    np.savez_compressed(tmp, **q)
+    os.replace(tmp, path)
 
 
 def shoot(objs, turn, nod, pixel, key, zoom=1., light=1., colors=28):
@@ -81,23 +111,24 @@ def shoot(objs, turn, nod, pixel, key, zoom=1., light=1., colors=28):
     lo_ = bpy.data.objects.new('l', l)
     s.collection.objects.link(lo_)
     lo_.rotation_euler = V((.45, .8, -.75)).to_track_quat('-Z', 'Y').to_euler()
-    f = f'{CACHE}/{key}.png'
+    f = f'{CACHE}/{key}_{os.getpid()}.png'
     s.render.image_settings.file_format, s.render.image_settings.color_mode, s.render.filepath = 'PNG', 'RGBA', f
     bpy.ops.render.render(write_still=True)
     from PIL import Image
     a = np.asarray(Image.open(f)).astype(float) / 255
     os.remove(f)
+    n = faces_pass(s, f)
     m = a[..., 3] > .5
     c = few_colors(np.clip(a[..., :3] / np.maximum(a[..., 3:], .01), 0, 1), m, colors)
     ys, xs = np.flatnonzero(m.any(1)), np.flatnonzero(m.any(0))
     q = np.s_[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
-    np.savez_compressed(f'{CACHE}/{key}.npz', c=c[q], a=m[q])
+    keep(f'{CACHE}/{key}.npz', c=c[q], a=m[q], n=n[q])
 
 
 def skin_of(key):
     q = np.load(f'{CACHE}/{key}.npz')
     s = Skin(q['a'].shape[1], q['a'].shape[0], 1)
-    s.c, s.a = q['c'], q['a']
+    s.c, s.a, s.n = q['c'], q['a'], q['n']
     lum = s.c.mean(2)
     s.up = lum * .7 + s.r.random(lum.shape) * .3
     return s
@@ -105,7 +136,7 @@ def skin_of(key):
 
 def cut(name, turn=0, nod=0, size=None, wide=None, part=None, pixel=TX, light=1., colors=28):
     """name: a Poly Haven object. size: its height in metres, wide: its width (neither keeps the real one). part: only pieces with this in their name."""
-    key = f'{name}_{hashlib.md5(repr((turn, nod, size, wide, part, pixel, light, colors, 3)).encode()).hexdigest()[:8]}'
+    key = f'{name}_{hashlib.md5(repr((turn, nod, size, wide, part, pixel, light, colors, 4)).encode()).hexdigest()[:8]}'
     os.makedirs(CACHE, exist_ok=True)
     if not os.path.exists(f'{CACHE}/{key}.npz'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -125,9 +156,66 @@ def cut(name, turn=0, nod=0, size=None, wide=None, part=None, pixel=TX, light=1.
 
 def cut_person(tag, make, pixel=TX, colors=40):
     """make(): builds and poses one person in an empty scene and gives the objects back."""
-    key = f'person_{tag}'
+    key = f'person_{tag}_n'
     os.makedirs(CACHE, exist_ok=True)
     if not os.path.exists(f'{CACHE}/{key}.npz'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         shoot(make(), 0, 0, pixel, key, colors=colors)
     return skin_of(key)
+
+
+BOX = (1.30, 1.72)                                           # how wide and how high the picture of a person is, in metres
+
+
+def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True):
+    """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}."""
+    os.makedirs(CACHE, exist_ok=True)
+    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, open(HERE + "/folk.py").read())).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
+    if not all(os.path.exists(f) for f in key.values()):
+        from PIL import Image
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        s, p = bpy.context.scene, make()
+        W, H = round(BOX[0] / pixel), round(BOX[1] / pixel)
+        s.render.engine, s.cycles.samples, s.cycles.use_denoising, s.render.film_transparent = 'CYCLES', 24, False, True
+        s.cycles.filter_width, s.render.resolution_x, s.render.resolution_y = .35, W, H
+        s.render.use_persistent_data = True
+        s.view_settings.view_transform = 'Standard'
+        c = bpy.data.cameras.new('cut')
+        c.type, c.ortho_scale = 'ORTHO', max(W, H) * pixel
+        co = bpy.data.objects.new('cut', c)
+        s.collection.objects.link(co)
+        s.camera, co.location, co.rotation_euler = co, (0, -6, H * pixel / 2), (math.pi / 2, 0, 0)
+        s.world = bpy.data.worlds.new('w')
+        s.world.color = (.80,) * 3
+        l = bpy.data.lights.new('l', 'SUN')
+        l.energy, l.angle = 1.5, 0
+        lo = bpy.data.objects.new('l', l)
+        s.collection.objects.link(lo)
+        lo.rotation_euler = V(sun).to_track_quat('-Z', 'Y').to_euler()
+        s.render.image_settings.file_format, s.render.image_settings.color_mode = 'PNG', 'RGBA'
+        k = None
+        for name, (pose, face) in poses.items():
+            p.look_like(**face)
+            p.pose(**pose)
+            f = f'{CACHE}/{tag}_{os.getpid()}.png'
+            s.render.filepath = f
+            bpy.ops.render.render(write_still=True)
+            a = np.asarray(Image.open(f)).astype(float) / 255
+            n = faces_pass(s, f)
+            m = a[..., 3] > .5
+            q = np.clip(a[..., :3] / np.maximum(a[..., 3:], .01), 0, 1)
+            if k is None:
+                x, r = q[m], np.random.default_rng(1)
+                k = x[r.choice(len(x), colors, False)].copy()
+                for _ in range(16):
+                    i = ((x[:, None] - k[None]) ** 2).sum(2).argmin(1)
+                    k = np.array([x[i == j].mean(0) if (i == j).any() else k[j] for j in range(colors)])
+            c_, _ = few_colors(q, m, dither=.03, k=k)
+            keep(key[name], c=c_, a=m, n=n)
+    out = {}
+    for name, f in key.items():
+        s = skin_of(os.path.basename(f)[:-4])
+        if not faces:
+            s.n = None
+        out[name] = s
+    return out

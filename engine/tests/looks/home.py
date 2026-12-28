@@ -23,13 +23,13 @@ KIN = {'mum': dict(skin='warm', hair=pal('120d1a', '221629', '3a2340', '5b3856',
                     coat=pal('2a1f45', '43326b', '644e94', '8d78bd', 'bcaade'), shirt=pal('4d3a18', 'a88436', 'd8b75c', 'f7e29b'))}
 
 
-def kin(tag, yaw, look, stand=False):
+def kin(tag, yaw, look, stand=False, eye='wide', mouth='smile'):
     def make():
         p = folk.Person(tag, lower=False, **KIN[tag])
-        p.look_like(eye='wide', brow='calm', mouth='smile')
+        p.look_like(eye=eye, brow='calm', mouth=mouth)
         p.pose(yaw=yaw, look=look, **({**SEAT, 'hands': {'L': (.20, -.16, .78), 'R': (-.20, -.16, .78)}, 'lean': 4} if stand else SEAT))
         return p.objects()
-    return cutouts.cut_person(f'{tag}_{yaw}_{look}_{stand}_b', make)
+    return cutouts.cut_person(f'{tag}_{yaw}_{look}_{stand}_{eye}_{mouth}_b', make)
 
 
 # ---------- painted by hand (in code) ----------
@@ -152,6 +152,7 @@ class Home:
             bowl=('wooden_bowl_01', dict(nod=20, wide=.24)), cake=('strawberry_chocolate_cake', dict(nod=26, wide=.24)), wine=('wine_bottles_01', dict(size=.30)), plant=('potted_plant_04', dict(size=.24)),
             candles=('brass_candleholders', dict(size=.42)), apple=('food_apple_01', dict(size=.07)), vase=('ceramic_vase_03', dict(size=.28)), plate=('carved_wooden_plate', dict(nod=30, wide=.26))).items()}
         family = {'mum': kin('mum', 34, 8), 'dad': kin('dad', 10, 4, True), 'gran': kin('gran', -30, -6)}
+        self.more()                                           # pictures a bigger scene needs, made before this one opens
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = self.s = bpy.context.scene
         s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', spp, True
@@ -214,6 +215,9 @@ class Home:
         self.eyes = bpy.data.objects.new('eyes', c)
         s.collection.objects.link(self.eyes)
         s.camera = self.eyes
+
+    def more(self):
+        pass
 
     def at(self, t):
         sm = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x)))

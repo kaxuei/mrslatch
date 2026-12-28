@@ -1,6 +1,6 @@
 # You wake up inside an everyday thing
 
-The concept being tested since December 28, 2026. The first test is `engine/episodes/vending.py`. Not approved yet.
+**Dropped on December 28, 2026: the owner called it boring** (nothing big at stake, too slow, no real story, too much of a puzzle, fully 3D). What came after it is in `three_stories.md`. The first test, `engine/episodes/vending.py`, stays in the folder.
 
 ## How one works
 
