@@ -1,6 +1,6 @@
 # You're already home: the dialogue
 
-**Not approved yet** (December 28, 2026). The owner asked for a voice with dialogue, not only three lines. About 33 seconds, about 45 spoken words. Every line is also on screen, so the film works with the sound off.
+**Not approved yet** (December 28, 2026). The owner asked for a voice with dialogue, not only three lines. About 33 seconds, about 50 spoken words. Every line is also on screen, so the film works with the sound off.
 
 **The rule of the voices:** the copies only say things that families say at dinner, and their mouths don't move. Living people's mouths move, and so does the other you's: he is on your side. The other you has your voice. The copy of your mother has your mother's voice.
 
