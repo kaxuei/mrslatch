@@ -556,6 +556,10 @@ def stranger(t, who, you):
 def sounds(s):
     s.hum(0, LENGTH, .05)
     s.breath(0, LENGTH, .05)
+    s.thud(.02, .75)                                   # you land. The last picture is a fall, so the video runs in a circle
+    s.crinkle(.04, .34)
+    s.clang(.10, .16)
+    s.breath(.35, 1.6, .16)
     for a, b in ((ONE, ONE + 2.2), (TWO, SNAG), (LAST, LENGTH)):
         s.motor(a, b, .22)
     for x in COINS:
