@@ -86,7 +86,7 @@ def main(film, frames, out, W=1080, until=0):
     spec.loader.exec_module(f)
     end, H = f.SHOTS[-1][1], W * 16 // 9
     if hasattr(f, 'LINES'):
-        f.WORDS = sorted([*getattr(f, 'WORDS', []), *voice.words_of(os.path.splitext(os.path.basename(film))[0], f.LINES)])
+        f.WORDS = sorted([*getattr(f, 'WORDS', []), *voice.words_of(os.path.splitext(os.path.basename(film))[0], f.LINES, f.SHOTS)])
     x = sound_of(f, os.path.splitext(os.path.basename(film))[0], end, out + '.wav')
     if until:
         end = until

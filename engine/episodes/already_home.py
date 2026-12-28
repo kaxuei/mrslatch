@@ -391,7 +391,7 @@ class Down(Stage):
             slab(f'wash{i}', props.washing(N(2.36), N(.46), seed), (0, y, z), .012, pixel=P)
         for i, (y, z, sag) in enumerate(((2.9, 2.62, 10), (4.6, 3.3, 16), (6.6, 3.1, 12))):
             slab(f'cable{i}', props.cable(N(2.4), N(.4), sag, i), (0, y, z), .006, pixel=P)
-        slab('neon', props.neon(['HOT', 'DINNERS'], 'ff5a6e'), (.80, 4.75, 1.62), .10, pixel=P)
+        self.neon = slab('neon', props.neon(['HOT', 'DINNERS'], 'ff5a6e'), (.80, 4.75, 1.62), .10, pixel=P)
         self.lamp('neon', (.62, 4.45, 1.70), None, .10, 6, (1, .26, .36))
         self.lamp('window', (-.85, 3.55, 2.2), None, .10, 5, (1, .62, .28))
         slab('missing', props.missing(), (-1.165, 2.75, 1.05), .006, turn=90, pixel=P)
@@ -470,6 +470,7 @@ class Down(Stage):
         self.level('moon', 1)
         self.level('street', 1)
         self.level('near', 1.0 * bool(hand))
+        self.neon.location.z = 1.62                               # it hangs higher where words are on the screen
         self.level('neon', 1 if math.sin(t * 31) + math.sin(t * 13.7) > -1.2 else .25)
         self.car.hide_render = car <= 0
         self.level('beams', car)
@@ -507,6 +508,7 @@ class Down(Stage):
     def lines(self, t):
         """They slide in smiling. Each one says a thing families say, turns sideways, and is only a line. Then the lamp dies."""
         self.base(12.45 + t)
+        self.neon.location.z = 2.6
         h = math.floor(t * 12 + 1e-6) / 12
         DARK, BOO = 2.78, 4.0
         for i, (k, x, y, late, off) in enumerate((('mum', -.44, 1.70, 0, 2.46), ('dad', .02, 2.0, .10, 1.34), ('gran', .46, 1.75, .05, 2.38))):
@@ -627,6 +629,7 @@ class Down(Stage):
     def smallest(self, t):
         """In her arms, over her shoulder: the smallest one. It says what the first voice said. And then it turns."""
         self.base(30.9 + t, car=.8, real=True)
+        self.neon.location.z = 2.6
         h = math.floor(t * 12 + 1e-6) / 12
         SAYS, TURN, PUSH = 1.15, 2.72, 1.95
         hear = h > SAYS + .55                                    # she knows that voice, and she knows it cannot be
@@ -660,23 +663,23 @@ SHOTS = [(0, S, Street, 'at'), (S, A1, Side, 'dead_end'), (A1, B1, Down, 'lines'
 
 say = voice.say
 LINES = [
-    say(.10, 'where', 'WHERE ARE YOU?', .17, 'phone', cold=True),
-    say(1.18, 'dinner', "DINNER'S|GETTING COLD.", .17, 'phone', cold=True),
-    say(2.40, 'outside', "I'M RIGHT|OUTSIDE.", .17, 'street'),
-    say(3.42, 'sweetheart', 'NO, SWEETHEART.', .17, 'phone', cold=True, words=[.06, .60]),
-    say(4.86, 'home', "YOU'RE ALREADY|HOME.", .17, 'phone', cold=True),
-    say(7.65, 'run', 'RUN!', .17, 'glass', db=4),
-    say(9.18, 'death', "YOU'LL CATCH|YOUR DEATH!", .17, 'street', cold=True, pan=.25),
-    say(A1 + .72, 'shoes', 'SHOES OFF.', .17, 'street', cold=True),
-    say(A1 + 1.62, 'hands', 'HANDS WASHED.', .17, 'street', cold=True, pan=.45),
-    say(A1 + 3.08, 'sit', 'SIT DOWN.', .17, 'ear', cold=True, pan=.75, db=-1),
-    say(B1 + 2.02, 'over', "DINNER'S OVER.", .17, 'street', words=[.42, .74]),
-    say(C1 + .12, 'who', 'WHO ARE YOU?', .17, 'near'),
-    say(C1 + 1.35, 'one', 'THE ONE|WHO STAYED.', .17, 'near'),
-    say(C1 + 2.95, 'out', 'SO THEY COULD|GET OUT.', .17, 'near', db=-1),
-    say(E1 + 1.0, 'there', 'THERE YOU ARE!', .17, 'near'),
-    say(E1 + 1.9, 'car', 'GET IN THE CAR!', .17, 'near'),
-    say(G1 + 1.15, 'kid', "DINNER'S|GETTING COLD.", .17, 'near', cold=True)]
+    say(.10, 'where', 'WHERE ARE YOU?', .20, 'phone', cold=True),
+    say(1.18, 'dinner', "DINNER'S|GETTING COLD.", .20, 'phone', cold=True),
+    say(2.40, 'outside', "I'M RIGHT|OUTSIDE.", .20, 'street'),
+    say(3.42, 'sweetheart', 'NO, SWEETHEART.', .20, 'phone', cold=True, words=[.06, .60]),
+    say(4.86, 'home', "YOU'RE ALREADY|HOME.", .20, 'phone', cold=True),
+    say(7.65, 'run', 'RUN!', .33, 'glass', db=4),
+    say(9.18, 'death', "YOU'LL CATCH|YOUR DEATH!", .20, 'street', cold=True, pan=.25),
+    say(A1 + .72, 'shoes', 'SHOES OFF.', .20, 'street', cold=True),
+    say(A1 + 1.62, 'hands', 'HANDS WASHED.', .20, 'street', cold=True, pan=.45),
+    say(A1 + 3.08, 'sit', 'SIT DOWN.', .20, 'ear', cold=True, pan=.75, db=-1),
+    say(B1 + 2.02, 'over', "DINNER'S OVER.", .20, 'street', words=[.42, .74]),
+    say(C1 + .12, 'who', 'WHO ARE YOU?', .20, 'near'),
+    say(C1 + 1.35, 'one', 'THE ONE|WHO STAYED.', .20, 'near'),
+    say(C1 + 2.95, 'out', 'SO THEY COULD|GET OUT.', .20, 'near', db=-1),
+    say(E1 + 1.0, 'there', 'THERE YOU ARE!', .20, 'near'),
+    say(E1 + 1.9, 'car', 'GET IN THE CAR!', .20, 'near'),
+    say(G1 + 1.15, 'kid', "DINNER'S|GETTING COLD.", .20, 'near', cold=True)]
 OVER, ONE_WHO, GOT_OUT, THERE, CAR = (next(i for i, q in enumerate(LINES) if q['name'] == n) for n in ('over', 'one', 'out', 'there', 'car'))
 
 
@@ -693,7 +696,7 @@ def cues():
            bed(A1 + 4.02, D1, 'e_rain', -41, (.02, .4)), bed(D1, END - .9, 'e_rain', -45, (.4, .3))]
     out += [step(.12 + i * .4167, i, -1) for i in range(7)]
     # inside: a quiet dinner, a switch, nothing at all
-    out += [cue(6.28, 'e_plate_1', 'foley', -3, lowpass=4200),
+    out += [cue(6.28, 'e_plate_2', 'foley', -3, lowpass=4200),
             cue(SWITCH, 'e_switch_2', 'hit', -6, cut=.5, with_=[cue(0, 'e_switch_1', 'hit', -9, pitch=-5, cut=.6)], label='light switch')]
     # through the window
     out += [cue(BANG + .03, 'window_1', 'hit', 1.5, anchor='peak', with_=[cue(0, 'slam_1', 'hit', -4, lowpass=420), cue(.30, 'shards_2', 'foley', -4)], label='window'),
@@ -708,7 +711,7 @@ def cues():
     # each one says a thing and turns round, then the lamp dies
     out += [cue(A1 + 1.42, 'flap_1', 'paper', 1, anchor='peak', cut=.9, label='he turns'),
             cue(A1 + 2.50, 'flap_3', 'paper', 3, anchor='peak', cut=.9, label='they turn'),
-            cue(A1 + 2.80, 'e_bulb', 'hit', -4, label='the lamp dies'),
+            cue(A1 + 2.80, 'e_switch_2', 'hit', -5, cut=.5, with_=[cue(0, 'e_switch_1', 'hit', -8, pitch=-5, cut=.6)], label='the same switch: the lamp dies'),
             cue(A1 + 4.04, 'slam_1', 'hit', 1, with_=[cue(0, 'e_boom', 'hit', -3)], label='scare')]
     # the fight
     out += [cue(B1 + .36, 'body_1', 'hit', -4, with_=[cue(.05, 'e_ball', 'hit', -4, cut=.6)], label='lands on the card'),
@@ -724,7 +727,7 @@ def cues():
     # the family
     out += [cue(E1 + .10, 'e_door', 'hit', -8, anchor='peak', lowpass=1500, label='car door')]
     out += [step(E1 + .34 + .34 * i, i, -5 + 1.6 * i) for i in range(4)]
-    out += [step(E1 + .52 + .40 * i, i + 4, -9 + 1.4 * i, pan=.35) for i in range(4)]
+    out += [step(E1 + .51 + .68 * i, i + 4, -8 + 2 * i, pan=.35) for i in range(2)]
     # the smallest one
     out += [cue(G1 + .40 + i / 3, wet[8 - i], 'foley', -7 + 1.8 * i, cut=.3, pitch=4, pan=(-.4, -.2, 0)[i], label='small step') for i in range(3)]
     out += [cue(G1 + 3.00, 'flap_2', 'paper', 2, label='flat'),

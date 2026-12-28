@@ -45,8 +45,8 @@ def mouth(film, line, t, rest='press'):
     return WIDE if k[i] > .52 else HALF[(i // 2) % 2]
 
 
-def words_of(film, lines, hold=.45):
-    """The lines as WORDS for finish.py: from, to, text, height, seconds of each word, cold."""
+def words_of(film, lines, shots=(), hold=.45):
+    """The lines as WORDS for finish.py: from, to, text, height, seconds of each word, cold. They leave with the picture they belong to."""
     out = []
     for i, q in enumerate(lines):
         x, n = clip(film, q['name']), len(q['text'].replace('|', ' ').split())
@@ -56,6 +56,7 @@ def words_of(film, lines, hold=.45):
         end = q['t'] + b + hold
         if i + 1 < len(lines) and abs(lines[i + 1]['high'] - q['high']) < .14:
             end = min(end, lines[i + 1]['t'] + .02)
+        end = min([end, *(s[1] for s in shots if s[0] <= q['t'] < s[1])])
         out.append((q['t'] + max(when[0] - .02, 0), end, q['text'], q['high'], [w - when[0] for w in when], q['cold']))
     return out
 

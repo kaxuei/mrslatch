@@ -10,6 +10,7 @@ sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
 import numpy as np
 
 import finish
+import voice
 
 bad = []
 CREDITS = {q.split(',')[0] for q in open(f'{HERE}/sounds/CREDITS.csv', encoding='utf8')}
@@ -32,7 +33,12 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
     check(f'{name}: no gap between shots', all(abs(a[1] - b[0]) < 1e-6 for a, b in zip(f.SHOTS, f.SHOTS[1:])))
     check(f'{name}: every moment exists', all(hasattr(place, moment) for *_, place, moment in f.SHOTS))
     check(f'{name}: 20 to 35 seconds', 20 <= end <= 35)
-    for a, b, text, high in f.WORDS:
+    lines = getattr(f, 'LINES', [])
+    if lines:
+        said = [(q['t'], q['t'] + len(voice.clip(name, q['name'])) / voice.SR, q['name']) for q in lines]
+        check(f'{name}: nobody talks through somebody else', all(b[0] - a[1] > -.08 for a, b in zip(said, said[1:])))
+        check(f'{name}: every line ends before the film does', said[-1][1] <= end)
+    for a, b, text, high, *_ in sorted([*getattr(f, 'WORDS', []), *voice.words_of(name, lines, f.SHOTS)]):
         words = text.replace('|', ' ')
         c, m = finish.sign(text.split('|'), 99, False)
         wide, tall = m.shape[1] * (10 if m.shape[1] < 84 else 8), m.shape[0] * 10
