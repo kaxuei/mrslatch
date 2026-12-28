@@ -210,6 +210,7 @@ def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True):
         from PIL import Image
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s, p = bpy.context.scene, make()
+        p.far = True
         W, H = round(BOX[0] / pixel), round(BOX[1] / pixel)
         s.render.engine, s.cycles.samples, s.cycles.use_denoising, s.render.film_transparent = 'CYCLES', 24, False, True
         s.cycles.filter_width, s.render.resolution_x, s.render.resolution_y = .35, W, H

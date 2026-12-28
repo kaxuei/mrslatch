@@ -83,6 +83,12 @@ check('the camera moves and the picture moves with it', np.abs(q[:, :80].astype(
 check('nobody moved: no new picture', not between.must_draw(old, new, 2))
 pixel.stamp('t', 5.)
 check('somebody changed: a new picture', between.must_draw(old, between.View(S), 2))
+# colors of a place
+skin = np.full((4, 4, 3), (.42, .55, .78), np.float32)         # blue green red
+wall = np.full((4, 4, 3), (.55, .52, .50), np.float32)
+g = [pixel.grade(q, '03191c', '2c8078', 'e6fff2', .24)[0, 0] for q in (skin, wall)]
+check('a teal place does not turn skin green', g[0][2] - g[0][1] > .16, f'red minus green {g[0][2] - g[0][1]:.2f}, was .23')
+check('the wall still gets the color of the place', g[1][2] - g[1][1] < -.05, f'red minus green {g[1][2] - g[1][1]:.2f}')
 # the glow
 lit = np.zeros((960, 540, 3), np.float32)
 lit[400:440, 250:300] = (.6, .9, 1.)

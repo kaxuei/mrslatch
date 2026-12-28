@@ -41,7 +41,7 @@ def mask_skin(w, h, seed=1, far=False):
     x, y = (s.x - w / 2 + .5) / (w / 2), (s.y + .5) / h
     s.tone(np.clip(.80 - .30 * abs(x) ** 2.4 - .22 * y ** 3 + (s.blotch(9, 3) - .5) * .14, 0, 1), pal('8c8595', 'c3bcc2', 'e8e2dc', 'fffaf0'), .3)
     if far:
-        s.c[:], s.glow[:] = pal('fffaf0')[0] * (1 - .16 * np.clip(abs(x) * 1.2 + y * .5 - .7, 0, 1))[..., None], .55
+        s.c[:], s.glow[:] = pal('f2ece2')[0] * (1 - .22 * np.clip(abs(x) * 1.2 + y * .5 - .7, 0, 1))[..., None], .30
     ex, ey = (.19, .125) if far else (.155, .115)
     eye = (((abs(x) - (.40 if far else .37)) / ex) ** 2 + ((y - .45) / ey) ** 2) < 1
     s.c[eye], s.up[eye], s.rough[eye], s.glow[eye] = pal('140f1a')[0], 0, .9, 0
@@ -918,7 +918,7 @@ LINES = PACE.lines([
     say('queue', 1.22, 'queue', "THERE'S A|QUEUE, DEAR.", .275, 'near'),
     say('small', .18, 'first', 'I WAS|HERE FIRST.', .68, 'near'),
     say('take', .08, 'thirteen', 'ROBBERY NUMBER|THIRTEEN.', .715, 'phone'),
-    say('take', 2.14, 'ninety', 'NINETY-FOUR?', .12, 'ear'),
+    say('take', 2.14, 'ninety', 'NINETY-FOUR?', .80, 'ear'),
     say('after', .15, 'after', 'AFTER YOU,|DEAR.', .20, 'near'),
     say('lunch', .12, 'brk', "I'M ON|MY BREAK.", .76, 'near'),
     say('sigh', .08, 'give', 'GIVE ME ALL|THE MONEY!', .20, 'near', db=3),

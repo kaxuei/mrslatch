@@ -174,6 +174,7 @@ class Person:
         self.name, self.tone, self.seed = name, skin, seed
         self.hair, self.iris, self.beard = hair, [pal(c)[0] for c in iris], beard
         self.face = dict(eye=face, brow='calm', mouth='calm')
+        self.far = False                                       # cutouts.sprites sets this
         self.parts, self.build, self.shut = {}, {}, False
         p = self.rest(top, lower)
         self.top, self.lower = top, lower
@@ -331,6 +332,8 @@ class Person:
         lash = H[0] * .55
         white, dim = pal('f4f1ea')[0], pal('b9b6c4')[0]
         K = {'K': lash, 'W': white, 'w': dim, 'I': self.iris[0], 'J': self.iris[1], 'H': (1, 1, 1, 1.2), 's': P[2], 'S': P[1] * .5 + P[2] * .5, 'L': P[3], 'B': H[0] * .6 + H[1] * .4}
+        if self.far:                                           # a few pixels tall: only a dark pupil on a calm white can still be read
+            K.update(W=pal('d2cec8')[0], w=pal('a9a6b2')[0], H=self.iris[0] * .22, I=self.iris[0] * .22, J=self.iris[0] * .10)
         M = {'D': pal('4a1620')[0], 'L': P[2] * A([1.12, .78, .80]), 'l': P[3], 'T': pal('f6efe2')[0], 'R': pal('c4474a')[0]}
         cx = UB / TX
         e, b = EYE[self.face['eye']], BROW[self.face['brow']]

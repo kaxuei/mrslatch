@@ -280,5 +280,6 @@ def grade(a, dark, middle, light, k=.2, rich=.15):
     n = np.linspace(0, 1, 256)
     c = np.stack([np.interp(n, (0, .5, 1), q) for q in pal(dark, middle, light).T[::-1]], 1)
     c = np.clip(c * (n / np.maximum(c @ np.array([.0722, .7152, .2126]), 1e-3))[:, None], 0, 1.2).astype(np.float32)
+    k = k * (1 - .7 * np.clip((a[..., 2:] - a[..., :1]) * 4, 0, 1))  # skin and yellow cloth stay what they are
     out = a * (1 - k) + c[np.clip(y * 255, 0, 255).astype(np.uint8)] * k
     return np.clip(y[..., None] + (out - y[..., None]) * (1 + rich * 4 * y * (1 - y))[..., None], 0, 1)
