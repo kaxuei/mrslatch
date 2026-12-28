@@ -2,7 +2,7 @@
 
 Picked by the owner on December 28, 2026. Look: chunky pixel game people, a 2.5D world, seen from the side, then through your own eyes. Warm light, cinematic camera, quiet and then explosive. Nobody talks. Words on screen stay under eight at a time.
 
-**Not approved yet.** These are first drafts of the stories. The look test is `engine/tests/looks/street.py`.
+**Approved on December 28, 2026:** the owner asked for all three as full videos, "You're already home" first. Each one gets a small full-length version with sound, then the sharp final. The films are in `engine/episodes/`.
 
 What they must not do, in the owner's words: nothing big at stake, too slow, no real story, too much of a puzzle.
 

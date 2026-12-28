@@ -144,6 +144,34 @@ def lamp(at, to, size, power, color):
     return o
 
 
+CROWN = pal('9a5a10', 'd8921c', 'f7c23c', 'ffe58a')
+
+
+def crown(k=1):
+    """A paper crown, cut with scissors by somebody small."""
+    s = Skin(34 * k, 22 * k, 5)
+    x, y = s.x // k, s.y // k
+    tip = np.abs((x + 3) % 11 - 5) * 1.9 + A([0, 3, 1, 4])[np.clip((x + 3) // 11, 0, 3)]
+    s.tone(np.clip(.62 + (s.blotch(5, 2) - .5) * .4 - .02 * y, 0, 1), CROWN, .4)
+    s.a = y > tip
+    for i, c in enumerate(('e0503c', '4f9fd0', 'e0503c')):                # crayon jewels, not quite in the middle
+        q = np.hypot(x - 6 - 11 * i, y - 15 - (i % 2)) < 2.4
+        s.c[q] = pal(c)[0]
+    s.c[(y == 20) & (x % 5 < 3)] = pal('e0503c')[0]
+    s.glow[:] = .10
+    return s
+
+
+def small_chair():
+    s = Skin(48, 74, 9)
+    s.tone(np.clip(.55 + (s.blotch(6, 3) - .5) * .5 - .25 * (s.x % 47 > 44) + .2 * (s.x % 42 < 1), 0, 1), pal('1d5a6b', '2f8496', '55b0b8', '9adad2'), .4)
+    s.a = (s.x < 6) | (s.x > 41) | ((s.y > 4) & (s.y < 17)) | ((s.y > 25) & (s.y < 32)) | ((s.y > 52) & (s.y < 60))
+    s.a &= ~((s.y < 3) & ((s.x < 1) | (s.x > 46)))
+    star = np.abs(s.x - 23.5) + np.abs(s.y - 10.5) < 5
+    s.c[star] = pal('ffe58a')[0]
+    return s
+
+
 class Home:
     def __init__(self, w, h, spp):
         cuts = {k: cutouts.cut(*v[:1], **v[1]) for k, v in dict(
@@ -177,6 +205,9 @@ class Home:
         slab('front', cloth_front(n(1.5), n(.34)), (0, 1.515, .272), .012)
         for k, x, y in (('pot', .10, 2.02), ('jug', -.13, 1.86), ('bread', .22, 1.68), ('bowl', -.30, 1.70), ('cake', .02, 1.66), ('apple', -.13, 1.60), ('plate', .24, 1.80)):
             slab(k, cuts[k], (x, y, .612), .02, tile=.0008)
+        # the clue: a small chair, and nobody on it
+        slab('chair', small_chair(), (-.10, 1.40, .42), .025)
+        slab('crown', crown(), (-.045, 1.375, .725), .004, turn=6)
         slab('shade', cuts['shade'], (.03, 2.06, 1.42), .02)
         chain = Skin(3, n(.6), 1)
         chain.c[:] = pal('4a3524')[0]

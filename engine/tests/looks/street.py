@@ -369,7 +369,7 @@ class Street(Home):
         sky.c = np.clip(sky.c + ring * A([.20, .19, .15]), 0, 1)
         slab('sky', sky, (-3, 26, -7), .01, pixel=.032)
         # --- you, one flat picture for each pose ---
-        self.cast = {k: slab(k, v, (0, 0, 0), .024, pixel=P, sss=.15, tile=.0009) for k, v in self.you.items()}
+        self.cast = {k: slab(k, v, (0, 0, 0), .024, pixel=P, sss=0, tile=.0009) for k, v in self.you.items()}
         only = bpy.data.collections.new('you')
         for o in self.cast.values():
             only.objects.link(o)
