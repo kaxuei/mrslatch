@@ -379,7 +379,7 @@ class Street(Home):
     def __init__(self, w, h, spp):
         super().__init__(w, h, spp)
         s = self.s
-        s.cycles.denoising_quality, s.cycles.denoising_prefilter = ('HIGH', 'ACCURATE') if spp > 24 else ('FAST', 'FAST')
+        s.cycles.denoising_quality, s.cycles.denoising_prefilter = 'HIGH', 'ACCURATE'
         s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces, s.cycles.transparent_max_bounces = 4, 2, 2, 16
         inside = set(s.collection.objects)
         self.eye_only = [o for o in inside if o.name.split('.')[0] in ('boards', 'frame', 'sill', 'plant', 'call')] + [p.o for q in (self.me, self.left) for p in q.parts.values()]

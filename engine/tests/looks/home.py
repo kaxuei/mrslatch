@@ -324,12 +324,8 @@ class Home:
         self.bulb.data.energy = 21 * (1 + .03 * math.sin(t * 9))
 
     def draw(self, path):
-        import cv2
-        self.s.render.image_settings.file_format = 'PNG'
-        self.s.render.filepath = path
-        bpy.ops.render.render(write_still=True)
-        a = cv2.imread(path) / 255.
-        cv2.imwrite(path, pixel.bloom(a, .45, .70) * 255)
+        from stage import save
+        save(self.s, path)
 
 
 if __name__ == '__main__':

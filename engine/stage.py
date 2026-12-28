@@ -194,6 +194,16 @@ class Actor:
         power(o, how)
 
 
+def save(s, path):
+    """Draws the picture. It gets its real name only when it is finished, so a film that was stopped never keeps half a picture."""
+    import cv2
+    part = f'{path}.part.png'
+    s.render.image_settings.file_format, s.render.filepath = 'PNG', part
+    bpy.ops.render.render(write_still=True)
+    cv2.imwrite(part, (pixel.bloom(cv2.imread(part) / 255., .45, .70) * 255).round().astype(np.uint8))
+    os.replace(part, path)
+
+
 def graphics_card(s):
     """Uses the card if there is one. Without one nothing changes."""
     from core import pick_device
@@ -202,6 +212,8 @@ def graphics_card(s):
         s.cycles.device = 'GPU'
         if kind == 'OPTIX':
             s.cycles.denoiser = 'OPTIX'
+    elif os.environ.get('THREADS'):                           # several workers share the cores instead of fighting over them
+        s.render.threads_mode, s.render.threads = 'FIXED', int(os.environ['THREADS'])
 
 
 class Stage:
@@ -215,7 +227,7 @@ class Stage:
         s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', spp, True
         s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces, s.cycles.transparent_max_bounces = 4, 2, 2, 16
         s.cycles.sample_clamp_indirect, s.cycles.adaptive_threshold, s.cycles.use_light_tree = 4, .03, False
-        s.cycles.denoising_quality, s.cycles.denoising_prefilter = ('HIGH', 'ACCURATE') if spp > 24 else ('FAST', 'FAST')
+        s.cycles.denoising_quality, s.cycles.denoising_prefilter = 'HIGH', 'ACCURATE'      # costs almost nothing, and 6 rounds of light then look like 14
         graphics_card(s)
         s.render.use_persistent_data, s.render.resolution_x, s.render.resolution_y = True, w, h
         s.view_settings.view_transform, s.view_settings.look, s.view_settings.exposure = 'AgX', 'AgX - Medium High Contrast', .25
@@ -319,10 +331,7 @@ class Stage:
         self.eyes.rotation_euler = q
 
     def draw(self, path):
-        import cv2
-        self.s.render.image_settings.file_format, self.s.render.filepath = 'PNG', path
-        bpy.ops.render.render(write_still=True)
-        cv2.imwrite(path, pixel.bloom(cv2.imread(path) / 255., .45, .70) * 255)
+        save(self.s, path)
 
 
 def slash(name, color, size, a=200, b=340, wide=.30):
