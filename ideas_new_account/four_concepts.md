@@ -1,6 +1,6 @@
 # Four concepts for the new account (December 28, 2026)
 
-Status: shown to the owner, waiting for a pick. Nothing is filmed.
+Status: dropped by the owner on December 28, 2026. See `plots.md` for the new direction.
 Pictures: `look/`. Evidence: `../reports/Viral faceless video formats 2026.md`. Earlier round: `six_ideas.md`, `council_verdict.md`.
 
 One bright kitchen, no voice, no words anybody has to understand. Hours are computer time, worked out from frames we timed on 4 cores.
