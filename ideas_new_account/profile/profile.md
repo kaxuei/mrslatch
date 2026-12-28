@@ -13,3 +13,5 @@
 **Names looked up on December 28, 2026:** nobody was found under `badcoatday` or `theluckycoat` on TikTok, Instagram or YouTube. `luckycoat` is taken on TikTok and Instagram. Only the sign-up page can say for sure.
 
 Picture: `profile_picture.png`, made by `engine/brand/profile.py`.
+
+**Two painted versions to compare** (`treg_1_whole_coat.jpg`, `treg_2_close.jpg`), made on December 28, 2026 with an AI picture maker from a written description, 3 US cents each. The user has not picked one yet.
