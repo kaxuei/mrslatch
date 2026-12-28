@@ -23,13 +23,19 @@ KIN = {'mum': dict(skin='warm', hair=pal('120d1a', '221629', '3a2340', '5b3856',
                     coat=pal('2a1f45', '43326b', '644e94', '8d78bd', 'bcaade'), shirt=pal('4d3a18', 'a88436', 'd8b75c', 'f7e29b'))}
 
 
-def kin(tag, yaw, look, stand=False, eye='wide', mouth='smile'):
+def kin(tag, yaw, look, stand=False, eye='wide', mouth='smile', brow='calm', call=False, more=()):
+    """One of the family as a flat picture. call: with a phone at the ear."""
     def make():
-        p = folk.Person(tag, lower=False, **KIN[tag])
-        p.look_like(eye=eye, brow='calm', mouth=mouth)
+        import props
+        from pixel import slab
+        p = props.Holder(tag, lower=False, things={'phone': slab('phone', props.tiny_phone(12, 24), (0, 0, 0), .012, pixel=.0062)} if call else None, **KIN[tag])
+        p.look_like(eye=eye, brow=brow, mouth=mouth, more=more)
+        if call:
+            p.pose(yaw=yaw, look=look, held={'phone': ((.166, -.075, 1.235), 78, 0)}, **{**SEAT, 'hands': {**SEAT['hands'], 'L': (.205, -.085, 1.215)}, 'elbows': {**SEAT['elbows'], 'L': (.6, -.5, -.8)}, 'points': {**SEAT['points'], 'L': (-.10, .04, 1)}, 'palms': {**SEAT['palms'], 'L': (-1, 0, 0)}, 'curl': {'R': .25, 'L': .5}})
+            return p.objects()
         p.pose(yaw=yaw, look=look, **({**SEAT, 'hands': {'L': (.20, -.16, .78), 'R': (-.20, -.16, .78)}, 'lean': 4} if stand else SEAT))
         return p.objects()
-    return cutouts.cut_person(f'{tag}_{yaw}_{look}_{stand}_{eye}_{mouth}_b', make)
+    return cutouts.cut_person(f'{tag}_{yaw}_{look}_{stand}_{eye}_{mouth}_{brow}_{call}_{len(more)}_c', make)
 
 
 # ---------- painted by hand (in code) ----------
@@ -172,6 +178,31 @@ def small_chair():
     return s
 
 
+def flame():
+    s = Skin(5, 11, 1)
+    s.a = np.abs(s.x - 2) * 2.6 < np.minimum(s.y + 1, (11 - s.y) * 1.6)
+    s.c[:], s.glow[:] = pal('ffb347')[0], 9
+    s.c[(s.y > 4) & (s.x == 2)] = pal('fff3cf')[0]
+    return s
+
+
+def drawing():
+    """Pinned to the wall by somebody small: five people. Four of them are only lines."""
+    s = Skin(64, 46, 3)
+    s.tone(np.clip(.8 + (s.blotch(9, 2) - .5) * .3 - .2 * (s.y > 43), 0, 1), pal('b9ab90', 'd8ccb0', 'efe6cd', 'fbf5e2'), .3)
+    for i, (x, h, c) in enumerate(((9, 26, 'c4455a'), (20, 28, '28505f'), (31, 24, '8d78bd'), (42, 22, 'e09a1f'))):
+        q = (abs(s.x - x) < 1) & (s.y > 40 - h) & (s.y < 40)
+        q |= (abs(s.y - 40 + h * .55) < 1) & (abs(s.x - x) < 4)
+        s.c[q | (abs(np.hypot(s.x - x, s.y - 40 + h) - 3) < .8)] = pal(c)[0]
+    x = 54
+    s.c[np.hypot(s.x - x, s.y - 27) < 4.5] = pal('e2b48e')[0]                      # the fifth is round, and wears a crown
+    s.c[(np.hypot((s.x - x) / 4.5, (s.y - 36) / 6) < 1)] = pal('2f8f98')[0]
+    s.c[(s.y > 17) & (s.y < 23) & (abs(s.x - x) < 5) & (s.y > 18 + (s.x % 4) * .9)] = pal('e0a020')[0]
+    s.c[(s.y == 41) & (s.x > 3) & (s.x < 60)] = pal('4f8a4a')[0]
+    s.c[np.hypot(s.x - 32, s.y - 1) < 1.6] = pal('d43d24')[0]
+    return s
+
+
 class Home:
     def __init__(self, w, h, spp):
         cuts = {k: cutouts.cut(*v[:1], **v[1]) for k, v in dict(
@@ -179,7 +210,8 @@ class Home:
             shade=('lantern_chandelier_01', dict(size=.62)), pot=('brass_pot_01', dict(size=.17)), bread=('croissant', dict(nod=30, wide=.19)), jug=('jug_01', dict(size=.15)),
             bowl=('wooden_bowl_01', dict(nod=20, wide=.24)), cake=('strawberry_chocolate_cake', dict(nod=26, wide=.24)), wine=('wine_bottles_01', dict(size=.30)), plant=('potted_plant_04', dict(size=.24)),
             candles=('brass_candleholders', dict(size=.42)), apple=('food_apple_01', dict(size=.07)), vase=('ceramic_vase_03', dict(size=.28)), plate=('carved_wooden_plate', dict(nod=30, wide=.26))).items()}
-        family = {'mum': kin('mum', 34, 8), 'dad': kin('dad', 10, 4, True), 'gran': kin('gran', -30, -6)}
+        cuts.update({k: cutouts.cut(*v[:1], **v[1]) for k, v in dict(goblet=('brass_goblets', dict(size=.13)), books=('decorative_book_set_01', dict(wide=.26)), candle=('brass_candleholders', dict(size=.26)), tea=('tea_set_01', dict(nod=14, wide=.26))).items()})
+        family = {'mum': kin('mum', 2, 8, eye='open', call=True), 'dad': kin('dad', 10, 4, True, eye='half'), 'gran': kin('gran', -30, -6, eye='happy', brow='up')}
         self.more()                                           # pictures a bigger scene needs, made before this one opens
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = self.s = bpy.context.scene
@@ -200,13 +232,19 @@ class Home:
         slab('candles', cuts['candles'], (.84, 3.38, .97), .02)
         self.kin = {}
         self.kin['gran'] = slab('gran', family['gran'], (.36, 2.14, .40), .018)
-        self.kin['mum'] = slab('mum', family['mum'], (-.38, 2.12, .40), .018)
-        self.kin['dad'] = slab('dad', family['dad'], (-.24, 2.92, .60), .018)
+        self.kin['mum'] = slab('mum', family['mum'], (-.345, 2.12, .40), .018)
+        self.kin['dad'] = slab('dad', family['dad'], (-.20, 2.92, .60), .018)
         top = slab('top', cloth_top(n(1.5), n(.86)), (0, 1.52, .600), .012)
         top.rotation_euler = (math.radians(-90), 0, 0)
         slab('front', cloth_front(n(1.5), n(.34)), (0, 1.515, .272), .012)
         for k, x, y in (('pot', .10, 2.02), ('jug', -.13, 1.86), ('bread', .22, 1.68), ('bowl', -.30, 1.70), ('cake', .02, 1.66), ('apple', -.13, 1.60), ('plate', .24, 1.80)):
             slab(k, cuts[k], (x, y, .612), .02, tile=.0008)
+        for k, x, y in (('goblet', .33, 1.86), ('goblet', -.20, 1.72), ('tea', -.40, 1.86), ('candle', .30, 2.04)):
+            slab(k, cuts[k], (x, y, .612), .02, tile=.0008)
+        for i, dx in enumerate((-.045, .045)):
+            slab(f'flame{i}', flame(), (.30 + dx, 2.03, .612 + cuts['candle'].h * TX - .012), .004)
+        slab('books', cuts['books'], (.62, 3.30, .97), .03)
+        slab('drawing', drawing(), (-.43, 3.27, 1.40), .003)
         # the clue: a small chair, and nobody on it
         slab('chair', small_chair(), (-.10, 1.40, .42), .025)
         slab('crown', crown(), (-.045, 1.375, .725), .004, turn=6)
@@ -234,6 +272,13 @@ class Home:
             if not k.endswith('R') and 'fingerR' not in k or k == 'earR':
                 bpy.data.objects.remove(self.me.parts.pop(k).o)
         self.me.fixed = {}
+        self.left = folk.Person('left', lower=False)             # your other hand, with the phone
+        for k in list(self.left.parts):
+            if not k.endswith('L') and 'fingerL' not in k or k == 'earL':
+                bpy.data.objects.remove(self.left.parts.pop(k).o)
+        self.left.fixed = {}
+        import props
+        self.call = slab('call', props.phone_front(), (0, 0, 0), .008, pixel=.00125)
         # --- light ---
         self.bulb = lamp((.03, 2.02, 1.56), None, .05, 21, (1, .70, .38))
         lamp((.0, 2.0, 1.30), (0, 2.0, 0), .5, 5, (1, .74, .45))
@@ -243,7 +288,7 @@ class Home:
         bpy.context.scene.world = bpy.data.worlds.new('w')
         s.world.color = (.010, .016, .032)
         c = bpy.data.cameras.new('eyes')
-        c.lens, c.sensor_fit, c.sensor_height, c.clip_start = 41, 'VERTICAL', 36, .02
+        c.lens, c.sensor_fit, c.sensor_height, c.clip_start = 36, 'VERTICAL', 36, .02
         c.dof.use_dof, c.dof.focus_distance, c.dof.aperture_fstop = True, 2.7, 9
         self.eyes = bpy.data.objects.new('eyes', c)
         s.collection.objects.link(self.eyes)
@@ -252,9 +297,20 @@ class Home:
     def more(self):
         pass
 
+    def hold(self, t):
+        """Your left hand with the phone: MUM is calling. It sinks when you look up."""
+        h = math.floor(t * 12 + 1e-6) / 12
+        sink = max(0, min(1, (h - .85) / 1.5)) ** 2 * .42
+        p = V((-.066 + .004 * math.sin(h * 5), .035, 1.078 - sink + .004 * math.sin(h * 7)))
+        self.call.location, self.call.rotation_euler = p, (math.radians(-12), math.radians(5), math.radians(-7))
+        self.left.pose(at=(-.388, .32, -.152 - sink), hands={'L': tuple(V((.335, -.245, 1.215)))}, elbows={'L': (-.9, -.1, -.8)}, points={'L': (.12, .25, 1)}, palms={'L': (0, -1, .1)}, curl={'L': [.55, .5, .5, .5, .5]})
+
     def at(self, t):
         sm = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x)))
         held = math.floor(t * 12) / 12                         # people move on every second frame
+        for i in (0, 1):
+            o = bpy.data.objects[f'flame{i}']
+            o.scale = (1, 1, 1 + .16 * math.sin(held * 23 + i * 2))
         shake = math.sin((held - .7) * 2 * math.pi / 1.15) * 17 * sm((held - .7) / .4) * (1 - sm((held - 2.7) / .4)) if held > .7 else 0
         self.him.look_like(eye='shut' if .30 < held % 3.1 < .42 else 'wide', brow='worry', mouth='press')
         self.him.pose(at=(-.02, 2.62, 0), look=shake, nod=2, tilt=shake * .12, twist=shake * .12, bob=.003 * math.sin(held * 2.2),

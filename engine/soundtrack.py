@@ -70,6 +70,10 @@ def main(film):
     x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]
     if getattr(f, 'HALL', None):
         x = room(x, *f.HALL)
+    if getattr(f, 'LINES', None):
+        import voice
+        x, v = voice.mix(name, f.LINES, x)
+        sf.write(f'{w}/voice_only.wav', v, SR, subtype='PCM_16')
     x[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))[:, None]
     k = min(1, .89 / np.abs(x).max())
     os.makedirs(f'{HERE}/sfx', exist_ok=True)

@@ -10,21 +10,42 @@ from mathutils import Vector as V
 import cutouts
 import folk
 import pixel
-from home import Home, lamp, planks
+from home import SEAT, Home, kin, lamp, planks
+from props import Holder, tiny_phone
 from pixel import BAYER, Skin, pal, slab
 
 A = np.array
 P = .012                                                       # one pixel outside: 12 mm
 SM = lambda x: max(0., min(1., x)) ** 2 * (3 - 2 * max(0., min(1., x)))
 WORRY, SHOCK = dict(brow='worry'), dict(eye='wide', brow='worry', mouth='oh')
+FEAR, HOWL = dict(eye='fear', brow='sad', mouth='grit', more=('sweat',)), dict(eye='wide', brow='sad', mouth='scream', more=('sweat',))
+# a phone at the ear: where the hand is, where the phone is
+EAR = {'R': dict(hand=(-.205, -.055, 1.225), elbow=(-.75, -.25, -.8), point=(.10, .04, 1), palm=(1, 0, 0), phone=((-.168, -.045, 1.245), 90, 0)),
+       'L': dict(hand=(.205, -.055, 1.225), elbow=(.75, -.25, -.8), point=(-.10, .04, 1), palm=(-1, 0, 0), phone=((.168, -.045, 1.245), 90, 0))}
+
+
+def calling(side, **q):
+    """The same pose with a phone at one ear."""
+    e, q = EAR[side], {k: (dict(v) if isinstance(v, dict) else v) for k, v in q.items()}
+    for name, k in (('hands', 'hand'), ('elbows', 'elbow'), ('points', 'point'), ('palms', 'palm')):
+        q[name] = {**q.get(name, {}), side: e[k]}
+    q['curl'] = {**q.get('curl', {}), side: .5}
+    return dict(q, held={'phone': e['phone']})
+
+
+
 ARMS = {'L': (.22, -.03, .72), 'R': (-.22, -.03, .72)}
 POSES = {
-    **{f'walk{i}': (dict(yaw=90, **folk.walk(i / 10)), WORRY) for i in range(10)},
+    **{f'walk{i}': (calling('R', yaw=76, **{**folk.walk(i / 10), 'look': -10}), dict(brow='calm', mouth='calm')) for i in range(10)},
+    **{f'talk{i}': (calling('R', yaw=74, **{**folk.walk(i / 10), 'look': -18}), dict(brow='up', mouth='ah' if i % 2 else 'ee')) for i in range(10)},
     **{f'run{i}': (dict(yaw=-90, **folk.run(i / 8)), SHOCK) for i in range(8)},
-    'stop': (dict(yaw=100, look=8, nod=-3, hands=ARMS), WORRY),
-    'turn': (dict(yaw=125, look=22, nod=-4, hands=ARMS), WORRY),
-    'touch': (dict(yaw=140, look=16, lean=8, nod=-4, hands={'R': (-.10, -.40, 1.08), 'L': (.22, -.02, .72)}, elbows={'R': (-.7, .2, -.8)}, points={'R': (0, -.15, 1)},
-                   palms={'R': (0, -1, 0)}, curl={'R': .12}, feet={'L': (.08, -.12, 0), 'R': (-.08, .10, 0)}), WORRY),
+    **{f'rear{i}': (dict(yaw=-90, **{**folk.run(i / 8), 'look': 68, 'nod': 2}), HOWL) for i in range(8)},           # running, eyes on what is behind
+    'stop': (calling('R', yaw=92, look=10, nod=-3, hands=ARMS), WORRY),
+    'swap': (dict(yaw=112, look=14, nod=16, hands={'L': (.07, -.27, 1.04), 'R': (-.06, -.28, 1.00)}, elbows={'L': (.8, .2, -.7), 'R': (-.8, .2, -.7)}, points={'L': (-.3, -.3, .9), 'R': (.3, -.3, .9)}, curl={'L': .5, 'R': .4},
+                  held={'phone': ((0, -.30, 1.05), 8, -14)}), WORRY),
+    'turn': (calling('L', yaw=126, look=22, nod=-4, hands=ARMS), WORRY),
+    'touch': (calling('L', yaw=140, look=16, lean=8, nod=-4, hands={'R': (-.10, -.40, 1.08)}, elbows={'R': (-.7, .2, -.8)}, points={'R': (0, -.15, 1)},
+                      palms={'R': (0, -1, 0)}, curl={'R': .12}, feet={'L': (.08, -.12, 0), 'R': (-.08, .10, 0)}), WORRY),
     'blast0': (dict(at=(-.02, 0, 0), yaw=72, lean=-34, nod=20, hips=.66, hands={'L': (.32, -.46, 1.10), 'R': (-.32, -.42, 1.20)}, curl={'L': .05, 'R': .05}, feet={'L': (.12, -.52, .40), 'R': (-.12, -.40, .16)}, toes={'L': 46, 'R': 30}), SHOCK),
     'blast1': (dict(at=(-.02, 0, .14), yaw=68, lean=-58, nod=34, hips=.60, hands={'L': (.34, -.50, 1.06), 'R': (-.36, -.44, 1.18)}, curl={'L': .05, 'R': .05}, feet={'L': (.14, -.62, .62), 'R': (-.14, -.58, .40)}, toes={'L': 60, 'R': 40}), SHOCK),
     'seat': (dict(at=(-.12, 0, 0), yaw=66, lean=-26, nod=14, hips=.17, hands={'L': (.36, .34, .06), 'R': (-.38, .32, .06)}, curl={'L': .05, 'R': .05}, feet={'L': (.12, -.60, .03), 'R': (-.13, -.46, 0)}, toes={'L': 30, 'R': 0}), SHOCK),
@@ -283,6 +304,18 @@ def cloud(w, h, seed, color, fade=lambda x, y: 1):
     return np.clip(v * fade(x / w, y / h), 0, 1)[..., None] * A(color)
 
 
+def flowers(w, h, seed):
+    s = tufts(w, h, seed, pal('0f2a1c', '1e4a2e', '37754a', '6aa562'), 1.0)
+    r = np.random.default_rng(seed)
+    ys, xs = np.nonzero(s.a & (s.y < h * .6))
+    for i in r.choice(len(ys), min(len(ys), w // 4), False):
+        c = pal(('f2708a', 'ffd25e', 'f4f0e6', 'e2503f')[r.integers(4)])[0]
+        for dy, dx in ((0, 0), (0, 1), (1, 0), (1, 1), (-1, 0), (0, -1)):
+            y, x = min(max(ys[i] + dy, 0), h - 1), min(max(xs[i] + dx, 0), w - 1)
+            s.c[y, x], s.a[y, x] = c * (1 if dy + dx < 1 else .8), True
+    return s
+
+
 class Bits:
     """Many small flat squares that can sit anywhere: rain, sparks, glass, splashes."""
     def __init__(self, name, n, color, glow, rough=.4):
@@ -308,12 +341,39 @@ class Bits:
         self.me.update()
 
 
+def part(s, a, b):
+    """Only the columns from a to b (0 to 1) of a picture: one of two boots."""
+    i = np.s_[:, int(s.w * a):int(s.w * b)]
+    k = np.flatnonzero(s.a[i].any(0))
+    y = np.flatnonzero(s.a[i][:, k[0]:k[-1] + 1].any(1))
+    q = np.s_[y[0]:y[-1] + 1, int(s.w * a) + k[0]:int(s.w * a) + k[-1] + 1]
+    n = Skin(k[-1] + 1 - k[0], y[-1] + 1 - y[0], 1)
+    n.c, n.a, n.up = s.c[q], s.a[q], s.up[q]
+    n.n = s.n[q] if s.n is not None else None
+    return n
+
+
+def lay(name, s, x, y, z=.004, turn=0., thick=.004):
+    """Flat on the ground, seen from above."""
+    o = slab(name, s, (0, 0, 0), thick, pixel=P)
+    o.rotation_euler, o.location = (math.radians(-90), 0, math.radians(turn)), (x, y, z)
+    return o
+
+
+def caller():
+    return Holder('you', things={'phone': slab('phone', tiny_phone(), (0, 0, 0), .014, pixel=P)})
+
+
 class Street(Home):
     def more(self):
-        self.you = cutouts.sprites('you', lambda: folk.Person('you'), POSES, P)
-        from home import kin
-        self.stare = {'mum': kin('mum', 6, 0, eye='open'), 'dad': kin('dad', 0, 0, True, eye='open'), 'gran': kin('gran', -6, 0, eye='open')}
+        self.you = cutouts.sprites('you2', caller, POSES, P)
+        wrong = dict(eye='pin', mouth='grin', brow='up')
+        self.stare = {'mum': kin('mum', 6, 0, **wrong), 'dad': kin('dad', 0, 0, True, **wrong), 'gran': kin('gran', -6, 0, **wrong)}
         self.post = cutouts.cut('street_lamp_01', size=3.3, pixel=P)
+        c = lambda n, a=0, b=1, **q: part(cutouts.cut(n, pixel=P, **q), a, b)
+        self.yard = {'boots': c('rubber_boots', 0, .5, size=.30), 'small_boots': c('rubber_boots', .5, 1, size=.17), 'hose': c('garden_hose_wall_mounted_01', size=.44), 'can': c('watering_can_metal_01', wide=.34),
+                     'hydrant': c('fire_hydrant', 0, .5, size=.60), 'box': c('planter_box_02', wide=.78), 'ball': c('football', .5, 1, size=.20), 'pot': c('potted_plant_02', size=.52), 'bin': c('metal_trash_can', size=.80),
+                     'crate': c('plastic_crate_01', wide=.44), 'broom': c('plastic_broom', size=1.25), 'bags': c('compost_bags', wide=1.0), 'bucket': c('wooden_bucket_01', size=.34), 'basket': c('wicker_basket_01', wide=.44), 'lamp': c('industrial_wall_lamp', size=.36)}
 
     def __init__(self, w, h, spp):
         super().__init__(w, h, spp)
@@ -321,7 +381,7 @@ class Street(Home):
         s.cycles.denoising_quality, s.cycles.denoising_prefilter = ('HIGH', 'ACCURATE') if spp > 24 else ('FAST', 'FAST')
         s.cycles.max_bounces, s.cycles.diffuse_bounces, s.cycles.glossy_bounces, s.cycles.transparent_max_bounces = 4, 2, 2, 16
         inside = set(s.collection.objects)
-        self.eye_only = [o for o in inside if o.name.split('.')[0] in ('boards', 'frame', 'sill', 'plant')] + [p.o for p in self.me.parts.values()]
+        self.eye_only = [o for o in inside if o.name.split('.')[0] in ('boards', 'frame', 'sill', 'plant', 'call')] + [p.o for q in (self.me, self.left) for p in q.parts.values()]
         n = lambda m: int(round(m / P))
         x0 = -1.55                                               # where the house starts
         # --- the house ---
@@ -339,6 +399,32 @@ class Street(Home):
         roof.rotation_euler = (math.radians(-38), 0, 0)
         slab('gutter', planks(n(5.7), n(.09), GREY, 120, 12, wear=.35), (x0 + 2.6, .55, 2.80), .08, pixel=P)
         slab('pipe', planks(n(.06), n(2.8), GREY, 60, 14, wear=.4, along=True), (x0 + .22, .92, 0), .06, pixel=P)
+        # --- things somebody uses every day ---
+        import props
+        Y = self.yard
+        slab('flowerbox', Y['box'], (0, .80, .34), .16, pixel=P)
+        slab('flowers', flowers(n(.74), n(.24), 5), (0, .84, .52), .02, pixel=P)
+        slab('flowers2', flowers(n(.70), n(.18), 8), (.02, .77, .50), .02, pixel=P)
+        for k, x, y in (('hose', -1.16, .985), ('lamp', -1.16, .97)):
+            slab(k, Y[k], (x, y, {'hose': .62, 'lamp': 1.62}[k]), .04, pixel=P)
+        slab('boots', Y['boots'], (.62, .58, 0), .10, pixel=P)
+        slab('small_boots', Y['small_boots'], (.92, .54, 0), .07, pixel=P)
+        slab('can', Y['can'], (-.62, .60, 0), .12, pixel=P)
+        slab('bucket', Y['bucket'], (-1.02, .66, 0), .12, pixel=P)
+        slab('broom', Y['broom'], (.98, .90, 0), .03, pixel=P).rotation_euler = (0, math.radians(7), 0)
+        slab('ball', Y['ball'], (-1.42, .34, 0), .09, pixel=P)
+        slab('letterbox', props.letterbox(), (-1.86, .52, 0), .16, pixel=P)
+        slab('hydrant', Y['hydrant'], (-3.45, .62, 0), .16, pixel=P)
+        slab('pot', Y['pot'], (2.55, .62, 0), .1, pixel=P)
+        slab('bin', Y['bin'], (-4.35, .80, 0), .3, pixel=P)
+        slab('bags', Y['bags'], (-4.98, .74, 0), .2, pixel=P)
+        slab('crate', Y['crate'], (-3.88, .84, 0), .2, pixel=P)
+        slab('basket', Y['basket'], (-3.86, .80, Y['crate'].h * P), .1, pixel=P)
+        lay('mat', props.mat(), 1.75, .30, .012)
+        for i, (x, y, w_, h_) in enumerate(((-1.05, -.62, 1.5, .62), (-3.35, -.30, 1.9, .70), (-2.25, .02, 1.0, .40), (.55, -.85, 1.2, .5), (-5.0, -.55, 1.6, .6))):
+            lay(f'puddle{i}', props.puddle(n(w_), n(h_), 3 + i), x, y - h_ / 2, .006 + .001 * i)
+        for i, (x, w_, z, sag) in enumerate(((-2.3, 6.4, 3.05, 34), (-4.4, 5.0, 3.35, 22))):
+            slab(f'cable{i}', props.cable(n(w_), n(.7), sag, i), (x, .9 + .5 * i, z), .006, pixel=P)
         # --- around it ---
         g = slab('ground', ground(n(12.4), n(5.2)), (0, -3.2, 0), .02, pixel=P, tile=.004)
         g.rotation_euler = (math.radians(-90), 0, 0)
@@ -380,6 +466,7 @@ class Street(Home):
         self.street = lamp((-2.32, .22, 2.88), None, .06, 34, self.lampc)
         self.spill = lamp((0, .80, 1.35), (0, -1.2, 0), .6, 85, self.winc)
         self.porch = lamp((1.75, .55, 2.25), None, .05, 10, self.lampc)
+        self.wall_lamp = lamp((-1.16, .66, 1.74), None, .04, 7, self.lampc)
         self.moon = lamp((-3.5, -3.6, 5.2), (0, .6, .8), 1.6, 150, (.42, .60, 1))
         self.back = lamp((-4.6, 5.0, 4.6), (-.6, 0, 1.0), 1.2, 260, (.45, .64, 1))
         self.edge = lamp((0, -.30, 1.35), None, .05, 1.9, (1, .74, .50))                 # warm edge on you, from the window
@@ -391,6 +478,7 @@ class Street(Home):
         y, x = np.mgrid[0:200, 0:200] / 200.
         halo = lambda p: np.clip(1 - np.hypot(x - .5, y - .5) * 2, 0, 1) ** p
         self.halo = shine('halo', halo(2.2)[..., None] * A(self.lampc), (-2.32, .28, 2.95), (2.4, 2.4), .9, flat=True, steps=0)
+        self.glow2 = shine('glow2', halo(2.4)[..., None] * A(self.lampc), (-1.16, .80, 1.80), (.9, .9), .5, flat=True, steps=0)
         beam = np.clip(1 - abs(x - .5) * 2 / (.18 + y * .82), 0, 1) ** .8 * (1 - y) ** 1.1 * np.clip(y * 14, 0, 1)
         self.beam = shine('beam', beam[..., None] * A(self.lampc), (-2.32, .34, 1.50), (2.5, 2.9), .42, flat=True, steps=0)
         self.haze = shine('haze', halo(1.5)[..., None] * A(self.winc), (0, .60, 1.25), (2.2, 2.6), .30, flat=True, steps=0)
@@ -421,7 +509,7 @@ class Street(Home):
         self.lp, self.lv = np.tile([-2.32, .22, 2.86], (110, 1)) + r.normal(0, .05, (110, 3)), g(110, (0, 1.7), (-.6, 1.0), (.7, 1.5))
         blur = lambda k, c: shine(f'ghost_{k}', np.kron(self.you[k].a.astype(float), np.ones((1, 1)))[..., None] * A(c), (0, 0, 0), (self.you[k].a.shape[1] * P, self.you[k].a.shape[0] * P), .5, flat=True, steps=0)
         self.ghosts = {k: blur(k, (1, .26, .05)) for k in self.you if k[:3] in ('run', 'bla', 'sea', 'low')}
-        self.base = {o: o.data.energy for o in (self.street, self.spill, self.porch, self.moon, self.back, self.edge, self.cold, self.face)}
+        self.base = {o: o.data.energy for o in (self.street, self.spill, self.porch, self.wall_lamp, self.moon, self.back, self.edge, self.cold, self.face)}
         self.side_only = [o for o in s.collection.objects if o not in inside]
         s.world.color = (.022, .034, .068)
         s.cycles.use_light_tree = False                         # nearly twice as fast here, and the picture stays the same
@@ -441,7 +529,7 @@ class Street(Home):
             o.data.energy = e * (1.25 if side else 1)
         for o, e in self.base.items():
             o.data.energy = e
-        self.beam.hide_render = self.halo.hide_render = not side
+        self.beam.hide_render = self.halo.hide_render = self.glow2.hide_render = not side
 
     def put(self, name, x, z=0., y=0.):
         for k, o in self.cast.items():
@@ -479,7 +567,8 @@ class Street(Home):
 
 
     # ---------- the film ----------
-    WALK, EYES, BANG, END = 2.75, 4.05, 7.05, 9.6
+    WALK, EYES, BANG, END = 2.75, 4.15, 8.15, 10.85
+    TALK, RACK = (2.40, 3.30), .62                              # when you answer; how long the phone stays sharp before you look up
 
     def fall(self, p, v, T, drag=.6, floor=.012):
         """Where loose pieces are T seconds after the burst."""
@@ -511,30 +600,40 @@ class Street(Home):
             self.weather(t)
             if t < self.WALK:
                 x = -3.05 + held * 1.01
-                self.put(f'walk{int(held * 12) % 10}', x)
+                self.put(f"{'talk' if self.TALK[0] < t else 'walk'}{int(held * 12) % 10}", x)
                 u = t / self.WALK
                 cx = -2.62 + 1.42 * u + .10 * SM(u)
                 self.look((cx - .10, -7.4 + .7 * SM(u), 2.35 - .75 * SM(u * 1.15)), (cx + .12, .6, 2.02 - .24 * SM(u * 1.15)), 50, 2.8, focus=7.3 - .7 * SM(u))
             else:
                 u = (t - self.WALK) / (self.EYES - self.WALK)
                 h = held - self.WALK
-                self.put('stop' if h < .30 else 'turn' if h < .62 else 'touch', -.30 + .10 * SM(h / .6), y=.26 * SM(h / .6))
+                self.put('stop' if h < .34 else 'swap' if h < .62 else 'turn' if h < .84 else 'touch', -.30 + .10 * SM(h / .8), y=.26 * SM(h / .8))
                 self.look((-1.12 + .22 * SM(u), -3.5 + .75 * u, 1.05 + .10 * u), (-.14, .4, 1.24), 60, 2.0, roll=-1.2 * u, focus=3.9 - .75 * u)
                 self.spill.data.energy *= .55
                 self.edge.data.energy *= .45
                 power(self.haze, .10)
                 dim = True
         elif t < self.BANG:                                    # ---- your own eyes
-            q = t - self.EYES
-            super().at(min(q, 2.9))
+            q = t - self.EYES - .55
+            super().at(min(max(q, 0), 2.9))
             self.show(False)
             self.weather(t)
             self.eyes.location.y += .14 * SM(q / 2.6)
+            r = SM((t - self.EYES - self.RACK) / .30)          # first the phone in your hand, then up to the window
+            self.eyes.data.dof.focus_distance, self.eyes.data.dof.aperture_fstop = .375 * (1 - r) + 2.7 * r, 9
+            self.hold(t - self.EYES)
+            RUN = self.BANG - .50
+            if q < 2.32:                                       # they are only having dinner; you shake your head at the glass
+                self.him.look_like(eye='shut' if .30 < held % 3.1 < .42 else 'fear' if int(held * 2.4) % 2 else 'wide', brow='sad', mouth='press', more=('sweat',))
             if q > 2.32:                                       # the light blinks once, and they are all looking at you
                 for k in self.kin:
                     self.kin[k].hide_render, self.fly[k].hide_render = True, False
                     self.fly[k].location, self.fly[k].rotation_euler = self.spot[k], (0, 0, 0)
-                self.him.look_like(eye='wide', brow='worry', mouth='oh')
+                self.him.look_like(eye='wide', brow='angry' if t > RUN else 'sad', mouth='scream' if t > RUN + .04 else 'press', more=('sweat',))
+                if t > RUN - .08:                              # he throws himself at the window and shouts
+                    k = SM((held - RUN + .08) / .16)
+                    self.him.pose(at=(-.02, 2.62 - .34 * k, .06 * k), nod=-6 * k, **{**SEAT, 'hands': {'L': (.15 + .10 * k, -.34 - .06 * k, .632 + .40 * k), 'R': (-.15 - .10 * k, -.34 - .06 * k, .632 + .40 * k)},
+                                  'points': {'L': (0, -.5, 1), 'R': (0, -.5, 1)}, 'palms': {'L': (0, -1, 0), 'R': (0, -1, 0)}, 'curl': {'L': .05, 'R': .05}, 'lean': 9 + 20 * k})
                 self.eyes.location.y += .10 * SM((q - 2.4) / .1)
             if 2.24 < q < 2.40:
                 self.bulb.data.energy *= .06
@@ -544,7 +643,7 @@ class Street(Home):
         else:                                                  # ---- explosive, from the side
             q = t - self.BANG
             super().at(2.9)
-            self.him.look_like(eye='wide', brow='worry', mouth='oh')
+            self.him.look_like(eye='wide', brow='angry', mouth='scream', more=())
             self.show(True)
             T = np.interp(q, (0, .04, .125, .34, .84, 1.06, 1.2, 2.8), (.015, .05, .05, .20, .35, .42, .52, 2.26))         # a short freeze, a blow, slow motion, full speed
             h = math.floor(T * 14 + 1e-6) / 14
@@ -571,7 +670,7 @@ class Street(Home):
             elif T < .52:
                 k, x, z = 'low', -.98 - 1.0 * (h - .36), 0
             else:
-                k, x, z = f'run{int((T - .52) * 14) % 8}', -1.14 - 2.45 * (T - .52), 0
+                k, x, z = f"{'rear' if .86 < T < 1.44 else 'run'}{int((T - .52) * 14) % 8}", -1.14 - 2.45 * (T - .52), 0
             y = .26 - .5 * SM(T / .5)
             self.put(k, x, max(z, 0), y)
             self.me_x = x

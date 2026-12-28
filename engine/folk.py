@@ -12,13 +12,53 @@ EYE = {'open': ["..KKKKKKKK..", ".KKKKKKKKKKK", "KKwwIIIIwwKK", "K.wHHIIIIwK.", 
        'half': ["............", "..KKKKKKKK..", ".KLLLLLLLLKK", "KKKKKKKKKKKK", "K.wHHIIIIwK.", ".WWIIIJJIWW.", ".WWIIJJJIWW.",
                 "..WWIJJIWW..", "...sSSSSs..."],
        'shut': ["............", "............", "............", "............", "............", "K..........K", ".KK......KKK",
-                "..KKKKKKKK.K", "............"]}
+                "..KKKKKKKK.K", "............"],
+       'happy': ["............", "............", "............", "...KKKKKK...", "..KKKKKKKK..", ".KKK....KKK.", "KK........KK", "............", "............"],
+       'squint': ["............", "............", ".KKKKKKKKKK.", "KKLLLLLLLLKK", "KKKKKKKKKKKK", ".WWIIJJJIWW.", "..WWIJJIWW..", "...sSSSSs...", "............"],
+       'pin': ["..KKKKKKKK..", ".KKwwwwwwKKK", "KKwWWWWWWwKK", "K.WWWWWWWWK.", ".WWWWIIWWWW.", ".WWWIJJIWWW.", ".WWWWIIWWWW.", ".WWWWWWWWWW.", "..WWWWWWWW..", "...sSSSSs..."],
+       'wet': ["..KKKKKKKK..", ".KKKKKKKKKKK", "KKwwIIIIwwKK", "K.wHHIIIIwK.", ".WWHHIIIIWW.", ".WWIIIJHIWW.", ".WWIIJJJIWW.", "..HHHHHHHH..", "...sHHHHs..."]}
+
+
+def glance(rows, d):
+    """The same eye, looking d pixels to its right."""
+    out = []
+    for q in rows:
+        n, on = list(q), [i for i, c in enumerate(q) if c in 'IJH']
+        white = next((c for c in q if c in 'Ww'), None)
+        if on and white:
+            for i in on:
+                n[i] = white
+            for i in on:
+                if 0 <= i + d < len(q) and q[i + d] in 'WwIJH':
+                    n[i + d] = q[i]
+        out.append(''.join(n))
+    return out
+
+
+# the eye on the right side of the picture, then the left one (it is drawn as a mirror image)
+EYE.update({'aside': (glance(EYE['open'], 2), glance(EYE['open'], -2)), 'aback': (glance(EYE['open'], -2), glance(EYE['open'], 2)),
+            'fear': (glance(EYE['wide'], 2), glance(EYE['wide'], -2))})
 BROW = {'calm': ["..BBBBBBB....", "BBBBBBBBBBB..", "BB......BBBBB"], 'worry': ["BBBB.........", "BBBBBBBB.....", "...BBBBBBBBB.", ".........BBBB"],
-        'cross': [".........BBBB", ".....BBBBBBBB", "BBBBBBBBBB...", "BBBBB........"]}
+        'cross': [".........BBBB", ".....BBBBBBBB", "BBBBBBBBBB...", "BBBBB........"],
+        'sad': ["BBB..........", "BBBBB........", "..BBBBB......", "....BBBBBB...", "......BBBBBB.", ".........BBBB"],
+        'angry': [".........BBBB", ".......BBBBBB", ".....BBBBBB..", "..BBBBBBB....", "BBBBBBB......", "BBBB........."],
+        'up': ["...BBBBBB....", ".BBBBBBBBBB..", "BBB....BBBBB.", "..........BB."]}
 MOUTH = {'calm': ["..............", "D............D", ".DDDDDDDDDDDD.", "..LLLLLLLLLL..", "...lLLLLLLl..."],
          'smile': ["D............D", ".DDDDDDDDDDDD.", ".DTTTTTTTTTTD.", "..DTTTTTTTTD..", "...LLLLLLLL..."],
          'oh': ["....DDDDDD....", "...DDDDDDDD...", "...DDDDDDDD...", "...DDRRRRDD...", "....DRRRRD....", "....LLLLLL...."],
-         'press': ["..............", "..............", ".DDDDDDDDDDDD.", "D..LLLLLLLL..D", ".............."]}
+         'press': ["..............", "..............", ".DDDDDDDDDDDD.", "D..LLLLLLLL..D", ".............."],
+         # talking
+         'ah': ["...DDDDDDDD...", "..DTTTTTTTTD..", "..DDDDDDDDDD..", "..DDDRRRRDDD..", "...DRRRRRRD...", "....LLLLLL...."],
+         'ee': [".DDDDDDDDDDDD.", "DTTTTTTTTTTTTD", ".DTTTTTTTTTTD.", "..DDDDDDDDDD..", "...LLLLLLLL..."],
+         'oo': ["..............", ".....DDDD.....", "....DDDDDD....", "....DDRRDD....", ".....DDDD.....", ".....LLLL....."],
+         # feeling
+         'scream': ["...DDDDDDDD...", "..DDTTTTTTDD..", ".DDTTTTTTTTDD.", ".DDDDDDDDDDDD.", ".DDDDRRRRDDDD.", "..DDRRRRRRDD..", "...DDRRRRDD...", "....LLLLLL...."],
+         'grit': [".DDDDDDDDDDDD.", ".DTTDTTDTTDTD.", ".DDDDDDDDDDDD.", ".DTTDTTDTTDTD.", "..DDDDDDDDDD..", "...LLLLLLLL..."],
+         'laugh': ["D............D", "DDDDDDDDDDDDDD", "DTTTTTTTTTTTTD", ".DDDDDDDDDDDD.", "..DDRRRRRRDD..", "...DDRRRRDD...", "....LLLLLL...."],
+         'frown': ["..............", "...DDDDDDDD...", ".DDDDDDDDDDDD.", "DD..LLLLLL..DD", "....LLLLLL...."],
+         'smirk': [".............D", "...DDDDDDDDDD.", "..DLLLLLLLL...", "...LLLLLLL....", ".............."],
+         # nobody alive smiles like this
+         'grin': ["D..................D", "DD................DD", ".DDDDDDDDDDDDDDDDDD.", ".DTTDTTDTTTTDTTDTTD.", ".DDTTDTTDTTDTTDTTDD.", "..DDTDTTDTTDTTDTDD..", "....DDDDDDDDDDDD...."]}
 # head: half of each ring, front middle to back middle. z, then (x, y)
 HEAD = [(.292, [(0, -.045), (.035, -.042), (.060, -.028), (.072, .020), (.060, .070), (.030, .092), (0, .096)]),
         (.262, [(0, -.092), (.042, -.088), (.078, -.064), (.100, .015), (.084, .092), (.044, .124), (0, .130)]),
@@ -294,17 +334,34 @@ class Person:
         cx = UB / TX
         e, b = EYE[self.face['eye']], BROW[self.face['brow']]
         y = (top - .152) / TX - (self.face['eye'] == 'wide')
+        e, e2 = e if isinstance(e, tuple) else (e, e)
         s.put(round(cx + .052 / TX - 6), y, e, K)
-        s.put(round(cx - .052 / TX - 6), y, [q.replace('HHIIII', 'IIIIHH') for q in e], K, True)   # the light sits on the same side of both eyes
-        yb = (top - .186) / TX - (self.face['brow'] == 'worry') - 2 * (self.face['eye'] == 'wide')
+        s.put(round(cx - .052 / TX - 6), y, [q.replace('HHIIII', 'IIIIHH') for q in e2], K, True)   # the light sits on the same side of both eyes
+        yb = (top - .186) / TX - {'worry': 1, 'sad': 2, 'angry': -1, 'up': 4}.get(self.face['brow'], 0) - 2 * (self.face['eye'] in ('wide', 'pin', 'fear'))
         s.put(round(cx + .046 / TX - 5), yb, b, K)
         s.put(round(cx - .046 / TX - 8), yb, b, K, True)
-        s.put(round(cx - 7), (top - .062) / TX, MOUTH[self.face['mouth']], M)
+        m = MOUTH[self.face['mouth']]
+        s.put(round(cx - len(m[0]) / 2), (top - .062) / TX, m, M)
+        more = self.face.get('more') or ()
+        drop = {'H': (.92, .97, 1., 1.3), 'h': pal('9cc4dc')[0], 'R': P[2] * A([1.05, .62, .62]), 'r': P[2] * A([1.05, .78, .74]), 'G': pal('4b3a3a')[0], 'P': pal('e9c9a0')[0], 'p': pal('c79f74')[0]}
+        if 'tears' in more:
+            for q in (1, -1):
+                s.put(round(cx + q * .062 / TX - 1), y + 9, ["hH", "hH", "hh", ".H", "hH", ".h"], drop, q < 0)
+        if 'sweat' in more:
+            s.put(round(cx + .098 / TX), (top - .205) / TX, [".H.", ".H.", "HHh", "HHh", ".h."], drop)
+        if 'scratch' in more:                                  # from the fight
+            s.put(round(cx + .060 / TX), (top - .108) / TX, ["R.....", ".RR...", "...RR.", "R....R", ".RR...", "...RR."], drop)
+        if 'dirt' in more:
+            s.put(round(cx - .088 / TX), (top - .100) / TX, ["..GG...", ".G.GGG.", "GG.G...", "..G..G."], drop)
+        if 'blush' in more:
+            for q in (1, -1):
+                s.put(round(cx + q * .075 / TX - 4), (top - .108) / TX, [".r.r.r.r", "r.r.r.r.", ".r.r.r.r"], drop, q < 0)
         return s
 
     def look_like(self, **face):
-        """eye: open wide half shut. brow: calm worry cross. mouth: calm smile oh press."""
-        self.face.update(face)
+        """eye: open wide half shut happy squint pin wet aside aback fear. brow: calm worry cross sad angry up.
+        mouth: calm smile oh press ah ee oo scream grit laugh frown smirk grin. more: tears sweat scratch dirt blush."""
+        self.face.update({'more': (), **face})
         from pixel import image
         s = self.face_skin(self.parts['head'].skin.w, self.parts['head'].skin.h)
         image(f'{self.name}_head_color', s.c)
