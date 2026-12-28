@@ -12,7 +12,9 @@ import numpy as np
 import between
 import cutouts
 import folk
+import light
 import pixel
+import surface
 
 bad = []
 
@@ -63,26 +65,94 @@ check('the hem swings and the shoulders stay', move[r[0][:, 2] < .75].max() > .0
 # streaks: the person stays where it was, the colors only trail behind
 t = cutouts.smear(s, 1, 0, 10)
 check('streaks trail behind and cover nothing of the person', t.a[:, 10:-10][s.a].all() and t.a[:, :10].any() and not t.a[:, -10:].any())
-# pictures worked out from the one before
+# surfaces painted by surface.py are the ones Blender sees
 S = bpy.context.scene
-S.render.resolution_x, S.render.resolution_y = 90, 160
+S.render.engine, S.cycles.samples, S.cycles.pixel_filter_type, S.cycles.filter_width = 'CYCLES', 1, 'BOX', .01
+S.render.resolution_x, S.render.resolution_y = 180, 320
+S.world = bpy.data.worlds.new('w')
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 S.collection.objects.link(cam)
-cam.location, cam.rotation_euler, S.camera = (.04, -.6, .05), (np.pi / 2, 0, 0), cam
+cam.location, cam.rotation_euler, S.camera = (.05, -.9, .25), (np.pi / 2 - .2, 0, .1), cam
 cam.data.sensor_fit = 'VERTICAL'
-old = between.View(S)
+for q in S.objects:
+    q.hide_render = True
+k = pixel.Skin(700, 90, 3)
+k.c[:] = np.random.default_rng(2).integers(0, 6, (90, 700, 1)) / 6
+wall = pixel.slab('wall', k, (0, .5, -.3), .02, pixel=.012)     # each strip is eight metres long and one pixel high
+o.hide_render, o.location, o.rotation_euler = False, (0, 0, .05), (0, .2, .5)
+o.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1
+S.view_layers[0].use_pass_diffuse_color = S.view_layers[0].use_pass_glossy_color = True
+painter, table = surface.Painter(S), light.film(S)
+view = between.View(S)
+(C, E, N, B, K, W), air = painter.paint(view)
+lamp = light.Lamp(S)
+S.render.resolution_percentage, S.cycles.filter_width = 100, .01
+S.render.filepath = lamp.path
+bpy.ops.render.render(write_still=True)
+q = light.layers(lamp.path)
+real, shine = (np.dstack([next(v for n, v in q.items() if n.endswith(f'{t}.{x}')) for x in 'RGB']) for t in ('Diffuse Color', 'Glossy Color'))
+near = np.minimum.reduce([np.abs(C[y::2, x::2] * (1 - shine) - real).max(2) for y in (0, 1) for x in (0, 1)])
+check('surfaces are painted where Blender sees them', (near < .02).mean() > .985, f'{(near < .02).mean():.1%} of the pixels')
+# the light
+lamp.s.render.resolution_percentage, S.cycles.filter_width = 50, 1.
+sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+sun.data.energy, sun.rotation_euler = 3, (.6, .3, 0)
+S.collection.objects.link(sun)
+raw, _ = lamp.draw(64)
+low = light.small(C, N, B, K, 4)
+grain = raw * np.random.default_rng(1).lognormal(-.08, .4, raw.shape[:2])[..., None].astype(np.float32)
+soft = light.clean(grain, low[0], low[5])
+left = np.abs(soft - raw).mean() / np.abs(grain - raw).mean()
+check('the cleaner takes the grain out', left < .35, f'{left:.0%} left')
+L4 = np.dstack([raw * 0 + 1, raw[..., 0] * 0 + .04])
+whole = light.lay(L4, *low[1:5], C, E * 0, N, B, K, 2)
+check('white light shows every thing in its own color', np.abs(whole - cv2.resize(C * .96 + .04, (180, 320), interpolation=cv2.INTER_AREA))[view.h // 4:-view.h // 4].mean() < .004)
 yy, xx = np.mgrid[0:160, 0:90].astype(np.float32)
-where = np.stack([(xx - 45) / old.f * .6 + .04, 0 * xx, (80 - yy) / old.f * .6 + .05, 0 * xx + S.objects.find('t') + 1], 2)
-a = np.random.default_rng(1).integers(0, 255, (160, 90, 3), np.uint8)
-q, Z, guess = between.between((a, where, old), old)
-check('nothing moved, nothing changed', np.abs(q.astype(int) - a).max() <= 1 and guess == 0)
-cam.location.x += 6 * .6 / old.f                               # six pixels to the right
+first = light.Light(np.dstack([xx / 90, yy / 160, xx * 0 + .5, xx * 0]).astype(np.float32), low, view, painter.things)
+painter.done((C, E, N, B, K, W))
+old = view
+cam.location.x += .05
 new = between.View(S)
-q, Z, guess = between.between((a, where, old), new)
-check('the camera moves and the picture moves with it', np.abs(q[:, :80].astype(int) - a[:, 6:86]).mean() < 2 and .05 < guess < .08, f'guessed {guess:.1%}')
-check('nobody moved: no new picture', not between.must_draw(old, new, 2))
+q, _ = painter.paint(new)
+low2 = light.small(*q[:1], *q[2:5], 4)
+L2, sure = first.on(low2, new)
+known, i = sure > .5, painter.things[low2[3]] == S.objects.find('t') + 1
+gap = (first.L[..., 0][painter.things[low[3]] == S.objects.find('t') + 1].mean() - L2[..., 0][known & i].mean())
+check('the camera moves and the light stays on its thing', abs(gap) < .02 and known.mean() > .6, f'{gap:.3f} apart, {known.mean():.0%} known')
+full = light.mix(low2, new, first, first, .5)
+check('where nobody knows the light, the light next to it goes on', np.isfinite(full).all() and full[..., 2].min() > .45 and full[..., 2].max() < .55)
+flat = np.dstack([raw * 0 + 1] + [raw[..., 0] * 0]).astype(np.float32)
+spots = flat + cv2.GaussianBlur(np.random.default_rng(3).normal(0, 1.2, flat.shape).astype(np.float32), (0, 0), 6)
+was = light.Light(flat, low, view, painter.things)
+one = light.calm(spots, low, view, was)
+check('blotches of light calm down where nobody moved', np.abs(one - 1)[20:-20, 20:-20, :3].mean() < .7 * np.abs(spots - 1)[20:-20, 20:-20, :3].mean(), f'{np.abs(one - 1)[20:-20, 20:-20, :3].mean() / np.abs(spots - 1)[20:-20, 20:-20, :3].mean():.0%} left')
+check('a lamp that goes on is seen at once', light.calm(flat * 2, low, view, was)[..., :3].min() > 1.97)
+# the lens
+z = np.full((320, 180), 1., np.float32)
+z[:, 90:] = 6.
+cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, 1., .35
+v = between.View(S)
+noise = np.random.default_rng(5).random((320, 180, 3)).astype(np.float32)
+f = light.focus(noise, z, v)
+check('what the eye looks at stays sharp', np.abs(f - noise)[:, :80].max() < .02)
+check('what is far behind gets soft, and as bright as before', f[:, 110:].std() < .5 * noise.std() and abs(f[:, 110:].mean() - .5) < .02, f'{f[:, 110:].std() / noise.std():.0%} of the detail left')
+# the film
+c = (np.random.default_rng(6).random((40, 60, 3)) ** 4 * 6).astype(np.float32)
+i = bpy.data.images.new('x', 60, 40, float_buffer=True)
+i.colorspace_settings.name = 'Linear Rec.709'
+i.pixels.foreach_set(np.dstack([c, c[..., :1] * 0 + 1])[::-1].ravel())
+m = S.render.image_settings
+m.media_type, m.file_format, m.color_mode, m.color_depth = 'IMAGE', 'PNG', 'RGB', '8'
+i.save_render('/tmp/film_test.png' if os.path.isdir('/tmp') else 'film_test.png', scene=S)
+real = cv2.imread('/tmp/film_test.png' if os.path.isdir('/tmp') else 'film_test.png').astype(np.float32)
+off = np.abs(light.develop(c, table) - real)
+check('the color step is the one Blender uses', np.quantile(off, .999) < 4 and off.mean() < .8, f'{off.mean():.2f} of 255 off, {off.max():.1f} at most')
+old, new = between.View(S), None
+cam.location.x += .01
+new = between.View(S)
+check('nobody moved: no new light', not between.must_draw(old, new, 2))
 pixel.stamp('t', 5.)
-check('somebody changed: a new picture', between.must_draw(old, between.View(S), 2))
+check('somebody changed: new light', between.must_draw(old, between.View(S), 2))
 # a flat person turned sideways
 k = pixel.Skin(9, 12, 1)
 k.c[:], k.a[:], k.n = (.1, .3, .3), True, None
@@ -104,18 +174,9 @@ hot, slow = np.clip(lit.max(2, keepdims=True) - .7, 0, 1) / .3 * lit, lit.copy()
 for size, w in ((3, .5), (10, .3), (30, .2)):
     slow += cv2.GaussianBlur(hot, (0, 0), size) * w * .9
 check('the quick glow is the same glow', np.abs(pixel.bloom(lit, .45, .7) - np.clip(slow, 0, 1)).max() * 255 < 2.5, f'{np.abs(pixel.bloom(lit, .45, .7) - np.clip(slow, 0, 1)).max() * 255:.1f} of 255 apart')
-# light from the picture before
-flat = np.full((160, 90, 3), 100, np.uint8)
-pixel.STAMP.clear()
-v = between.View(S)
-spots = (flat + cv2.GaussianBlur(np.random.default_rng(3).normal(0, 60, flat.shape).astype(np.float32), (0, 0), 6)).clip(0, 255).astype(np.uint8)
-one = between.steady(spots, where, v, (flat, where, v))
-check('blotches of light calm down where nobody moved', np.abs(one.astype(int) - 100)[20:-20, 20:-20].mean() < .55 * np.abs(spots.astype(int) - 100)[20:-20, 20:-20].mean())
-check('a lamp that goes on is seen at once', (between.steady(flat + 100, where, v, (flat, where, v)) == 200).all())
-pixel.stamp('t', 6.)
-check('somebody who moved keeps nothing of the old picture', (between.steady(spots, where, between.View(S), (flat, where, v)) == spots).all())
-sky = dict(at=np.array([[.05, .9, .05]]), long=np.array([.05]), lean=0, hits=np.zeros((0, 3)), when=np.zeros(0))
-grey = np.full((160, 90, 3), 60, np.uint8)
+Z = np.zeros((320, 180), np.float32)
+sky = dict(at=np.array([[.08, .3, .15]]), long=np.array([.05]), lean=0, hits=np.zeros((0, 3)), when=np.zeros(0))
+grey = np.full((320, 180, 3), 60, np.uint8)
 check('rain falls in front of things, never through them', (between.rain(grey.copy(), Z * 0 + 9, new, sky) != grey).any() and (between.rain(grey.copy(), Z * 0 + 1, new, sky) == grey).all())
 print('\n' + ('ALL GOOD' if not bad else f'{len(bad)} FAILED: ' + ', '.join(bad)))
 sys.exit(bool(bad))

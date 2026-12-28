@@ -11,6 +11,7 @@ from mathutils import Vector as V
 
 import between
 import cutouts
+import light
 import pace
 import pixel
 from pixel import BAYER, TX, Skin, pal, slab
@@ -206,6 +207,7 @@ class Actor:
         self.pics = {k: slab(f'{tag}_{k}', v, (0, 0, 0), .024, pixel=pixel, tile=.0009) for k, v in pics.items()}
         for o in self.pics.values():
             stage.only.objects.link(o)
+            o['who'] = tag
         self.hide()
 
     def hide(self):
@@ -224,7 +226,7 @@ class Actor:
 
 
 def save(a, path, Z=None, view=None, sky=None, place=None, glare=0.):
-    """Rain, the glow around bright things, and into the folder. It gets its real name only when it is finished, so a stopped film never keeps half a picture."""
+    """a: 0 to 255. Rain, the glow around bright things, and into the folder. It gets its real name only when it is finished, so a stopped film never keeps half a picture."""
     import cv2
     if sky:
         a = between.rain(a, Z, view, sky)
@@ -399,38 +401,37 @@ def main():
             pixel.STAMP.clear()
             pace.NOW[0] = None
             now[:2] = place, place(*size)
-            now[2] = between.Camera(now[1].s)
+            now[2] = light.Eye(now[1].s)
         pace.NOW[0], now[1].burst = t, 0.
         getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
         return between.View(now[1].s), dict(sky=now[1].sky, place=now[1], glare=now[1].burst)
 
     def take(frames):
-        last, wait, drawn, worst = None, [], 0, 0.
+        last, wait, drawn = None, [], 0
         for n, i in enumerate(frames):
-            v, sky = moment(i / 24)
-            if last and n < len(frames) - 1 and not between.must_draw(last[2], v, len(wait) + 1):
-                wait.append((i, v, sky))
+            v, more = moment(i / 24)
+            eye = now[2]
+            q = eye.see(v)
+            if last and n < len(frames) - 1 and not between.must_draw(last[1].view, v, len(wait) + 1):
+                wait.append((i, v, q, more))
                 continue
-            a, where = now[2].draw(1 if last else 2)                # the first one has no picture before it to lean on
-            this = between.steady(a, where, v, last) if last else a, where, v
+            this = i, eye.light(v, q, last and last[1], 1 if last else 2)      # the first one has no picture before it to lean on
             drawn += 1
-            for j, u, q in wait:
-                a, Z, guess = between.between(last, u, this)
-                worst = max(worst, guess)
-                save(a, out % j, Z, u, **q)
-            Z = v.see(this[1][..., :3])[2]
-            Z[this[1][..., 3] < .5] = 1e4
-            save(this[0].copy(), out % i, Z, v, **sky)
+            for j, u, p, m in wait:
+                a, Z = eye.picture(u, p, light.mix(p[2], u, last[1], this[1], (j - last[0]) / (i - last[0])))
+                save(a, out % j, Z, u, **m)
+            a, Z = eye.picture(v, q, this[1].L)
+            save(a, out % i, Z, v, **more)
             last, wait = this, []
-        return drawn, worst
+        return drawn
 
     if '%' not in out:
         for t in rest:
             T = time.time()
-            v, sky = moment(float(t))
-            a, where = now[2].draw()
-            Z = v.see(where[..., :3])[2]
-            save(a, out.replace('.png', f'_{float(t):05.2f}.png'), np.where(where[..., 3] < .5, 1e4, Z), v, **sky)
+            v, more = moment(float(t))
+            q = now[2].see(v)
+            a, Z = now[2].picture(v, q, now[2].light(v, q, None, 3).L)
+            save(a, out.replace('.png', f'_{float(t):05.2f}.png'), Z, v, **more)
             print(t, round(time.time() - T, 1), flush=True)
         return
     folder, (a, b) = os.path.dirname(out), (float(rest[0]), film.SHOTS[-1][1] if rest[1] == 'end' else float(rest[1]))
@@ -450,8 +451,8 @@ def main():
         except FileExistsError:
             continue
         T = time.time()
-        drawn, worst = take(left[0][1])
-        print(f'{left[0][0]} {left[0][1][0]}-{left[0][1][-1]}: drew {drawn} of {len(left[0][1])}, guessed at most {worst:.2%}, {time.time() - T:.0f} s', flush=True)
+        drawn = take(left[0][1])
+        print(f'{left[0][0]} {left[0][1][0]}-{left[0][1][-1]}: light drawn for {drawn} of {len(left[0][1])}, {time.time() - T:.0f} s', flush=True)
 
 
 if __name__ == '__main__':

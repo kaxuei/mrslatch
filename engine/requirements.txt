@@ -4,3 +4,4 @@ pillow
 imageio-ffmpeg
 opencv-python-headless
 soundfile
+numba

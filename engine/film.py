@@ -1,9 +1,9 @@
 """One command for the pixel films: python film.py already_home preview | sharp | full | final
 preview: small and quick, to judge the movement (360 x 640)
 sharp:   648 x 1152, made larger at the end
-full:    full size (1080 x 1920) with few rounds of light, helped by the picture before; this is the one to post from a computer without a graphics card
+full:    full size (1080 x 1920) with few rounds of light; this is the one to post from a computer without a graphics card
 final:   full size with many rounds of light; this one wants a graphics card
-A picture is only drawn when somebody moves. The others are worked out from the one before (between.py). It picks up where it stopped. Pictures are in out/<name>_<kind>/, the video next to them."""
+Every picture is painted anew (surface.py). The light is drawn at half size, and only when somebody moves (light.py). It picks up where it stopped. Pictures are in out/<name>_<kind>/, the video next to them."""
 import glob
 import os
 import subprocess
