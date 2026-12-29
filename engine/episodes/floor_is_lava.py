@@ -548,7 +548,9 @@ class Day(town.Town):
         put('cap', town.plate(N(2.0), 8, town.SAND, 3, (90, 0), .4, .5), 9.75, .98, WALL - .08, .44)
         put('ivy', flowers(N(1.7), N(.42), 12), 9.75, .96, 0, .02), put('roses', flowers(N(1.8), N(.40), 21), 9.75, 1.40, WALL - .04, .02)
         self.crates = [put('crate', K['crate'], 5.0, 1.0, 0, .4), put('crate', K['crate'], 5.02, 1.0, .55, .4)]
-        self.loose = [put('mug_', mug(), 0, 0, -9, .05), put('cone_', cone(2), 0, 0, -9, .04)]      # what you let go of
+        cup = mug()
+        cup.c = cup.c * np.array((.50, .52, .62))                 # he stands in his own shadow, and so does the mug
+        self.loose = [put('mug_', cup, 0, 0, -9, .05), put('cone_', cone(2), 0, 0, -9, .04)]      # what you let go of
         self.mine = put('mine', town.pillar(), 3.95, .50, 0, .45)
         note = Skin(52, 38, 3)
         note.a = (note.x + note.y > 3)
@@ -834,9 +836,9 @@ class Day(town.Town):
             power(o, 1.1 * math.sin(u * math.pi) * SM(t / .4))
         T = t - 14 / 12                                        # nobody jumps with a full mug
         if T >= 0:
-            hx, hz = hand(YOU['foot'][0], 'R')
+            hx, hz = hand(YOU['hop'][0], 'R')
             self.loose[0].hide_render = False
-            self.loose[0].location = (2.88 + hx + .06 + .95 * T, .16, hz + .29 + 1.5 * T - 4.9 * T * T - .13)
+            self.loose[0].location = (2.88 + hx + .02 + .75 * T, .16, hz + .16 + 1.05 * T - 4.9 * T * T)
             self.loose[0].rotation_euler = (0, 5.5 * T, 0)
         self.follow(2.9, .3, -.7)
         self.look((2.62, -1.85, .42), (2.90, .3, .30), 40, 3.2, focus=2.15, shake=.002 + .006 * (t > .5), t=t)

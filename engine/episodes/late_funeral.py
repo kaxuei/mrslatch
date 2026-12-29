@@ -19,6 +19,7 @@ import townsfolk
 import trees
 import voice
 from acting import Act, alive, arm, pose, sit, stand
+from company import hand
 from pixel import Skin, pal, slab
 from robbing_the_bank import Robber
 from stage import N, P, SM, Actor, Bits, Stage, planks, shine, stones
@@ -151,6 +152,7 @@ WATCH = S(L=arm(52, 16, 100, 52, 40), R=arm(16, 8, 34, 14, 20), lc='fist', rc='r
 CARRY = S(L=arm(76, 26, 128, 10, 0), R=arm(8, 8, 40, 10), lc=.35, rc='rest')         # one hand up at the coffin on the shoulder
 at_ = lambda n, side, spot, yaw, tilt=0: {n: (side, spot, tilt - yaw if n in ('pillow',) else -yaw, 0)}
 inbook = lambda yaw: {'book': ('L', (.0, -.05, .015), -yaw, 0)}
+under = lambda yaw: {'book': ('R', (.0, -.05, .015), -yaw, 0)}
 READ = lambda yaw: S(L=arm(22, 8, 72, 24, -60), lc=.3, held=inbook(yaw))
 
 YOU = {
@@ -179,6 +181,7 @@ YOU = {
     'low': (S(yaw=-20, look=-22, lean=6, twist=8, nod=-8, tilt=4, hips=.61, arms={'L': arm(30, 40, 60, 0, 30), 'R': arm(26, 46, 56, 0, 40)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.14, -.14, 0), 'R': (-.14, .10, 0)}, toes={'R': -8}), F('terror', 'press')),
     'shake': (stand(-1, yaw=30, lean=6, shrug=.035, nod=4, L=arm(26, 14, 92, 34, 20), R=arm(26, 14, 96, 34, 20), lc='fist', rc='fist'), F('shock', 'press')),
     **{f'hand{i}': (stand(1, yaw=60, look=0, nod=2, lean=4, L=arm(4, 10, 30, 14, 10), R=arm(40 + 9 * i, 6, 44 + 10 * i, 14, 0), rc=.45), F('confused', 'smile')) for i in (0, 1)},
+    'reach': (stand(-1, yaw=22, nod=12, tilt=5, L=arm(36, 8, 88, 26, -60), R=arm(6, 8, 26, 14), lc='spread'), F('confused')),
     'cake': (stand(-1, yaw=22, nod=16, tilt=5, L=arm(36, 8, 88, 26, -60), R=arm(6, 8, 26, 14), lc=.3, held={'cake': ('L', (0, -.05, .0), -22, 0)}), F('confused')),
     'cake2': (stand(-1, yaw=22, look=20, nod=-4, tilt=5, L=arm(36, 8, 88, 26, -60), R=arm(6, 8, 26, 14), lc=.3, held={'cake': ('L', (0, -.05, .0), -22, 0)}), F('confused', 'smile'))}
 
@@ -186,13 +189,14 @@ VICAR = {
     'pray': (stand(1, yaw=-168, nod=14, **READ(-168)), F('calm')),
     **each('late', stand(1, yaw=-36, tilt=6, nod=2, **READ(-36), R=arm(20, 34, 84, -46, -40), rc=.1), F('kind')),
     'wait': (stand(1, yaw=-36, tilt=3, **READ(-36), R=arm(18, 5, 60, 40, 30), rc=.5), F('kind')),
-    'watch': (stand(-1, yaw=-30, nod=18, lean=4, **WATCH), F('strict')),
-    **each('notyet', stand(-1, yaw=-32, nod=-2, tilt=-7, side=3, **WATCH), F('kind'), .8),
-    'step': (S(yaw=-60, lean=8, nod=0, hips=.67, arms={'L': arm(10, 8, 34, 14, 10), 'R': arm(-12, 8, 30, 14, 10)}, curl={'L': 'rest', 'R': 'rest'}, feet={'L': (.08, -.22, .0), 'R': (-.08, .16, 0)}, toes={'R': -26}), F('kind')),
+    'swap': (stand(-1, yaw=-34, nod=14, L=arm(24, 6, 74, 26, -20), R=arm(24, 6, 76, 28, -40), lc=.3, rc=.3, held=under(-34)), F('kind')),      # the book goes into the other hand
+    'watch': (stand(-1, yaw=-30, nod=18, lean=4, **WATCH, held=under(-30)), F('strict')),
+    **each('notyet', stand(-1, yaw=-32, nod=-2, tilt=-7, side=3, **WATCH, held=under(-32)), F('kind'), .8),
+    'step': (S(yaw=-60, lean=8, nod=0, hips=.67, arms={'L': arm(10, 8, 34, 14, 10), 'R': arm(-12, 8, 30, 14, 10)}, curl={'L': 'rest', 'R': .3}, feet={'L': (.08, -.22, .0), 'R': (-.08, .16, 0)}, toes={'R': -26}, held=under(-60)), F('kind')),
     **cycle('run', 8, lambda ph: pose(folk.run(ph, .28, 6), yaw=78, nod=0, L=arm(40, 6, 88, 24, -60), lc=.3, held=inbook(78)), F('kind')),
     **each('ohwell', stand(1, yaw=-40, nod=10, tilt=10, slope=6, shrug=-.02, **READ(-40), R=arm(10, 30, 60, -46, -50), rc=.1), F('sad'), .8),
-    **{f'hand{i}': (stand(-1, yaw=-60, nod=4, lean=5, L=arm(10, 8, 48, 30, 20), R=arm(40 + 9 * i, 6, 44 + 10 * i, 14, 0), rc=.45), F('kind')) for i in (0, 1)},
-    'close': (stand(1, yaw=-30, nod=16, L=arm(34, 6, 88, 34, 0), R=arm(34, 6, 92, 38, 0), lc=.2, rc=.2), F('calm'))}
+    **{f'hand{i}': (stand(-1, yaw=-60, nod=4, lean=5, L=arm(10, 8, 48, 30, 20), R=arm(40 + 9 * i, 6, 44 + 10 * i, 14, 0), lc=.3, rc=.45, held=inbook(-60)), F('kind')) for i in (0, 1)},
+    'close': (stand(1, yaw=-30, nod=16, L=arm(34, 6, 88, 34, 0), R=arm(34, 6, 92, 38, 0), lc=.2, rc=.2, held=inbook(-30)), F('calm'))}
 
 given = lambda yaw, side='R': {'card': (side, (0, -.04, .02), -yaw, 0)}
 GIRL = {
@@ -207,6 +211,9 @@ GIRL = {
     'pull': (S(yaw=70, look=-40, lean=30, nod=2, hips=.60, twist=-16, arms={'L': arm(-44, 14, 14, 10), 'R': arm(-52, 14, 10, 10)}, curl={'L': .95, 'R': .95}, feet={'L': (.10, -.34, .04), 'R': (-.08, .26, 0)}, toes={'L': 18, 'R': -34}, cloth=(.06, 0), hair=(.05, 0)), F('effort')),
     'tug': (S(yaw=66, look=-34, lean=12, nod=4, hips=.60, twist=-14, arms={'L': arm(-40, 16, 26, 10), 'R': arm(-48, 16, 22, 10)}, curl={'L': .95, 'R': .95}, feet={'L': (.10, -.14, 0), 'R': (-.08, .24, 0)}, toes={'R': -20}, cloth=(-.05, 0), hair=(-.05, 0)), F('effort', 'grit')),
     'phew': (S(yaw=-24, lean=20, nod=-10, hips=.65, arms={'L': arm(26, 20, 26, 10), 'R': arm(22, 20, 26, 10)}, curl={'L': 'rest', 'R': 'rest'}, feet={'L': (.11, -.05, 0), 'R': (-.11, .06, 0)}), F('shock', 'oo')),
+    'given': (stand(-1, yaw=-62, lean=12, nod=-14, R=arm(88, 6, 8, 6, 0), L=arm(-4, 10, 20, 12), rc='spread'), F('kind')),
+    'take0': (stand(-1, yaw=118, lean=10, nod=-8, R=arm(92, 4, 8, 4, 0), L=arm(4, 10, 24, 12), rc='pinch'), F('kind')),                 # up to the cake
+    'take1': (stand(-1, yaw=118, lean=10, nod=-8, R=arm(92, 4, 8, 4, 0), L=arm(4, 10, 24, 12), rc='pinch', held={'cake': ('R', (0, -.05, .0), -118, 0)}), F('kind')),
     'eat0': (stand(1, yaw=24, look=8, nod=8, L=arm(36, 8, 96, 26, -60), R=arm(52, 10, 128, 30, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -24, 0)}), F('bored', 'oo')),
     'eat1': (stand(1, yaw=24, look=8, nod=2, tilt=3, L=arm(36, 8, 96, 26, -60), R=arm(38, 10, 100, 26, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -24, 0)}), F('happy', 'press'))}
 
@@ -236,7 +243,8 @@ MOURN = {
     'ring': (stand(1, yaw=-20, lean=8, nod=6, **FOLDED), F('wrong')), 'ring2': (stand(-1, yaw=24, lean=8, nod=6, tilt=8, **FOLDED), F('wrong')),
     'watch': (stand(-1, yaw=-20, nod=22, lean=4, **WATCH), F('strict')),
     'sad': (stand(1, yaw=-20, nod=14, tilt=8, slope=5, L=arm(4, 8, 14, 10), R=arm(4, 8, 14, 10)), F('sad')),
-    'eat': (stand(1, yaw=20, nod=8, L=arm(36, 8, 92, 26, -60), R=arm(50, 10, 124, 30, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -20, 0)}), F('happy', 'press'))}
+    'eat': (stand(1, yaw=20, nod=8, L=arm(36, 8, 92, 26, -60), R=arm(50, 10, 124, 30, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -20, 0)}), F('happy', 'press')),
+    'eat_sad': (stand(1, yaw=4, nod=16, tilt=7, slope=4, L=arm(32, 8, 84, 26, -60), R=arm(6, 8, 20, 12), lc=.3, held={'cake': ('L', (0, -.05, .0), -4, 0)}), F('sad'))}      # with cake, it is easier
 
 tea = lambda yaw: {'tea': ('LR', (0, -.04, .02), -yaw, 0)}
 DRIVER = {
@@ -676,6 +684,7 @@ class Yard(Stage):
         self.girl = Robber(name='girl3d', **PEOPLE['girl'], things={'card': slab('girl3d_card', card(4), (0, 0, 0), .012, pixel=.0105 / 4)})
         for o in self.girl.objects():
             self.only.objects.link(o)
+        self.fallen = slab('fallen', card(), (0, 0, 0), .012, pixel=P)
         self.leaves = Bits('leaves', 60, (.62, .30, .08), 0, .7)
         self.leaf = np.random.default_rng(8).random((60, 5))
         self.motes = Bits('motes', 80, (1, .86, .55), 1.1)
@@ -712,6 +721,7 @@ class Yard(Stage):
     # ---- everybody goes home before each picture ----
     def clear(self, t, minute=1, scare=None):
         self.lid.hide_render = self.sign.hide_render = False
+        self.fallen.hide_render = True
         self.lamps['face'][0].data.energy = self.face_
         for a in self.who.values():
             a.hide()
@@ -802,6 +812,13 @@ class Yard(Stage):
         for k, X, y in (('vicar', -.38, .92), ('gran', .95, .92), ('girl', .22, .62), ('tall', 3.45, 1.52)):
             m = said('notyet') if k == 'vicar' else 'press'
             self.who[k].show(a[k].at(t, m), X - go(ONE if k == 'vicar' else ALL), 0, y)
+        T = t - 65 / 12                                            # your hand opens, and her card sails down onto the grass
+        if T >= 0:
+            hx, hz = hand(YOU['off0'][0], 'R')
+            k = min(T / .62, 1)
+            self.fallen.hide_render = False
+            self.fallen.location = (-1.71 + hx + .10 * k + .09 * math.sin(k * 7.5) * (1 - k), .30 - .16 - .22 * k, max((hz - .10) * (1 - k ** 1.6), .012))
+            self.fallen.rotation_euler = (math.radians(-86 * SM((k - .45) / .55)), math.radians(26 * math.sin(k * 9) * (1 - k)), math.radians(-14 * k))
         p, q = SM((t - 1.7) / 1.6), SM((t - 4.1) / 1.9)
         self.follow(-1.1 + .3 * p, .4)
         self.look((-1.02 + .16 * p - .10 * q, -5.9 + .9 * p - 1.0 * q, 1.30), (-1.0 + .14 * p + .12 * q, 1.0, 1.30 - .06 * p + .10 * q), 52 + 8 * p - 9 * q, 5.6, focus=6.5 - .9 * p + 1.0 * q, shake=.006 * (h > ALL) * math.exp(-(t - ALL) * 4), t=t)
@@ -1352,16 +1369,16 @@ _all = lambda *beats: Act(MOURN, *beats)
 DO = {
     'late': dict(you=_act('you', (0, 'walk*10', .95), (1.95, 'stop', 5)), vicar=_act('vicar', (0, 'pray'), (2.15, 'wait', 4), (2.85, 'late_', 4)), girl=_act('girl', (0, 'stand'), (2.15, 'turn', 4)), gran=_act('gran', (0, 'stand'), (2.15, 'turn', 4)),
                  tall=_act('tall', (0, 'stand'), (2.15, 'turn', 4)), crowd=(_all((0, 'stand'), (2.15, 'turn', 4)), _all((0, 'stand2'), (2.15, 'turn', 4)))),
-    'notyet': dict(you=_act('you', (0, 'dead_'), (2.0, 'cold', 6), (4.80, 'off0', 5), (5.70, 'off1', 4)), vicar=_act('vicar', (0, 'wait'), (1.80, 'watch', 7), (2.95, 'notyet_', 6), (4.30, 'step', 5)),
+    'notyet': dict(you=_act('you', (0, 'dead_'), (2.0, 'cold', 6), (4.80, 'off0', 5), (65 / 12, 'back0', 0), (5.70, 'back1', 4)), vicar=_act('vicar', (0, 'wait'), (1.60, 'swap', 3), (1.92, 'watch', 5), (2.95, 'notyet_', 6), (4.30, 'step', 5)),
                    girl=_act('girl', (0, 'gave')), gran=_act('gran', (0, 'turn')), tall=_act('tall', (0, 'turn')), crowd=(_all((0, 'turn'), (5.25, 'step', 4)), _all((0, 'smile'), (5.25, 'step', 4)))),
     'market_': dict(you=_act('you', (0, 'flee*8', 1.7), (1.7, 'run*8', 1.7)), gran=_act('gran', (0, 'run*8', 1.7))),
     'slide': dict(you=_act('you', (0, 'run*8', 1.9), (1.5, 'flee*8', 1.9)), tall=_act('tall', (0, 'ride0'), (.6, 'ride1', 5), (1.15, 'ride0', 5), (1.55, 'comfy_', 6), (3.6, 'ride1', 5), (4.2, 'ride0', 5), (4.8, 'ride1', 5)), gran=_act('gran', (0, 'run*8', 1.7))),
-    'cake_': dict(you=_act('you', (0, 'round0'), (.55, 'round1', 5), (1.15, 'round0', 5), (1.75, 'small', 5), (3.75, 'round1', 6)), girl=_act('girl', (0, 'cut_')), vicar=_act('vicar', (0, 'wait'), (3.15, 'watch', 6)),
+    'cake_': dict(you=_act('you', (0, 'round0'), (.55, 'round1', 5), (1.15, 'round0', 5), (1.75, 'small', 5), (3.75, 'round1', 6)), girl=_act('girl', (0, 'cut_')), vicar=_act('vicar', (0, 'wait'), (2.92, 'swap', 3), (3.25, 'watch', 5)),
                   crowd=(_all((0, 'ring'), (3.20, 'watch', 5)), _all((0, 'ring2'), (3.25, 'watch', 5)))),
-    'truck_': dict(you=_act('you', (0, 'round0'), (.62, 'yank', 3), (1.02, 'fly', 5), (1.80, 'land', 4), (2.40, 'low', 7), (3.20, 'shake', 7)), girl=_act('girl', (0, 'cut_'), (.28, 'grab', 4), (.62, 'pull', 3), (1.35, 'tug', 6), (2.20, 'phew', 7), (3.10, 'turn', 6)), crowd=_all((0, 'watch'), (3.3, 'sad', 6))),
-    'ohwell': dict(you=_act('you', (0, 'shake'), (2.05, 'hand0', 4), (2.35, 'hand1', 2), (2.6, 'hand0', 2), (2.85, 'hand1', 2), (3.1, 'hand0', 2), (3.55, 'cake', 5), (4.45, 'cake2', 5)), vicar=_act('vicar', (0, 'watch'), (.75, 'ohwell_', 6), (2.0, 'hand0', 4), (2.35, 'hand1', 2), (2.6, 'hand0', 2), (2.85, 'hand1', 2), (3.1, 'hand0', 2), (3.6, 'close', 6)),
-                   girl=_act('girl', (0, 'turn'), (3.25, 'give', 5), (3.85, 'eat0', 5), (4.35, 'eat1', 4), (4.8, 'eat0', 4)), gran=_act('gran', (0, 'turn'), (.9, 'pack', 7)), tall=_act('tall', (0, 'turn')),
-                   crowd=(_all((0, 'watch'), (.9, 'sad', 6), (3.4, 'eat', 6)), _all((0, 'watch'), (1.1, 'sad', 6)))),
+    'truck_': dict(you=_act('you', (0, 'round0'), (.62, 'yank', 3), (1.02, 'fly', 5), (1.80, 'land', 4), (2.40, 'low', 7), (3.20, 'shake', 7)), girl=_act('girl', (0, 'cut_'), (.28, 'grab', 4), (.62, 'pull', 3), (1.35, 'tug', 6), (2.20, 'phew', 7), (3.10, 'gave', 6)), crowd=_all((0, 'watch'), (3.3, 'sad', 6))),
+    'ohwell': dict(you=_act('you', (0, 'shake'), (2.05, 'hand0', 4), (2.35, 'hand1', 2), (2.6, 'hand0', 2), (2.85, 'hand1', 2), (3.1, 'hand0', 2), (3.42, 'reach', 4), (46 / 12, 'cake', 0), (4.45, 'cake2', 5)), vicar=_act('vicar', (0, 'watch'), (.42, 'swap', 3), (.75, 'ohwell_', 6), (2.0, 'hand0', 4), (2.35, 'hand1', 2), (2.6, 'hand0', 2), (2.85, 'hand1', 2), (3.1, 'hand0', 2), (3.6, 'close', 6)),
+                   girl=_act('girl', (0, 'gave'), (2.42, 'take0', 5), (35 / 12, 'take1', 0), (3.08, 'give', 5), (46 / 12, 'given', 0), (4.00, 'take0', 4), (53 / 12, 'take1', 0), (4.50, 'eat0', 4), (4.92, 'eat1', 3)), gran=_act('gran', (0, 'turn'), (.9, 'pack', 7)), tall=_act('tall', (0, 'turn')),
+                   crowd=(_all((0, 'eat'), (.9, 'eat_sad', 6), (3.4, 'eat', 6)), _all((0, 'watch'), (1.1, 'sad', 6)))),
     'again': dict(you=_act('you', (0, 'cake2'), (1.0, 'cake', 5), (4.1, 'cake2', 6)), girl=_act('girl', (0, 'eat0'), (.45, 'eat1', 4), (.95, 'eat0', 4), (1.45, 'eat1', 4), (3.2, 'eat0', 4), (3.7, 'eat1', 4)),
                   driver=_act('driver', (0, 'sit'), (2.95, 'up', 5), (4.35, 'oh', 4)), vicar=_act('vicar', (0, 'pray'), (2.55, 'wait', 4), (3.35, 'late_', 4)), gran=_act('gran', (0, 'stand'), (2.55, 'turn', 4)), tall=_act('tall', (0, 'stand'), (2.55, 'turn', 4)),
                   crowd=(_all((0, 'stand'), (2.55, 'turn', 4)), _all((0, 'stand2'), (2.55, 'turn', 4))))}
@@ -1407,7 +1424,7 @@ def cues():
     out += [at('card_', 4.30, 'crumple_2', 'paper', -7, cut=.4, label='she gives you the card'), at('card_', 5.05, 'tick_1', 'foley', -2, label='church clock'), at('card_', 5.60, 'tick_2', 'foley', -3, label='church clock')]
     # not yet
     out += [at('notyet', 2.05, 'latch_2', 'foley', -6, cut=.3, label='his watch opens'), at('notyet', 2.45, 'tick_1', 'foley', -7, label='his watch'), at('notyet', 2.80, 'tick_2', 'foley', -8, label='his watch'),
-            foot('notyet', 4.55, 2, 1), fifty('notyet', 5.45, 3), at('notyet', 5.62, 'flap_2', 'foley', -6, label='crows fly off'), foot('notyet', 5.95, 0, -4)]
+            foot('notyet', 4.55, 2, 1), fifty('notyet', 5.45, 3), at('notyet', 5.62, 'flap_2', 'foley', -6, label='crows fly off'), foot('notyet', 5.95, 0, -4), at('notyet', 5.42, 'crumple_3', 'paper', -6, cut=.22, label='the card slips out of your hand')]
     # in step, through the market
     n = 1 / 1.7 / 2
     out += [road('market_', .10 + n * i, i, -3 + (i % 2)) for i in range(16)]
@@ -1421,7 +1438,7 @@ def cues():
     out += [at('truck_', .10, 'horn_1', 'hit', 2, anchor='start', cut=.82, pitch=-5, fade_out=.05, label='horn'), at('truck_', .62, 'cloth_1', 'foley', 0, label='she grabs your sleeve'), at('truck_', 1.00, 'truck_1', 'hit', 3, cut=2.3, fade_out=.7, pitch=-3, label='the truck'),
             at('truck_', 2.98, 'skid_2', 'hit', -4, anchor='start', cut=.60, fade_out=.10, label='brakes'), at('truck_', 3.62, 'air_1', 'foley', -4, cut=.7, fade_out=.2, label='air brakes')]
     # oh well
-    out += [at('ohwell', .55, 'tick_1', 'foley', -3, label='six minutes past'), at('ohwell', 2.20, 'cloth_1', 'foley', -6, cut=.4, label='handshake'), at('ohwell', 3.72, 'plate_1', 'foley', -1, label='cake'), at('ohwell', 4.55, 'munch_1', 'foley', -5, cut=.5, fade_out=.1, label='she eats')]
+    out += [at('ohwell', .55, 'tick_1', 'foley', -3, label='six minutes past'), at('ohwell', 2.20, 'cloth_1', 'foley', -6, cut=.4, label='handshake'), at('ohwell', 3.86, 'plate_1', 'foley', -1, label='cake'), at('ohwell', 4.95, 'munch_1', 'foley', -5, cut=.5, fade_out=.1, label='she eats')]
     # next, please
     out += [at('again', .45, 'munch_1', 'foley', -4, cut=.5, fade_out=.1, label='she eats'), at('again', 1.45, 'plate_1', 'foley', -9, cut=.4, label='plate'), fifty('again', 2.68, 1), at('again', 2.95, 'flap_3', 'foley', -6, label='crows fly off'),
             at('again', 4.45, 'e_plate_1', 'foley', -5, cut=.5, label='his cup'), at('again', 4.85, 'toll_1', 'hit', -7, anchor='start', cut=.55, fade_out=.1, label='church bell')]

@@ -344,6 +344,7 @@ class Road(Town):
         self.others = [Car(k, k) for k in ('taxi', 'cherry', 'bakery', 'plum')]      # they live here
         self.scarf = Knit()
         self.lost = slab('lostL', learner(), (0, 0, 0), .02, pixel=P)
+        self.loot = slab('loot', swag(), (0, 0, 0), .10, pixel=P)      # the money, once nobody holds it
         self.dust = self.scraps('dust', 60, (.62, .46, .42), (0, 0, .1), (.7, .3, .05), ((.7, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3)
         self.dust2 = self.scraps('dust2', 60, (.62, .46, .42), (0, 0, .1), (.9, .3, .05), ((.8, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3, seed=4)
         self.sparks = [fire.Sparks(f'sparks{k}', n, seed=6 + k, speed=v, up=up, life=.9) for k, (n, v, up) in enumerate(((70, 4.2, .9), (60, 3.6, .8), (60, 3.6, .8), (50, 3.2, .8)))]        # iron on the road
@@ -362,7 +363,7 @@ class Road(Town):
             a.hide()
         for c in (self.car, *self.police, *self.others):
             c.show(False)
-        for o in (*self.scarf.o, self.lost):
+        for o in (*self.scarf.o, self.lost, self.loot):
             o.hide_render = True
         for f in (self.dust, self.dust2, self.paper):
             f(0)
@@ -635,6 +636,12 @@ class Road(Town):
             z = max(.80 + .5 * T - 4.5 * T * T, 0)
             o.hide_render, o.location = False, (x + .62 + .30 * min(T, .45), y - .22, z if z > 0 else .012)
             o.rotation_euler = (math.radians(-88 * SM((T - .30) / .15)), math.radians(26 * min(T, .4)), 0)
+        if h >= JUMP + .10:                                       # so does the money. It lands on its bottom and stays there
+            T = h - JUMP - .10
+            o, land = self.loot, .50
+            z = max(.92 + .5 * T - 4.9 * T * T, 0) if T < land else .07 * math.sin(min((T - land) / .16, 1) * math.pi)
+            o.hide_render, o.location = False, (x + .66 + .95 * min(T, land), y + .10, z)
+            o.rotation_euler = (0, math.radians(14 * math.sin(min(T / land, 1) * math.pi) + 5 * SM((T - land) / .16)), 0)
         self.dust(t - JUMP, (x, y, 0))
         self.follow(x, y)
         w = SM((t - 1.62) / .55) * (1 - SM((t - 2.86) / .60))       # a step back, so that you see how far you got
@@ -1409,7 +1416,7 @@ def cues():
             at('mask', 3.70, 'drive_2', 'vehicle', -2, anchor='start', cut=1.0, fade_out=.5, label='and gone'), at('mask', 4.10, 'card_1', 'foley', 1, label='the L in your hands')]
     # five metres
     out += [wet('again', .26, 4, -4), wet('again', .79, 7, -4), wet('again', 1.24, 0, -5), at('again', 2.27, 'slam_2', 'hit', 1, with_=[cue(0, 'e_door', 'hit', -3)], label='bank doors'), wet('again', 2.56, 2, -2), wet('again', 2.80, 5, -1),
-            at('again', 3.18, 'body_1', 'hit', 0, with_=[cue(.02, 'cloth_1', 'foley', -3)], label='on your back'), at('again', 3.63, 'e_plate_1', 'foley', -1, label='the L falls'), at('again', 5.22, 'sigh_2', 'foley', -4, cut=.55, fade_out=.1, label='sigh')]
+            at('again', 3.18, 'body_1', 'hit', 0, with_=[cue(.02, 'cloth_1', 'foley', -3)], label='on your back'), at('again', 3.63, 'e_plate_1', 'foley', -1, label='the L falls'), at('again', 3.77, 'e_land', 'foley', 0, with_=[cue(.03, 'coin_1', 'foley', -5)], label='the money lands'), at('again', 5.22, 'sigh_2', 'foley', -4, cut=.55, fade_out=.1, label='sigh')]
     # what else you would hear if you stood there
     out += [bed(AT['mirror'], AT['crawl'], 'town', -56), bed(AT['fly'], AT['passed'], 'e_wind', -48), at('out', .30, 'breaker_1', 'foley', -12, label='the alarm starts'), at('out', 1.0, 'cloth_1', 'foley', -5, label='your coat'), at('out', 2.35, 'slam_3', 'hit', -3, label='car door'),
             at('mirror', .95, 'squeak_1', 'foley', -14, label='the mirror turns'), at('mirror', 2.55, 'gulp_1', 'voice', -16, cut=.5, label='he swallows'), at('crawl', 1.9, 'flap_1', 'foley', -7, pan=.5, label='a pigeon'), at('crawl', 2.7, 'flap_3', 'foley', -10, pan=-.4, label='it overtakes'),

@@ -224,7 +224,7 @@ PEOPLE = {
                 hat=S(kind='bowler', colors=pal('120a18', '241630', '3a2648', '5c4070'), band=pal('d8a838')[0]), seed=133, body=S(tall=1.10, wide=.88, limb=.90)),
     'him': HIM, 'her': HER, 'him2': {**HIM, 'hair': GREY_, 'beard': True, 'glasses': True, 'age': 1}, 'her2': {**HER, 'hair': GREY_, 'locks': folk.bun, 'age': 1, 'glasses': True}}
 BROLLIES = {'lady': ('5a0c14', '98202a', 'd84a4a', 'f49a80'), 'postie': ('16304a', '24507a', '3a78aa', '6aa4cc'), 'grandpa': ('24380e', '4a6a20', '7a9a3a', 'b8d078'), 'nurse': ('4a1c3c', '783060', 'a85088', 'd484b0'), 'punk': ('08080c', '1a1a22', '30303c', '505060')}
-THINGS = {'you': (('holed', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True)), ('cone0', lambda: cone(0)), ('cone1', lambda: cone(1))), 'ghost': (('none', hanky),),
+THINGS = {'you': (('holed', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True)), ('cone0', lambda: cone(0)), ('cone1', lambda: cone(1))), 'ghost': (('none', hanky), ('holed', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True))),
           'trader': (('sale', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True)),), 'gran': (('jar', lambda: jar(0, '', .55)),), 'baker': (('till', lambda: jar(1, '', .85)),),
           **{k: (('brolly', lambda c=c: brolly(pal(*c))),) for k, c in BROLLIES.items()}, **{k: (('hanky', hanky),) for k in ('chief', 'cop', 'cop2', 'cop3', 'cop4', 'cop5', 'cop6')}}
 person = company.maker(PEOPLE, THINGS, {'old': Scarfed, 'you2': Scarfed, 'chief2': Pulled})
@@ -276,6 +276,7 @@ YOU2 = {'alone': (stand(1, yaw=16, nod=6, L=arm(6, 9, 24, 10, 20), R=arm(44, -8,
         'alone3': (stand(-1, yaw=16, nod=14, look=0, L=arm(40, -8, 124, 44, 60), R=arm(44, -8, 128, 44, 60), lc='grip', rc='grip'), F('relief', 'smile'))}
 GHOST = {**cycle('walk', 12, lambda ph: pose(folk.walk(ph), yaw=78, nod=8, lean=6, **COLD), F('kind', 'smile')), **{f'wet{i}': (stand(1, yaw=62, lean=6, nod=8 + 2 * i, sway=(.006 * (-1) ** i, 0), **COLD), F('kind', 'smile')) for i in (0, 1)}, 'look': (stand(1, yaw=62, lean=4, nod=-6, **COLD), F('kind', 'smile')), 'shake': (stand(1, yaw=74, lean=5, nod=0, R=GRIP, L=arm(-4, 10, 24, 10, 10), rc='grip'), F('kind', 'smile')),
          **waltz(False, F('joy', 'smile'), .90), 'ready': (pose(_front(64, nod=-6), R=(-.41, -.35, 1.2), L=(.11, -.44, 1.34)), F('joy', 'smile'))}
+GHOST.update({k: (YOU[k][0], F('kind', 'smile')) for k in ('take', 'have', 'shake')})      # what you do, she does down there
 YOU['ready'] = pose(_front(64, nod=-4, tilt=6), R=(-.41, -.35, 1.12), L=(.11, -.44, 1.24)), F('kind', 'smile')      # she is in there
 _seat = dict(top=.46, tall=1.04)
 OLD = {
@@ -316,6 +317,8 @@ tall_of = lambda who: PEOPLE[who].get('body', {}).get('tall', 1.)
 
 
 def who(k, *beats):
+    if k == 'you' and all(q[1] in GHOST for q in beats):       # the puddle moves with you, also between two poses
+        Act(GHOST, *beats)
     return Act(CASTING[k][1], *beats)
 
 
@@ -1362,7 +1365,7 @@ def cues():
     out += [at('house', 1.55, 'e_slap', 'foley', -6, cut=.4, label='PAID'), at('house', 2.10, 'latch_1', 'foley', -6, label='the door shuts')] + [at('house', 2.42 + 1.2 * (i / 6) ** .9, 'tick_1' if i % 2 else 'tick_2', 'foley', -5, label='years') for i in range(6)]
     out += [at('house', 3.72, 'giggle_1', 'voice', -12, cut=.8, label='they are happy')]
     out += [at('jars', .5 + .8 * i, f'tick_{i % 2 + 1}', 'foley', -4 - i % 2 * 2, pan=(-.4, .3, .5)[i % 3], label='a jar') for i in range(3)] + [at('jars', 3.05, 'e_slap', 'foley', -6, cut=.35, label='your name'), at('jars', 3.12, 'ding_1', 'foley', -13, cut=.8, label='it starts')]
-    out += [at('deal', 2.46, 'e_slap', 'foley', -4, cut=.35, label='a handshake'), at('deal', 2.62, 'coin_2', 'foley', -7, cut=.9, label='five minutes')]
+    out += [at('deal', 2.70, 'e_slap', 'foley', -4, cut=.35, label='a handshake'), at('deal', 2.84, 'coin_2', 'foley', -7, cut=.9, label='five minutes')]
     out += [at('rain_', .02, 'cloth_1', 'foley', -9, cut=.4, label='the umbrella'), at('rain_', .52, 'plop_1', 'foley', -4, label='on your head'), at('rain_', 1.20, 'plop_1', 'foley', -7, label='on your head')]
     out += [at('what', .0, 'accordion_1', 'hit', -7, cut=.50, fade_out=.04, label='music, and then none'), at('what', .95, 'sob_1', 'voice', -12, cut=1.8, pan=.4, label='fifty police')]
     out += [at('where', 1.45, 'sniff_1', 'voice', -5, label='the chief')]
@@ -1380,7 +1383,7 @@ def cues():
     out += [foot('alone', .1 + .55 * i, -13 - i, pan=.2 + .06 * i) for i in range(8)] + [at('alone', 2.75, 'plop_1', 'foley', -9, label='the last drop')]
     # what else you would hear if you stood there
     out += [bed(AT['house'], AT['jars'], 'e_rain', -52), bed(AT['rain_'], AT['horse_'], 'e_rain', -43), bed(AT['stopped'], AT['alone'], 'e_rain', -43), at('sale', .6, 'murmur', 'voice', -17, anchor='start', cut=2.8, fade_in=.4, fade_out=.6, label='the market'), at('jars', 1.7, 'latch_1', 'foley', -10, label='a glass lid'), at('jars', 3.9, 'gulp_1', 'voice', -13, cut=.5, label='you swallow'),
-            at('deal', 1.2, 'cloth_1', 'foley', -9, label='the umbrella'), at('what', .3, 'gasps_3', 'voice', -11, label='the whole market'), at('where', .4, 'cloth_1', 'foley', -9, label='he bends down'), at('cream_', .55, 'laugh_1', 'voice', -14, cut=.5, fade_out=.1, pitch=2, label='two at once'), at('roof_', .15, 'screams_1', 'voice', -11, label='all the way down'), at('hat_', .5, 'whoosh_2', 'whoosh', -7, label='his hat'),
+            at('deal', 1.92, 'cloth_1', 'foley', -9, label='the umbrella'), at('what', .3, 'gasps_3', 'voice', -11, label='the whole market'), at('where', .4, 'cloth_1', 'foley', -9, label='he bends down'), at('cream_', .55, 'laugh_1', 'voice', -14, cut=.5, fade_out=.1, pitch=2, label='two at once'), at('roof_', .15, 'screams_1', 'voice', -11, label='all the way down'), at('hat_', .5, 'whoosh_2', 'whoosh', -7, label='his hat'),
             at('stopped', .8, 'sigh_2', 'voice', -10, label='he lets go'), at('thumb', .45, 'breath', 'voice', -12, anchor='start', cut=.6, label='your thumb stops'), at('me', 1.2, 'tick_1', 'foley', -5, label='the last minute'), at('knows', .7, 'plop_1', 'foley', -10, label='the hole in the umbrella'), at('knows', 1.9, 'plop_1', 'foley', -11, label='the hole in the umbrella'), at('knows', 2.6, 'cloth_1', 'foley', -10, label='he looks at the rain'),
             at('knees', .8, 'cloth_1', 'foley', -10, label='she looks down'), at('knees', 3.0, 'sniff_1', 'voice', -12, label='she nearly cries'), at('more_', 1.1, 'sniff_2', 'voice', -12, label='and he'), at('there_', 2.7, 'cloth_1', 'foley', -9, label='her coat turns'), at('there_', 4.0, 'cloth_1', 'foley', -9, label='her coat turns'), at('alone', 4.4, 'sigh_1', 'voice', -12, label='still warm')]
     return PACE.cues(out)
