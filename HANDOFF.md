@@ -52,7 +52,11 @@ All voices are in `engine/voice/<film>/<line>.ogg`. **No voice needs to be bough
 | "his legs ... stay in the air", "the long cloth is floating" | who stands has both feet on the ground, a jump lands, long things hang from the hand that holds them and then lie on the ground |
 | "the pacing of everything is too fast" | a beat of silence before a scare and after an important line. Only blows and escapes are fast. The last surprise comes with a slow camera move, sound first |
 | "the man just disappears", "the kid just appears" | whoever comes or goes is seen doing it, in full |
-| "the sfx are bad and don't match" | real recordings, one clear sound for each thing you see, near silence between |
+| "the sfx are bad and don't match" | real recordings, one clear sound for each thing you see |
+| "the videos seem silent and theres a lot of dead air" | Every film from 4 on has its own music (`music()` in the film file), rooms and streets you can hear, and a real sound for everything you see. The test for dead air must be good. The music stops before a scare, that is the only silence |
+| "the sign randomly appeared in his hand" | What somebody holds goes with them over the cut. First picture of the next shot: same things in the same hands |
+| "what is that at the top and why are the mom and clock tower there" | Nothing in a film may need another film to make sense. If it has to be explained, it goes |
+| "his arm is floating" | Whoever is seen from the front is one whole figure. The loose hand is only for shots through your own eyes, and its end never shows |
 | "the lights look like they come from nowhere" | every light has a lamp you can see |
 | "details are lacking" | something to discover in every third of the picture. Every film better than the one before |
 | "all of the cars are just the same car reused" | things that stand side by side differ in shape, color and lettering |
@@ -70,7 +74,7 @@ All voices are in `engine/voice/<film>/<line>.ogg`. **No voice needs to be bough
 - "Never ask for a key or password in chat, and never save one in a file."
 - "I do every sign-up, login and post. The AI label goes on in every app."
 - "Ask before you delete anything." Leave the old account's files (`old-mrs-latch/`) alone.
-- No suicide, self-harm, sexual content or gore. Fine for teenagers. No "Part 2" endings, no asking for likes or shares, no real people, no brands. No famous song in a video file: the owner adds music inside the app.
+- No suicide, self-harm, sexual content or gore. Fine for teenagers. No "Part 2" endings, no asking for likes or shares, no real people, no brands. No famous song in a video file. Films 4 to 12 have public domain music inside (`engine/music/CREDITS.csv`), so no second song goes on top in the app.
 - Nobody can promise a viral video. Say what the numbers suggest and how few there are.
 - Sounds must be CC0 or free to use, with a line in `engine/sounds/CREDITS.csv`. These sites don't want AI helpers to fetch from them, so don't: BigSoundBank, OpenGameArt, Kenney, TikTok, Freesound without the owner's own API key.
 

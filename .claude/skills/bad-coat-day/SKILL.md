@@ -69,7 +69,10 @@ Say in one or two short sentences what you will do before you start, and a line 
 | "the pacing of everything is too fast" | A beat of silence before a scare and after an important line. Only blows and escapes are fast. The last surprise gets a slow camera move, sound first |
 | "his legs stay in the air" and "the long cloth is floating" | Both feet on the ground, a jump lands. Scarves, ropes and coats hang from what holds them and then lie on the ground |
 | "the man just disappears" and "the kid just appears" | Whoever comes or goes is seen doing it, in full |
-| "the sfx are bad and don't match" | Real recordings, one for each thing you see, near silence between |
+| "the sfx are bad and don't match" | Real recordings, one for each thing you see |
+| "the videos seem silent and theres a lot of dead air" | Every film from 4 on has its own music (`music()` in the film file), rooms and streets you can hear, and a real sound for everything you see. The test for dead air must be good. The music stops before a scare, that is the only silence |
+| "the sign randomly appeared in his hand" | What somebody holds goes with them over the cut. First picture of the next shot: same things in the same hands |
+| "what is that at the top and why are the mom and clock tower there" | Nothing in a film may need another film to make sense. If it has to be explained, it goes |
 | "the lights look like they come from nowhere" | Every light has a lamp you can see |
 | "details are lacking" | Something to discover in every third of the picture |
 | "all of the cars are just the same car reused" | Things that stand next to each other differ in shape, color and lettering |

@@ -57,6 +57,9 @@
 | "Error opening sfx/<film>.ogg" in the tests | The sound was never mixed | `$B soundtrack.py episodes/<film>.py` first |
 | Hair comes through a hat | Big curls under a cap | Another cut under the hat, or no hat |
 | People hold on to nothing | Placed by eye | `cling()` in `dont_swipe.py`: from the hand in the pose to the pole |
+| Something appears in a hand after a cut | The next shot starts with a pose that holds nothing | Give the first poses of the next shot the same `held`, and take it out of the hand of whoever gave it |
+| A whole place is black or `Collection has been removed` | Somebody is drawn (`cutouts.sprites`) after the place was built, and drawing empties the scene | Draw everybody in `more()`, never in `build()` |
+| Sparks and lights turn white | They glow too strongly, so their color burns out | Glow 2 or less for colored light, 3 for the hottest core |
 | An arm floats beside a person | The loose hand of `Eyes` next to somebody seen from the front | One whole live figure: `folk.Person` with `hands=` for the arm that reaches and `arms=` for the other (`Glass` in `dont_swipe.py`). Bring the body closer if the arm does not reach |
 | The cut-off end of your own arm shows in the picture | The arm comes from below or behind while the camera looks down | Let it come in from the side: `frm=(.37, -.27, -.13)` in `reach`. Look at the first, middle and last moment of the shot |
 | A scarf blows forward when somebody runs | It hangs in front of the chest and the chest leans | `Blown` in `dont_swipe.py` |

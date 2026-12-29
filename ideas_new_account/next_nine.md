@@ -9,8 +9,8 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 1 | You're already home | Tue, December 29 | yes | yes | sent | |
 | 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
 | 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
-| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent | sent December 29 | |
-| 5 | Late for your funeral | Sun, January 3 | yes, recorded | checked | filming since December 29 | |
+| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent | sent December 29, new version with music follows | |
+| 5 | Late for your funeral | Sun, January 3 | yes, recorded | checked | sent December 29, new version with music and the card fixed follows | |
 | 6 | The pilot's on his break | Mon, January 4 | yes, recorded | checked | waiting its turn | |
 | 7 | Open wide | Tue, January 5 | yes, recorded | checked | waiting its turn | |
 | 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | checked in pictures | waiting its turn | |
@@ -255,7 +255,7 @@ Sunday, January 10, 11 PM. Panic, then very close. Everybody is in it. About 45 
 | Police chief, hanging on | Do something! * |  |
 | You, telling | So we gave you everything we had. | Fifty people in black build a pyramid, the pilot loops under the washing, the horse dances |
 | Kid, bored | Seen it. * | The thumb pushes. The street slides up. Chairs, cars and the chief roll past you |
-| You, telling | It wasn't enough. | The giant mom, the clock tower and the lava all come at once. The first roofs go dark |
+| You, telling | It wasn't enough. | Fireworks climb over the roofs and write STAY! into the sky. The sparks let go. Then one house after the other goes dark |
 | You, telling | Then I did the one thing we never do. | You climb up the lamp post, the washing line, the church, right to the glass |
 | You, out of breath | Hi. * | No sound at all. Your breath makes a little cloud on the screen |
 | You, quietly | You've been scrolling for a while. | You put your hand flat on the glass |

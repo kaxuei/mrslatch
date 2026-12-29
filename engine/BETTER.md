@@ -41,7 +41,11 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 
 ## Camera, time, sound, words
 - The camera always moves for a reason. From the side, then through your eyes.
-- A beat of silence before each surprise and after each important line. Only blows and escapes are fast. Blows shake and slow down time.
+- Its own music, not one of the last film's pieces. It starts, stops and changes with the story, it steps back for every word, and it is gone just before a scare.
+- No dead air: `tests/test_films.py` finds every stretch longer than .9 seconds. Rooms and streets can be heard, and everything that moves makes its own real sound.
+- Hands keep what they hold from one shot to the next.
+- Everything on the screen makes sense to somebody who has never seen another film of ours.
+- A beat without music before each surprise and after each important line. Only blows and escapes are fast. Blows shake and slow down time.
 - Something happens outside the story too: traffic on the other side, somebody waving, a bird that is faster than you.
 - One clear real sound for each thing you see. Voices with feeling, echo of the place.
 - Fat white and gold words, each line under 8 words, never over a face.

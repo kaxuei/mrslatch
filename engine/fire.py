@@ -665,6 +665,14 @@ LETTER = {'S': '01110 10001 10000 01110 00001 10001 01110', 'T': '11111 00100 00
           'O': '01110 10001 10001 10001 10001 10001 01110', 'N': '10001 11001 10101 10011 10001 10001 10001', 'I': '111 010 010 010 010 010 111', '!': '1 1 1 1 1 0 1', ' ': '000 000 000 000 000 000 000'}
 
 
+def glowing(name, n, color, glow):
+    """Sparks that only shine. A lamp in front of them would turn their color white."""
+    b = Bits(name, n, color, glow)
+    b.o.active_material.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0, 0, 0, 1)
+    b.o.active_material.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0
+    return b
+
+
 class Rocket:
     """One firework. It climbs with a tail, opens into a ball of long sparks, hangs for a moment and falls apart. color: (r, g, b)."""
     def __init__(self, name, color, n=130, R=2.1, seed=1, climb=.42, life=1.25, ring=False):
@@ -677,8 +685,8 @@ class Rocket:
             self.v = np.stack([np.cos(a) * c, np.sin(a) * c * .5, up], 1) * R * (.55 + .5 * r.random((n, 1)) ** .5)
         self.born, self.climb, self.life = r.random(n), climb, life * (.62 + .38 * r.random(n))
         dark = tuple(x * .34 for x in color)
-        self.hot, self.main, self.last = Bits(name + 'h', n, (1, .86, .62), 3.), Bits(name + 'm', n, color, 1.9), Bits(name + 'l', n, dark, 1.2)
-        self.tail = Bits(name + 't', 26, (1, .56, .20), 2.2)
+        self.hot, self.main, self.last = glowing(name + 'h', n, (1, .80, .50), 1.9), glowing(name + 'm', n, color, 1.2), glowing(name + 'l', n, dark, 1.2)
+        self.tail = glowing(name + 't', 26, (1, .56, .20), 2.2)
 
     def where(self, u):
         return self.v * (1 - np.exp(-4.2 * u))[:, None] + np.array((0, 0, -1.))[None] * (.62 * u ** 2)[:, None]
@@ -733,7 +741,7 @@ class SkyWord:
         self.frm = (np.array(mid) - ((x - 2) / 2, 3)) * pitch
         n = len(dots)
         self.r, self.late, self.size, self.drift = r.random(n), .20 * (self.frm[:, 0] / self.wide + .5) , pitch * r.uniform(.20, .30, n), r.normal(0, .5, (n, 2))
-        self.hot, self.main, self.last = Bits(name + 'h', n, (1, .84, .50), 2.6), Bits(name + 'm', n, color, 1.9), Bits(name + 'l', n, (color[0] * .6, color[1] * .24, color[2] * .1), 1.3)
+        self.hot, self.main, self.last = glowing(name + 'h', n, (1, .80, .40), 1.8), glowing(name + 'm', n, color, 1.05), glowing(name + 'l', n, (color[0] * .6, color[1] * .24, color[2] * .1), 1.3)
 
     def put(self, t, x, y, z, off=9.):
         """t: seconds since the first letter opened. off: when they let go."""

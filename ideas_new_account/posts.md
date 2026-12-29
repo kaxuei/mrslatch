@@ -1,6 +1,6 @@
 # Posting text for the first three films
 
-Suggested December 28, 2026, not approved yet. The user posts everything. The AI label goes on in every app.
+Films 1 to 3 are uploaded and scheduled (December 29, 2026). The user posts everything. The AI label goes on in every app.
 
 | | Film | Suggested time (Manila) | Cover in `profile/banners/` |
 | --- | --- | --- | --- |

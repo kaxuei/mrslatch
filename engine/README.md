@@ -43,7 +43,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `trees.py` | Trees with a trunk, branches and clumps of leaves that move in the wind. `python -c "import trees; trees.pictures(1, 'rust')"` draws one |
 | `cars.py` | Ten cars of five kinds, inside and out: `KINDS`, `SHAPES`, `Car` |
 | `props.py` | Small things: umbrellas, phones, trolleys, posters |
-| `fire.py` | Flames, explosions and sparks, and the light they throw. `tests/looks/burning.py` shows them all |
+| `fire.py` | Flames, explosions and sparks, and the light they throw. Fireworks (`Rocket`) and words written with them (`SkyWord`). `tests/looks/burning.py` shows them all |
 | `voice.py`, `cut_voices.py` | Puts the voices into their rooms, and cuts a new recording into lines |
 | `look.py` | Draws single moments of a film on one sheet |
 | `people.py` | Everybody of a film on one sheet, in all poses |
@@ -51,6 +51,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `menu.py` | What `MAKE.bat` opens |
 | `ready/` | The cut-out objects of all films, so that nothing has to be downloaded |
 | `real_sfx/` | The mixer that puts recordings on their moments (MIT, see its README) |
+| `music.py` | The music under a film: what plays when, how it ends, and how it steps back for words. The pieces are in `music/` |
 | `spare.py` | How many programs still fit into the memory. A running film comes first, so `look.py`, `people.py` and `tests/test_moments.py` wait until it is done |
 | `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
 | `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |

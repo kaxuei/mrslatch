@@ -1233,7 +1233,7 @@ def cues():
     out += [at('something', .04, 'e_creak', 'foley', -6, cut=.7, label='the lamp post bends'), at('something', 1.02, 'whoosh_3', 'foley', -9, cut=.28, label='his legs')]
     out += [at('gave', .02, 'plane_in', 'foley', -13, cut=2.8, fade_out=.5, label='the plane'), at('gave', .88, 'cheer_1', 'voice', -8, cut=1.4, fade_out=.4, label='ta-da')] + [at('gave', 1.60 + .33 * i, ('wood_1', 'wood_2', 'wood_3')[i % 3], 'foley', -9, cut=.18, label='the horse') for i in range(4)]
     out += [at('seen', 1.22, 'whoosh_1', 'hit', -3, cut=.7, label='the thumb pushes'), at('seen', 1.52, 'rattle_1', 'foley', -7, cut=.9, label='everything slides'), at('seen', 2.12, 'crash_1', 'foley', -9, cut=.55, fade_out=.2, label='over the edge')]
-    sky = lambda t, n, db=-3, **k: at('enough', t, n, 'hit', db, label='fireworks', **k)
+    sky = lambda t, n, db=-3, label='fireworks', **k: at('enough', t, n, 'hit', db, label=label, **k)
     out += [sky(.06, 'rocket_1', -8), sky(.26, 'fw_3', 1, with_=[cue(.06, 'fw_1', 'hit', -4)]), at('enough', .56, 'gasps_2', 'voice', -12, cut=.9, label='a whole street says oh'), sky(.80, 'fw_2', -3, pan=.5), sky(1.20, 'fw_1', -2, pan=-.5), sky(1.62, 'fw_crackle', -7, label='the sparks let go')]
     out += [at('enough', s, f'e_switch_{i % 2 + 1}', 'hit', -1 - .5 * i, cut=.3, label='a light goes out') for i, (s, _) in enumerate(Show.LAST)]
     out += [at('climb', .12 + .30 * i, ('clang_2', 'cloth_1')[i % 2], 'foley', -13, cut=.22, label='up the post') for i in range(5)]

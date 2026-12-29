@@ -24,7 +24,7 @@ In the film file: `say('crawl', 1.35, 'good', 'VERY GOOD.', .20, 'near')` is sho
 
 ## 2. Sounds
 
-**One clear, real sound for each thing you see, at most three in any half second, near silence between.** Synthetic sounds were sent back.
+**One clear, real sound for each thing you see, at most three in any half second, and no dead air between.** Synthetic sounds were sent back, and so were films where a third of the time nothing could be heard. A film has 75 to 115 sounds.
 
 - `sounds/` holds about 170 of them. Read `sounds/CREDITS.csv` first.
 - New ones: CC0 recordings of FSD50K (Freesound's own collection). Each file is at `https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/<dev|eval>/<id>.wav`, titles and licences in the collection's `clips_info` files. Take only licence `publicdomain/zero`. Cut it, peak .89, save as ogg, add a line to `CREDITS.csv`.
@@ -37,3 +37,21 @@ In the film file: `say('crawl', 1.35, 'good', 'VERY GOOD.', .20, 'near')` is sho
 Then, before `test_films.py`: `$B soundtrack.py episodes/<film>.py`. The mixer is in `engine/real_sfx/`. The result is kept in `sfx/`.
 
 Something audible belongs in the first half second. `tests/test_films.py` checks that, the three-in-half-a-second rule, the credits, and that nobody talks over somebody else.
+
+## 3. Music
+
+Every film from number 4 on has music inside. The pieces are in `engine/music/`, all public domain (CC0), most of them by Komiku, who writes for games. `music/CREDITS.csv` says where each comes from. In the film file:
+
+```python
+def music():
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(0, s('mirror', .02), 'chase', 1, end='stop'), tune(s('mirror', 1.95), s('signal', 3.95), 'sneak', -2, fade=(.3, .5))]
+```
+
+- `end='stop'`: somebody pulls the plug, half a second of slowing down. For the moment everybody looks at you. `end='cut'`: dead, only the room rings. For a door, a blow, a scare. `end='fade'`: the story goes on.
+- `how='speaker'`: out of a box in the ceiling (the plane). `how='far'`: behind a wall, or a memory. `backwards=True`: when the story runs backwards.
+- Two to seven pieces a film, one feeling each. Neighbouring films don't share their main piece.
+- The music is at -25 dB, voices at -19, and it steps back 7.5 dB for every word by itself.
+- New pieces: archive.org, albums by Komiku, Monplaisir or Loyalty Freak Music with licence `publicdomain/zero`. Cut 14 to 34 seconds, start on a beat, peak .8, 48000 Hz, one line in `CREDITS.csv`.
+- `$B soundtrack.py episodes/<film>.py`, then `$B tests/test_films.py`: it checks dead air and that every word stands 8 dB above the music. If the pictures exist already, `$B finish.py episodes/<film>.py <pictures> out.mp4` writes the film again in 2 minutes.
