@@ -70,10 +70,13 @@ def test_films():
 
 
 if __name__ == '__main__':
+    wrong = 0
     for k, f in list(globals().items()):
         if k.startswith('test_'):
             try:
                 f()
                 print('ok  ', k)
             except AssertionError as e:
+                wrong += 1
                 print('BAD ', k, e)
+    sys.exit(bool(wrong))

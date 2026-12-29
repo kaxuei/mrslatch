@@ -83,6 +83,11 @@ class Act:
                 for k in range(n):                                 # what they hold stays in their hands on the way
                     if 'held' not in poses[f'{key}{k}'][0] and pa.get('held'):
                         poses[f'{key}{k}'][0]['held'] = pa['held']
+                    arms = poses[f'{key}{k}'][0].get('arms') or {}
+                    for side, way in arms.items():                 # no wrist bends further than a wrist can, not even for a twelfth of a second
+                        if len(way) == 4:
+                            up, fore, points, palm = way
+                            arms[side] = up, fore, tuple(folk.limit(folk.unit(points), folk.unit(fore), 58)), palm
             self.way.append(n if a != b else 0)
 
     def still(self, i, t):
