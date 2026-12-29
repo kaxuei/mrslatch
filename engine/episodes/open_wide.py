@@ -301,16 +301,17 @@ HANDLE, LEAN = _handle()
 
 def town_(k):
     """The neighbors."""
-    ringed = hold_('ring', 0, 'LR', (0, .02, -.04)) if k == 'kid' else None
-    dry = {'kid': {'R': arm(14, 20, 50, 14), 'rc': .5, 'held': ringed}, 'gran': {'R': arm(34, 6, 108, 20, 10), 'rc': 'fist'}}.get(k, {'R': arm(18, 4, 62, 42, 30), 'rc': .5})      # she has lived here for a long time: she brings her umbrella
+    ring_ = lambda yaw: hold_('ring', yaw, 'LR', (0, .02, -.04)) if k == 'kid' else None      # the boy never lets go of his swimming ring
+    both = lambda yaw, **q: S(L=arm(14, 20, 50, 14), R=arm(14, 20, 50, 14), lc=.5, rc=.5, held=ring_(yaw)) if k == 'kid' else q
+    dry = {'kid': {'R': arm(14, 20, 50, 14), 'rc': .5, 'held': ring_(-6)}, 'gran': {'R': arm(34, 6, 108, 20, 10), 'rc': 'fist'}}.get(k, {'R': arm(18, 4, 62, 42, 30), 'rc': .5})      # she has lived here for a long time: she brings her umbrella
     return {
-        'stand': (stand(1, yaw=-30, tilt=3, L=arm(10, 8, 40, 14), R=arm(14, 8, 50, 16)), F('calm')),
-        'look': (stand(-1, yaw=-16, nod=-26, lean=-5, L=arm(8, 12, 30, 10), R=arm(8, 12, 30, 10)), F('shock', 'oo')),
-        **cycle('run', 8, lambda ph: pose(folk.run(ph, .30, 12), yaw=-84, nod=-6), F('panic', 'ah')),
-        'backs': (stand(-1, yaw=172 if k != 'red' else 156, nod=-20, lean=-5, shrug=.03, L=arm(12, 16, 40, 12), R=arm(12, 16, 40, 12) if k != 'gran' else dry['R'], lc='fist', rc='fist'), F('shock', 'press')),
-        'backs2': (stand(1, yaw=176 if k != 'red' else 160, nod=-26, lean=-9, shrug=.05, L=arm(22, 18, 64, 12), R=arm(22, 18, 64, 12) if k != 'gran' else dry['R'], lc='fist', rc='fist'), F('shock', 'press')),
+        'stand': (stand(1, yaw=-30, tilt=3, **both(-30, L=arm(10, 8, 40, 14), R=arm(14, 8, 50, 16))), F('calm')),
+        'look': (stand(-1, yaw=-16, nod=-26, lean=-5, **both(-16, L=arm(8, 12, 30, 10), R=arm(8, 12, 30, 10))), F('shock', 'oo')),
+        **cycle('run', 8, lambda ph: pose(folk.run(ph, .30, 12), yaw=-84, nod=-6, **both(-84)), F('panic', 'ah')),
+        'backs': (stand(-1, yaw=172 if k != 'red' else 156, nod=-20, lean=-5, shrug=.03, **both(172, L=arm(12, 16, 40, 12), R=arm(12, 16, 40, 12) if k != 'gran' else dry['R'], lc='fist', rc='fist')), F('shock', 'press')),
+        'backs2': (stand(1, yaw=176 if k != 'red' else 160, nod=-26, lean=-9, shrug=.05, **both(176, L=arm(22, 18, 64, 12), R=arm(22, 18, 64, 12) if k != 'gran' else dry['R'], lc='fist', rc='fist')), F('shock', 'press')),
         'stare': (stand(1, yaw=-6, nod=-6, L=arm(20, 4, 58, 40, 30) if k != 'kid' else arm(14, 20, 50, 14), lc=.5, **dry), F('blank', 'press')),
-        **{f'cheer{i}': (stand(1 if i else -1, yaw=-10, nod=-8, hips=.67 + .03 * i, L=arm(150 + 14 * i, 22, 30 - 14 * i, 4), R=arm(158 - 14 * i, 22, 16 + 14 * i, 4), lc='fist', rc='fist'), F('happy', 'ah' if i else 'laugh')) for i in (0, 1)}}
+        **{f'cheer{i}': (stand(1 if i else -1, yaw=-10, nod=-8, hips=.67 + .03 * i, L=arm(150 + 14 * i, 22, 30 - 14 * i, 4), R=arm(158 - 14 * i, 22, 16 + 14 * i, 4), lc='fist', rc='fist', held=ring_(-10)), F('happy', 'ah' if i else 'laugh')) for i in (0, 1)}}
 
 
 CROWD = 'gran', 'boss', 'kid', 'red', 'learner'

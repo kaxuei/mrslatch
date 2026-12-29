@@ -365,7 +365,7 @@ CHIN = lambda **q: seated(top=SEAT_, floor=0., tall=.68, yaw=10, **q)
 KIDS = {**common(1, 12), 'lick': (stand(1, yaw=-20, nod=-4, L=arm(-10, 34, 78, 60), R=arm(-10, 34, 78, 60), lc='fist', rc='fist'), F('proud')),
         **each('seen', CHIN(lean=16, nod=4, tilt=10, L=arm(38, 4, 128, 30, 20), R=arm(16, 6, 58, 16, 50), lc='fist'), F('bored'), .45), **each('again', stand(1, yaw=8, nod=-10, lean=-2, L=arm(160, 22, 14, 0, 0), R=arm(156, 24, 18, 0, 0), lc='fist', rc='fist'), F('happy'), .9)}
 BAKER = {**common(1, 20), 'show': (stand(1, yaw=14, nod=4, L=arm(40, 14, 66, 20, -60), R=arm(40, 14, 66, 20, -60), lc=.3, rc=.3, held={'bread': ('LR', (0, -.06, -.02), -14, 0)}), F('proud', 'smile')),
-         'turn': (stand(-1, yaw=160, nod=-8, L=arm(40, 14, 66, 20, -60), R=arm(40, 14, 66, 20, -60), lc=.3, rc=.3), F('shock')),
+         'turn': (stand(-1, yaw=160, nod=-8, L=arm(40, 14, 66, 20, -60), R=arm(40, 14, 66, 20, -60), lc=.3, rc=.3, held={'bread': ('LR', (0, -.06, -.02), -160, 0)}), F('shock')),
          'gone': (stand(-1, yaw=16, nod=-2, slope=4, L=arm(40, 14, 66, 20, -60), R=arm(40, 14, 66, 20, -60), lc=.3, rc=.3, held={'bread': ('LR', (0, -.06, -.02), -16, 0)}), F('shock', 'press')),
          'gone2': (stand(1, yaw=16, nod=24, slope=5, tilt=7, L=arm(38, 12, 62, 20, -60), R=arm(38, 12, 62, 20, -60), lc=.3, rc=.3, held={'bread': ('LR', (0, -.06, -.02), -16, 0)}), F('sad', 'frown'))}
 YAWN = {**common(-1, 22), 'wait': (stand(1, yaw=30, nod=6, L=arm(4, 8, 20, 12), R=arm(6, 8, 22, 12)), F('bored')),

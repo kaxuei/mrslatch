@@ -253,7 +253,9 @@ GRIP = arm(58, 0, 26, 4, 80)                                    # a hand to shak
 YOU = {
     **{f'wet{i}': (stand(1, yaw=62, lean=6, nod=8 + 2 * i, sway=(.006 * (-1) ** i, 0), **COLD), F('tired', 'wobble')) for i in (0, 1)},
     'look': (stand(1, yaw=62, lean=4, nod=-6, **COLD), F('hopeful', 'press')),
-    'shake': (stand(1, yaw=74, lean=5, nod=0, R=GRIP, L=arm(-4, 10, 24, 10, 10), rc='grip'), F('hopeful')),
+    'take': (stand(1, yaw=66, lean=7, nod=-4, R=arm(6, 10, 30, 12), L=arm(60, 8, 58, 0, 30), lc='grip'), F('hopeful')),                # the other hand, for the umbrella
+    'have': (stand(1, yaw=66, lean=4, nod=-6, R=arm(6, 10, 30, 12), L=arm(44, 6, 100, 6, 30), lc='fist', held={'holed': ('L', (0, 0, -.05), -66, 0)}), F('hopeful')),
+    'shake': (stand(1, yaw=74, lean=5, nod=0, R=GRIP, L=arm(40, 6, 104, 6, 20), lc='fist', rc='grip', held={'holed': ('L', (0, 0, -.05), -74, 0)}), F('hopeful')),
     **{f'under{i}': (stand(-1, yaw=30, lean=0, nod=n, look=l, R=arm(46, 2, 112, 10, 20), L=arm(4, 9, 20, 10), rc='fist', **{'held': {'holed': ('R', (0, 0, -.05), -30, 0)}}), F(*f)) for i, (n, l, f) in enumerate(((-2, 0, ('hopeful',)), (-24, 6, ('confused',)), (4, 0, ('bored', 'press'))))},
     **cycle('walk', 12, lambda ph: pose(folk.walk(ph), yaw=78, nod=14, lean=6, **COLD), F('tired', 'wobble')),
     **waltz(False, F('happy', 'smile')),
@@ -294,7 +296,7 @@ CHIEF = {**CRY, **each('where', stand(-1, yaw=22, nod=2, R=arm(50, -4, 122, 30, 
 SHOP = {'shop': (stand(1, yaw=70, nod=4, R=arm(46, 2, 112, 10, 20), L=arm(4, 9, 20, 10), rc='fist', **HOLD(70)), F('calm')), **cycle('walk', 12, lambda ph: pose(folk.walk(ph), yaw=78, R=arm(46, 2, 112, 10, 20), rc='fist', **HOLD(78)), F('calm')), 'shop2': (stand(-1, yaw=30, nod=8, look=20, R=arm(46, 2, 112, 10, 20), L=arm(30, 9, 70, 10, 40), rc='fist', **HOLD(30)), F('kind'))}
 BUYER = {'pay': (stand(1, yaw=66, lean=4, nod=12, R=arm(58, 0, 22, 0, 170), L=arm(4, 9, 22, 10), rc='spread'), F('calm')), 'ouch': (stand(1, yaw=66, lean=0, nod=14, R=arm(50, 0, 40, 0, 170), L=arm(4, 9, 22, 10), rc='spread'), F('confused', 'press'))}
 BAKER = {'till': (stand(-1, yaw=58, nod=12, L=arm(40, 0, 66, 24, 60), R=arm(40, 0, 66, 24, 60), lc='grip', rc='grip', held={'till': ('LR', (0, -.06, -.10), -58, 0)}), F('kind')), 'thanks': (stand(-1, yaw=58, nod=2, L=arm(40, 0, 66, 24, 60), R=arm(40, 0, 66, 24, 60), lc='grip', rc='grip', held={'till': ('LR', (0, -.06, -.10), -58, 0)}), F('happy', 'smile'))}
-TRADER = {**each('offer', stand(1, yaw=60, lean=8, nod=4, tilt=6, L=arm(20, 10, 80, 30, 40), R=arm(58, 10, 60, 0, 30), rc='fist', held={'sale': ('R', (0, 0, -.05), -60, 0)}), F('sly'), .8), 'deal': (stand(1, yaw=74, lean=5, nod=2, R=GRIP, L=arm(10, 10, 60, 30, 40), rc='grip'), F('smug', 'grin')),
+TRADER = {**each('offer', stand(1, yaw=60, lean=8, nod=4, tilt=6, L=arm(20, 10, 80, 30, 40), R=arm(58, 10, 60, 0, 30), rc='fist', held={'sale': ('R', (0, 0, -.05), -60, 0)}), F('sly'), .8), 'let': (stand(1, yaw=60, lean=8, nod=4, tilt=6, L=arm(20, 10, 80, 30, 40), R=arm(58, 10, 60, 0, 30), rc='spread'), F('smug', 'grin')), 'deal': (stand(1, yaw=74, lean=5, nod=2, R=GRIP, L=arm(10, 10, 60, 30, 40), rc='grip'), F('smug', 'grin')),
           'rub': (stand(-1, yaw=60, lean=4, nod=2, tilt=-6, L=arm(34, -8, 104, 40, 40), R=arm(34, -8, 104, 40, 40), lc='rest', rc='rest'), F('sly', 'grin'))}
 WALK = lambda yaw, **q: cycle('walk', 12, lambda ph: pose(folk.walk(ph), yaw=yaw, **q), F('happy', 'smile'))
 IN = lambda: cycle('in', 12, lambda ph: pose(folk.walk(ph), yaw=172), F('happy'))
@@ -1291,7 +1293,7 @@ class Roof(Stage):
 
 
 DO = {
-    'deal': dict(you=who('you', (0, 'wet0'), (.5, 'look', 4), (2.30, 'shake', 4)), trader=who('trader', (0, 'offer_'), (2.32, 'deal', 4))),
+    'deal': dict(you=who('you', (0, 'wet0'), (.5, 'look', 4), (1.50, 'take', 4), (23 / 12, 'have', 3), (2.42, 'shake', 4)), trader=who('trader', (0, 'offer_'), (23 / 12, 'let', 0), (2.42, 'deal', 4))),
     'rain_': dict(you=who('you', (0, 'under0'), (.45, 'under1', 3), (1.05, 'under2', 3))),
     'what': dict(you=who('you', (0, 'freeze'), (.95, 'lost_', 4))),
     'where': dict(chief=who('chief', (0, 'where_'))),

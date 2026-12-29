@@ -288,6 +288,7 @@ YOU = {
     'burger': (stand(-1, yaw=56, nod=-8, lean=-4, L=arm(16, 20, 60, 0, 20), R=arm(12, 20, 60, 0, 20)), F('shock', 'oo')),
     'eye': (stand(-1, yaw=40, look=38, nod=0, L=arm(4, 10, 24, 10), R=arm(4, 10, 24, 10)), F('sly')),
     **{f'chew{i}': (stand(1, yaw=30, look=(26, 6)[i], nod=(4, -2)[i], tilt=3, L=arm(42, 10, 104, 30, 20), R=arm(42, 10, 108, 30, 20), lc='pinch', rc='pinch', **eats(30)), F('happy', ('press', 'oo')[i])) for i in (0, 1)},
+    'tear': (S(yaw=104, lean=12, nod=-14, hips=.70, arms={'L': arm(98, 12, 18, 8, 0), 'R': arm(104, 10, 14, 8, 0)}, curl={'L': 'grip', 'R': 'grip'}, feet={'L': (.10, .14, 0), 'R': (-.09, -.12, 0)}, toes={'L': -14}), F('sly', 'grit')),      # both hands in the bun
     **each('mouthful', stand(1, yaw=24, look=16, nod=-2, tilt=6, L=arm(42, 10, 104, 30, 20), R=arm(24, 40, 84, -40, -50), lc='pinch', rc=.1, **hold('bit', 24, 'L', (0, -.05, .02))), F('confused')),
     'gulp': (stand(-1, yaw=20, nod=-30, lean=-5, L=arm(42, 10, 104, 30, 20), R=arm(20, 30, 70, 0, 20), lc='pinch', rc='spread', **hold('bit', 20, 'L', (0, -.05, .02))), F('scared', 'press'))}
 
@@ -303,7 +304,8 @@ MAN = {
     'listen': (stand(1, yaw=-56, lean=8, nod=2, tilt=-8, L=arm(26, 8, 88, 30, 20), R=arm(26, 8, 92, 30, 20), lc=.5, rc='pinch', **hold('pencil', -56, 'R', (0, -.02, .05), 40)), F('hopeful', 'press')),
     'oh': (stand(1, yaw=-46, lean=4, nod=12, tilt=-6, slope=5, L=arm(4, 8, 14, 10), R=arm(6, 8, 16, 10), rc='pinch', **hold('pencil', -46, 'R', (0, -.02, .05), 160)), F('sad', 'press')),
     **each('metoo', stand(1, yaw=-30, lean=5, nod=14, tilt=-8, slope=6, L=arm(4, 8, 14, 10), R=arm(6, 8, 16, 10), rc='pinch', **hold('pencil', -30, 'R', (0, -.02, .05), 160)), F('sad'), .6),
-    'wall': (stand(-1, yaw=120, nod=-4, look=0, L=arm(4, 8, 14, 10), R=arm(74, 14, 20, 0, 20), rc='point'), F('sad', 'press')),
+    'wall': (stand(-1, yaw=120, nod=-4, look=0, L=arm(4, 8, 14, 10), R=arm(74, 14, 20, 0, 20), rc='pinch', **hold('pencil', 120, 'R', (0, -.02, .05), 100)), F('sad', 'press')),      # he points with it
+    'tear': (S(yaw=-104, lean=12, nod=-14, hips=.70, arms={'L': arm(104, 10, 14, 8, 0), 'R': arm(98, 12, 18, 8, 0)}, curl={'L': 'grip', 'R': 'grip'}, feet={'L': (.10, -.12, 0), 'R': (-.09, .14, 0)}, toes={'R': -14}), F('sly', 'grit')),
     'shadow': (stand(-1, yaw=-14, nod=-34, lean=-6), F('scared', 'press')),
     'burger': (stand(1, yaw=-56, nod=-10, lean=-6, L=arm(30, 24, 90, 0, 20), R=arm(12, 20, 60, 0, 20), lc='spread'), F('shock', 'oo')),
     'eye': (stand(1, yaw=-40, look=-38, nod=0, L=arm(4, 10, 24, 10), R=arm(4, 10, 24, 10)), F('sly')),
@@ -1165,8 +1167,8 @@ DO = {
                   you=who('you', (0, 'lie'), (1.0, 'lie2', 3), (4.72, 'situp', 2), (4.95, 'hey_', 3))),
     'land': dict(you=who('you', (0, 'land'), (.95, 'sit', 5), (1.9, 'turn', 5)), man=who('man', (0, 'draw0'), (.15, 'draw1', 2), (.34, 'back', 2), (1.35, 'say_', 5), (2.95, 'listen', 4))),
     'me_too': dict(you=who('you', (0, 'turn'), (.45, 'small_', 4), (3.30, 'mark', 5)), man=who('man', (0, 'listen'), (1.55, 'oh', 5), (2.35, 'metoo_', 4), (3.45, 'wall', 6))),
-    'lunch': dict(you=who('you', (0, 'shadow'), (1.9, 'burger', 4), (2.75, 'eye', 4), (3.62, 'chew0', 1), (3.85, 'chew1', 2), (4.05, 'chew0', 2), (4.22, 'mouthful_', 3), (5.10, 'chew0', 2), (5.44, 'gulp', 2)),
-                   man=who('man', (0, 'shadow'), (1.95, 'burger', 4), (2.70, 'eye', 4), (3.62, 'chew1', 1), (3.86, 'chew0', 2), (4.10, 'chew1', 2), (4.34, 'chew0', 2), (4.58, 'chew1', 2), (4.82, 'chew0', 2), (5.06, 'chew1', 2), (5.46, 'gulp', 2)))}
+    'lunch': dict(you=who('you', (0, 'shadow'), (1.9, 'burger', 4), (2.75, 'eye', 4), (3.25, 'tear', 4), (3.62, 'chew0', 3), (3.94, 'chew1', 2), (4.05, 'chew0', 2), (4.22, 'mouthful_', 3), (5.10, 'chew0', 2), (5.44, 'gulp', 2)),
+                   man=who('man', (0, 'shadow'), (1.95, 'burger', 4), (2.70, 'eye', 4), (3.20, 'tear', 4), (3.62, 'chew1', 3), (3.94, 'chew0', 2), (4.10, 'chew1', 2), (4.34, 'chew0', 2), (4.58, 'chew1', 2), (4.82, 'chew0', 2), (5.06, 'chew1', 2), (5.46, 'gulp', 2)))}
 
 T, SHOTS = [0], []
 for _long, _place, _what in ((4.6, Dawn, 'find'), (5.7, Dawn, 'dont'), (2.3, Sky, 'up'), (7.1, Sky, 'first'), (5.0, Lake, 'splash'), (7.1, Lake, 'small'), (2.3, Sky, 'down'), (3.4, Roof, 'land'), (6.3, Roof, 'me_too'), (6.3, Roof, 'lunch')):

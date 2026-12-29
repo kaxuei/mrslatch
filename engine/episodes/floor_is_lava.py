@@ -443,6 +443,7 @@ YOU = {
     **cycle('run', 10, lambda ph: RUN(ph, look=0), F('effort')), 'leap': (LEAP(), F('effort', 'gasp')), 'hop': (HOP(), F('effort', 'grit')),
     'give': ({**stand(1, yaw=62, lean=8, nod=-10, R=arm(94, 6, 14, 6, 60), L=arm(-10, 20, 40, 20)), **CONE(0)}, F('hopeful', 'smile')), 'melt': ({**stand(1, yaw=62, lean=8, nod=0, R=arm(94, 6, 14, 6, 60), L=arm(-10, 20, 40, 20)), **CONE(1)}, F('shock', 'oo')),
     'soup': ({**stand(-1, yaw=56, lean=4, nod=16, R=arm(86, 6, 24, 6, 60), L=arm(4, 9, 18, 10), shrug=-.02), **CONE(2)}, F('sad', 'frown')),
+    'gone': (stand(-1, yaw=56, lean=5, nod=20, R=arm(82, 8, 26, 6, 60), L=arm(4, 9, 18, 10), rc='spread', shrug=-.02), F('sad', 'frown')),      # it slips out of your hand
     'surf': (S(yaw=66, lean=18, nod=-8, hips=.50, arms={'L': arm(70, 40, 30, 10, 0), 'R': arm(10, 66, 24, 10, 0)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.10, -.26, 0), 'R': (-.10, .26, 0)}, cloth=(.10, .03), hair=(.06, .02)), F('terror', 'scream')),
     **each('got', stand(1, yaw=56, lean=12, nod=-4, R=arm(56, 6, 12, 0, 20), L=arm(20, 16, 40, 14, 30), rc='grip'), F('tired'), .7),
     'pant': (stand(1, yaw=56, lean=14, nod=4, R=arm(56, 6, 12, 0, 20), L=arm(30, 6, 44, 10, 30), rc='grip'), F('tired', 'gasp')),
@@ -547,6 +548,7 @@ class Day(town.Town):
         put('cap', town.plate(N(2.0), 8, town.SAND, 3, (90, 0), .4, .5), 9.75, .98, WALL - .08, .44)
         put('ivy', flowers(N(1.7), N(.42), 12), 9.75, .96, 0, .02), put('roses', flowers(N(1.8), N(.40), 21), 9.75, 1.40, WALL - .04, .02)
         self.crates = [put('crate', K['crate'], 5.0, 1.0, 0, .4), put('crate', K['crate'], 5.02, 1.0, .55, .4)]
+        self.loose = [put('mug_', mug(), 0, 0, -9, .05), put('cone_', cone(2), 0, 0, -9, .04)]      # what you let go of
         self.mine = put('mine', town.pillar(), 3.95, .50, 0, .45)
         note = Skin(52, 38, 3)
         note.a = (note.x + note.y > 3)
@@ -670,6 +672,8 @@ class Day(town.Town):
             a.hide()
         for i, o in enumerate(self.crates):
             o.location = (5.0 + .02 * i, 1.0, .55 * i)
+        for o in self.loose:
+            o.hide_render = True
         for f in (*self.splash, self.drips, self.dustup, self.sparkle):
             f(0)
         for o in (self.bus, *self.wheels, self.pram, self.box, *self.toys, *self.waves, self.case, self.molten, self.shade, *self.steam, *self.smoke1, *self.heat, *self.peep, *[o for q in self.strips for o in q[1:]], *[o for q in self.pops for o in q]):
@@ -828,6 +832,12 @@ class Day(town.Town):
             u = (t * 1.1 + i * .33) % 1
             o.hide_render, o.location = False, (2.78 + .14 * i + .05 * math.sin(t * 3 + i), .20, .12 + .55 * u)
             power(o, 1.1 * math.sin(u * math.pi) * SM(t / .4))
+        T = t - 14 / 12                                        # nobody jumps with a full mug
+        if T >= 0:
+            hx, hz = hand(YOU['foot'][0], 'R')
+            self.loose[0].hide_render = False
+            self.loose[0].location = (2.88 + hx + .06 + .95 * T, .16, hz + .29 + 1.5 * T - 4.9 * T * T - .13)
+            self.loose[0].rotation_euler = (0, 5.5 * T, 0)
         self.follow(2.9, .3, -.7)
         self.look((2.62, -1.85, .42), (2.90, .3, .30), 40, 3.2, focus=2.15, shake=.002 + .006 * (t > .5), t=t)
 
@@ -921,6 +931,12 @@ class Day(town.Town):
         self.who['you'].show(a['you'].at(t), 5.02, 1.07, .72, left=True)
         self.who['kid'].show(a['kid'].at(t), 3.95, 1.41, .52, left=True)
         self.drips(t - .95, (4.36, .66, 2.32))
+        T = t - 28 / 12                                        # what is left of it follows the ice cream
+        if T >= 0:
+            hx, hz = hand(YOU['soup'][0], 'R')
+            self.loose[1].hide_render = False
+            self.loose[1].location = (5.02 - hx, .64, 1.07 + hz - .16 - 4.9 * T * T)
+            self.loose[1].rotation_euler = (0, -3.0 * T, 0)
         self.lamps['lavab'][0].data.energy *= .35                  # the pillar box stands right next to it
         self.follow(4.6, .6, 1.2)
         k = SM(t / 2.6)
@@ -1206,7 +1222,7 @@ DO = {
     'again': dict(gran=who('gran', (0, 'again_'))),
     'stop': dict(you=who('you', (0, 'stop_'))),
     'nobody': dict(chief=who('chief', (0, 'nobody_'), (1.12, 'tip0', 3), (1.45, 'tip1', 3), (1.75, 'tip0', 2))),
-    'soup': dict(you=who('you', (0, 'give'), (.85, 'melt', 3), (1.65, 'soup', 4)), kid=who('kid', (0, 'want'), (1.75, 'lost', 5))),
+    'soup': dict(you=who('you', (0, 'give'), (.85, 'melt', 3), (1.65, 'soup', 4), (28 / 12, 'gone', 0)), kid=who('kid', (0, 'want'), (1.75, 'lost', 5))),
     'wave_': dict(you=who('you', (0, 'got_')), kid=who('kid', (0, 'worry'), (2.5, 'caught', 4))),
     'crossed': dict(you=near('you', (0, 'pant'), (1.45, 'still', 5)), kid=near('kid', (0, 'cross_'))),
     'worst': dict(gran=who('gran', (0, 'knit0'), (.45, 'knit1', 3), (.90, 'hush', 4))),
@@ -1277,7 +1293,7 @@ def cues():
         if q < 3.1:
             out += [at('catch', q + .12, 'splash_1' if i % 2 else 'plop_1', 'foley', -4, cut=.7, pitch=-6, label='the car goes down')]
     out += [at('nobody', .86, 'e_creak', 'foley', -2, cut=1.0, label='the car tips'), at('nobody', 1.55, 'splash_2', 'foley', -3, cut=.5, pitch=-5, label='its nose goes in')]
-    out += [at('soup', .95, 'e_wet_3', 'foley', -4, label='it runs'), at('soup', 1.45, 'plop_1', 'foley', -5, pitch=3, label='one scoop'), at('soup', 1.82, 'e_wet_5', 'foley', -6, label='soup')]
+    out += [at('soup', .95, 'e_wet_3', 'foley', -4, label='it runs'), at('soup', 1.45, 'plop_1', 'foley', -5, pitch=3, label='one scoop'), at('soup', 1.82, 'e_wet_5', 'foley', -6, label='soup'), at('soup', 2.62, 'plop_1', 'foley', -6, pitch=-3, cut=.18, label='the cone, too')]
     out += [at('wave_', .02, 'e_roar', 'hit', -3, anchor='start', cut=2.6, fade_out=.5, pitch=-4, label='the wave'), at('wave_', .15, 'e_slide', 'foley', -7, cut=1.8, label='the suitcase'), at('wave_', 1.30, 'whoosh_4', 'whoosh', -5, pitch=-4, label='it leans over'), at('wave_', 2.06, 'whoosh_3', 'whoosh', -1, label='you jump'),
             at('wave_', 2.56, 'e_land', 'foley', -1, label='on the phone box'), at('wave_', 2.95, 'splash_1', 'foley', -5, pitch=-5, label='the suitcase')]
     out += [at('crossed', .22, 'cloth_1', 'foley', -11, cut=.3, label='the other hand')]
