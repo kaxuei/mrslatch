@@ -77,13 +77,15 @@ class Test(Row):
         super().more()
         self.photo=cutouts.sprites('late_funeral_photo',lambda:Robber(name='photo',lower=False),{'p':(stand(1,yaw=8,tilt=7,nod=-4),F('happy','grin'))},.0072,far=False)['p']
     def display(self):
-        put(plane.hull(),-4.05,.58,.43,4.82)
+        put(plane.hull(),-4.14,.58,.43,4.96)
         put(plane.foil(192,18),-3.18,-.19,.49,2.65,.22)
         self.person('pilot',-2.85,.09,-.28,1.12)
         put(funeral.portrait(self.photo),.24,0,.37,1.21)
         put(funeral.wreath(),-.68,-.25,.08,1.02)
         put(funeral.grave(['YOU'],w=66,h=70),.84,-.37,0,.72)
-        self.person('you',2.84,-.23,.18,.84)
+        driver=self.cast['you']['oh']
+        driver.a[driver.y > driver.h*.55]=False
+        put(driver,2.84,.18,-.23,driver.w*P*.84)
         put(cars.body(),2.9,-.08,0,2.61)
         for d in (-.795,.795):
             put(cars.wheel(),2.9+d,-.18,0,.43)
