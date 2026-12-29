@@ -1000,7 +1000,7 @@ class Front(Air):
         self.lamp('dash', (0, .30, .80), None, .06, 1.8, (.80, 1, .84))
         self.lamp('door', (0, -1.9, 1.9), (0, .4, .9), .5, 20, (1, .80, .54))
         self.lamp('red', (.4, .4, 1.25), None, .05, 0, (1, .16, .08))
-        self.lamp('left', (-1.25, -1.9, 1.75), (-2.3, .3, 1.35), .7, 62, (1, .86, .62))      # low, so that the cap does not shade his face
+        self.lamp('left', (-1.25, -1.9, 1.75), (-2.3, .3, 1.35), .7, 150, (1, .86, .62))      # low, so that the cap does not shade his face
         self.lamp('slot', (0, .42, 1.02), None, .05, 1.2, (1, .5, .3))
 
     def pin(self, at):
