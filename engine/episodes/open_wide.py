@@ -1308,7 +1308,7 @@ class Room(Eyes):
         self.wall = [put('wall', tiles(N(6.4), N(4.2)), 0, 2.4, -1.3)]
         W = self.wall
         W += [put('blinds', blinds(), -1.12, 2.30, .10, .06), put('xray', xray(), 1.06, 2.28, .72, .08)]
-        W.append(put('poster', plate_(['BRUSH TWICE.', 'THEY', 'COMPLAIN.'], 'c8402e', 'fff0d0', w=104, size=15), -.56, 2.32, 1.72, .02, pixel=.0095))
+        W.append(put('poster', plate_(['BRUSH TWICE.', 'THEY', 'COMPLAIN.'], 'c8402e', 'fff0d0', w=104, size=15), -.58, 2.32, 1.97, .02, pixel=.0078))
         W.append(put('tank', tank(), 1.34, 1.9, -.18, .30))
         W.append(put('shelf', planks(N(1.3), 12, WOOD, 40, 5), 1.34, 1.92, -.32, .34))
         self.tray = put('tray', tray_things(), -.62, .86, -.22, .22, pixel=.0085)
