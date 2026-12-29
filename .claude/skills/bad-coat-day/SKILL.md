@@ -40,7 +40,7 @@ Say in one or two short sentences what you will do before you start, and a line 
 1. **Story:** `references/story.md`. Lines under 8 words, one clear rule for the picture, a turn at the end.
 2. **Voices,** after the yes: `references/sound.md`, part 1. Then `$B cut_voices.py`.
 3. **People first:** clothes, hats, hands, poses with `acting.py`. Then `$B tests/test_body.py`, and look at every pose on a sheet. Bodies were sent back twice, so do this before any scene.
-4. **Places, props, light, camera:** `references/scenes.md`. Copy the shape of `episodes/driving_test.py`.
+4. **Places, props, light, camera:** `references/scenes.md`. Start from `assets/film.py.txt`. `episodes/driving_test.py` is the fullest example.
 5. **Look often:** `$B look.py <film> <sheet.png> crawl:1.6 zebra:2.1`. Open the sheet and zoom in.
 6. **Every moment runs:** `$B tests/test_moments.py <film>` (1 minute). Do it before every filming. A film that stops halfway costs half an hour.
 7. **Sound:** `cues()` in the film file, then `$B soundtrack.py episodes/<film>.py`. `references/sound.md`, part 2.
@@ -58,7 +58,7 @@ Say in one or two short sentences what you will do before you start, and a line 
 - **Far away** a person is a flat game sprite with big pixels and a clear face. **Close by** it is the detailed model. Not smooth, not blurry, not rounder.
 - The world is 2.5D: flat pieces with thickness at different depths, real lamps, wet or shiny ground, a light edge on people.
 - One change at a time. Show old and new side by side in the same film moment, and keep it when they say so.
-- Fire and explosions come from `fire.py`, cars from `cars.py`. Both are approved.
+- Fire and explosions come from `fire.py`, cars from `cars.py`, trees from `trees.py`.
 
 ## What the person has sent back
 
@@ -72,6 +72,7 @@ Say in one or two short sentences what you will do before you start, and a line 
 | "the lights look like they come from nowhere" | Every light has a lamp you can see |
 | "details are lacking" | Something to discover in every third of the picture |
 | "all of the cars are just the same car reused" | Things that stand next to each other differ in shape, color and lettering |
+| "the trees look weird" | Nothing in the background is a flat cut-out, from any camera direction: `trees.py` |
 | "boring" | Something big at stake, a real story, fast start, no puzzle |
 | "stop with the egg and the cat" | No mascots |
 
