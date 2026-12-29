@@ -42,6 +42,47 @@ def sit(**q):
     return pose(S(hips=.47, lean=6, nod=2, splay=9, feet={'L': (.10, -.40, .17), 'R': (-.10, -.37, .17)}, arms={'L': arm(20, 7, 52, 14, 50), 'R': arm(16, 7, 58, 14, 50)}, curl={'L': 'rest', 'R': 'rest'}), **q)
 
 
+def seated(top=.34, floor=0., tall=1., yaw=76, **q):
+    """Really on a seat: the hips on the cushion, the thighs along it, the feet on the floor. top: how high the cushion is. floor: where the feet may stand, None if there is nothing under them.
+    Both in metres over the place where show() puts the person. tall: how tall this person is (body.tall). yaw: where the SEAT faces, 76 is to the right of the picture. Only the chest (twist) and the head (look) turn to the camera."""
+    hips = top / tall + .072
+    h, feet, toes = hips - .005, {}, {}
+    for s, x, k in (('L', .085, 1), ('R', -.085, -1)):
+        thigh, up = 86, 0
+        need = 2. if floor is None else (h - .085 - floor / tall) / folk.LEG - math.cos(math.radians(thigh))
+        if need > .995:                                            # too short for the floor: they hang and swing a little
+            shin, up = 7 + 8 * k, -16
+        else:
+            shin = k * min(math.degrees(math.acos(max(need, .55))), 34)
+        spot = folk.foot_of(thigh, thigh - shin, up, x, h)
+        while up < 0 and floor is not None and spot[2] < floor / tall:   # the toes just reach the floor
+            up += 4
+            spot = folk.foot_of(thigh, thigh - shin, up, x, h)
+        feet[s], toes[s] = tuple(float(v) for v in spot), up
+    base = S(yaw=yaw, hips=hips, lean=-4, nod=2, splay=6, feet=feet, toes=toes, arms={'L': arm(20, 7, 52, 14, 50), 'R': arm(16, 7, 58, 14, 50)}, curl={'L': 'rest', 'R': 'rest'})
+    return pose(base, **q)
+
+
+def on_seat(p, top, floor, tall, yaw):
+    """What is wrong with the way somebody sits. An empty list: nothing."""
+    q, bad = folk.full(p), []
+    low = (q['hips'] - .097) * tall
+    if abs(low - top) > .05:
+        bad.append(f'the body is {abs(low - top) * 100:.0f} cm {"over" if low > top else "inside"} the seat')
+    off = abs((q['yaw'] + q['hipturn'] - yaw + 180) % 360 - 180)
+    if off > 25:
+        bad.append(f'the legs point {off:.0f} degrees away from where the seat faces')
+    for s in 'LR':
+        x, y, z = q['feet'][s]
+        if floor is not None and z * tall < floor - .02:
+            bad.append(f'the {s} foot is in the floor')
+        if floor is not None and z * tall > floor + .05 and (q['hips'] - .09) * tall - floor < 2 * .30 * tall * .5 + .085 * tall:
+            bad.append(f'the {s} foot is {(z * tall - floor) * 100:.0f} cm over the floor')
+        if -y < .12:
+            bad.append(f'the {s} leg stands instead of sitting')
+    return bad
+
+
 def drive(**q):
     """Hands at ten to two. Much too close to the wheel, like everybody in the first lesson."""
     return pose(sit(yaw=78, lean=9, nod=-3, L=(.13, -.335, .79), R=(-.13, -.335, .76), lc='fist', rc='fist', points={'L': (-.35, -.7, .5), 'R': (.35, -.7, .5)}, palms={'L': (-1, -.2, 0), 'R': (1, -.2, 0)}), **q)

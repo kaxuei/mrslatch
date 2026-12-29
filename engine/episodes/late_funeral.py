@@ -805,7 +805,7 @@ class Yard(Stage):
         a = DO['again']
         self.people(lambda i, X, r: (a['crowd'][int(r > .5)].at(t), X < 2.9), gap=(2.30, 3.62))
         self.lid.hide_render = self.sign.hide_render = True        # a free look at the steps
-        self.who['driver'].show(a['driver'].at(t), 2.96, -.03, 2.44)              # sitting on the third step, both feet on the first
+        self.who['driver'].show(a['driver'].at(t), 2.96, -.045, 2.44)              # sitting on the third step, both feet on the first
         for k, X, y, left in (('vicar', 1.92, .98, True), ('gran', 4.10, 1.20, False), ('tall', 3.82, 1.75, False)):
             self.who[k].show(a[k].at(t, said('late2') if k == 'vicar' else 'press'), X, 0, y, left)
         self.who['girl'].show(a['girl'].at(t), .98, 0, .02)
@@ -1008,7 +1008,7 @@ class Lane(town.Town):
         self.lid = slab('lid', lid(), (0, 0, 0), .05, pixel=P)
         self.lid.rotation_euler = (math.radians(-90), 0, math.radians(90))
         self.lorry = [slab('truck', truck(), (0, 0, 0), 1.9, pixel=P)] + [slab('tw', truck('wheel'), (0, 0, 0), .26, pixel=P) for _ in range(3)]
-        self.beam = shine('beam', np.clip(1 - np.hypot((np.mgrid[0:90, 0:200][1] / 200.), (np.mgrid[0:90, 0:200][0] / 45. - 1) * (.35 + .9 * np.mgrid[0:90, 0:200][1] / 200.) ** -1 * 1.15), 0, 1)[..., None] ** 1.8 * np.array((1, .9, .62)), (0, 0, 0), (5.0, 2.2), .85, steps=0)
+        self.beam = shine('beam', np.clip(1 - np.hypot((np.mgrid[0:90, 0:200][1] / 200.), (np.mgrid[0:90, 0:200][0] / 45. - 1) * (.35 + .9 * np.mgrid[0:90, 0:200][1] / 200.) ** -1 * 1.15), 0, 1)[..., None] ** 1.8 * np.clip(np.mgrid[0:90, 0:200][1] / 16., 0, 1)[..., None] * np.array((1, .9, .62)), (0, 0, 0), (5.0, 2.2), .85, steps=0)
         # --- people
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in {**self.cast, **self.sellers}.items() if k not in CROWD}
         first = {k: Twin(self, f'{k}0', self.cast[k], pixel=P) for k in CROWD}
@@ -1131,7 +1131,7 @@ class Lane(town.Town):
         for o, k in zip(wheels, (.13, .24, .86)):
             o.location = (drive_ - W + k * W, -1.0, .02)
         self.beam.hide_render = drive_ > 6.5                       # it rolls out of the picture with the truck
-        self.beam.location = (drive_ + 2.3 + 2.2 * SM(s / 1.4), -.98, .10)
+        self.beam.location = (drive_ + 2.3, -.98, .10)             # it belongs to the truck: moved on its own, it had a hard edge in the middle of the road
         L = self.lamps['head'][0]
         L.location, L.data.energy = (min(drive_ + .5, 2.6), -1.25, .95), 240 * (t < HIT + .3) * SM(t / .3)
         for i in range(12):                                        # everybody watches from the pavement. They have seen this before

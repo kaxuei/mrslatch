@@ -69,6 +69,22 @@ def test_films():
         assert not bad, '\n'.join(bad[:40])
 
 
+def test_seats():
+    """SEATED in a film: {who: [(cushion height, floor or None, where the seat faces, names of poses)]}."""
+    for f in FILMS:
+        film = __import__(f)
+        bad, n = [], 0
+        for who, rows in getattr(film, 'SEATED', {}).items():
+            poses = film.CASTING[who][1]
+            for top, floor, yaw, names in rows:
+                for k in names:
+                    for name in [q for q in poses if q.split('@')[0].rstrip('0123456789').rstrip('_') == k]:
+                        n += 1
+                        bad += [f'{who} {name}: {w}' for w in acting.on_seat(poses[name][0], top, floor, film.tall_of(who), yaw)]
+        print(f, n, 'poses on seats')
+        assert not bad, '\n'.join(bad[:40])
+
+
 if __name__ == '__main__':
     wrong = 0
     for k, f in list(globals().items()):
