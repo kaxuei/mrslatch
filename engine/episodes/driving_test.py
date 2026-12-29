@@ -116,6 +116,7 @@ class Knit:
         X = x + .17 * np.sin(np.clip(d / 1.0, 0, 1) * math.pi) + .07 * np.sin(Y * 5.2) * np.clip(d - .7, 0, 1) - .34 * (1 - np.cos(a)) - np.clip(turn - .34 * math.pi / 2, 0, None)
         Y = np.where(turn > 0, 1.34 + .34 * np.sin(a) + .05 * np.sin(np.clip(turn - .53, 0, None) * 5), Y)
         Z = np.interp(Y, (1.07, 1.17), (.018, .160))
+        Z = Z + np.interp(d, (0, .05, .10, .16), (.13, .06, .015, 0))      # it comes down from her hands and bends round, in one piece
         q = np.stack([X, Y, Z], 1)
         run = np.append(0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1)))
         at = lambda s: np.array([np.interp(s, run, q[:, k]) for k in range(3)])
@@ -518,7 +519,7 @@ class Road(Town):
         y = 1.02 - .60 * step(walked)
         g = self.who['gran']
         g.show(DO['zebra']['gran'].at(t, said('thanks')), ZEBRA - .05, 0, y, turn=90)
-        self.scarf.put(ZEBRA - .03, y - .33)                       # it hangs from her needles and trails behind her
+        self.scarf.put(ZEBRA - .03, y - .47)                       # it hangs from her needles and trails behind her
         p = SM(t / 5.4)
         self.follow(ZEBRA, y)
         for n, d in (('warm', .46), ('cold', -.5)):                # the camera looks along the road, so left and right are y here

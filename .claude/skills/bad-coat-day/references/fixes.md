@@ -38,6 +38,13 @@
 | `'float' object is not iterable` in a move between two poses | `lc='flat'` is a number, the other hand shapes are lists | `lc=0.` in place of `'flat'` |
 | A pale, empty wall between two shops | A gap in a copied row of houses, with the sky behind | Look down the road from inside: every row needs a house in every place (`BAD LAWYERS` in `town.py`) |
 | `No space left on device` | Old pictures in `out/` | Delete the folders of films you have handed over. Keep the mp4 files |
+| A tool in a hand jumps around when the hand turns | The thing turns round the foot of its picture, not round the spot the hand holds | `tool(name, picture, grip, pixel)` in `open_wide.py`: the grip pixel is its zero point. Real size, fingers round it |
+| Somebody seems to grab beside the rope, or hits beside the thing | Placed by eye | `hand(pose, side)` in `open_wide.py` says where the hand is. Put the thing there, and work out its length from the two ends |
+| A rescue comes from nowhere | Rope, tool and way were never shown | They stand in the picture from the first shot of that place. Then: see the danger, take the tool, run, swing, hit, hold. One pose for each step |
+| Sparks hide what happens | Too many, too bright, too long | 30 to 40 small ones, a third of a second, and look at the touching point in single pictures |
+| Somebody sits in the air | `show()` puts the feet at that height, not the seat | Seat height is hips minus .08. Compare it with the top of the step or chair in the code, then zoom in |
+| A body without a head, or a stranger, in a place from an older film | That place keeps its own people, shadows and hands | List them and hide them in your class: `Night.gone` in `open_wide.py` |
+| A mirror, a photo or a screen gives the surprise away | It shows the surprise from the first picture on | Two pictures: empty glass before and after, the surprise only in its moment |
 | A check says BAD but the program ends with 0 | It printed without failing | A test has to end with `sys.exit(1)` |
 
 ## How fast it is

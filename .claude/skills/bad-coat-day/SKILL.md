@@ -74,6 +74,9 @@ Say in one or two short sentences what you will do before you start, and a line 
 | "details are lacking" | Something to discover in every third of the picture |
 | "all of the cars are just the same car reused" | Things that stand next to each other differ in shape, color and lettering |
 | "the trees look weird" | Nothing in the background is a flat cut-out, from any camera direction: `trees.py` |
+| "pops into" a place, "swings in from nowhere", "the action lacks setup", "the pose repeats" | Doors open, tools and ropes stand there from the first picture, each step of the action has its own pose |
+| "does not visibly contact", "grip is unclear", "is not seated properly" | Hands, tools and seats meet by calculation: `hand()` and `tool()` in `open_wide.py`. Then look at the touching point in single pictures |
+| "sparks and highlights obscure the action" | Few and small. The touching point stays readable |
 | "boring" | Something big at stake, a real story, fast start, no puzzle |
 | "stop with the egg and the cat" | No mascots |
 

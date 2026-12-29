@@ -805,7 +805,7 @@ class Yard(Stage):
         a = DO['again']
         self.people(lambda i, X, r: (a['crowd'][int(r > .5)].at(t), X < 2.9), gap=(2.30, 3.62))
         self.lid.hide_render = self.sign.hide_render = True        # a free look at the steps
-        self.who['driver'].show(a['driver'].at(t), 2.96, .10, 2.44)
+        self.who['driver'].show(a['driver'].at(t), 2.96, -.03, 2.44)              # sitting on the third step, both feet on the first
         for k, X, y, left in (('vicar', 1.92, .98, True), ('gran', 4.10, 1.20, False), ('tall', 3.82, 1.75, False)):
             self.who[k].show(a[k].at(t, said('late2') if k == 'vicar' else 'press'), X, 0, y, left)
         self.who['girl'].show(a['girl'].at(t), .98, 0, .02)

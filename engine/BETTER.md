@@ -30,6 +30,10 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - Poses come from `acting.py`: arms as angles, the weight on one leg, hips and shoulders tilted against each other. `Act` draws the way from one pose to the next, so nobody snaps.
 - Held things hang on the hand (`held={'bag': ('R', ...)}`). Run `tests/test_body.py`, then look at every pose on a sheet before building the scenes.
 - Feet stand on the ground, a jump lands. Long cloth hangs from what holds it and then lies on the ground, never stiff in the air.
+- What touches must be seen touching. Ask the pose where its hand is (`hand(pose, side)` in `episodes/open_wide.py`) and put the thing there, never by eye. A held thing needs its handle at that spot, and fingers around it.
+- Whatever saves the day stands in the picture long before it is needed: the umbrella in its mug, the rope with its loop. Then: take it, run, swing, hit, hold. Five poses, not one pose five times.
+- Nothing of the same color hangs behind the spot where it happens.
+- Take a place from an older film, and hide everybody that film left there. The night of film 7 showed a body without a head, because film 1 keeps somebody behind that window.
 - Two hands, two legs, nothing goes through anything. Nobody pops in, and whoever leaves is seen leaving.
 
 ## Camera, time, sound, words

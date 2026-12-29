@@ -24,7 +24,7 @@ Written December 29, 2026, for ChatGPT (Codex, or ChatGPT in the browser) or any
 | 4 Getaway driving test | Sat Jan 2 | small version shown. The owner sent back two things: in the hug his feet hung in the air, and the old lady's scarf floated. **Both are repaired and look right in eight single pictures** (`zebra`, `passed`). The owner has not seen them yet | film those two shots of the small version again, show it, ask for the yes, then film full size |
 | 5 Late for your funeral | Sun Jan 3 | all scenes built, filmed small and looked at. Two repairs after that: the pull away from the truck is now a tumble with a landing (`truck_`), and no shop sign stands behind the words any more (`slide`) | film it small, look at those two shots, show it |
 | 6 The pilot's on his break | Mon Jan 4 | people, places, sound and words are finished, and every moment runs through the tests. **No scene has ever been drawn** | draw every shot with `look.py`, repair the staging, then film it small |
-| 7 Open wide | Tue Jan 5 | voices recorded. `episodes/open_wide.py` has people, props, the dentist's room and the street of teeth. Missing: the last place (the night street, `giant`), the shot list, words, acting beats (`DO`), sounds (`cues`) | see section 9 |
+| 7 Open wide | Tue Jan 5 | the owner filmed the small version on their PC and **did not approve it**. Everything they listed is rebuilt (section 9), and the new small version is ready to be watched | wait for the yes to the new small version. Not at full size before that |
 | 8 Suitcase on a hook | Wed Jan 6 | story approved, voices recorded | build it |
 | 9 Police ran past you | Thu Jan 7 | story approved, voices recorded | build it |
 | 10 In this town, whatever a kid says comes true | Fri Jan 8 | story approved, voices recorded | build it |
@@ -187,15 +187,23 @@ If the change should not touch the picture, it has to stay below 0.05 apart. If 
 - A film over 100 MB: `CRF=20` in front of the command, or make it 720 x 1280 for the small version.
 - `.claude/skills/bad-coat-day/references/fixes.md` has many more, with cures. Look there before you investigate.
 
-## 9. What is left in film 7, Open wide (`episodes/open_wide.py`)
+## 9. Film 7, Open wide (`episodes/open_wide.py`): what was wrong and how it works now
 
-Story and lines: `next_nine.md`. Rule for the picture: what is in your mouth looks like your own street.
+The owner watched the first small version and sent it back. Each fault, its cause, and what stands there now:
 
-- Done, never drawn: people (`Masked` dentist, `you`, `me` in slippers, neighbors), props, `Mouth` (the street of teeth: `dive`, `shadow`, `wait_`, `bite`, `stare`), `Room` (your eyes in the dentist's chair: `open_`, `lives`, `tickle`, `rinse`), `Practice` (from the side: `nothanks`).
-- Remove first: the leftover lines `self.tree = trees.Tree(...) if False else None` in `Mouth.build` and `self.hung = ... if False else None` in `Practice.build`.
-- Missing: the last place, `Night`, with `giant` (about 8 s): the street from film 1 at night (`tests/looks/street.py`, class `Street`), the sky opens like a mouth, a dentist's mirror as big as the street comes down, a giant voice says the line, cut back to the lamp.
-- Missing: `SHOTS` and `PACE` (planned lengths: open_ 3.6, lives 4.4, dive 5.0, tickle 2.6, shadow 3.0, wait_ 5.4, bite 4.6, rinse 3.0, stare 2.8, nothanks 4.2, giant 8), `DO`, `LINES`, `NAMES`, `ROOMS` (mouth, room, street), `cues()`.
-- Recorded lines in `voice/open_wide/`: open 0.99 s, lives 1.79, what 0.53, tickle 0.87, wait 0.50, rinse 0.84, nothanks 1.01, giant 5.07.
+| Fault | Cause | Now |
+| --- | --- | --- |
+| Small you pops into the town | the door never opened, and it was lower than you | door 9 swings open, behind it is a lit hallway, you walk out of it |
+| The swing comes out of nowhere | rope and umbrella were never shown before | the floss with its loop (`ROPE`, `LONG`) and the umbrella in its mug are there from the first picture of the town |
+| Unclear grip, one pose again and again | things were placed by eye | `hand(pose, side)` says where a hand is, `hold()` and `by_hand()` put rope and umbrella there. New poses: take, runb, tug, coil, fly0, fly1, thrust, hang, drop, land, in, peek |
+| The umbrella does not touch the drill | it was off by a hand, and a red sheet hung behind it | `HANDLE` and `LEAN` come from the pose at the end of the swing, so its tip always meets the drill. The cloth winds round the bit (`wound`), the washing hangs elsewhere |
+| Sparks and light hide everything | too many, too bright | 34 small sparks three times, the sun of the town at about a third |
+| The dentist's tools glitch | they turned round the foot of their picture and were 60 cm long | `tool(name, picture, grip, pixel)` turns round the spot the hand holds. Real size, fingers round it |
+| The patient does not sit, the cup floats | the body did not fit the chair, the picture cut off the shoes | the pose fits back and leg rest (`SEAT_`), an armrest in front, the cup sits in the hand |
+| A body without a head at night | the person behind the window in film 1 was never hidden | `Night.gone` hides everybody film 1 left there |
+| The night sky and the big mirror are unclear | a flat slit, a mirror cut off by the house | the night is one painting and opens like a mouth (`sky_mouth`). Behind it the same dentist, 34 times as big, with the same little mirror. In it you see your own house |
+
+43 seconds now, 47.5 before, 33 in the first plan. The giant line alone takes 5 seconds, and the rescue needs its steps. New shot: `loom`, the town from behind, looking at a glass as big as the weather.
 
 Films 8 to 12 have no film file yet. Their stories, lines, clues and texts are in `next_nine.md`. Rules for the picture: 8, the suitcase and the burger are the only bright things in a grey morning. 9, everybody runs, nobody looks at you. 10, grown-ups are small and careful, every kid stands higher. 11, puddles tell the truth. 12, the edge of the screen is the edge of their world.
 
