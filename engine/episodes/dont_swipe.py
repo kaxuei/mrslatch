@@ -1099,7 +1099,7 @@ class Glass(Stage):
         from ran_past import day
         from street import town as roofs
         put = lambda n, s, x, y, z=0., thick=.05, turn=0., px=P: slab(n, s, (x, y, z), thick, turn, pixel=px)
-        q = put('sky', day('night'), .5, 24, -9.5, .01, px=.055)
+        q = put('sky', day('night'), .5, 24, -7.7, .01, px=.055)      # the moon just above the picture: out of focus and cut off, it looked full
         for i, (z, y, c) in enumerate(((-4.4, 5.5, ('2a1a2c', '4a2c40', '6c4452')), (-4.0, 9, ('1c2040', '2a3052', '3c446a')), (-4.9, 14, ('28305a', '384270', '4c5888')))):      # the town, far down
             put('town', roofs(N(26), N(5), 5 + i * 3, pal(*c), pal('ffc878')[0], 130 - 20 * i), .4 * i, y, z, .05, px=P * (1.1 + .35 * i))
         for i, (x, y, z) in enumerate(((-.72, 4.8, .28), (.66, 5.2, .10), (.15, 7.5, .35), (-1.3, 7.0, .55), (1.45, 8.0, .60))):

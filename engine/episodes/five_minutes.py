@@ -510,6 +510,8 @@ class Market(town.Town):
         for i, (dx, k, n, left) in enumerate(((.02, 1, 'BEN', .8), (.40, 2, 'MISS OH', .35), (.74, 0, 'IVO', .95))):
             self.pots.append(put('pot', jar(k, n, left, tint=(GOLD, pal('6a2408', 'c0501c', 'f49040', 'ffd090', 'fff0d0'), pal('5a4a10', 'a89020', 'e8d850', 'fff8a0', 'fffce0'))[i]), 12.7 + dx, .90, .66, .06))
         self.offer = put('brolly_table', brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True), 0, 0, 0, .05)
+        self.lying = put('brolly_lying', brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True), 6.42, -.42, .03, .05)      # nobody dances with an umbrella. It lies there until you bring it back
+        self.lying.rotation_euler = (0, math.radians(45), 0)       # on its rim and the end of its handle
         self.lights = []
         for i, (x, y, z) in enumerate(((2.75, .20, 2.05), (5.15, .24, 2.20), (6.75, .55, 2.36), (9.85, .50, 2.42), (11.45, .22, 2.02), (13.95, .24, 2.16), (.35, .25, 2.12), (-2.1, .25, 2.2), (16.9, .25, 2.1))):
             o = put('lampion', lampion(i), x, y, z, .08)
@@ -521,6 +523,10 @@ class Market(town.Town):
         # --- the same town, upside down, for the puddles
         flip = Matrix.Diagonal((1, 1, -1, 1))
         self.under = []
+        bpy.context.view_layer.update()
+        self.lying_low = bpy.data.objects.new('brolly_low', self.lying.data)
+        bpy.context.scene.collection.objects.link(self.lying_low)
+        self.lying_low.matrix_world = flip @ self.lying.matrix_world
         for o in [*self.row.all, *self.goods, *self.pots, *(q for q, _ in self.lights), self.seat, *self.stuff, *(o for o in bpy.data.objects if o.name.split('.')[0] in ('bulbs', 'post'))]:
             if o.hide_render or not -4 < o.location.x < 20:
                 continue
@@ -564,7 +570,7 @@ class Market(town.Town):
     def base(self, t, x, rain=True):
         for a in (*self.who.values(), *self.low.values(), *self.cops, *self.pair.values(), self.eater):
             a.hide()
-        for o in (*self.beacons[1::2], self.offer, self.gold.o, self.leaky.o, self.streak):
+        for o in (*self.beacons[1::2], self.offer, self.lying, self.lying_low, self.gold.o, self.leaky.o, self.streak):
             o.hide_render = True
         self.view(x)
         self.life(t, None, at=(x + 60, 1))
@@ -696,6 +702,7 @@ class Market(town.Town):
         """Somebody holds your hands. Fifty police officers are crying."""
         self.base(t, 8.3)
         self.crowd(t)
+        self.lying.hide_render = self.lying_low.hide_render = False
         self.pack(t, self.do['what']['you'].at(t, said('did')), 'hold', low='ghost' if t < .55 else 'you')
         self.who['gran'].show('calm', 8.45, 0, .62)
         self.follow(8.3, -1.2)
@@ -736,6 +743,7 @@ class Market(town.Town):
         """He lets go. He is looking for somebody else."""
         self.base(t, 8.0)
         self.crowd(t)
+        self.lying.hide_render = self.lying_low.hide_render = False
         h = step(t)
         a = self.do['stopped']['old'].at(t, said('stopped', 'press'))
         k = SM((h - 1.45) / 1.0)
@@ -753,6 +761,7 @@ class Market(town.Town):
         """At the other end of the bench."""
         self.base(t, 8.3)
         self.crowd(t)
+        self.lying.hide_render = self.lying_low.hide_render = False
         self.two(t, 'past', self.do['me']['gran'].at(t, said('me')))
         self.follow(8.45, .5)
         p = SM((t - .1) / 1.2)
@@ -762,6 +771,7 @@ class Market(town.Town):
         """He looks at the rain."""
         self.base(t, 8.0)
         self.crowd(t)
+        self.lying.hide_render = self.lying_low.hide_render = False
         self.two(t, 'past', self.do['knows']['gran'].at(t, said('dancing')))
         self.follow(8.0, .5)
         p = SM(t / 3.1)
