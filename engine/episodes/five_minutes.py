@@ -225,7 +225,7 @@ PEOPLE = {
     'him': HIM, 'her': HER, 'him2': {**HIM, 'hair': GREY_, 'beard': True, 'glasses': True, 'age': 1}, 'her2': {**HER, 'hair': GREY_, 'locks': folk.bun, 'age': 1, 'glasses': True}}
 BROLLIES = {'lady': ('5a0c14', '98202a', 'd84a4a', 'f49a80'), 'postie': ('16304a', '24507a', '3a78aa', '6aa4cc'), 'grandpa': ('24380e', '4a6a20', '7a9a3a', 'b8d078'), 'nurse': ('4a1c3c', '783060', 'a85088', 'd484b0'), 'punk': ('08080c', '1a1a22', '30303c', '505060')}
 THINGS = {'you': (('holed', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True)), ('cone0', lambda: cone(0)), ('cone1', lambda: cone(1))), 'ghost': (('none', hanky),),
-          'trader': (('sale', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True)),), 'gran': (('jar', lambda: jar(0, 'YOU', .55)),), 'baker': (('till', lambda: jar(1, 'BREAD', .5)),),
+          'trader': (('sale', lambda: brolly(pal('1c2c44', '30507a', '5a84ac', '9cc0d8'), True)),), 'gran': (('jar', lambda: jar(0, '', .55)),), 'baker': (('till', lambda: jar(1, '', .85)),),
           **{k: (('brolly', lambda c=c: brolly(pal(*c))),) for k, c in BROLLIES.items()}, **{k: (('hanky', hanky),) for k in ('chief', 'cop', 'cop2', 'cop3', 'cop4', 'cop5', 'cop6')}}
 person = company.maker(PEOPLE, THINGS, {'old': Scarfed, 'you2': Scarfed, 'chief2': Pulled})
 HOLD = lambda yaw, side='R', **q: {'held': {'brolly': (side, (0, 0, -.05), -yaw, 0)}, **q}
@@ -257,7 +257,7 @@ YOU = {
     **{f'under{i}': (stand(-1, yaw=30, lean=0, nod=n, look=l, R=arm(46, 2, 112, 10, 20), L=arm(4, 9, 20, 10), rc='fist', **{'held': {'holed': ('R', (0, 0, -.05), -30, 0)}}), F(*f)) for i, (n, l, f) in enumerate(((-2, 0, ('hopeful',)), (-24, 6, ('confused',)), (4, 0, ('bored', 'press'))))},
     **cycle('walk', 12, lambda ph: pose(folk.walk(ph), yaw=78, nod=14, lean=6, **COLD), F('tired', 'wobble')),
     **waltz(False, F('happy', 'smile')),
-    **each('lost', pose(_front(64, nod=-2, lean=-6, look=-20), R=(-.41, -.35, 1.12), L=(.11, -.44, 1.24)), F('confused'), 0),
+    **{f'lost_{m}': (pose(_front(64, nod=(-2, -6, 0, -3)[i], tilt=(0, 3, -2, 1)[i], lean=-5), R=(-.41, -.35, 1.12), L=(.11, -.44, 1.24)), F('confused', m)) for i, m in enumerate(company.TALK)},
     'freeze': (pose(_front(64, nod=-2, lean=-6, look=-30), R=(-.41, -.35, 1.12), L=(.11, -.44, 1.24)), F('shock', 'press')),
     'let': (stand(-1, yaw=56, nod=2, L=arm(30, 20, 60, 10, 40), R=arm(30, 20, 56, 10, 40), lc='spread', rc='spread'), F('confused', 'oo')),
     'after': (stand(-1, yaw=100, nod=4, look=-10, L=arm(10, 10, 30, 10, 20), R=arm(10, 10, 26, 10, 20)), F('sad', 'press')),
@@ -266,9 +266,9 @@ YOU = {
     **{f'tap{i}': (stand(-1, yaw=30, nod=36, L=arm(6, 9, 24, 10, 20), R=arm(6, 9, 24, 10, 20), **q), F('sad', 'smile')) for i, q in enumerate((dict(lt=0, rt=0), dict(lt=26, rt=0), dict(lt=0, rt=26)))},
     **each('more', stand(1, yaw=66, lean=8, nod=0, R=arm(64, 4, 24, 4, 30), L=arm(60, 4, 30, 4, 30), rc='rest', lc='rest'), F('hopeful'), .6),
     'ride': (seated(top=0., floor=None, yaw=80, lean=8, nod=-6, L=arm(150, 22, 14, 0, 0), R=arm(52, 4, 40, 10, 20), lc='spread', rc='grip', cloth=(.10, .03), hair=(.05, .01)), F('joy', 'laugh')),
-    'eat': (stand(1, yaw=16, nod=2, L=arm(48, 6, 118, 26, 30), R=arm(48, 6, 118, 26, 30), lc='grip', rc='grip', held={'cone0': ('L', (.01, 0, -.18), -16, 0), 'cone1': ('R', (-.01, 0, -.18), -16, 0)}), F('happy', 'oh')),
-    'eat2': (stand(-1, yaw=16, nod=8, look=16, L=arm(56, 2, 126, 26, 30), R=arm(40, 6, 110, 26, 30), lc='grip', rc='grip', held={'cone0': ('L', (.01, 0, -.18), -16, 0), 'cone1': ('R', (-.01, 0, -.18), -16, 0)}), F('joy', 'tongue')),
-    'slide': (seated(top=0., floor=None, yaw=80, lean=-14, nod=-4, L=arm(160, 16, 12, 0, 0), R=arm(150, 18, 16, 0, 0), lc='spread', rc='spread', cloth=(-.08, .06), hair=(-.05, .02)), F('joy', 'laugh')),
+    'eat': (stand(1, yaw=10, nod=6, look=26, L=(.27, -.30, 1.02), R=(-.27, -.30, 1.04), lc='grip', rc='grip', held={'cone0': ('L', (.01, 0, -.20), -10, 0), 'cone1': ('R', (-.01, 0, -.20), -10, 0)}), F('happy', 'oh')),
+    'eat2': (stand(-1, yaw=10, nod=6, look=-26, L=(.27, -.30, 1.04), R=(-.27, -.30, 1.02), lc='grip', rc='grip', held={'cone0': ('L', (.01, 0, -.20), -10, 0), 'cone1': ('R', (-.01, 0, -.20), -10, 0)}), F('joy', 'tongue')),
+    'slide': (S(yaw=80, lean=-16, nod=-2, hips=.125, feet={'L': (.10, -.74, .10), 'R': (-.10, -.66, .16)}, toes={'L': 58, 'R': 48}, arms={'L': arm(160, 16, 12, 0, 0), 'R': arm(150, 18, 16, 0, 0)}, curl={'L': 'spread', 'R': 'spread'}, cloth=(-.08, .06), hair=(-.05, .02)), F('joy', 'laugh')),
     'pull0': (stand(1, yaw=78, lean=2, nod=-10, hips=.70, L=(.12, -.44, 1.60), R=(-.12, -.44, 1.60), lc='grip', rc='grip'), F('sly', 'grin')), 'pull1': (stand(1, yaw=78, lean=6, nod=-2, L=(.12, -.44, 1.44), R=(-.12, -.44, 1.44), lc='grip', rc='grip'), F('joy', 'laugh'))}
 YOU2 = {'alone': (stand(1, yaw=16, nod=6, L=arm(6, 9, 24, 10, 20), R=arm(44, -8, 128, 44, 60), rc='rest'), F('sad', 'smile')), 'alone2': (stand(-1, yaw=16, nod=-8, look=20, L=arm(6, 9, 24, 10, 20), R=arm(44, -8, 128, 44, 60), rc='rest'), F('hopeful', 'smile')),
         'alone3': (stand(-1, yaw=16, nod=14, look=0, L=arm(40, -8, 124, 44, 60), R=arm(44, -8, 128, 44, 60), lc='grip', rc='grip'), F('relief', 'smile'))}
@@ -290,7 +290,7 @@ GRAN = {
 CRY = {'cry0': (stand(1, yaw=30, nod=12, R=arm(58, -10, 134, 34, 40), L=arm(6, 9, 26, 10, 20), rc='grip', held={'hanky': ('R', (.01, -.02, -.14), -30, 0)}), F('crying')), 'cry1': (stand(-1, yaw=20, nod=4, tilt=8, L=arm(34, -8, 112, 44, 40), R=arm(34, -8, 112, 44, 40)), F('joy', 'wobble')),
        'cry2': (stand(1, yaw=24, nod=18, L=arm(60, -8, 140, 40, 40), R=arm(60, -8, 140, 40, 40)), F('crying', 'frown'))}
 CHIEF = {**CRY, **each('where', stand(-1, yaw=22, nod=2, R=arm(50, -4, 122, 30, 40), L=arm(24, 26, 70, 0, 80), rc='grip', lc='spread', held={'hanky': ('R', (.01, -.02, -.14), -22, 0)}), F('crying'), 1.),
-         'proud': (stand(1, yaw=70, nod=0, L=arm(-10, 30, 80, 60), R=arm(-10, 30, 80, 60), lc='fist', rc='fist'), F('strict')), 'blind': (stand(-1, yaw=70, lean=-8, nod=6, L=arm(70, 40, 30, 0, 20), R=arm(80, 40, 30, 0, 20), lc='spread', rc='spread'), F('shock', 'oh'))}
+         'proud': (stand(1, yaw=26, nod=0, L=arm(-10, 30, 80, 60), R=arm(-10, 30, 80, 60), lc='fist', rc='fist'), F('strict')), 'blind': (stand(-1, yaw=26, lean=-6, nod=4, L=arm(60, 50, 40, 0, 20), R=arm(66, 50, 40, 0, 20), lc='spread', rc='spread'), F('shock', 'oh'))}
 SHOP = {'shop': (stand(1, yaw=70, nod=4, R=arm(46, 2, 112, 10, 20), L=arm(4, 9, 20, 10), rc='fist', **HOLD(70)), F('calm')), **cycle('walk', 12, lambda ph: pose(folk.walk(ph), yaw=78, R=arm(46, 2, 112, 10, 20), rc='fist', **HOLD(78)), F('calm')), 'shop2': (stand(-1, yaw=30, nod=8, look=20, R=arm(46, 2, 112, 10, 20), L=arm(30, 9, 70, 10, 40), rc='fist', **HOLD(30)), F('kind'))}
 BUYER = {'pay': (stand(1, yaw=66, lean=4, nod=12, R=arm(58, 0, 22, 0, 170), L=arm(4, 9, 22, 10), rc='spread'), F('calm')), 'ouch': (stand(1, yaw=66, lean=0, nod=14, R=arm(50, 0, 40, 0, 170), L=arm(4, 9, 22, 10), rc='spread'), F('confused', 'press'))}
 BAKER = {'till': (stand(-1, yaw=58, nod=12, L=arm(40, 0, 66, 24, 60), R=arm(40, 0, 66, 24, 60), lc='grip', rc='grip', held={'till': ('LR', (0, -.06, -.10), -58, 0)}), F('kind')), 'thanks': (stand(-1, yaw=58, nod=2, L=arm(40, 0, 66, 24, 60), R=arm(40, 0, 66, 24, 60), lc='grip', rc='grip', held={'till': ('LR', (0, -.06, -.10), -58, 0)}), F('happy', 'smile'))}
@@ -442,7 +442,7 @@ def lampion(k):
     s.a = m | cap | cord
     glow = np.clip(1.05 - np.hypot(x / (w / 2), v) * .75 - .22 * ((y % 6 < 1) if k % 2 == 0 else (abs(x) % 7 < 1)), 0, 1)
     s.tone(glow, c, .35, m)
-    s.glow[m] = .5 + 1.5 * glow[m] ** 1.6
+    s.glow[m] = .22 + .62 * glow[m] ** 1.6
     s.c[(cap | cord) & ~m] = pal('2a1c18')[0]
     return s
 
@@ -514,7 +514,7 @@ class Market(town.Town):
         for i, (x, y, z) in enumerate(((2.75, .20, 2.05), (5.15, .24, 2.20), (6.75, .55, 2.36), (9.85, .50, 2.42), (11.45, .22, 2.02), (13.95, .24, 2.16), (.35, .25, 2.12), (-2.1, .25, 2.2), (16.9, .25, 2.1))):
             o = put('lampion', lampion(i), x, y, z, .08)
             self.lights.append((o, x))
-            self.halo(x, y - .05, z + .32, 1.7, .30, ((1, .60, .30), (1, .80, .40), (.55, .95, .85), (1, .62, .70), (.62, .74, 1))[i % 5])
+            self.halo(x, y - .05, z + .32, 1.7, .20, ((1, .60, .30), (1, .80, .40), (.55, .95, .85), (1, .62, .70), (.62, .74, 1))[i % 5])
         for x, y, z in ((1.6, -.1, 2.95), (6.8, .1, 3.15), (12.2, -.1, 3.0)):
             put('bulbs', bulbs(N(5.6)), x, y, z, .02)
         self.seat = put('seat', self.cuts['bench'], 8.0, .75, 0, .34)
@@ -543,7 +543,7 @@ class Market(town.Town):
         self.lamp('low_face', (0, -3.6, -1.7), (0, 0, -1.2), .8, 70, (1, .88, .74), True)
         self.rain(rows=[-3.6, -2.2, -.9, .2], n=420)
         r = np.random.default_rng(6)
-        self.spark, self.gold = r.random((40, 5)), Bits('minutes', 40, (1, .74, .26), 5., .4)
+        self.spark, self.gold = r.random((40, 5)), Bits('minutes', 40, (1, .60, .14), 3.2, .4)
         self.leak, self.leaky = r.random((26, 3)), Bits('leak', 26, (.66, .80, .95), .5)
         self.streak = put('streak', self.lock(), 0, 0, -9, .02)
 
@@ -591,7 +591,7 @@ class Market(town.Town):
         o = self.who[k].show(pose, x, z, y, left=left, **q) if up else None
         if low is not False:
             a = self.low[low or k]
-            p = a.show(pose, x + wave * math.sin(pace.now(0) * 5.3), -z, y + .002, left=left)
+            p = a.show(pose if pose in a else 'ready' if 'ready' in a else 'hold', x + wave * math.sin(pace.now(0) * 5.3), -z, y + .002, left=left)
             p.scale.z, p.location.z = -p.scale.z, -z
         return o
 
@@ -628,10 +628,10 @@ class Market(town.Town):
         bx, cx = 4.25, 4.25 - jx - hx - .02
         self.both('baker', 'thanks' if t > 2.0 else 'till', bx, 0, -.12, left=True)
         self.both('student', 'ouch' if 1.55 < t < 2.5 else 'pay', cx, 0, -.10)
-        top, k = (cx + hx, -.30, hz - .06), np.clip((t - .55) / .85, 0, 1)
+        top, k = (cx + hx, -.30, hz - .06), float(np.clip((t - .55) / .85, 0, 1))
         self.minutes(k * .999, top, (bx - jx, -.36, jz + .05), 1 if k else 0)
         if 0 < k < 1:                                          # one single minute, big enough to see it on a phone
-            self.gold.put(A([[top[0] + (bx - jx - top[0]) * k, -.36, top[2] + (jz + .08 - top[2]) * k ** 2 + .16 * math.sin(k * math.pi)]]), P * 5, P * 5)
+            self.gold.put(A([[top[0] + (bx - jx - top[0]) * k, -.36, top[2] + (jz + .08 - top[2]) * k ** 2 + .16 * math.sin(k * math.pi)]]), P * 7, P * 7)
         self.streak.hide_render = t < 1.5
         self.streak.location = (cx + .10, -.32, 1.585)
         for i, (n, x, y, l) in enumerate((('lady', 1.75, .15, False), ('postie', 5.55, .10, True))):
@@ -652,9 +652,9 @@ class Market(town.Town):
         tx = 11.25 + gx + kx - .03
         self.both('you', self.do['deal']['you'].at(t), 11.25, 0, -.95, low='ghost')
         self.both('trader', self.do['deal']['trader'].at(t, said('umbrella', 'press')), tx, 0, -.95, left=True)
-        k = np.clip((t - 2.55) / .7, 0, 1)
+        k = float(np.clip((t - 2.55) / .7, 0, 1))
         self.minutes(k, (11.25 + gx, -1.2, gz), (12.72, .70, 1.02), 5, .35)
-        self.both('grandpa', 'shop', 14.3, 0, -.1, left=True, low=False), self.both('punk', f'walk{int(h * 11) % 12}', 9.6 - .0 * t, 0, .15, low=False) if False else None
+        self.both('grandpa', 'shop', 14.3, 0, -.1, left=True, low=False)
         self.both('nurse', 'shop2', 10.15, 0, .10, low=False)
         self.follow(11.8, -.95)
         p = SM(t / 3.2)
@@ -666,7 +666,7 @@ class Market(town.Town):
         h = step(t)
         x, y = 11.3, -1.3
         n = 'under0' if t < .45 else 'under1' if t < 1.05 else 'under2'
-        self.both('you', self.do['rain_']['you'].at(t), x, 0, y, low='ghost')
+        self.both('you', self.do['rain_']['you'].at(t), x, 0, y, low=False)
         ux, uz = hand(YOU[n][0], 'R')
         q, T = self.leak, pace.now(t)                          # and it rains on you all the same
         f = (q[:, 0] + T * 1.9) % 1
@@ -707,10 +707,9 @@ class Market(town.Town):
         self.base(t, 9.9)
         self.crowd(t)
         self.who['chief'].show(self.do['where']['chief'].at(t, said('start')), 9.7, 0, -1.5, left=True)
-        self.both('you', 'let', 8.75, 0, -1.4, left=False, low=False)
         self.follow(9.7, -1.5)
         p = SM(t / 2.)
-        self.look((9.5, -5.9 + .35 * p, 1.62), (9.42, -1.4, 1.26), 52, 3.0, t=t, shake=.002)
+        self.look((9.62, -4.9 + .3 * p, 1.58), (9.66, -1.5, 1.30), 50, 3.0, t=t, shake=.002)
 
     def cream_(self, t):
         """Two at once."""
@@ -731,7 +730,7 @@ class Market(town.Town):
         (self.who['chief2'] if on else self.who['chief']).show('blind' if on else 'proud', 9.55 + gx + .06, 0, y + .06, left=True)
         self.who['you'].show('pull1' if on else 'pull0', 9.55, 0, y)
         self.follow(9.9, y)
-        self.look((9.75, -4.7 + .2 * t, 1.55), (9.85, -1.4, 1.36), 50, 3.0, t=t, shake=.006 * (.3 < t < .6), roll=-2)
+        self.look((9.75, -5.6 + .3 * t, 1.55), (9.85, -1.4, 1.30), 50, 3.0, t=t, shake=.006 * (.3 < t < .6), roll=-2)
 
     def stopped(self, t):
         """He lets go. He is looking for somebody else."""
@@ -803,9 +802,7 @@ class Market(town.Town):
         h = step(t)
         go = 1.55
         if h < go:
-            self.pack(t, 'ready', self.do['there_']['old'].at(t, said('there')) if h > .9 else 'here_' + said('there'), low='ghost')
-            if h > .9:
-                self.pack(t, 'ready', 'hold')
+            self.pack(t, 'ready', 'hold' if h > 1.0 else 'here_' + said('there'), low='ghost')
         else:
             self.pack(t, '', '', (h - go) * 9)
             for (a, b), x, y, d in ((('cop5', 'cop4'), 6.15, -.75, 0), (('cop3', 'cop2'), 10.45, -.75, 9)):
@@ -932,7 +929,7 @@ class Home(Stage):
         for z in (3.15,):
             for i, x in enumerate((-1.9, -.2, 1.55)):
                 put('lintel', town.lintel(74, 3 + i), x, -.04, z + 96 * P, .08)
-                put('pane', __import__('props').window(58, 96, 11 + i, ('curtain', 'plant', 'someone')[i], .8), x, -.03, z, .06)
+                put('pane', __import__('props').window(58, 96, 11 + i, ('curtain', 'plant', 'someone')[i], .28), x, -.03, z, .06)
                 put('sill', town.plate(70, 7, town.SAND, 3, (0, 0), .4, .7), x, -.10, z - .06, .14)
         put('sill2', town.plate(N(pw * 2 + .3), 9, town.SAND, 5, (0, 0), .4, .7), p, -.12, z0 - .11, .20)
         for x in (p - pw, p, p + pw):
@@ -987,7 +984,7 @@ class Home(Stage):
                 q = SM((h - .12) / 1.75)
                 self.who[n].show(f'in{(f + k) % 12}', x + (d + (.16 if n == 'her' else -.18) - x) * q, -.13 + .13 * SM((h - .9) / .5), y + 2.75 * q)
         # eleven years, about five a second
-        years = np.clip((t - 2.30) / 1.35, 0, 1)
+        years = float(np.clip((t - 2.30) / 1.35, 0, 1))
         k = int(years * 11)
         stage_ = min(int(years * 4), 3)
         for q in (self.green, self.green2, self.bloom):
@@ -1114,8 +1111,8 @@ class Pocket(Stage):
     def list_(self, t):
         """Four ticks."""
         z = self.paper(t, SM((t + .10) / .30))
-        self.reach(self.me[0], (.165, .435, z + .07), (.20, -.30, -.18), (-.55, .55, .6), (-.8, .2, .2), [.45, .5, .55, .6, .6], 'R')
-        self.reach(self.me[1], (-.165, .435, z + .09), (-.20, -.30, -.18), (.55, .55, .6), (.8, .2, .2), [.45, .5, .55, .6, .6], 'L')
+        self.reach(self.me[0], (.200, .435, z + .03), (.20, -.30, -.18), (-.55, .55, .6), (-.8, .2, .2), [.45, .5, .55, .6, .6], 'R')
+        self.reach(self.me[1], (-.198, .435, z + .05), (-.20, -.30, -.18), (.55, .55, .6), (.8, .2, .2), [.45, .5, .55, .6, .6], 'L')
         self.weather(pace.now(t))
         p = SM((t - .25) / 1.1)
         self.look((0, -.26, 1.50), (.0, .50, 1.24 - .05 * p), 36 + 3 * p, 5.6, focus=.80, shake=.002, t=t)
@@ -1125,7 +1122,7 @@ class Pocket(Stage):
         z = self.paper(t)
         k = SM((step(t) - .95) / .55)
         self.reach(self.me[0], (.045 + .13 * k, .405, z + .075 - .03 * k), (.24, -.30, -.18), (-.7 + .2 * k, .5, .15), (-.1, .9, -.2), [.18, .55, .7, .75, .75], 'R')
-        self.reach(self.me[1], (-.165, .435, z + .09), (-.20, -.30, -.18), (.55, .55, .6), (.8, .2, .2), [.45, .5, .55, .6, .6], 'L')
+        self.reach(self.me[1], (-.198, .435, z + .05), (-.20, -.30, -.18), (.55, .55, .6), (.8, .2, .2), [.45, .5, .55, .6, .6], 'L')
         self.weather(pace.now(t))
         p = SM((t - .2) / 2.2)
         self.look((0, -.24 + .10 * p, 1.46 - .06 * p), (.01, .50, 1.16 - .06 * p), 40 + 6 * p, 5.0, focus=.74 - .08 * p, shake=.002, t=t)
@@ -1158,7 +1155,7 @@ class Hall(Stage):
             s = lampion(1)
             slab('lamp', s, (x, .2, 2.86), .08, pixel=P)
             company.halo(self, x, .14, 3.2, 1.8, .4)
-            self.lamp(f'lamp{i}', (x, -.1, 3.0), None, .15, 74, (1, .72, .40))
+            self.lamp(f'lamp{i}', (x, -.1, 3.0), None, .15, 40, (1, .72, .40))
         for i, x in enumerate((-2.7, -1.6, -.5, .6, 1.7, 2.8)):
             slab('post', town.plate(7, 78, GOLD[:4], 3), (x, -.10, 0), .07, pixel=P)
             if i < 5:
@@ -1190,7 +1187,7 @@ class Hall(Stage):
         self.who['chief'].show('blind' if 'blind' in self.who['chief'] else 'proud', 3.1, 0, .1, left=True)
         self.notes(max(t - .02, 0) + .12, (x * .35 - 1.0, -.9, .6)), self.grit(max(t, 0) + .1, (x - .6, -1.1, 0))
         self.follow(x, -1.15, .8)
-        self.look((-1.35 + 2.7 * t, -6.4, 1.75), (-1.35 + 2.75 * t, -.6, 1.45), 44, 4.0, t=t, shake=.008, roll=-1.5)
+        self.look((-1.35 + 2.7 * t, -6.4, 1.75), (-1.35 + 2.75 * t, -.6, 1.40), 36, 4.0, t=t, shake=.008, roll=-1.5)
 
 
 def slates(w, h):
@@ -1228,9 +1225,9 @@ class Roof(Stage):
         R = np.hypot(m.x - 74.5, m.y - 74.5)
         m.a = R < 74
         m.tone(np.clip(.92 - .4 * (m.blotch(22, 4) > .58) * m.blotch(9, 5) - .25 * (R / 74) ** 4, 0, 1), pal('a89a78', 'd8c89c', 'f8ecc4', 'fffbe8'), .4)
-        m.glow[:] = .9
+        m.glow[:] = .42
         put('moon', m, 1.9, 16, 3.0, .01, px=.034)
-        company.halo(self, 1.9, 15.8, 5.5, 12, .22, (1, .92, .70))
+        company.halo(self, 1.9, 15.8, 5.5, 12, .15, (1, .92, .70))
         a = math.radians(self.A_)
         s = slates(N(11), N(1.9))
         self.top = slab('slates', s, (0, .0, 0), .10, pixel=P)
@@ -1272,7 +1269,7 @@ class Roof(Stage):
         s = -2.6 + 3.2 * t + 1.6 * t * t                       # metres along the slope
         x, z = s * math.cos(a), 1.6 - s * math.sin(a)
         n = V((math.sin(a), 0, math.cos(a)))                   # away from the slates
-        self.who.show('slide', x + n.x * -.30, z + n.z * -.30 + .02 * math.sin(t * 40), -.55, roll=self.A_ - 6)
+        self.who.show('slide', x + n.x * .0, z + n.z * .0 + .02 * math.sin(t * 40), -.55, roll=self.A_)
         self.tiles(t + .12, (x - .2, -.55, z - .45))
         for i, b in enumerate(self.bats):
             u = t + .12 * i
