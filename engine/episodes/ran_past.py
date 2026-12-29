@@ -23,8 +23,8 @@ FILM = os.path.basename(__file__)[:-3]
 WHO = town.people()
 said = lambda name, rest='press': voice.mouth(FILM, LINES[NAMES[name]], 0, rest)
 A = np.array
-GOLD = pal('4a2a08', '8a5a10', 'd09a20', 'f6cc48', 'fff2b0')
-STONE = pal('3a3640', '5e5862', '8a828a', 'b4aaa8', 'dcd0c4')
+GOLD = pal('4a2a08', '7e5210', 'ba8418', 'dcac34', 'f4d67c')
+STONE = pal('2c2a34', '484450', '6c6670', '8e8686', 'b4aa9e')
 BRICK = pal('3a1c1c', '5e2e2a', '86463a', 'aa6450', 'cc8a6c')
 
 
@@ -40,7 +40,7 @@ def knitting():
     return s
 
 
-def pointer(long=2.15):
+def pointer(long=1.66):
     """The big hand of the town clock. Its round end sits on the axle."""
     h = N(long)
     s = Skin(30, h, 3)
@@ -51,7 +51,7 @@ def pointer(long=2.15):
     curl = (np.hypot(abs(x) - 6.5, y - 52) < 6.5) & (np.hypot(abs(x) - 6.5, y - 52) > 3.4)
     s.a = ring | bar | tip | curl
     s.tone(np.clip(.72 - x / 26 + (s.blotch(5, 3) - .5) * .3 + .25 * ((x + y * .5) % 40 < 5), 0, 1), GOLD, .3)
-    s.glow[:] = .30
+    s.glow[:] = .06
     s.rough[:] = .3
     return s
 
@@ -69,8 +69,8 @@ def sign_():
 
 
 # ---------- the tower: a house with a face, two arms, two legs ----------
-W_, H_ = 2.7, 11.0                                              # its body: how wide, how high
-DIAL, EYES, MOUTH = 7.5, 9.05, 5.35                              # how high each of them sits
+W_, H_ = 3.1, 11.3                                              # its body: how wide, how high
+DIAL, EYES, MOUTH = 7.45, 9.42, 5.02                              # how high each of them sits
 SH, HIP = 6.4, .55                                             # shoulders and hips
 ARM, LEG = (2.7, 2.7), (3.7, 3.7)
 
@@ -82,22 +82,21 @@ def torso():
     Y = lambda z: h - z / P
     q = (abs(x) > w / 2 - 14)                                      # light stones up both edges
     s.tone(np.clip(.66 - .3 * (y % 22 < 2) + (s.blotch(6, 3) - .5) * .4 - .12 * ((y // 22) % 2), 0, 1), STONE, .35, q)
-    for z, k in ((10.75, 26), (6.15, 14), (4.25, 14), (.22, 40)):
+    for z, k in ((11.05, 26), (5.86, 14), (4.0, 14), (.22, 40)):
         s.tone(np.clip(.72 - (y - Y(z)) / k * .5 + (s.blotch(6, 5) - .5) * .3, 0, 1), STONE, .3, abs(y - Y(z)) < k / 2)
     # around the dial
     R = np.hypot(x, y - Y(DIAL))
-    s.tone(np.clip(.8 - R / 300 + .2 * ((np.arctan2(y - Y(DIAL), x) * 12 / math.pi) % 1 < .1), 0, 1), STONE, .3, (R < 101) & (R > 84))
+    s.tone(np.clip(.9 - R / 360 + .2 * ((np.arctan2(y - Y(DIAL), x) * 12 / math.pi) % 1 < .1), 0, 1), STONE, .3, (R < 126) & (R > 107))
     # eyebrows of stone, the holes for the eyes and the mouth
     for k in (-1, 1):
         e = np.hypot((x - k * 52) / 24, (y - Y(EYES)) / 27)
         s.tone(np.clip(.8 - e * .2, 0, 1), STONE, .3, (e < 1.24) & (y < Y(EYES) + 24))
         hole = (e < 1) & (y < Y(EYES) + 22) | (abs(x - k * 52) < 24) & (abs(y - Y(EYES) - 12) < 11)
-        s.c[hole] = pal('120a12')[0]
-        s.up[hole] = 0
+        s.a[hole] = False
     m = np.hypot(x / 62, (y - Y(MOUTH) - 18) / 48)
     hole = (m < 1) & (y < Y(MOUTH) + 20)
     s.tone(np.clip(.8 - m * .2, 0, 1), STONE, .3, (m < 1.18) & (y < Y(MOUTH) + 30) & ~hole)
-    s.tone(np.clip((y - Y(MOUTH) + 34) / 70, 0, 1), pal('0a0610', '2a1420', '5a2a24'), .5, hole)
+    s.a[hole] = False
     # cracks, a plant in the gutter, a door far below
     for a, b, n in ((-84, 2.9, 40), (70, 3.6, 30), (-20, 1.9, 26)):
         for i in range(n):
@@ -110,22 +109,22 @@ def torso():
 
 
 def dial():
-    s = Skin(172, 172, 3)
-    x, y = s.x - 85.5, s.y - 85.5
+    s = Skin(218, 218, 3)
+    x, y = s.x - 108.5, s.y - 108.5
     R, a = np.hypot(x, y), np.degrees(np.arctan2(x, -y)) % 360
-    s.a = R < 85.5
-    s.tone(np.clip(1.02 - R / 230 + (s.blotch(20, 3) - .5) * .2, 0, 1), pal('b89a68', 'e4cc94', 'fbecc0', 'fffbe6'), .4)
-    s.glow[:] = .55
-    dark = (abs(a % 30 - 15) > 13.2) & (R > 62) & (R < 78) | (abs(a % 90 - 45) > 42.6) & (R > 56) & (R < 78) | (abs(a % 6 - 3) > 2.4) & (R > 80) & (R < 83)
-    s.c[dark | (R > 83)], s.glow[dark | (R > 83)] = pal('221420')[0], 0
+    s.a = R < 108.5
+    s.tone(np.clip(1.02 - R / 230 + (s.blotch(20, 3) - .5) * .35 + (s.blotch(5, 6) - .5) * .12, 0, 1), pal('8a7048', 'b09468', 'ccb486', 'e0cc9c'), .4)
+    s.glow[:] = .06
+    dark = (abs(a % 30 - 15) > 13.4) & (R > 80) & (R < 98) | (abs(a % 90 - 45) > 42.8) & (R > 72) & (R < 98) | (abs(a % 6 - 3) > 2.5) & (R > 101) & (R < 105)
+    s.c[dark | (R > 105)], s.glow[dark | (R > 105)] = pal('221420')[0], 0
     s.c[R < 5] = GOLD[1]
     return s
 
 
 def small_hand():
-    s = Skin(20, 58, 3)
-    x, y = s.x - 9.5, s.y
-    s.a = (y < 22) & (abs(x) < y * .42 + .5) | (abs(x) < 3) & (y >= 14) & (y < 52) | (np.hypot(x, y - 50) < 7.5)
+    s = Skin(24, 78, 3)
+    x, y = s.x - 11.5, s.y
+    s.a = (y < 26) & (abs(x) < y * .42 + .5) | (abs(x) < 3.4) & (y >= 14) & (y < 72) | (np.hypot(x, y - 69) < 8.5)
     s.c[:] = pal('221420')[0]
     return s
 
@@ -248,7 +247,7 @@ class Tower:
         self.front = put('torso', torso(), 0, 0, 0, .06)
         side = town.bricks(N(1.5), N(H_), BRICK, 12, 17, 8)
         self.roof = put('roof', roof(), 0, -.12, H_ - .04, .9)
-        self.dial = put('dial', dial(), 0, .02, DIAL - 86 * P, .05)
+        self.dial = put('dial', dial(), 0, .02, DIAL - 109 * P, .05)
         self.dial.location.y = -.05
         self.short = put('short', small_hand(), 0, -.09, DIAL, .03)
         self.eyes = {k: [put('eye', eye(k), x, .12, EYES - 27 * P, .05) for x in (-.63, .63)] for k in range(4)}
@@ -288,7 +287,7 @@ class Tower:
         r, p = self.root.rotation_euler.y, self.root.location
         return p.x + x * math.cos(r) + z * math.sin(r), p.z + z * math.cos(r) - x * math.sin(r)
 
-    def at(self, x, y, z, lean=0., feet=None, hands=None, eyes=2, say=0., hour=100., gold=None, ring=0., knees=(1, 1), elbows=(-1, 1), palms=(0, 0), limbs=True):
+    def at(self, x, y, z, lean=0., feet=None, hands=None, eyes=2, say=0., hour=100., gold=None, ring=0., knees=(1, 1), elbows=(-1, 1), palms=(0, 0), limbs=True, legs=(None, None)):
         """z: how high its body stands. feet, hands: ((x, z), (x, z)), left and right in the picture. say: how far the mouth is open. gold: the angle of the big hand, None when it is stolen."""
         self.hide()
         self.root.location, self.root.rotation_euler = (x, y, z), (0, math.radians(lean), 0)
@@ -306,7 +305,7 @@ class Tower:
             hx, hz = self.world(sgn * .72, HIP)
             fx, fz = feet[i] if feet else (x + sgn * .8, 0)
             kx, kz = bend(hx, hz, fx, fz + .42, *LEG, knees[i])
-            dy = y + (.62 if i else .34)
+            dy = y + (.62 if i else .34) if legs[i] is None else legs[i]
             self._limb(q, hx, hz, kx, kz, fx, fz + .42, dy)
             q['foot'].hide_render, q['foot'].location, q['foot'].rotation_euler = False, (fx + .22, dy - .35, fz), (0, 0, 0)
         for i, (q, sgn) in enumerate(zip(self.arms, (-1, 1))):
@@ -315,7 +314,9 @@ class Tower:
             kx, kz = bend(hx, hz, ax, az, *ARM, elbows[i])
             self._limb(q, hx, hz, kx, kz, ax, az, y - .42)
             q['foot'].hide_render, q['foot'].location = False, (ax, y - .50, az)
-            q['foot'].rotation_euler = (0, math.atan2(-(ax - kx), -(az - kz)) + math.radians(palms[i]), 0)
+            a = math.degrees(math.atan2(-(ax - kx), -(az - kz)))
+            a = a + palms[i] if not isinstance(palms[i], tuple) else a + palms[i][0] + ((palms[i][1] - a - palms[i][0] + 180) % 360 - 180) * palms[i][2]
+            q['foot'].rotation_euler = (0, math.radians(a), 0)     # palms: bent at the wrist by so much, or (bent, an angle in the room, how much of it)
             q['foot'].scale.x = sgn
 
     def _limb(self, q, hx, hz, kx, kz, fx, fz, y):
@@ -364,7 +365,7 @@ CHIEF = {
     **COP(F('angry')), **{f'shout{m}{i}': (pose(folk.run(i / 10), yaw=78, nod=-8, R=arm(96, 10, 24, 6, 20), rc='point'), F('angry', v)) for m, v in (('', 'grit'), ('A', 'scream')) for i in range(10)},
     'under': (S(yaw=88, lean=0, nod=-52, hips=.70, arms={'L': arm(150, 10, 70, 10, 40), 'R': arm(146, 10, 74, 10, 40)}, curl={'L': 'rest', 'R': 'rest'}, feet={'L': (.10, .02, 0), 'R': (-.10, .05, 0)}, toes={'L': -40, 'R': -44}), F('scared', 'press')),
     **each('give', S(yaw=88, lean=0, nod=-50, hips=.70, arms={'L': arm(150, 10, 70, 10, 40), 'R': arm(168, 6, 14, 10, 20)}, curl={'L': 'rest', 'R': 'point'}, feet={'L': (.10, .02, 0), 'R': (-.10, .05, 0)}, toes={'L': -40, 'R': -44}), F('panic'), .5),
-    **each('halt', stand(1, yaw=52, lean=8, nod=-6, L=arm(-14, 34, 70, 60), R=arm(96, 12, 20, 6, 20), lc='fist', rc='spread'), F('angry'), .6)}
+    **each('halt', stand(1, yaw=60, lean=8, nod=-6, L=arm(-14, 34, 70, 60), R=arm(74, 8, 16, 0, 20), lc='fist', rc='spread'), F('angry'), .6)}
 OFFICER = {**COP(F('scared', 'gasp')), **{f'say_{m}{i}': (pose(folk.run(i / 10), yaw=78, look=-34, nod=-4, R=arm(60 + 20 * (m == 'ah'), 20, 60, 0, 40), rc='point'), F('panic', m)) for m in company.TALK for i in range(10)}}
 KNIT = lambda i, **q: seated(yaw=34, lean=8, nod=14, twist=-6, L=arm(36, 8, 86 + 8 * i, 30, 0), R=arm(36, 8, 94 - 8 * i, 30, 0), lc='pinch', rc='pinch', **q)
 _kn = {'held': {'knit': ('LR', (0, -.04, -.76), -34, 0)}}
@@ -387,7 +388,7 @@ HOURS = {
     'dusk': ((1, .60, .34), 760, (7.5, -4.6, 3.0), (.56, .66, 1), 560, (.085, .072, .112), ('1a1030', '7a5a72', 'ffcf9a', .15)),
     'night': ((.52, .68, 1), 330, (-6., -5.0, 7.0), (.34, .46, .95), 300, (.030, .040, .085), ('080e24', '34486e', 'dfe6c8', .20)),
     'dawn': ((1, .62, .56), 620, (-7.5, -4.6, 2.6), (.80, .72, .95), 560, (.110, .085, .105), ('2a1838', '8a6478', 'ffd8c0', .15)),
-    'noon': ((1, .95, .84), 1500, (3.0, -6.0, 9.0), (.72, .86, 1), 1000, (.150, .170, .190), ('1c2c44', '6e8898', 'fff6dc', .16))}
+    'noon': ((1, .95, .84), 620, (3.0, -6.0, 9.0), (.72, .86, 1), 520, (.150, .170, .190), ('1c2c44', '6e8898', 'fff6dc', .16))}
 STEP, SPEED, START = .90, 3.0, -8.0                            # the tower: a step every .9 seconds. You: metres a second, from where
 ORDER = 'dusk', 'night', 'dawn', 'noon', 'dusk', 'night', 'noon', 'dusk', 'night'
 RISE, ROPE = 6.3, -10.75                                       # how high it stands, where the rope hangs
@@ -425,6 +426,7 @@ def day(k):
 class Street(town.Town):
     """The street with a clock tower behind it. Later the tower is in the street."""
     air, mood = (.085, .072, .112), (1.4, 1.2, .54)
+    wide, evening = 1.25, .60
 
     def more(self):
         super().more()
@@ -448,22 +450,21 @@ class Street(town.Town):
         q = Skin(N(4.6), N(4.8), 5)
         a, b = abs(q.x - q.w / 2) / (q.w / 2), q.y / q.h
         q.a = (a + .16 * (q.blotch(14, 3) - .5) + .10 * (q.blotch(5, 4) - .5) < .90) & (abs(b - .5) < .47)
-        q.tone(np.clip(.74 + (q.blotch(16, 6) - .5) * .5, 0, 1), pal('8a9cc0', 'b4c4dc', 'dce8f0', 'ffffff'), .35)
-        q.glow[:] = .10
+        q.tone(np.clip(.74 + (q.blotch(16, 6) - .5) * .5, 0, 1), pal('5c6e94', '7a8cae', '98a8c2', 'b4c2d4'), .35)
         self.snow = slab('snow', q, (4.9, -2.7, .006), .014, pixel=P)
         self.snow.rotation_euler = (math.radians(-90), 0, 0)
         self.caps = []
         for X, y, z, w in ((4.9, 2.36, 2.02, 3.4), (5.02, 2.05, .80, .5), (3.65, 1.30, 2.12, .5), (6.55, 1.66, .98, .9)):
             c = Skin(N(w), 14, 3)
             c.a = c.y > 4 + 3 * np.sin(c.x * .11) + 3 * np.sin(c.x * .31) + 9 * np.clip(abs(c.x - c.w / 2) / (c.w / 2) - .85, 0, 1) * 6
-            c.tone(np.clip(1 - c.y / 20, 0, 1), pal('a4b4d0', 'dce8f0', 'ffffff'), .3)
+            c.tone(np.clip(1 - c.y / 20, 0, 1), pal('6c7ea4', '9cacc8', 'c0ccdc'), .3)
             self.caps.append(put('cap', c, X, y, z, .25))
         self.flakes, self.flake = Bits('flakes', 320, (.95, .97, 1), .5), np.random.default_rng(5).random((320, 5))
         # --- people
         self.who = {k: Actor(self, k, self.cast[k], pixel=P) for k in ('you', 'chief', 'cop', 'gran', 'girl')}
         self.cops = company.many(self, self.cast, COPS[:3], 50)
         self.line = company.many(self, self.cast, ('boss', 'red', 'learner', 'examiner'), 11)
-        self.rims(warm=(1, .74, .46), cold=(.58, .72, 1), face=56, tone=(1, .92, .84))
+        self.rims(warm=(1, .74, .46), cold=(.58, .72, 1), face=92, tone=(1, .92, .84))
         self.lamp('spot', (0, -5, 7), (0, 1, 7), 1.8, 0, (1, .86, .66))      # on its face
         self.grit = self.scraps('grit', 60, (.74, .66, .58), (0, 0, 0), (.10, .05, .16), ((.10, .05, .2), (0, 0, -.2)), big=2, g=2.0, drag=.6)
         self.dust = [self.scraps(f'dust{i}', 70, (.66, .58, .52), (0, 0, .05), (.5, .2, .03), ((1.5, .4, .5), (0, -.2, .9)), big=3, g=1.5, drag=2.2, seed=3 + i) for i in range(2)]
@@ -474,6 +475,7 @@ class Street(town.Town):
         """What time it is. Everything knows it at once."""
         for n, o in self.skies.items():
             o.hide_render = n != k
+            o.location.x, o.scale = x, (self.wide, 1, self.wide)
         c, e, at, sc, se, air, grade = HOURS[k]
         sun, sky = self.lamps['sun'][0], self.lamps['sky'][0]
         sun.data.color, sun.data.energy, sun.location = c, e, (x + at[0], at[1], at[2])
@@ -485,7 +487,8 @@ class Street(town.Town):
                 o.data.energy = e * dict(dusk=1, night=1.7, dawn=.7, noon=.15)[k]
         self.ray.hide_render = k not in ('dusk',)
 
-    def base(self, t, x, k='dusk', scare=None):
+    def base(self, t, x, k='dusk', scare=None, wide=1.25):
+        self.wide = wide
         for a in (*self.who.values(), *self.cops, *self.line):
             a.hide()
         for o in (*self.beacons[1::2], self.flash):
@@ -515,14 +518,14 @@ class Street(town.Town):
         g.hide_render = False
         r = math.radians(lean)
         X, Z = x + k * (a + c) / 2 + .02, z + (b + d) / 2
-        low = .74                                                  # how far the round end is below the hands
+        low = 1.0                                                  # how far the round end is below the hands
         g.location, g.rotation_euler = (X - low * math.sin(r), y - .19, Z - low * math.cos(r)), (0, r, 0)
 
-    def mob(self, t, xs, name='run', dy=0.):
+    def mob(self, t, xs, name='run', dy=0., rows=lambda i: (-1.15, .95, -.75, 1.30, -1.55)[i % 5]):
         """The police. xs: where each of them is. Only who is near the picture is drawn."""
         for i, (a, x) in enumerate(zip(self.cops, xs)):
             if x is not None:
-                a.show(f'{name}{int(step(t) * 1.75 * 10 + i * 3.7) % 10}', x, 0, (-1.15, .95, -.75, 1.30, -1.55)[i % 5] + dy)
+                a.show(f'{name}{int(step(t) * 1.75 * 10 + i * 3.7) % 10}', x, 0, rows(i) + dy)
 
     # ---- 1 ----
     def thief(self, t):
@@ -535,11 +538,11 @@ class Street(town.Town):
         self.rope[0].put(ROPE + sway, 1.70, .05, ROPE, 6.12), self.rope[1].put(ROPE, 2.0, 6.10, HOME[0] + .1, DIAL)
         h = step(t)
         if z > .02:
-            self.carry('slide', ROPE + .22, max(5.2 - 5.0 * (h + .10) ** 1.35, 0) - .02, 1.45, lean=10)
+            self.carry('slide', ROPE + .22, max(5.2 - 5.0 * (h + .10) ** 1.35, 0) - .02, 1.45, lean=26)
         else:
             u = SM((h - 1.35) / .65)                               # two steps away from the wall
             p = DO['thief']['you'].at(t)
-            self.carry(p, ROPE + .22 + .75 * u, 0, 1.45 - 1.30 * u, lean=10 - 6 * u)
+            self.carry(p, ROPE + .22 + .75 * u, 0, 1.45 - 1.30 * u, lean=26 - 6 * u)
         self.dust[0](t - 1.02, (ROPE + .2, 1.4, 0))
         xs = [-14.6 - .40 * i - .25 * (i % 3) + 3.1 * max(t - 1.25, 0) for i in range(50)]
         xs = [x if x < -11.4 - .3 * (i % 4) else None for i, x in enumerate(xs)]
@@ -550,7 +553,7 @@ class Street(town.Town):
             self.who['chief'].show(f"shout{'A' if talk else ''}{int(h * 17.5) % 10}", min(x, -11.4), 0, .45)
         self.follow(ROPE + .5, .3)
         k, m = SM((t - .25) / 1.0), SM((t - 1.6) / .8)
-        c = -10.35 - .55 * m
+        c = -10.35 - .30 * m
         self.look((c, -11.5 + 4.0 * k, 3.6 - 2.25 * k), (c, 1.4 - 1.2 * k, 4.2 - 3.0 * k), 34 + 12 * k, 5.6, focus=12.4 - 4.6 * k, shake=.004 + .03 * math.exp(-max(t - 1.02, 0) * 8) * (t > 1.0) + .006 * m, roll=.8 * math.sin(t * .9), t=t)
 
     # ---- 2 ----
@@ -561,8 +564,8 @@ class Street(town.Town):
         h = step(t)
         x0 = ROPE + .97
         a = DO['past']
-        self.carry(a['you'].at(t, said('who')), x0, 0, .15, lean=4)
-        self.mob(t, [-10.9 - .20 * i - .30 * (i % 3) + 3.7 * t if i < 34 else None for i in range(50)], 'fear')
+        self.carry(a['you'].at(t, said('who')), x0, 0, .15, lean=36)
+        self.mob(t, [-10.9 - .20 * i - .30 * (i % 3) + 3.7 * t if i < 40 else None for i in range(50)], 'fear', rows=lambda i: (-1.15, .95, -.75, 1.30, -1.55)[i % 5] if i < 13 else (.72, 1.30, .95, 1.10, .60)[i % 5])      # the rest runs behind you, or nobody would see you ask
         c = -11.8 + 3.7 * t
         self.who['chief'].show(f'fear{int(h * 17.5) % 10}', c, 0, .72) if c < -5 else None
         o = -14.1 + 4.4 * max(t - 2.55, 0) - 1.9 * max(min(t, 4.1) - 3.05, 0)      # the last one is slower next to you
@@ -577,38 +580,34 @@ class Street(town.Town):
     # ---- 3 ----
     def rise(self, t):
         """Nobody is left. Something trickles onto your shoulder."""
-        self.base(t, -10.6)
+        self.base(t, -10.6, wide=2.2)
         h = step(t)
         x0 = ROPE + .97
         up = SM((t - 1.75) / 3.4)
         z = RISE * up
         a = DO['rise']
-        over = SM((t - 5.05) / .72)                                # one leg comes over the roof
         T_ = pace.now(t)
-        X, y = HOME
-        fr = (X + 1.0 + .75 * over, .15 + 4.5 * math.sin(math.pi * min(over, 1)) * (over < 1) + .0)
+        X, y0 = HOME
         shut = 0 if t < 1.5 else 1 if t < 2.7 else 2
-        yy = y - (1.6 * over if t > 5.05 else 0)
-        self.tower.at(X, y, z, lean=-1.2 * math.sin(t * 1.1) * up + 5 * up, feet=((X - 1.0, 0), (X + 1.0, 0)), knees=(1, -1), eyes=shut, say=min(up * 1.5, 1) * dict(press=.05, ah=1., ee=.55, oo=.7).get(said('hand'), 0), hour=100,
-                      ring=26 * math.sin(T_ * 5.2) * (said('hand') != 'press'), hands=((X - 2.1, z + 2.0), (X + 2.3 + .5 * up, z + 1.9 + 3.6 * SM((t - 3.4) / 1.4))), elbows=(-1, -1), palms=(0, 40 * SM((t - 3.4) / 1.4)))
-        if over > 0:                                               # the foot that comes down in the street is drawn in front of the houses
-            q = self.tower.legs[1]
-            fx, fz = X + 1.9 + .35 * over, 7.4 * (1 - SM((t - 5.35) / .42))
-            q['foot'].hide_render = False
-            q['foot'].location = (fx, .55, fz)
-            q['shin'].put(fx - .2, .9, fz + .42, fx - .7, fz + 4.0)
-            q['knee'].location = (fx - .7, .86, fz + 3.7)
-            q['thigh'].put(fx - .7, 1.2, fz + 4.0, X + .72, max(z + HIP, fz + 4.2))
+        come = SM((t - 4.55) / .8)                                 # out over the roofs, higher than all of them
+        y, z = y0 - 2.35 * come, z + .60 * come
+        lift, over, fall = SM((t - 4.85) / .42), SM((t - 5.26) / .18), min(max((t - 5.45) / .32, 0), 1) ** 2      # one leg: up behind the houses, over the roof, down into the street
+        fx, fz = X + 1.0 + 1.25 * lift, (7.0 * lift) * (1 - fall)
+        self.tower.at(X, y, z, lean=-1.2 * math.sin(t * 1.1) * up + 5 * up, feet=((X - 1.0, 0), (fx, fz)), knees=(1, 1), eyes=shut, say=min(up * 1.5, 1) * dict(press=.05, ah=1., ee=.55, oo=.7).get(said('hand'), 0), hour=100,
+                      ring=26 * math.sin(T_ * 5.2) * (said('hand') != 'press'), hands=((X - 2.1, z + 2.0), (X + 2.3 + .5 * up, z + 1.9 + 3.6 * SM((t - 3.4) / 1.4))), elbows=(-1, -1), palms=(0, 40 * SM((t - 3.4) / 1.4)), legs=(y0 + .34, y0 + .62 + (.10 - y0) * over))
+        if lift == 0:                                              # the legs behind the houses are not seen from here
+            for q in self.tower.legs:
+                q['foot'].hide_render = True
         boom = t - 5.77
         self.dust[0](boom, (X + 2.4, .2, 0)), self.dust[1](boom, (X + 1.4, .3, 0))
-        self.carry(a['you'].at(t), x0 + .9 * SM((h - 5.5) / .4), 0, .15, lean=4)
+        self.carry(a['you'].at(t), x0 + .9 * SM((h - 5.5) / .4), 0, .15, lean=36)
         self.grit(t - .55, (x0 - .14, .02, 2.75))
-        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (X + 1.5, -3.5, z + 6.4), 700 * up
+        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (X + 1.5, -3.5, z + 6.4), 420 * up
         aim(self.lamps['spot'][0], (X, y, z + DIAL))
         self.follow(x0, .2)
         k = SM((t - 1.9) / 2.6)                                    # slowly up, along all of it
-        d = SM((t - 5.0) / .55)                                    # and down again with the foot
-        self.look((-9.8 - 1.0 * k + .9 * d, -5.9 - 7.6 * k + 3.0 * d, 1.32 - .3 * k + .3 * d), (-9.8 - 1.9 * k + 1.6 * d, .2 + 3.0 * k - 2.4 * d, 1.22 + 9.2 * k - 8.0 * d), 48 - 17 * k + 8 * d, 6.5, focus=6.2 + 11 * k - 8 * d,
+        d = SM((t - 5.35) / .42)                                   # and down again with the foot
+        self.look((-9.8 - 1.0 * k + .9 * d, -5.9 - 7.6 * k + 5.4 * d, 1.32 - .3 * k + .3 * d), (-9.8 - 1.9 * k + 1.6 * d, .2 + 3.0 * k - 2.4 * d, 1.22 + 9.2 * k - 8.5 * d), 48 - 17 * k + 13 * d, 6.5, focus=6.2 + 11 * k - 8 * d,
                   shake=.003 + .010 * up * (1 - d) + .06 * math.exp(-max(boom, 0) * 5) * (boom > 0), roll=.4 * math.sin(t * .8) - 3 * k * (1 - d), t=t)
 
     # ---- 4 ----
@@ -616,14 +615,15 @@ class Street(town.Town):
         """Every step is an hour, or six. It has a lot to catch up on."""
         x = START + SPEED * t
         n = int(math.floor(t / STEP + 1e-6))
-        u = (t - n * STEP) / STEP
+        u = max((t - n * STEP) / STEP, 0)
         k = ORDER[n % len(ORDER)]
         for a in ('watching',):                                    # the queue at the bank looks, but nobody gives up a place
             if .5 < t < 2.9:
                 self.watching = True
             elif hasattr(self, a):
                 delattr(self, a)
-        self.base(t, x, k)
+        far = 3 <= n < 6
+        self.base(t, x, k, wide=2.0 if far else 1.25)
         h = step(t)
         lands = lambda i: START + SPEED * i * STEP - 2.15 + .25 * (i % 2)
         here, there = lands(n), lands(n + 1)                       # the foot that stands, the foot that flies
@@ -631,16 +631,22 @@ class Street(town.Town):
         fly = SM(u / .96)
         a, b = (here, .02), (old + (there - old) * fly, .02 + 3.3 * math.sin(math.pi * min(u / .96, 1)) ** .8)
         feet = (a, b) if n % 2 == 0 else (b, a)
+        if far:
+            self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (x - 5, -9, 11), dict(dusk=1500, night=420, dawn=1400, noon=1900)[k]
+            aim(self.lamps['spot'][0], (x - 2.6, .6, 12))
         self.tower.at(x - 2.6 + .3 * math.sin(math.pi * u), .62, 6.35 + .22 * math.sin(math.pi * u), lean=9, feet=feet, knees=(1, 1), eyes=2)
         self.dust[n % 2](t - n * STEP + .02, (here + .3, .1, 0))
         self.carry(f'{"back" if (t % 2.2) > 1.25 else "run"}{int(h * 17.5) % 10}', x, 0, -.45, lean=24)
-        self.mob(t, [x + 1.55 + .8 * i + .35 * math.sin(i * 2.4 + t) if i < 5 else None for i in range(50)], 'fear')
+        self.mob(t, [x + 1.55 + .8 * i + .35 * math.sin(i * 2.4 + t) if i < (14 if far else 5) else None for i in range(50)], 'fear')
         if t >= 6 * STEP - .01:                                    # what is an hour to her
             self.who['gran'].hide()
             self.who['girl'].show(f'knit{int(h * 3) % 2}', 8.0, 0, 1.98)
         self.follow(x, -.4)
         hit = math.exp(-(t - n * STEP) * 7)
-        self.look((x + .35, -8.5, 1.55), (x + .10, .2, 1.62), 40, 6, focus=8.2, shake=.006 + .045 * hit, roll=1.6 * math.sin(t * 1.9), t=t)
+        if far:                                                    # and now all of it, and how small you are
+            self.look((x - .6, -19.5, 2.0), (x - .9, .6, 9.0), 36, 6, focus=20, shake=.012 + .11 * hit, roll=1.2 * math.sin(t * 1.9), t=t)
+        else:
+            self.look((x + .35, -8.5, 1.55), (x + .10, .2, 1.62), 40, 6, focus=8.2, shake=.006 + .045 * hit, roll=1.6 * math.sin(t * 1.9), t=t)
 
     # ---- 5 ----
     def bench_(self, t):
@@ -651,15 +657,17 @@ class Street(town.Town):
         self.who['gran'].hide()
         self.who['girl'].show(a['girl'].at(t), 8.22, 0, 1.98)
         self.who['chief'].show(a['chief'].at(t, said('back')), 7.02, .13, 1.90, roll=88)
-        self.tower.at(3.2, .62, 6.35, feet=((3.0, 0), (6.0, .02 + 3.0 * max(1 - t / .28, 0))), eyes=2)
-        self.tower.legs[1]['foot'].location.x = 5.75
+        self.tower.at(3.2, .62, 6.35, feet=((3.0, 0), (5.83, .02 + 3.0 * max(1 - t / .28, 0))), eyes=2)
+        self.tower.legs[1]['foot'].location.x = 6.05
+        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (6.9, -1.6, .55), 46      # we want to see who that is
+        aim(self.lamps['spot'][0], (7.5, 1.9, .30))
         self.dust[0](t - .27, (5.9, .2, 0))
         x = 3.6 + 3.3 * max(t - 1.25, 0)
         if t > 1.2:
             self.carry(f'back{int(h * 17.5) % 10}', x, 0, -.45, lean=24)
         self.follow(7.9, 1.6)
         k = SM(t / 1.4)
-        self.look((7.75 + .1 * k, -4.6 + .5 * k, .92 - .08 * k), (7.78 + .1 * k, 1.9, .66), 47, 4.4, focus=6.4 - .5 * k, shake=.004 + .05 * math.exp(-max(t - .28, 0) * 7) * (t > .27), roll=.6 * math.sin(t), t=t)
+        self.look((7.50 + .1 * k, -4.0 + .6 * k, .92 - .08 * k), (7.50 + .1 * k, 1.9, .74), 38 + 3 * k, 4.4, focus=5.9 - .6 * k, shake=.004 + .05 * math.exp(-max(t - .28, 0) * 7) * (t > .27), roll=.6 * math.sin(t), t=t)
 
     # ---- 6 ----
     X0 = 13.0                                                      # where it bows down to you
@@ -675,7 +683,7 @@ class Street(town.Town):
 
     def climb(self, t):
         """There is only one way to give it back."""
-        self.base(t + 14, 9.2, 'noon' if t < 5.02 else 'dusk')
+        self.base(t + 14, 9.2, 'noon' if t < 5.02 else 'dusk', wide=1.8)
         self.who['gran'].hide(), self.who['girl'].show('look', 8.0, 0, 1.98)
         h = step(t)
         down = SM((t - .35) / .55)
@@ -707,7 +715,7 @@ class Street(town.Town):
         if c > 0:
             self.flash.hide_render, self.flash.location = False, (dx, 1.1, dz)
             power(self.flash, 1.6 * math.exp(-c * 6))
-        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 1.5, -4.5, dz + 1.5), 520
+        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 1.5, -4.5, dz + 1.5), 90
         aim(self.lamps['spot'][0], (dx, 1.5, dz))
         self.follow(X if t < 5.02 else dx, .4, max(z - .5, 0) if t < 5.02 else dz - 1.5)
         k = SM((t - 1.0) / 2.6)
@@ -719,31 +727,31 @@ class Street(town.Town):
     # ---- 7 ----
     def thanks(self, t):
         """For the first time in eighty years nothing ticks."""
-        self.base(t + 20, 9.4, 'dusk')
+        self.base(t + 20, 9.4, 'dusk', wide=1.8)
         up = SM(t / 1.3)
         say_ = dict(press=.06, ah=1., ee=.55, oo=.7)[said('thanks')]
         T_ = pace.now(t)
         k = 1 - .62 * up
-        pal_ = (self.X0 - 5.05, 6.35 + .05 * math.sin(T_ * 1.4))
+        pal_ = (self.X0 - 3.95, 6.05 + .05 * math.sin(T_ * 1.4))
         q = self.tower
         q.at(self.X0, 1.55, .10, lean=-self.BOW * k, feet=((self.X0 - 1.3, 0), (self.X0 + 1.5, 0)), knees=(1, -1), eyes=1 if t < 1.0 else 3 if t > 3.3 else 2, say=say_, gold=192, ring=22 * math.sin(T_ * 4.6) * (say_ > .1), hour=100,
-             hands=((self.X0 - 7.9 + 2.85 * up, .55 + (pal_[1] - .55) * up), (self.X0 + 2.4, 2.6)), elbows=(1, 1), palms=(-100 + 174 * (1 - up), 0))
+             hands=((self.X0 - 7.9 + 3.95 * up, .55 + (pal_[1] - .55) * up), (self.X0 + 2.4, 2.6)), elbows=(1, 1), palms=((74, 93, up), 0))
         w = q.arms[0]['foot'].location
         dx, dz = q.world(0, DIAL)
         if t < .75:
             self.who['you'].show('push', dx - .28, dz - 1.55 - .1 * t, 1.18)
         else:
-            self.who['you'].show(DO['thanks']['you'].at(t), w.x - .30, w.z + .12, .80)
-        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 2.4, -5.5, dz + .6), 760
+            self.who['you'].show(DO['thanks']['you'].at(t), w.x - .50, w.z + .03, .80)
+        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 2.4, -5.5, dz + .6), 170
         aim(self.lamps['spot'][0], (dx, 1.5, dz - .4))
         self.follow(w.x, .8, w.z - .2)
         c = SM(t / 1.6)
-        self.look((9.6 + .15 * c, -8.4 + .3 * c, 6.1 + .4 * c), (9.75 + .25 * c, 1.2, 6.45 + .35 * c), 43 + 2 * SM((t - 1.6) / 3), 6, focus=9.6, shake=.002, roll=.5 * math.sin(t * .6), t=t)
+        self.look((9.6 + .1 * c, -9.0 + .3 * c, 6.2 + .3 * c), (9.72 + .1 * c, 1.2, 6.75 + .35 * c), 41 + 2 * SM((t - 1.6) / 3), 6, focus=9.6, shake=.002, roll=.5 * math.sin(t * .6), t=t)
 
     # ---- 8 ----
     def dear(self, t):
         """She is eight now, and she still sees everything."""
-        self.base(t + 26, 9.2, 'dusk')
+        self.base(t + 26, 9.2, 'dusk', wide=1.8)
         self.who['gran'].hide()
         a = DO['dear']
         h = step(t)
@@ -756,7 +764,7 @@ class Street(town.Town):
         for i, (x, y) in enumerate(((7.35, .95), (8.40, 1.10), (9.35, 1.05), (10.75, .75), (11.35, 1.0), (6.75, .55), (10.2, 1.3), (7.9, 1.4))):
             self.cops[i].show('stop' if t < 2.95 + .06 * i else 'high', x, 0, y, left=x > 9.4)
         dx, dz = q.world(0, DIAL)
-        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 2.4, -5.5, dz + .6), 640
+        self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 2.4, -5.5, dz + .6), 170
         aim(self.lamps['spot'][0], (dx, 1.5, dz - .4))
         self.follow(8.95, -.1)
         k = SM((t - 3.15) / 1.7)                                   # everybody looks up, and so do we
