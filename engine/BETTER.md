@@ -17,6 +17,8 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - A light edge on people. A dark line where things touch the ground. Wet or shiny floors mirror the scene.
 - One clear bright spot where you should look.
 - You can see who sits in a car or behind a window: a small lamp only for people (`people=True`).
+- Trees come from `trees.py`, never as flat pictures pushed through each other.
+- Down the road there is always something: shops on both sides, a tower, lit windows.
 - Fire, sparks and explosions come from `fire.py` and light what stands near them.
 
 ## People

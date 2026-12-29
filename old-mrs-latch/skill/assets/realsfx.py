@@ -8,7 +8,7 @@ import numpy as np
 SR=48000;SKILL='@@SKILL@@'
 def boxes():
     here=os.path.dirname(os.path.abspath(__file__));home=os.path.expanduser('~')
-    F=[here+'/sfx',os.environ.get('OML_SOUNDS',''),here+'/../.claude/skills/old-mrs-latch/assets/sounds',SKILL+'/assets/sounds']+glob.glob(home+'/.claude/skills/**/old-mrs-latch/assets/sounds',recursive=True)
+    F=[here+'/sfx',os.environ.get('OML_SOUNDS',''),here+'/skill/assets/sounds',SKILL+'/assets/sounds']+glob.glob(home+'/.claude/skills/**/old-mrs-latch/assets/sounds',recursive=True)
     return [f for f in F if f and os.path.exists(f+'/sounds.json')]
 def book():
     B={}

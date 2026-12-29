@@ -9,6 +9,7 @@ from mathutils import Matrix
 
 import cutouts
 import props
+import trees
 from paint import plate, tiles, writing
 from pixel import Skin, pal, slab
 from stage import SM, Actor, Bits, N, P, Stage, planks, power, shine, stones, wet
@@ -761,6 +762,7 @@ ZEBRA = 4.8
 
 class Town(Stage):
     """The street in front of the bank, just after sunset. Everything drives to the right. The camera stands at y -7.6 and looks towards +y, or on the road and looks along it."""
+    evening = 1.                                               # how bright the sky is
     air, mood, colors = (.085, .072, .112), (1.4, 1.2, .52), ('1a1030', '7a5a72', 'ffcf9a', .15)
     WARM = 1, .66, .34
     side_only, along_only = (), ()
@@ -770,6 +772,14 @@ class Town(Stage):
         self.cuts = dict(post=c('street_lamp_01', size=3.3), bin=c('metal_trash_can', size=.80), hydrant=c('fire_hydrant', size=.62), bags=c('trashbag', size=.50), crate=c('wooden_crate_01', wide=.55), box=c('power_box_01', size=1.0),
                          pot=c('potted_plant_02', size=.75), pot2=c('potted_plant_04', size=.85), planter=c('planter_box_02', wide=.95), bench=c('painted_wooden_bench', wide=1.5), cart=c('CoffeeCart_01', size=1.9), ac=c('exterior_aircon_unit', wide=.66),
                          apples=c('plastic_crate_01', wide=.5), tyre=c('old_tyre', size=.55), cone=c('WetFloorSign_01', size=.6))
+
+        self.wood = trees.pictures(1, 'rust', house=True), trees.pictures(2, 'olive'), trees.pictures(5, 'plum', scarf=True)
+
+    def look(self, at, to, *a, **k):
+        dx, dy = to[0] - at[0], to[1] - at[1]
+        for q in self.trees:
+            q.turn('front' if abs(dy) >= abs(dx) else 'along' if dx > 0 else 'back')
+        super().look(at, to, *a, **k)
 
     def build(self):
         self.street()
@@ -789,7 +799,7 @@ class Town(Stage):
         return o
 
     def street(self):
-        from street import flowers, tree
+        from street import flowers
         from street import town as roofs
         self.stuff = []
         K, far = self.cuts, 1.55
@@ -813,6 +823,7 @@ class Town(Stage):
         again(copy, (-31, 0, 0))                                   # further down the road
         again(copy[len(left):], (-52, 0, 0))
         self.near = again(copy, (0, 0, 0), 180, (4, MID)) + again(copy, (-31, 0, 0), 180, (4, MID))      # the other side: only when you look along the road
+        self.near += again(copy, (31, 0, 0), 180, (4, MID)) + again(copy, (31, 0, 0)) + again(bank, (31, 0, 0))      # and up ahead, on both sides
         gl = again([g], (-38, 0, 0))
         wet(gl[0])
         # --- on the walls
@@ -846,9 +857,9 @@ class Town(Stage):
         slab('bloom', flowers(N(.9), N(.30), 5), (-1.36, 2.10, .34), .02, pixel=P)
         slab('bloom', flowers(N(.86), N(.22), 9), (-1.34, 2.00, .32), .02, pixel=P)
         again([self.stuff[-1]], (-4.3, 0, 0))
-        BARK, LEAF = pal('1a1218', '32222a', '503840', '74545a'), pal('1e1a14', '3a2a18', '5e3e1c', '865a26', 'a87c3c')
-        crown = [slab('tree', tree(N(3.6 - .5 * i), N(3.6 - .2 * i), 7 + 5 * i, BARK, LEAF, .03 - .03 * i, 1.4), (7.15, 1.70, 0), .05, a, pixel=P) for i, a in enumerate((0, 62, 118))]      # three pictures through each other: round from every side
-        self.trees = [(crown, 7.15), (again(crown, (-13.2, .05, 0)), -6.05), (again(crown, (6.1, .1, 0)), 13.25)]
+        a, b, d = self.wood
+        first = trees.Tree('treeA', a, 7.15, 1.62, 'rust'), trees.Tree('treeB', b, -6.05, 1.66, 'olive'), trees.Tree('treeC', d, 13.25, 1.64, 'plum')
+        self.trees = [*first, trees.Tree('treeD', None, 21.4, 1.66, 'olive', like=first[1], flip=True), trees.Tree('treeE', None, 28.6, 1.62, 'rust', like=first[0], flip=True), trees.Tree('treeF', None, -13.4, 1.62, 'rust', like=first[0], flip=True), trees.Tree('treeG', None, -21.5, 1.66, 'plum', like=first[2])]
         slab('twenty', round_sign('20'), (2.0, 1.32, 0), .03, pixel=P)
         self.beacons = [T('beacon', beacon(), ZEBRA - 1.15, y, thick=.06) for y in (1.32, -3.72)]
         # --- lamps you can see
@@ -867,8 +878,11 @@ class Town(Stage):
         for i, (X, w, y, z) in enumerate(((-2.4, 9.4, 1.0, 3.05), (5.6, 7.4, .9, 3.2), (12.6, 7.0, 1.0, 3.1))):
             slab('bunting', bunting(N(w), 34, 3 + i), (X, y, z), .008, pixel=P)
         # --- behind it
-        slab('church', church(), (-14.8, 13, 0), .05, pixel=.026)
-        s = self.sky_ = slab('sky', dusk(), (4, 27, -9), .01, pixel=.046)
+        tower = slab('church', church(), (-14.8, 13, 0), .05, pixel=.026)
+        s = dusk()
+        s.glow *= self.evening
+        s.c *= np.array((1, .90, .80)) ** (4 * (1 - self.evening))
+        s = self.sky_ = slab('sky', s, (4, 27, -9), .01, pixel=.046)
         t = slab('town1', roofs(N(26), N(5), 5, pal('2e2446', '40305a', '56406c'), pal('ffc878')[0], 100), (4, 14, 0), .05, pixel=P * 1.7)
         haze = slab('town2', roofs(N(26), N(5), 5, pal('a86a60', 'b87a66', 'c88c70'), pal('ffe2a0')[0], 90, .55), (4, 14, 0), .05, pixel=P * 1.7)
         haze.hide_render = True
@@ -881,6 +895,7 @@ class Town(Stage):
             self.ends += again([haze], (X * .82 - 4, -14 + MID, -.2), a, (4, 14))
         for o in self.ends:
             o.hide_render = False
+        self.near += again([tower], (59.4, MID - 10.6, -.3), -90, (-14.8, 13))
         wet(again([g], (38, 0, 0))[0])
         slab('jet', jet(), (7.6, 25, 11.0), .01, pixel=.034)
         # --- in front, blurred
@@ -964,9 +979,8 @@ class Town(Stage):
             m.location.z, m.location.x = (7.1, 7.0)[i] + .12 * math.sin(T * .7 + i), (1.2, 8.6)[i] + .08 * math.sin(T * .9 + i * 2)
         for i, m in enumerate(self.mist):
             m.location.x = 2 + math.sin(T * .2 + i) * .6 + .08 * T
-        for i, (c, X) in enumerate(self.trees):                    # the wind
-            for k, o in enumerate(c):
-                o.rotation_euler.y = math.radians(.55 * math.sin(T * 1.1 + i * 2 + k * .8) + .25 * math.sin(T * 2.7 + k))
+        for q in self.trees:
+            q.wind(T)
         self.swarm.location.x, self.swarm.location.z = -6 + T * .22, 12.2 + .1 * math.sin(T)
         h = math.floor(T * 12 + 1e-6)
         for i, (b, (dx, dy)) in enumerate(zip(self.birds, ((0, 0), (.34, .16), (-.30, .10), (.62, .02), (.16, .30)))):

@@ -394,8 +394,8 @@ class Road(Town):
         you, p = self.who['you'], a['you'].at(t)
         if h < .98:
             u = max(h - .04, 0) / .94
-            x, y = -3.62 + 1.02 * u ** 1.15, 2.05 - 1.98 * u
-            you.show(p, x, .28 if y > 1.69 else .14 if y > 1.45 else 0, y)
+            x, y = -3.62 + 1.02 * u ** 1.15, 2.60 - 2.53 * u           # from inside, as soon as the doors are open
+            you.show(p, x, .28 if y > 1.69 else .14 if y > 1.45 else 0, y) if t > .03 else you.hide()
         elif h < 1.32:
             u = (h - .98) / .34
             you.show(p, -2.60 + .30 * u, .08 + .52 * math.sin(min(u, 1) * 1.7), .06 - .06 * u, roll=6 + 34 * u)
@@ -859,10 +859,7 @@ def windscreen():
     out = cv2.distanceTransform((~hole).astype(np.uint8), cv2.DIST_L2, 5)
     s.tone(np.clip(.62 - .012 * out + (s.blotch(9, 3) - .5) * .2, 0, 1), TEAL, .4)
     s.c[out < 3.5] = pal('0c0e14')[0]
-    k = (x + y * .8) % 96
-    s.a = ~hole | hole & (k < 6) & (x % 3 == 0) & (y % 3 == 0)
-    g = hole & s.a
-    s.c[g], s.glow[g] = pal('e0b8a8')[0], .14
+    s.a = ~hole
     disc = (np.hypot(x - 34, y - 94) < 9) & hole
     s.a |= disc
     s.c[disc], s.glow[disc] = pal('e8dcc0')[0], .1
@@ -914,24 +911,45 @@ def mirror_frame():
     return s
 
 
-def in_mirror(face):
-    """The eyes of whoever drives, cut out of a picture of the whole face. A mirror turns it around."""
-    n = 78, 27                                                  # how much of it fits in there
-    yy, xx = np.nonzero(face.a)
-    top = yy.min()
-    cx = int(np.median(xx[yy < top + 90]))
-    y0 = top + 106 - 14                                         # the hair is as high as the face
-    s = Skin(*n, 2)
-    s.c[:] = pal('241812')[0]
-    s.tone(np.clip(.5 + (s.blotch(20, 3) - .5) * .4, 0, 1), pal('1c1210', '3a241c', '5a3a2a'), .4)
-    a, c = face.a[y0:y0 + n[1], cx - n[0] // 2:cx + n[0] // 2], face.c[y0:y0 + n[1], cx - n[0] // 2:cx + n[0] // 2]
-    s.c[a] = c[a]
-    s.c = np.clip(s.c[:, ::-1] * 1.35 + .02, 0, 1)
-    s.glow[:] = .34
-    k = (s.x + s.y) % 74
-    s.c[(k < 3) & ((s.x + s.y) % 2 == 0)] += .10
-    s.c = np.clip(s.c, 0, 1)
-    s.a = ~((np.minimum(s.x, n[0] - 1 - s.x) + np.minimum(s.y, n[1] - 1 - s.y)) < 5)
+def in_mirror(open=1., brow=0., up=0., look=(0, 0), iris=5., low=0., sweat=False):
+    """The eyes of whoever drives. open: 0 shut, 1 wide. brow: the inner end goes up (sad) or down (strict). up: how high the brows are. look: where to, in pixels. low: the lower lid comes up."""
+    w, h = 78, 27
+    s = Skin(w, h, 2)
+    x, y = s.x, s.y
+    side = np.where(x < 39, -1, 1)
+    skin = pal('2a140e', '4a2618', '6e3c24', '945636', 'b8784c')
+    v = .46 + .10 * (x > 39) - .012 * abs(x - 39) + .006 * (y - 13)
+    v += .22 * poly(s, [(34, 0), (43, 0), (47, 27), (36, 27)]) - .12 * poly(s, [(28, 0), (34, 0), (36, 27), (27, 27)])       # the nose, in flat sides
+    v += .10 * poly(s, [(44, 22), (78, 19), (78, 27), (46, 27)]) + .06 * poly(s, [(0, 20), (28, 23), (28, 27), (0, 27)])
+    s.tone(np.clip(v, 0, 1), skin, .35)
+    for cx, k in ((17, -1), (60, 1)):
+        dx, dy = x - cx, y - 14.5
+        top, bottom = 7.6 * open, 6.4 * min(open * 1.3, 1) - 3.2 * low
+        half = 11.5
+        lid = top * np.clip(1 - (abs(dx) / half) ** 2.6, 0, 1)
+        sack = bottom * np.clip(1 - (abs(dx) / half) ** 2.2, 0, 1)
+        s.c[(abs(dx) < half + 1) & (dy > sack - .5) & (dy < sack + 3.2)] = skin[1]                                   # tired skin below
+        eye = (abs(dx) < half) & (dy > -lid) & (dy < sack) if open > .1 else np.zeros_like(s.a)
+        s.tone(np.clip(1.05 - .16 * np.clip(3.4 - (dy + lid), 0, 4) - .02 * abs(dx), 0, 1), pal('6e6268', 'a89c9c', 'ddd4c8', 'fbf5e6'), .15, eye)
+        R = np.hypot(dx - look[0], dy - look[1])
+        s.tone(np.clip(.35 + .09 * (dy - look[1]), 0, 1), pal('2a130c', '55290f', '8a4a1c', 'b86e2c'), .1, eye & (R < iris))
+        s.c[eye & (R < iris) & (R > iris - 1.1)] = pal('1c0c08')[0]
+        s.c[eye & (R < iris * .46)] = pal('07060a')[0]
+        shine_ = eye & (abs(dx - look[0] - 1.5) < 1.6) & (abs(dy - look[1] + 2) < 1.6)
+        s.c[shine_] = 1.
+        s.c[eye & (abs(dx - look[0] + 2.5) < 1) & (abs(dy - look[1] - 2.5) < 1)] = pal('d8c0a0')[0]
+        line = (abs(dx) < half + 1.5) & (dy <= -lid + .6) & (dy > -lid - 1.8) if open > .1 else (abs(dx) < half + .5) & (abs(dy - 3 + 2.2 * (dx / half) ** 2) < 1.2)
+        s.c[line] = pal('0c0706')[0]
+        s.c[(abs(dx) < half) & (dy > -lid - 3.4) & (dy <= -lid - 1.8)] = skin[1] if open > .1 else skin[2]
+        b = -10.6 - up + brow * (dx * k + 2) / 12 + .012 * dx * dx                                                    # dx * k < 0 is towards the nose
+        s.c[(abs(dx + k) < 12) & (abs(dy - b) < 1.9)] = pal('0c0808')[0]
+        s.c[(abs(dx + k) < 11) & (abs(dy - b + 1.4) < .6)] = pal('2c1a16')[0]
+    if sweat:
+        q = (np.hypot((x - 73) * 1.3, y - 9) < 2.2) | (abs(x - 73) < 1) & (y > 5) & (y < 9)
+        s.c[q] = pal('a8d4ea')[0]
+        s.c[(abs(x - 72) < .6) & (abs(y - 9) < 1)] = 1.
+    s.glow[:] = .30
+    s.a = ~((np.minimum(x, w - 1 - x) + np.minimum(y, h - 1 - y)) < 5)
     s.up[:], s.rough[:] = 0, .3
     return s
 
@@ -947,18 +965,18 @@ def coin():
     return s
 
 
-LOOKS = {'road': F('nervous', 'press'), 'road2': F('panic', 'press'), 'you': F('shock', 'press'), 'shut': {**F('calm'), 'eye': 'shut', 'brow': 'calm'}, 'ready': F('strict', 'press'), 'sad': F('sad', 'press'), 'aside': F('confused', 'press'), 'pin': F('terror', 'press')}
+LOOKS = {'road': dict(open=.78, brow=-3, look=(3, -1)), 'road2': dict(open=.95, brow=-4, up=1, look=(-4, 0), sweat=True), 'you': dict(open=1.05, brow=-3, up=2, look=(0, 1), iris=4.4, sweat=True), 'shut': dict(open=0, brow=-1),
+         'ready': dict(open=.66, brow=4, up=-2, look=(0, 0)), 'sad': dict(open=.80, brow=-6, look=(0, 2.5), iris=5.6, low=.5), 'aside': dict(open=.74, brow=-3, look=(-6, 0)), 'pin': dict(open=1.15, brow=-3, up=3, iris=2.6, sweat=True)}
 BELOW = Matrix.Rotation(math.radians(-90), 4, 'Z')              # inside the car x is right, y is forward, z is up
 
 
 class Cabin(Town):
     """In the car. You sit in the back. Everything belongs to one empty thing (self.home) that drives along the street."""
     hand, reach = Eyes.hand, Eyes.reach
+    evening = .60                                              # in here it is dark, so the sky must not blind you
 
     def more(self):
         super().more()
-        make = lambda: Robber(name='seen', **WHO['learner'])
-        self.eyes_ = cutouts.sprites('drive_mirror', make, {k: (S(yaw=0), OFF(f)) for k, f in LOOKS.items()}, .0024, colors=(26, 40), far=False)
         self.you_ = cutouts.sprites('drive_you', *CASTING['you'], P)
 
     def bit(self, name, skin, at, thick=.02, turn=0., tilt=0., pixel=Q):
@@ -1013,7 +1031,7 @@ class Cabin(Town):
         stem = Skin(5, 20, 2).tone(A(.5), CHROME, .3)
         B('stem', stem, (0, .345, 1.28), .02)
         self.glass = B('mirror', mirror_frame(), (0, .32, 1.155), .035)
-        self.seen = {k: B(f'seen_{k}', in_mirror(f), (0, .3175, 1.174), .002, pixel=.0041) for k, f in self.eyes_.items() if '!' not in k}
+        self.seen = {k: B(f'seen_{k}', in_mirror(**f), (0, .3175, 1.174), .002, pixel=.0041) for k, f in LOOKS.items()}
         m = mask_skin(22, 26, far=True)
         m.a = (((m.x - 10.5) / 11.2) ** 2 + ((m.y - 11.5) / 14.2) ** 2) < 1
         tag = Skin(22, 58, 2)

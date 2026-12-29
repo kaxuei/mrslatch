@@ -5,7 +5,7 @@ You are taking over a faceless short-story account, @oldmrslatch, for TikTok, Re
 ## Start here
 
 1. **Get the right copy.** All the work is on the branch `claude/laughing-einstein-i06ur2`. The main copy (`main`) holds only the first, nearly empty commit. If you don't see this file's folder, run `git fetch origin claude/laughing-einstein-i06ur2` and check that branch out.
-2. **Load the skill `old-mrs-latch`** (`.claude/skills/old-mrs-latch/`). It has the steps, the tools and the cure for everything that has gone wrong before. Below, `S` means its `scripts` folder: `../.claude/skills/old-mrs-latch/scripts` from this folder.
+2. **Load the skill `old-mrs-latch`** (`old-mrs-latch/skill/SKILL.md`). It has the steps, the tools and the cure for everything that has gone wrong before. Below, `S` means its `scripts` folder: `../.claude/skills/old-mrs-latch/scripts` from this folder.
 3. **Get the computer ready:** `python3 S/setup.py` from this folder, about a minute. Skip it for ideas and scripts.
 4. **Check what I answered** under "Waiting for my answer", then do the first unfinished line in the table. If The colander and The house still wait for my yes, ask me, and build The Hidebehind in the meantime. Every video has to pass "Done means".
 

@@ -20,7 +20,7 @@ Start from `assets/film.py.txt`: copy it to `engine/episodes/<film>.py`. It runs
 - `Skin(w, h, seed)` is a picture in world pixels: `.c` color, `.a` shape, `.glow`, `.rough`. `s.tone(brightness, palette, grain)` paints with few colors.
 - `slab(name, skin, at, thick, turn)` cuts it out with real thickness. `at` is the middle of its foot. `turn=90` faces right.
 - `Part(name, loft([...]), paint)` for round low-poly things.
-- `props.py`, `town.py`, `cars.py`, `fire.py` hold about 100 finished things. Look there before you build one: signs, shop fronts, plants, bins, birds, washing, umbrellas, phones, trolleys, posters.
+- `props.py`, `town.py`, `trees.py`, `cars.py`, `fire.py` hold about 100 finished things. Look there before you build one: signs, shop fronts, plants, bins, birds, washing, umbrellas, phones, trolleys, posters.
 - Things that stand side by side differ in shape, color and lettering. Lettering carries a joke that fits the story.
 
 ## People

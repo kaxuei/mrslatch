@@ -18,6 +18,8 @@
 | A mirror shows hair instead of eyes | Big hair moves the face down in the picture | Cut lower for that person |
 | The camera ends behind something blurred | It moves past seats or hands | Hide your own hands after they have done their work, and end between the seats |
 | A far-away face can't be read | Eyes get one pixel | The far version draws only a dark pupil (`far=True`). Keep it |
+| A tree or a bush looks like a cut-out, with straight edges | Flat pictures pushed through each other | Model it once, then turn it into layered pictures: `trees.py` shows how |
+| Eyes in a mirror are a smear | They were cut out of a big face | Paint them: `in_mirror` in the driving test |
 | Things pop into the picture | They start inside the frame | Start outside, or behind something |
 | The words flash past | The line is short and the shot ends | Longer shot, or start the line earlier. `tests/test_films.py` finds it |
 | Voices too loud against the place | Two places in one shot | `ROOMS`, one name for each place |
