@@ -69,7 +69,7 @@ class Act:
     """beats: (second, pose), or (second, pose, how many pictures the way there takes; 12 a second). The first one is simply there.
     'run*8' is a cycle of 8 pictures; its speed is cycles a second as a third value: (0, 'run*8', 1.5). A pose with mouths (say_ah, say_ee, ...) is called 'say_'."""
     def __init__(self, poses, *beats):
-        self.poses, self.beats, self.way = poses, beats, []
+        self.poses, self.beats, self.way, self.key = poses, beats, [], [''] * len(beats)
         for i, (t, name, *more) in enumerate(beats):
             if i == 0 or '*' in name or more and more[0] == 0:
                 self.way.append(0)
@@ -77,6 +77,9 @@ class Act:
             n = more[0] if more else 5
             a, b = self.still(i - 1, t), self.still(i, t)
             key = f'{a}>{b}'
+            if f'{key}0' in poses and (f'{key}{n - 1}' not in poses or f'{key}{n}' in poses):
+                key += f'~{n}_'                                    # somebody else goes the same way, but faster or slower
+            self.key[i] = key
             if a != b and f'{key}0' not in poses:
                 (pa, fa), (pb, fb) = poses[a], poses[b]
                 poses.update(folk.move(key, pa, pb, n, faces=(fa, fb)))
@@ -106,7 +109,7 @@ class Act:
         t0, name, *_ = self.beats[i]
         k = int((t - t0) * 12 + 1e-4)
         if self.way[i] and k < self.way[i]:
-            return f'{self.still(i - 1, t0)}>{self.still(i, t0)}{k}'
+            return f'{self.key[i]}{k}'
         if name.endswith('_'):
             return name + (mouth if name + mouth in self.poses else 'press')
         n = self.still(i, t)

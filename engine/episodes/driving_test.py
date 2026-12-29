@@ -393,7 +393,7 @@ class Road(Town):
         self.ride('out', t, x0, open=1., squat=.055 * jolt + .035 * (t > HIT), who=('learner', 'examiner'))
         you, p = self.who['you'], a['you'].at(t)
         if h < .98:
-            u = (h - .04) / .94
+            u = max(h - .04, 0) / .94
             x, y = -3.62 + 1.02 * u ** 1.15, 2.05 - 1.98 * u
             you.show(p, x, .28 if y > 1.69 else .14 if y > 1.45 else 0, y)
         elif h < 1.32:
