@@ -21,15 +21,15 @@ Written December 29, 2026, for ChatGPT (Codex, or ChatGPT in the browser) or any
 | 1 You're already home | Tue Dec 29 | finished, sent | nothing |
 | 2 The wrong suitcase | Wed Dec 30 | finished, sent | nothing |
 | 3 Everyone's robbing the bank | Fri Jan 1 | finished, sent | nothing |
-| 4 Getaway driving test | Sat Jan 2 | small version with the repaired hug and scarf **filmed, checked and sent on December 29**. Not approved yet | wait for the yes, then full size |
-| 5 Late for your funeral | Sun Jan 3 | all scenes built, filmed small and looked at. Two repairs after that: the pull away from the truck is now a tumble with a landing (`truck_`), and no shop sign stands behind the words any more (`slide`) | film it small, look at those two shots, show it |
-| 6 The pilot's on his break | Mon Jan 4 | every shot drawn for the first time on December 29 and repaired: heads were missing in the plane's windows, the pilot was hidden behind the window frame, the seat hid the card, the painted ground ended inside the picture, everything was too white. First small version filmed after that | look at it as strips, show it, wait for the yes |
-| 7 Open wide | Tue Jan 5 | the owner **did not approve** the version filmed on their PC. Everything they listed is rebuilt (section 9). The new small version was **sent on December 29** with before and now pictures. Not approved yet | wait for the yes. Not at full size before that |
-| 8 Suitcase on a hook | Wed Jan 6 | story approved, voices recorded | build it |
-| 9 Police ran past you | Thu Jan 7 | story approved, voices recorded | build it |
-| 10 In this town, whatever a kid says comes true | Fri Jan 8 | story approved, voices recorded | build it |
-| 11 In this town, you pay with minutes of your life | Sat Jan 9 | story approved, voices recorded | build it |
-| 12 In this town, we only exist while you're watching | Sun Jan 10 | story approved, voices recorded | build it |
+| 4 Getaway driving test | Sat Jan 2 | finished at full size, sent December 29 | nothing |
+| 5 Late for your funeral | Sun Jan 3 | built, checked, repaired. Filmed at full size since December 29 | look at 40 moments of the finished file, send it |
+| 6 The pilot's on his break | Mon Jan 4 | built, checked, repaired (everybody sits on the seats and on the wing now) | full size, look, send |
+| 7 Open wide | Tue Jan 5 | rebuilt after the owner's list (section 9), checked | full size, look, send |
+| 8 Suitcase on a hook | Wed Jan 6 | built, checked, repaired. 50 seconds | full size, look, send |
+| 9 Police ran past you | Thu Jan 7 | built, checked, repaired. 47 seconds | full size, look, send |
+| 10 In this town, whatever a kid says comes true | Fri Jan 8 | built, checked, repaired (the crown is a real zigzag now). 60 seconds | full size, look, send |
+| 11 In this town, you pay with minutes of your life | Sat Jan 9 | built, checked, repaired. 57 seconds | full size, look, send |
+| 12 In this town, we only exist while you're watching | Sun Jan 10 | the film file is written, `episodes/dont_swipe.py`. 42 seconds | see section 9 |
 
 All voices are in `engine/voice/<film>/<line>.ogg`. **No voice needs to be bought any more for these twelve films.** Finished videos are not in git: the owner has them.
 
@@ -57,10 +57,13 @@ All voices are in `engine/voice/<film>/<line>.ogg`. **No voice needs to be bough
 | "details are lacking" | something to discover in every third of the picture. Every film better than the one before |
 | "all of the cars are just the same car reused" | things that stand side by side differ in shape, color and lettering |
 | "the trees look weird" | nothing in the background may look like a flat cut-out |
+| "double check everything for reused stuff and models" | nobody and nothing stands twice in one picture. Crowds come from `townsfolk.py` (nine people of the town, also in black for a funeral) plus the people of the film, the police too |
+| "they're all sitting weirdly" | hips on the seat, thighs along it, feet on the floor or over the edge. `acting.seated()`, a line in `SEATED`, `tests/test_body.py` measures it |
+| "his crown does not look like a crown" | a thing must read as what it is at first look. Holes and zigzags are cut out of the shape, never painted |
 | "boring" | something big at stake, a real story, a fast start, no puzzle |
 | "stop with the egg and the cat" | no mascots |
 
-**Two stops for each film.** Stop 1: story, lines and the price of the voices (passed for all of films 4 to 12). Stop 2: the small moving version with sound, plus one picture that compares it with the film before. **Full size only after the owner's yes to stop 2.**
+**Two stops for each film.** Stop 1: story, lines and the price of the voices (passed for all of films 4 to 12). Stop 2: the small moving version with sound, plus one picture that compares it with the film before. **Full size only after the owner's yes to stop 2.** For films 4 to 12 that yes was given on December 29, 2026, with one condition: every film is checked and repaired first ("make sure all episodes are okay and there are no issues", "render all remaining episodes"). New films need a new yes.
 
 **Money and safety, in the owner's words:**
 - "Each voice call costs about 0.6 to 0.9 US cents, from a shared balance. Tell me the total and get a yes before the first paid call. Never go over 10 cents for one video without asking again."
@@ -104,14 +107,14 @@ or on GitHub: choose the branch, Code, Download ZIP (it has no history, so nobod
   - `MAKE.bat`, the menu and the film test in it worked in the Windows command window.
   - `run_all.py quick`'s tests for sound, programs, memory and files passed, and six full-size pictures of film 5 came out like the Linux ones (0.2 to 0.3 of 255 apart; one in-between picture 2.6, because the piece ended there).
   - All 22 parts in `requirements.txt` have a ready-made Windows version for Python 3.13.
-- **Never tested: a real Windows PC, `INSTALL.bat`, and any graphics card.** If something breaks there, it is most likely in `INSTALL.bat`, `core.pick_device`, or `light._cleaner`. Read the lines in the window first.
+- **On the owner's PC** (their report from December 29): installed in `C:\badcoatday`, and film 7 was filmed small there. Nobody has sent its speed or its three changed files. All three repairs they listed are in this repository, only the way `spare.py` recognizes its workers on Windows is their own. Compare that file before you replace it. No other PC and no other graphics card was tried.
 - Mistakes that only Windows showed, so that you don't make them again: a path split at `/`; more than one program reading or saving the same file (use `pixel.patient` and `pixel.settle`); the installed `python.exe` is only a starter with a process number of its own (`spare.who`); a temporary folder deleted while a file in it was still open; `.bat` files need CRLF line ends (`.gitattributes` does it); a killed program gives any number, not one below 0.
 
 ## 6. How to make a film, step by step
 
 `B` is the engine's Python. Work in `engine/`.
 
-1. Copy `.claude/skills/bad-coat-day/assets/film.py.txt` to `episodes/<name>.py`, or start from the film that is closest. `driving_test.py` and `late_funeral.py` are the fullest examples.
+1. Copy `.claude/skills/bad-coat-day/assets/film.py.txt` to `episodes/<name>.py`, or start from the film that is closest. `five_minutes.py` is the newest and fullest example. `company.py` holds what every film needs (crowds, twins, ropes, held things, talking poses), `townsfolk.py` nine more people for crowds.
 2. **People first.** `CASTING = {who: (how to make them, {pose: (body, face)})}`. Bodies only from `acting.py` (`stand`, `sit`, `drive`, `arm`), faces from `folk.feel`. Then `$B tests/test_body.py` and `$B people.py <film> out/people.png`. Look at every pose, big.
 3. **Places** are classes based on `stage.Stage`: `more()` loads people, `build()` puts up the place, one function for each shot gets the second `t` and puts everything where it is at that moment. Nothing may depend on the picture before, because several programs film different parts.
 4. **Acting:** `DO = {shot: {who: Act((second, pose, pictures the way takes), ...)}}`. People change pose 12 times a second, the camera moves 24 times.
@@ -211,7 +214,7 @@ Repaired after that, on December 29: the little mirror is empty until it is in y
 
 **Old pictures of people:** the engine keeps every drawn pose. Until December 29 it did not notice when somebody's clothes or a thing in their hand changed, and the old picture stayed in the film. Now `cutouts.known(make, wears, things)` tells it. All people of films 4 to 7 are drawn again once after this change (a few minutes). A new film needs the same line at the end of its `person()`.
 
-Films 8 to 12 have no film file yet. Their stories, lines, clues and texts are in `next_nine.md`. Rules for the picture: 8, the suitcase and the burger are the only bright things in a grey morning. 9, everybody runs, nobody looks at you. 10, grown-ups are small and careful, every kid stands higher. 11, puddles tell the truth. 12, the edge of the screen is the edge of their world.
+Films 8 to 12 are written: `on_a_hook.py`, `ran_past.py`, `floor_is_lava.py`, `five_minutes.py`, `dont_swipe.py`. Their stories, lines, clues and texts are in `next_nine.md`. Rules for the picture: 8, the suitcase and the burger are the only bright things in a grey morning. 9, everybody runs, nobody looks at you. 10, grown-ups are small and careful, every kid stands higher. 11, puddles tell the truth. 12, the edge of the screen is the edge of their world.
 
 ## 10. Voices and sounds
 

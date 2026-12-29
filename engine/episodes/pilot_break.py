@@ -1039,6 +1039,7 @@ class Front(Air):
         blink = (T_ * 2.2) % 1 < .5
         self.red.hide_render = not blink
         self.lamps['red'][0].data.energy = 2.4 * blink
+        self.level('slot', 1)
         for i, o in enumerate(self.blade):
             o.hide_render = False
             o.location, o.rotation_euler = (-3.9, -.56, .77), (0, T_ * 31 + i * 2.094, 0)
@@ -1048,8 +1049,9 @@ class Front(Air):
         for i, o in enumerate(self.yokes):
             o.rotation_euler = (0, math.radians(3 * math.sin(T_ * 6 + i)), 0)
 
-    def hold(self, k, turn=0., pull=0.):
-        """Your hands on the stick. k: how far they are there. You sit in the seat, so you do not see it."""
+    def hold(self, k, turn=0., pull=0., frm=(.37, -.27, -.13)):
+        """Your hands on the stick. k: how far they are there. You sit in the seat, so you do not see it.
+        frm: where the arms come from. Their ends must stay outside the picture."""
         self.chairs[0].hide_render = self.card.hide_render = True
         self.string.scale = (.001,) * 3
         c = (-.46, .33 - .12 * pull, 1.02 - .02 * pull)
@@ -1060,7 +1062,7 @@ class Front(Air):
             x, z = .155 * e, .06
             at = (c[0] + x * math.cos(a) + z * math.sin(a) + .10 * e * (1 - k), c[1] - .34 * (1 - k), c[2] + z * math.cos(a) - x * math.sin(a) - .26 * (1 - k))
             f = .6 * k + .15
-            self.reach(me, at, (.16 * e, -.36, -.16), (-.15 * e, .75, .5), (-e * .9, .1, -.2), [f, .9 * k, .95 * k, .95 * k, .9 * k], 'R' if e == 1 else 'L')
+            self.reach(me, at, (frm[0] * e, frm[1], frm[2]), (-.15 * e, .75, .5), (-e * .9, .1, -.2), [f, .9 * k, .95 * k, .95 * k, .9 * k], 'R' if e == 1 else 'L')
         self.yokes[0].rotation_euler = (math.radians(9 * pull), math.radians(turn), 0)
 
     # ---- 3 ----
@@ -1099,6 +1101,8 @@ class Front(Air):
         self.scene_(t, t + 19, 30 * math.sin(t * .7), .5)
         self.hold(1, 14 * math.sin(h * 5), .3)
         g = grow(h, 2.15, 2.45)
+        away = grow(h, .70, 1.05)                                  # the hand lets go, so that you can read the number
+        self.level('slot', 1 - .85 * grow(h, 2.10, 2.30))           # it would burn the sleeve
         up = grow(h, 2.65, 3.0)
         me = self.hands[0]
         out = SM((t - 1.75) / .30)
@@ -1109,8 +1113,10 @@ class Front(Air):
         spot = slot_.lerp(eye, up)
         o.location = spot + V((0, 0, (-.155 + .11 * out) * (1 - up)))
         o.rotation_euler = (math.radians(-10 * up), 0, math.radians(6 * up))
+        if away > 0 and g <= 0:
+            self.reach(me, tuple(V((-.31, .29, 1.05)).lerp(V((.30, .02, .98)), away)), (.37, -.27, -.13), (-.15, .75, .5), (-.9, .1, -.2), [.5] * 5, 'R')
         if g > 0:
-            rest = V((-.20, .26, 1.02))
+            rest = V((.30, .02, .98))
             q = rest.lerp(V((.028, .50, .60 + 21 * Q + .02)), g) if up <= 0 else V((.028, .50, .78)).lerp(V((-.225, -.12, 1.085)), up)
             self.reach(me, tuple(q), (.22, -.30, -.16), (-.35, .9, .30), (-.7, .1, -.6), [.45, .5, .35, .3, .3], 'R')
         p = SM((t - .15) / 1.4)
@@ -1571,4 +1577,21 @@ def cues():
     out += [at('lunch', .30, 'chime_1', 'foley', -3, anchor='start', cut=1.1, fade_out=.5, label='ding'), at('lunch', .42, 'propstop_1', 'vehicle', 0, anchor='start', cut=1.5, fade_out=.3, label='both engines stop'), at('lunch', 1.92, 'hinge_1', 'foley', -4, cut=.5, label='a flap opens'), at('lunch', 2.30, 'hinge_1', 'foley', -6, cut=.4, pitch=2, label='the other flap')]
     # it is very quiet
     out += [at('again', 2.72, 'cloth_1', 'foley', -2, label='everybody turns round'), at('again', 3.40, 'e_creak', 'foley', -5, cut=.9, fade_out=.1, label='the nose goes down')]
+    # what else you would hear if you stood there
+    out += [at('fly', .75, 'cloth_1', 'foley', -9, label='she leans over'), at('fly', 3.2, 'plate_1', 'foley', -9, cut=.4, pan=.4, label='a cup lands'), at('game', .5, 'murmur', 'voice', -17, anchor='start', cut=3.4, fade_in=.3, fade_out=.5, label='the other rows'), at('game', 2.2, 'gulp_1', 'voice', -14, cut=.5, label='you swallow'),
+            at('game', 3.0, 'rubber_1', 'foley', -12, label='your seat'), at('empty', 1.4, 'breath', 'voice', -11, anchor='start', cut=1.1, fade_out=.3, label='you hold your breath'), at('empty', 2.9, 'card_1', 'paper', -6, label='the card'), at('empty', 4.0, 'e_boom', 'hit', -9, label='nobody'),
+            at('break_', .9, 'e_flag', 'foley', -8, cut=.8, label='his jacket in the wind'), at('break_', 2.5, 'crumple_1', 'paper', -10, cut=.5, label='sandwich paper'), at('break_', 3.4, 'e_flag', 'foley', -8, cut=.8, label='your coat in the wind'),
+            at('grab', .15, 'body_2', 'hit', -4, label='you fall into the seat'), at('grab', 1.75, 'e_roar', 'hit', -9, cut=.7, fade_out=.2, label='the engines'), at('between', 1.0, 'whoosh_low', 'whoosh', 0, label='house left, house right'), at('between', 2.7, 'whoosh_4', 'whoosh', -4, label='washing'),
+            at('ticket', .75, 'rattle_1', 'foley', -9, label='everything rattles'), at('ticket', 3.3, 'crumple_2', 'paper', -7, cut=.4, label='your number'), at('runway', .7, 'rattle_1', 'foley', -8, label='everything rattles'), at('runway', 1.95, 'e_roar', 'hit', -8, cut=.5, fade_out=.15, label='the ground comes'),
+            at('hello', 2.7, 'latch_1', 'foley', -8, label='his lunch box'), at('hello', 5.4, 'cheer_2', 'voice', -14, anchor='start', cut=1.6, fade_in=.2, fade_out=.5, label='the rows behind'), at('lunch', 1.0, 'e_flag', 'foley', -9, cut=.8, label='two jackets'), at('lunch', 3.1, 'bite_1', 'foley', -8, label='lunch'), at('lunch', 3.6, 'munch_1', 'foley', -9, cut=.5, label='lunch'),
+            at('again', 2.05, 'gulp_1', 'voice', -14, cut=.5, label='you swallow'), at('again', 3.9, 'rattle_1', 'foley', -7, label='the cups')]
     return PACE.cues(out)
+
+
+def music():
+    """The music of a plane that is waiting. It comes out of the ceiling, and it goes on whatever happens."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(.02, s('empty', .10), 'lounge', -2, how='speaker', room='cabin'), tune(s('empty', .12), s('empty', 2.45), 'lounge', -5, at=8.4, how='far', end='cut', room='cabin'),
+            tune(s('break_', .1), s('break_', 5.2), 'picnic', -5, end='cut', fade=(.4, .1), room='field'), tune(s('grab', .02), s('hello', .06), 'rupture', 1, end='cut', room='cabin'),
+            tune(s('hello', 3.92), s('lunch', .42), 'lounge', -2, at=2.3, how='speaker', end='stop', room='cabin'), tune(s('again', .02), s('again', 3.36), 'lounge', -2, how='speaker', end='stop', room='cabin')]

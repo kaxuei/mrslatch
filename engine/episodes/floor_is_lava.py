@@ -1286,4 +1286,18 @@ def cues():
     out += [at('church', 3.36, 'e_boom', 'hit', 1, cut=1.3, fade_out=.5, with_=[cue(.02, 'slam_3', 'hit', -6)], label='a step'), at('church', 3.62, 'flap_1', 'foley', -8, cut=.7, label='pigeons'), at('church', 3.1, 'e_creak', 'foley', -12, cut=.5, label='the sky goes dark')]
     out += [at('hide', .04, 'latch_1', 'foley', -5, label='the little door'), at('hide', .95, 'breath', 'foley', -11, anchor='start', cut=.9, fade_out=.2, label='you hold your breath'), at('hide', 1.27, 'e_boom', 'hit', -2, cut=.7, fade_out=.3, pitch=-3, label='right outside')]
     out += [at('ten', .10, 'e_creak', 'foley', -8, cut=.8, pitch=-6, label='a very big toe'), at('ten', 6.05, 'cloth_1', 'foley', -6, cut=.4, pitch=-6, label='two fingers open')]
+    # what else you would hear if you stood there
+    out += [bed(AT['polite'], AT['pond'], 'town', -50), bed(AT['letterbox'], AT['lava'], 'town', -50), bed(AT['stop'], AT['worst'], 'lava', -42), bed(AT['mom_'], AT['cold'], 'lava', -46), bed(AT['church'], AT['hide'], 'e_wind', -50), at('town_', .75, 'laugh_1', 'voice', -17, cut=1., fade_out=.3, pan=.5, label='a kid at play'), at('polite', .75, 'claps_2', 'voice', -17, cut=.8, fade_out=.3, label='very polite'),
+            at('pond', .9, 'splash_2', 'foley', -9, label='the pond'), at('monday', 3.1, 'gasps_1', 'voice', -12, label='it is gone'), at('letterbox', 1.2, 'bike_1', 'foley', -17, cut=1.1, fade_out=.3, pan=-.5, label='a bicycle'), at('letterbox', 3.3, 'gulp_1', 'voice', -12, cut=.5, label='he is the letterbox'), at('lava', 1.7, 'gasps_3', 'voice', -11, label='everybody stops'), at('lava', 2.5, 'breath', 'voice', -12, anchor='start', cut=.7, label='nobody breathes'),
+            at('slipper', .35, 'screams_1', 'voice', -9, label='the whole street'), at('again', .35, 'screams_1', 'voice', -12, pitch=2, pan=-.4, label='somebody jumps'), at('catch', .9, 'whoosh_2', 'whoosh', -6, label='from car to car'), at('catch', 2.2, 'whoosh_3', 'whoosh', -6, label='from car to car'), at('nobody', .4, 'horn_1', 'vehicle', -13, cut=.4, fade_out=.1, label='the car sinks'), at('soup', .4, 'gasp_1', 'voice', -11, label='his ice cream'), at('soup', 2.4, 'sob_1', 'voice', -14, cut=.8, fade_out=.2, label='nothing left'),
+            at('wave_', .7, 'screams_1', 'voice', -9, label='it is as big as a bus'), at('wave_', 3.6, 'whoosh_low', 'whoosh', 0, label='on the suitcase'), at('crossed', 1.0, 'giggle_1', 'voice', -10, label='fingers crossed'), at('worst', 2.0, 'gulp_1', 'voice', -12, cut=.5, label='nobody breathes'), at('mom_', .4, 'breath', 'voice', -10, anchor='start', cut=.6, label='you breathe in'), at('cold', 2.0, 'sigh_1', 'voice', -10, label='it is over'),
+            at('church', 1.4, 'cheer_2', 'voice', -13, anchor='start', cut=1.8, fade_in=.2, fade_out=.4, label='the street'), at('hide', .5, 'gulp_1', 'voice', -11, cut=.5, label='somebody is in here'), at('ten', 1.8, 'e_boom', 'hit', -10, label='she taps with one foot'), at('ten', 3.4, 'e_boom', 'hit', -10, label='she taps with one foot'), at('ten', 5.0, 'gulp_1', 'voice', -13, cut=.5, label='you')]
     return PACE.cues(out)
+
+
+def music():
+    """A happy little game. Then somebody says the word."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(.05, s('lava', 3.24), 'country', -1, end='cut', room='street'), tune(s('slipper', .02), s('stop', .28), 'boss', 1, end='cut', room='street'), tune(s('catch', .02), s('crossed', 2.35), 'boss', 1, at=12.5, end='stop'),
+            tune(s('worst', 1.0), s('mom_', 1.65), 'stare', -5, fade=(.8, .1), end='cut'), tune(s('church', .5), s('church', 3.34), 'country', -4, at=8, end='cut', fade=(.7, .1), room='church'), tune(s('ten', .7), s('ten', 6.0), 'working', -2, fade=(.6, .1), end='stop')]

@@ -1209,4 +1209,20 @@ def cues():
     out += [at('me_too', 3.75, 'pencil_1', 'foley', -11, cut=.5, pan=.3, label='his pencil')]
     out += [at('lunch', .30, 'winch_2', 'foley', -9, cut=.8, label='something comes down'), at('lunch', 1.15, 'creak_1', 'foley', -7, cut=.9, label='a big rope'), at('lunch', 2.22, 'creak_2', 'foley', -5, cut=.6, label='it hangs'), at('lunch', 3.62, 'bite_1', 'foley', 0, label='a bite'),
             at('lunch', 3.98, 'munch_1', 'foley', -5, cut=.35, label='chewing'), at('lunch', 5.42, 'winch_1', 'hit', 0, cut=.8, label='the rope goes tight')]
+    # what else you would hear if you stood there
+    out += [bed(AT['find'], AT['up'], 'town', -52), bed(AT['first'], AT['splash'], 'e_wind', -46), bed(AT['small'], AT['down'], 'lake', -46), bed(AT['me_too'], T[-1], 'e_wind', -48), at('find', 3.6, 'crow_1', 'voice', -15, pan=-.5, label='a bird'),
+            at('dont', .6, 'run_2', 'foley', -10, label='a step closer'), at('dont', 1.1, 'run_3', 'foley', -10, label='a step closer'), at('dont', 2.9, 'gulp_1', 'voice', -14, cut=.5, label='you should not'), at('dont', 4.95, 'screams_1', 'voice', -13, pitch=3, label='you'), at('up', .15, 'whoosh_low', 'whoosh', 0, label='up'),
+            at('up', 1.4, 'flap_1', 'foley', -7, label='pigeons'), at('first', .15, 'cloth_1', 'foley', -8, label='your coat'), at('first', 2.9, 'laugh_1', 'voice', -17, cut=1.2, fade_out=.3, pan=.5, label='the people at the bus stop'), at('first', 3.7, 'pencil_2', 'foley', -13, cut=.7, label='knitting'), at('first', 6.5, 'cloth_1', 'foley', -9, label='he goes up'),
+            at('splash', 2.2, 'splash_2', 'foley', -14, label='water'), at('splash', 3.9, 'e_boom', 'hit', -7, label='a very big hand'), at('small', .9, 'e_wet_4', 'foley', -9, label='you drip'), at('small', 2.6, 'whoosh_low', 'whoosh', -5, label='the ruler'), at('small', 3.4, 'plop_1', 'foley', -11, label='you drip'), at('small', 5.6, 'plop_1', 'foley', -11, label='you drip'),
+            at('down', .9, 'screams_1', 'voice', -12, pitch=3, label='you'), at('down', 1.7, 'gasps_1', 'voice', -12, label='all of them again'), at('land', 1.35, 'e_leaves', 'foley', -9, label='sand'), at('land', 2.2, 'gulls', 'foley', -14, anchor='start', cut=1., fade_out=.3, label='a bird'), at('me_too', 1.6, 'sigh_2', 'voice', -11, label='it is not easy'),
+            at('me_too', 3.0, 'e_leaves', 'foley', -12, label='sand'), at('me_too', 5.2, 'sniff_1', 'voice', -11, label='he sniffs'), at('lunch', 1.7, 'sniff_2', 'voice', -9, label='a smell'), at('lunch', 3.1, 'gulp_1', 'voice', -13, cut=.5, label='it is probably fine')]
     return PACE.cues(out)
+
+
+def music():
+    """An early morning. Then up, and it gets bigger. Above the clouds there is only the sea."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(.05, s('dont', 3.62), 'dawn', -2, end='cut', fade=(.4, .1), room='street'), tune(s('up', .02), s('first', 4.9), 'flamenco', 0, fade=(.05, 2.6)), tune(s('first', 4.3), s('splash', .58), 'prayer', -1, end='cut', fade=(1.6, .1), room='field'),
+            tune(s('splash', 1.5), s('small', 6.5), 'threat', 0, at=1.5, end='cut', fade=(1.4, .1), room='field'), tune(s('small', 7.1) - .55, s('land', .26), 'flamenco', 1, at=3.7, end='cut', room='street'),
+            tune(s('land', 1.7), s('lunch', 1.05), 'piano', -2, fade=(.8, 1.6)), tune(s('lunch', 2.3), s('lunch', 5.36), 'stare', -3, end='cut', fade=(.8, .1))]

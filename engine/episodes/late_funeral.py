@@ -162,6 +162,11 @@ YOU = {
     **each('alive', S(yaw=36, lean=12, nod=-6, hips=.675, sway=(.01, -.03), arms={'L': arm(38, 34, 96, -30, -40), 'R': arm(44, 30, 92, -26, -40)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.13, -.12, 0), 'R': (-.11, .12, 0)}, toes={'R': -10}), F('panic')),
     'back0': (S(yaw=40, look=14, lean=-9, hips=.665, sway=(0, .05), arms={'L': arm(46, 26, 84, 0, 60), 'R': arm(40, 26, 88, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.10, -.12, 0), 'R': (-.10, .20, .02)}, toes={'R': -24}), F('scared')),
     'back1': (S(yaw=40, look=14, lean=-11, hips=.655, sway=(0, .09), arms={'L': arm(52, 28, 80, 0, 60), 'R': arm(46, 28, 84, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.10, .14, .02), 'R': (-.10, .22, 0)}, toes={'L': -16}), F('terror', 'press')),
+    # she has just given you her card, so it is in your hand until you step back and drop it
+    **each('dead', S(yaw=36, lean=12, nod=-6, hips=.675, sway=(.01, -.03), arms={'L': arm(38, 34, 96, -30, -40), 'R': arm(40, 18, 92, 0, 10)}, curl={'L': 'spread', 'R': 'pinch'}, feet={'L': (.13, -.12, 0), 'R': (-.11, .12, 0)}, toes={'R': -10},
+                     held={'card': ('R', (0, -.03, -.03), -36, 0)}), F('panic')),
+    'off0': (S(yaw=40, look=14, lean=-9, hips=.665, sway=(0, .05), arms={'L': arm(46, 26, 84, 0, 60), 'R': arm(20, 14, 74, 14, 0)}, curl={'L': 'spread', 'R': 'pinch'}, feet={'L': (.10, -.12, 0), 'R': (-.10, .20, .02)}, toes={'R': -24}, held={'card': ('R', (0, -.03, -.03), -40, 0)}), F('scared')),
+    'off1': (S(yaw=40, look=14, lean=-11, hips=.655, sway=(0, .09), arms={'L': arm(52, 28, 80, 0, 60), 'R': arm(26, 16, 70, 14, 0)}, curl={'L': 'spread', 'R': 'pinch'}, feet={'L': (.10, .14, .02), 'R': (-.10, .22, 0)}, toes={'L': -16}, held={'card': ('R', (0, -.03, -.03), -40, 0)}), F('terror', 'press')),
     **cycle('run', 8, lambda ph: pose(folk.run(ph), yaw=80), F('panic', 'grit')),
     **cycle('flee', 8, lambda ph: pose(folk.run(ph), yaw=72, look=-74, twist=-12, nod=-2), F('terror')),              # looks behind
     'jump': (S(yaw=76, lean=20, nod=-14, hips=.73, arms={'L': arm(100, 34, 26, 0, 60), 'R': arm(-50, 30, 40, 0, 0)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.08, -.34, .22), 'R': (-.06, .36, .24)}, toes={'L': 14, 'R': -56}, cloth=(.11, .02), hair=(.06, 0)), F('terror')),
@@ -192,6 +197,7 @@ VICAR = {
 given = lambda yaw, side='R': {'card': (side, (0, -.04, .02), -yaw, 0)}
 GIRL = {
     'stand': (stand(1, yaw=-150, nod=10, **FOLDED), F('calm')),
+    'gave': (stand(1, yaw=-34, nod=-8, **FOLDED), F('bored')),                 # her card is with you now
     'turn': (stand(1, yaw=-34, nod=-8, R=arm(22, 6, 76, 24, 0), L=arm(18, 6, 74, 24, 0), lc='pinch', rc='pinch', held=given(-34)), F('bored')),
     **each('funeral', stand(1, yaw=-28, nod=12, R=arm(24, 6, 78, 24, 0), L=arm(20, 6, 76, 24, 0), lc='pinch', rc='pinch', held=given(-28)), F('bored')),
     'give': (stand(-1, yaw=-62, lean=12, nod=-14, R=arm(88, 6, 8, 6, 0), L=arm(-4, 10, 20, 12), rc='pinch', held={'cake': ('R', (0, -.05, .0), 62, 0)}), F('kind')),
@@ -1344,8 +1350,8 @@ _all = lambda *beats: Act(MOURN, *beats)
 DO = {
     'late': dict(you=_act('you', (0, 'walk*10', .95), (1.95, 'stop', 5)), vicar=_act('vicar', (0, 'pray'), (2.15, 'wait', 4), (2.85, 'late_', 4)), girl=_act('girl', (0, 'stand'), (2.15, 'turn', 4)), gran=_act('gran', (0, 'stand'), (2.15, 'turn', 4)),
                  tall=_act('tall', (0, 'stand'), (2.15, 'turn', 4)), crowd=(_all((0, 'stand'), (2.15, 'turn', 4)), _all((0, 'stand2'), (2.15, 'turn', 4)))),
-    'notyet': dict(you=_act('you', (0, 'alive_'), (2.0, 'cold', 6), (4.80, 'back0', 5), (5.70, 'back1', 4)), vicar=_act('vicar', (0, 'wait'), (1.80, 'watch', 7), (2.95, 'notyet_', 6), (4.30, 'step', 5)),
-                   girl=_act('girl', (0, 'turn')), gran=_act('gran', (0, 'turn')), tall=_act('tall', (0, 'turn')), crowd=(_all((0, 'turn'), (5.25, 'step', 4)), _all((0, 'smile'), (5.25, 'step', 4)))),
+    'notyet': dict(you=_act('you', (0, 'dead_'), (2.0, 'cold', 6), (4.80, 'off0', 5), (5.70, 'off1', 4)), vicar=_act('vicar', (0, 'wait'), (1.80, 'watch', 7), (2.95, 'notyet_', 6), (4.30, 'step', 5)),
+                   girl=_act('girl', (0, 'gave')), gran=_act('gran', (0, 'turn')), tall=_act('tall', (0, 'turn')), crowd=(_all((0, 'turn'), (5.25, 'step', 4)), _all((0, 'smile'), (5.25, 'step', 4)))),
     'market_': dict(you=_act('you', (0, 'flee*8', 1.7), (1.7, 'run*8', 1.7)), gran=_act('gran', (0, 'run*8', 1.7))),
     'slide': dict(you=_act('you', (0, 'run*8', 1.9), (1.5, 'flee*8', 1.9)), tall=_act('tall', (0, 'ride0'), (.6, 'ride1', 5), (1.15, 'ride0', 5), (1.55, 'comfy_', 6), (3.6, 'ride1', 5), (4.2, 'ride0', 5), (4.8, 'ride1', 5)), gran=_act('gran', (0, 'run*8', 1.7))),
     'cake_': dict(you=_act('you', (0, 'round0'), (.55, 'round1', 5), (1.15, 'round0', 5), (1.75, 'small', 5), (3.75, 'round1', 6)), girl=_act('girl', (0, 'cut_')), vicar=_act('vicar', (0, 'wait'), (3.15, 'watch', 6)),
@@ -1417,4 +1423,22 @@ def cues():
     # next, please
     out += [at('again', .45, 'munch_1', 'foley', -4, cut=.5, fade_out=.1, label='she eats'), at('again', 1.45, 'plate_1', 'foley', -9, cut=.4, label='plate'), fifty('again', 2.68, 1), at('again', 2.95, 'flap_3', 'foley', -6, label='crows fly off'),
             at('again', 4.45, 'e_plate_1', 'foley', -5, cut=.5, label='his cup'), at('again', 4.85, 'toll_1', 'hit', -7, anchor='start', cut=.55, fade_out=.1, label='church bell')]
+    # what else you would hear if you stood there
+    bird = lambda shot, t, db=-14, **k: at(shot, t, 'gulls', 'foley', db, anchor='start', cut=1.4, fade_in=.2, fade_out=.5, label='birds', **k)
+    out += [bed(AT['photo_'], AT['market_'], 'e_wind', -46), bed(AT['ohwell'], AT['again'], 'town', -50), at('late', 2.62, 'e_leaves', 'foley', -8, label='fifty coats turn'), at('late', 2.80, 'gasps_3', 'voice', -13, label='fifty people'),
+            at('photo_', .75, 'gasp_1', 'voice', -12, label='you see yourself'), bird('photo_', 2.6, pan=-.5), at('card_', .25, 'crumple_1', 'paper', -8, cut=.4, label='she unfolds it'), at('card_', 5.35, 'toll_1', 'hit', -10, cut=1., fade_out=.3, label='the church clock'),
+            at('notyet', .35, 'cloth_1', 'foley', -7, label='your arms'), at('notyet', 3.12, 'tick_1', 'foley', -4, label='watch'), at('notyet', 3.60, 'tick_2', 'foley', -4, label='watch'), at('notyet', 5.95, 'whoosh_low', 'whoosh', -5, label='fifty people, one step'),
+            at('market_', 1.15, 'screams_1', 'voice', -12, pan=.4, label='the people at the market'), at('market_', 2.9, 'bike_1', 'foley', -13, cut=1.2, fade_out=.3, pan=-.5, label='a bicycle in the way'), at('market_', 4.05, 'dog_1', 'voice', -13, pan=.5, label='a dog joins in'),
+            at('slide', 1.05, 'clang_2', 'foley', -13, label='the handles'), at('slide', 2.5, 'whoosh_3', 'whoosh', -7, label='past you'), at('slide', 4.3, 'whoosh_1', 'whoosh', -7, label='down'),
+            at('cake_', .9, 'murmur', 'voice', -16, anchor='start', cut=3.4, fade_in=.4, fade_out=.5, label='they close in'), at('ohwell', 1.05, 'sigh_2', 'voice', -9, label='what a pity'), at('ohwell', 2.7, 'murmur', 'voice', -17, anchor='start', cut=3., fade_in=.5, fade_out=.6, label='small talk'),
+            at('again', 2.05, 'sigh_1', 'voice', -9, pan=.3, label='he sits down'), at('again', 3.05, 'gasps_3', 'voice', -13, label='fifty people')]
     return PACE.cues(out)
+
+
+def music():
+    """An organ, until fifty people turn round. Then somebody runs. Cake is a quiet thing."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(0, s('late', 2.52), 'organ', -1, end='cut', room='church'), tune(s('photo_', .9), s('card_', 4.75), 'organ', -5, at=6, fade=(1.2, 1.4)),
+            tune(s('notyet', 2.3), s('notyet', 4.45), 'threat', -7, at=2, fade=(.8, .3)), tune(s('market_', 0), s('truck_', .12), 'bearing', 1, end='cut'),
+            tune(s('ohwell', 1.75), s('again', 2.60), 'sunday', -3, end='cut', fade=(.6, .3), room='church')]

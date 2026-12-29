@@ -70,6 +70,9 @@ def main(film):
     import soundfile as sf
     f, name = load(film), os.path.splitext(os.path.basename(film))[0]
     end, cues = f.SHOTS[-1][1], f.cues()
+    tunes = f.music() if hasattr(f, 'music') else []
+    if tunes:                                                    # films with music: the street and the room are really there, also on a phone
+        cues = [dict(c, level_dbfs=max(c['level_dbfs'] + 9, -40)) if c.get('bed') else c for c in cues]
     lost = sorted({q['file'] for c in cues for q in (c, *c.get('layers', [])) if not os.path.exists(q['file'])})
     if lost:
         raise SystemExit(f'missing sounds: {lost}')
@@ -94,13 +97,16 @@ def main(film):
     if getattr(f, 'LINES', None):
         x, v = voice.mix(name, f.LINES, x, where=where)
         sf.write(f'{w}/voice_only.wav', v, SR, subtype='PCM_16')
+    if tunes:
+        import music
+        x = x + music.lay(tunes, n, v if getattr(f, 'LINES', None) else None)
     x[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))[:, None]
     k = min(1, .89 / np.abs(x).max())
     os.makedirs(f'{HERE}/sfx', exist_ok=True)
     sf.write(f'{w}/done.wav', x * k, SR, subtype='PCM_24')
     import imageio_ffmpeg
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-i', f'{w}/done.wav', '-c:a', 'libvorbis', '-q:a', '8', f'{HERE}/sfx/{name}.ogg'], check=True)
-    print(name, f'{end:.1f} s', len(cues), 'sounds', f'peak {np.abs(x * k).max():.2f}')
+    print(name, f'{end:.1f} s', len(cues), 'sounds', len(tunes), 'pieces of music', f'peak {np.abs(x * k).max():.2f}')
 
 
 if __name__ == '__main__':

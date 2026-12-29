@@ -854,4 +854,17 @@ def cues():
     out += [at('thanks', .35, 'e_creak', 'foley', -9, cut=1.0, label='stone moves'), at('thanks', 1.25, 'toll_1', 'hit', -9, cut=2.2, fade_out=.8, label='its bell'), at('thanks', 4.0, 'bell_1', 'foley', -12, cut=.6, label='bell')]
     out += [at('dear', 3.58 + .62 * i, 'tick_1' if i % 2 else 'tick_2', 'foley', -1, label='the wrong way round') for i in range(4)]
     out += [at('undo', .66, 'whoosh_2', 'whoosh', 0, label='backwards'), at('undo', 1.74, 'whoosh_4', 'whoosh', -1, label='backwards'), at('undo', 2.74, 'whoosh_1', 'whoosh', -1, label='backwards'), at('undo', 3.74, 'whoosh_3', 'whoosh', -1, label='backwards'), at('undo', 4.15, 'e_slide', 'foley', -5, cut=.8, label='up the rope')]
+    # what else you would hear if you stood there
+    out += [bed(AT['past'], AT['rise'], 'town', -46), bed(AT['bench_'], AT['thanks'], 'town', -50), bed(AT['dear'], AT['undo'], 'e_wind', -50), at('thief', .55, 'coin_1', 'hit', -7, pitch=-5, label='gold on stone'), at('thief', 2.0, 'breaker_1', 'foley', -13, label='an alarm'), at('past', .25, 'siren_1', 'vehicle', -16, cut=1.4, fade_out=.4, pan=-.5, label='one of them has a siren'),
+            at('past', 3.0, 'whoosh_4', 'whoosh', -6, label='the last one'), at('past', 3.9, 'sigh_1', 'voice', -10, label='you breathe out'), at('rise', 1.1, 'gravel_3', 'foley', -9, label='it trickles'), at('rise', 3.2, 'gulp_1', 'voice', -13, cut=.5, label='you do not turn round'), at('rise', 4.3, 'e_creak', 'foley', -8, pitch=-7, cut=.9, fade_out=.2, label='it bends down'),
+            at('hours', 2.45, 'screams_1', 'voice', -13, pan=-.4, label='people at the windows'), at('hours', 4.9, 'dog_1', 'voice', -14, pan=.5, label='a dog'), at('bench_', .85, 'body_3', 'foley', -8, label='under the bench'), at('climb', .25, 'pant_1', 'voice', -12, cut=1.2, fade_out=.3, label='you'), at('climb', 2.3, 'e_wind', 'foley', -15, cut=1.6, fade_in=.3, fade_out=.5, label='high up'),
+            at('thanks', .85, 'latch_2', 'foley', -5, label='the hand is back'), at('thanks', 2.6, 'flap_2', 'foley', -9, pan=.4, label='pigeons'), at('dear', 1.2, 'laugh_1', 'voice', -16, cut=1., fade_out=.3, label='people in the square'), at('dear', 2.6, 'cloth_1', 'foley', -10, label='she looks'), at('undo', 2.2, 'run_3', 'foley', -9, label='backwards'), at('undo', 3.2, 'run_6', 'foley', -9, label='backwards'), at('undo', 4.9, 'run_2', 'foley', -8, label='he runs')]
     return PACE.cues(out)
+
+
+def music():
+    """Fifty police and a guitar. When everything runs backwards, so does the music."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(.02, s('past', 3.7), 'punk', 1, fade=(.02, .9)), tune(s('past', 3.6), s('rise', 1.4), 'punk', -4, at=8.0, how='far', fade=(.4, 1.6)), tune(s('rise', 2.9), s('rise', 5.70), 'evil', -5, end='cut', fade=(1.8, .1), room='street'),
+            tune(s('hours', .02), s('bench_', .24), 'evil', 1, at=2.8, end='cut', room='street'), tune(s('climb', .1), s('climb', 5.75), 'machine', -1, fade=(.1, .7)), tune(s('thanks', 1.1), s('dear', 3.5), 'four', -1, fade=(.8, .5)), tune(s('undo', .02), T[-1], 'punk', 1, at=2, backwards=True, end='cut', fade=(.3, .1))]

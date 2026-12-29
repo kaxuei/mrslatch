@@ -34,6 +34,9 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - Whatever saves the day stands in the picture long before it is needed: the umbrella in its mug, the rope with its loop. Then: take it, run, swing, hit, hold. Five poses, not one pose five times.
 - Nothing of the same color hangs behind the spot where it happens.
 - Take a place from an older film, and hide everybody that film left there. The night of film 7 showed a body without a head, because film 1 keeps somebody behind that window.
+- Nobody and nothing stands in one picture twice. Look at the crowd person by person, the police too, and at bins, hydrants, boxes on the walls.
+- A thing must read as what it is at first look, small, on a phone. A crown has a zigzag you can see the sky through.
+- An arm belongs to a body. Whoever is seen from the front is one whole figure, shoulder to fingertips. The loose hand (`Eyes.hand`) is only for shots through your own eyes, and its cut-off end never shows.
 - Two hands, two legs, nothing goes through anything. Nobody pops in, and whoever leaves is seen leaving.
 
 ## Camera, time, sound, words

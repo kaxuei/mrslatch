@@ -11,9 +11,11 @@ import numpy as np
 import soundfile as sf
 
 import finish
+import music
 import voice
 
 bad = []
+TUNES = {q.split(',')[0] for q in open(f'{HERE}/music/CREDITS.csv', encoding='utf8')}
 CREDITS = {q.split(',')[0] for q in open(f'{HERE}/sounds/CREDITS.csv', encoding='utf8')}
 
 
@@ -54,6 +56,19 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
     up = finish.level(wav)
     y, _ = sf.read(wav)
     check(f'{name}: loud enough for a phone ({up:.1f} dB up), no crackle, not a moment later', abs(len(y) - len(x)) < 50 and np.abs(y).max() < .87 and np.dot(x[:len(y)].ravel(), y[:len(x)].ravel()) > .97 * np.linalg.norm(x) * np.linalg.norm(y))
+    if hasattr(f, 'music'):                                        # the first three films have none
+        tunes = f.music()
+        check(f'{name}: every piece of music exists, has a name in music/CREDITS.csv and sits inside the film', all(os.path.exists(f"{HERE}/music/{q['name']}.ogg") and q['name'] in TUNES and 0 <= q['a'] < q['b'] <= end + .01 for q in tunes))
+        check(f'{name}: no two pieces at once', all(b['a'] - a['b'] > -2.8 for a, b in zip(tunes, tunes[1:])))
+        k = len(x) // 4800
+        soft = 20 * np.log10(np.sqrt((x[:k * 4800].mean(1).reshape(k, 4800) ** 2).mean(1)) + 1e-9) < -44
+        long, run = 0, 0
+        for q in soft:
+            run = run + 1 if q else 0
+            long = max(long, run)
+        check(f'{name}: no dead air (longest {long / 10:.1f} s, {100 * soft.mean():.0f} % of the film)', long <= 9 and soft.mean() < .06)
+        apart = [music.above(name, q, tunes, end) for q in lines] if lines else [99]
+        check(f'{name}: every word stands above the music ({min(apart):.0f} dB at least)', min(apart) >= 8)
     first = np.sqrt((x[:24000] ** 2).mean())
     check(f'{name}: you hear something in the first half second', first > .008)
     if hasattr(f, 'cues'):

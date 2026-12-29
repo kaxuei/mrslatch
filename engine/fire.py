@@ -657,3 +657,106 @@ class Boom:
         """How hard the camera is shaken: the push of air gets to it a moment later."""
         t -= .04
         return 0. if t < 0 else k * math.exp(-t * 5.5)
+
+
+# ---------- fireworks ----------
+LETTER = {'S': '01110 10001 10000 01110 00001 10001 01110', 'T': '11111 00100 00100 00100 00100 00100 00100', 'A': '01110 10001 10001 11111 10001 10001 10001', 'Y': '10001 10001 01010 00100 00100 00100 00100',
+          'H': '10001 10001 10001 11111 10001 10001 10001', 'E': '11111 10000 10000 11110 10000 10000 11111', 'L': '10000 10000 10000 10000 10000 10000 11111', 'P': '11110 10001 10001 11110 10000 10000 10000',
+          'O': '01110 10001 10001 10001 10001 10001 01110', 'N': '10001 11001 10101 10011 10001 10001 10001', 'I': '111 010 010 010 010 010 111', '!': '1 1 1 1 1 0 1', ' ': '000 000 000 000 000 000 000'}
+
+
+class Rocket:
+    """One firework. It climbs with a tail, opens into a ball of long sparks, hangs for a moment and falls apart. color: (r, g, b)."""
+    def __init__(self, name, color, n=130, R=2.1, seed=1, climb=.42, life=1.25, ring=False):
+        r = np.random.default_rng(seed)
+        a, up = r.random(n) * 2 * math.pi, r.uniform(-1, 1, n)
+        c = np.sqrt(1 - up ** 2)
+        if ring:
+            self.v = np.stack([np.cos(a), .25 * np.sin(a), np.sin(a)], 1) * R * r.uniform(.94, 1.04, (n, 1))
+        else:
+            self.v = np.stack([np.cos(a) * c, np.sin(a) * c * .5, up], 1) * R * (.55 + .5 * r.random((n, 1)) ** .5)
+        self.born, self.climb, self.life = r.random(n), climb, life * (.62 + .38 * r.random(n))
+        dark = tuple(x * .34 for x in color)
+        self.hot, self.main, self.last = Bits(name + 'h', n, (1, .86, .62), 3.), Bits(name + 'm', n, color, 1.9), Bits(name + 'l', n, dark, 1.2)
+        self.tail = Bits(name + 't', 26, (1, .56, .20), 2.2)
+
+    def where(self, u):
+        return self.v * (1 - np.exp(-4.2 * u))[:, None] + np.array((0, 0, -1.))[None] * (.62 * u ** 2)[:, None]
+
+    def put(self, t, x, y, z, ground=2.):
+        """t: seconds since it was lit. It opens at (x, z)."""
+        none = np.zeros((0, 3))
+        at, h = np.array((x, y, z)), step_(t)
+        if 0 < t < self.climb + .10:
+            k = np.clip(h / self.climb - .035 * np.arange(26), 0, 1)
+            e = 1 - (1 - k) ** 1.9
+            p = np.stack([x + .10 * np.sin(k * 9), np.full(26, y), ground + (z - ground) * e], 1)
+            w = (.060 * (1 - np.arange(26) / 28) * (k > 0) * (k < 1))[:, None]
+            self.tail.set(p, w * (1, 0, 0), w * (0, 0, 1.6))
+        else:
+            self.tail.set(none, none, none)
+        u = h - self.climb
+        if u <= 0 or u > self.life.max():
+            for b in (self.hot, self.main, self.last):
+                b.set(none, none, none)
+            return 0.
+        ages = np.full(len(self.v), u)
+        a, b = self.where(ages), self.where(np.maximum(ages - (.10 if u < .5 else .05), 0))
+        d = (a - b) / 2
+        L = np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
+        d = d / L * np.maximum(L, .030)
+        q = np.cross(d, (0, -1., 0))
+        q = q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-6) * .030
+        age = u / self.life
+        on = (age < 1) & ((age < .55) | (np.floor(self.born * 40 + t * 12) % 3 > 0))      # at the end they flicker
+        for bits, lo, hi in ((self.hot, -1, .16), (self.main, .16, .66), (self.last, .66, 1)):
+            m = on & (age > lo) & (age <= hi)
+            bits.set((a + b)[m] / 2 + at, d[m], q[m])
+        return max(0., 1 - u / .8) ** 1.5
+
+
+class SkyWord:
+    """A word made of fireworks. Each letter bursts from its middle, burns for a moment, and then the sparks let go and fall."""
+    def __init__(self, name, word, color=(1, .56, .10), pitch=.40, seed=4):
+        r, dots, mid, x = np.random.default_rng(seed), [], [], 0
+        for ch in word:
+            rows = LETTER[ch].split()
+            w = len(rows[0])
+            for j, row in enumerate(rows):
+                for i, on in enumerate(row):
+                    if on == '1':
+                        dots += [(x + i + a, 6 - j + b) for a, b in ((-.21, .21), (.24, -.19))]
+                        mid += [(x + (w - 1) / 2, 3)] * 2
+            x += w + 1
+        self.wide = (x - 2) * pitch
+        self.to = (np.array(dots) - ((x - 2) / 2, 3)) * pitch
+        self.frm = (np.array(mid) - ((x - 2) / 2, 3)) * pitch
+        n = len(dots)
+        self.r, self.late, self.size, self.drift = r.random(n), .20 * (self.frm[:, 0] / self.wide + .5) , pitch * r.uniform(.20, .30, n), r.normal(0, .5, (n, 2))
+        self.hot, self.main, self.last = Bits(name + 'h', n, (1, .84, .50), 2.6), Bits(name + 'm', n, color, 1.9), Bits(name + 'l', n, (color[0] * .6, color[1] * .24, color[2] * .1), 1.3)
+
+    def put(self, t, x, y, z, off=9.):
+        """t: seconds since the first letter opened. off: when they let go."""
+        t = step_(t)
+        if t < 0:
+            for b in (self.hot, self.main, self.last):
+                b.set(np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3)))
+            return 0.
+        u = t - self.late
+        k = 1 - np.exp(-9 * np.maximum(u, 0))
+        p = self.frm + (self.to - self.frm) * k[:, None]
+        f = np.maximum(t - off - .30 * self.r, 0)
+        p = p + self.drift * f[:, None] * (.5, .3) - np.stack([f * 0, 1.9 * f ** 2], 1)
+        blink = np.random.default_rng(int(t * 12) + 5).random(len(p))
+        size = self.size * (.78 + .5 * blink) * np.clip(1.15 - f * 1.1, 0, 1) * (u > 0)
+        P3 = np.stack([p[:, 0] + x, np.full(len(p), y), p[:, 1] + z], 1)
+        w = size[:, None]
+        for bits, m in ((self.hot, (u < .22) | (blink > .86) & (f <= 0)), (self.main, (u >= .22) & ~((blink > .86) & (f <= 0)) & (f < .28)), (self.last, (f >= .28) & (f < 1.05))):
+            m = m & (size > 0)
+            bits.set(P3[m], (w * (1, 0, 0))[m], (w * (0, 0, 1))[m])
+        return float(np.clip(t / .12, 0, 1) * np.clip(1 - (t - off) / .5, 0, 1))
+
+
+def step_(t):
+    """Fireworks move twelve times a second, like everybody else."""
+    return math.floor(t * 12 + 1e-6) / 12

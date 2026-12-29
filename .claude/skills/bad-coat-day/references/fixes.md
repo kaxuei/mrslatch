@@ -51,6 +51,15 @@
 | Dark was asked for, and the picture comes out grey | The engine lifts a picture that has no lamp in it | Leave one very weak lamp (energy about 2 percent), and put out everything that glows: windows, doors, street lamps |
 | Somebody seen through a side window looks squashed | A person is a flat picture. It is turned too far from the camera | `turn` between half and all of the angle to the camera |
 | White lines or clouds cross a face indoors | Wind and clouds in front of the cut-away wall | Outside things stay behind the wall in an indoor shot |
+| A zigzag or a hole shows up as a filled shape | A `Part` ignores see-through paint | Build the shape itself: the crown in `floor_is_lava.py`. `slab` does cut real holes where `s.a` is False |
+| A shot stops with "not callable" or shows nothing | The shot has the same name as something set in `build()` | Give one of them an underscore: `town_` |
+| `hide_render expected True/False` | A number from numpy | `float()` around `np.clip`, `bool()` around the comparison |
+| "Error opening sfx/<film>.ogg" in the tests | The sound was never mixed | `$B soundtrack.py episodes/<film>.py` first |
+| Hair comes through a hat | Big curls under a cap | Another cut under the hat, or no hat |
+| People hold on to nothing | Placed by eye | `cling()` in `dont_swipe.py`: from the hand in the pose to the pole |
+| An arm floats beside a person | The loose hand of `Eyes` next to somebody seen from the front | One whole live figure: `folk.Person` with `hands=` for the arm that reaches and `arms=` for the other (`Glass` in `dont_swipe.py`). Bring the body closer if the arm does not reach |
+| The cut-off end of your own arm shows in the picture | The arm comes from below or behind while the camera looks down | Let it come in from the side: `frm=(.37, -.27, -.13)` in `reach`. Look at the first, middle and last moment of the shot |
+| A scarf blows forward when somebody runs | It hangs in front of the chest and the chest leans | `Blown` in `dont_swipe.py` |
 | A check says BAD but the program ends with 0 | It printed without failing | A test has to end with `sys.exit(1)` |
 
 ## How fast it is

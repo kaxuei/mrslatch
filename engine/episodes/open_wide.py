@@ -1726,4 +1726,18 @@ def cues():
     out += [at('nothanks', .66, 'e_wet_4', 'foley', -9, label='water'), at('nothanks', 2.02, 'cheer_1', 'foley', -13, anchor='start', cut=1.5, fade_out=.4, pitch=10, label='a very small cheer')]
     out += [at('giant', .08, 'latch_1', 'foley', -4, label='your own door'), *(at('giant', q, n, 'foley', -6, label='slippers') for q, n in ((.42, 'e_wet_6'), (.80, 'e_wet_2'), (1.62, 'e_wet_5'), (2.04, 'e_wet_6'))), at('giant', 1.24, 'thunder', 'hit', -4, anchor='start', cut=1.6, fade_out=.7, pitch=-2, label='the sky opens'),
             at('giant', 3.60, 'e_whoosh', 'whoosh', -7, pitch=-6, label='something very big comes down'), at('giant', 4.76, 'coin_1', 'hit', -4, pitch=-12, label='it stops'), at('giant', T[-1] - AT['giant'] - .42, 'e_switch_1', 'hit', 0, label='the lamp goes on')]
+    # what else you would hear if you stood there
+    out += [bed(AT['bite'], AT['rinse'], 'fan', -50), at('open_', 1.9, 'clang_2', 'foley', -14, label='his tools'), at('lives', 2.6, 'sigh_2', 'voice', -12, label='he looks again'), at('lives', 3.3, 'rubber_1', 'foley', -11, label='his gloves'), at('dive', 1.45, 'body_3', 'foley', -10, label='the street shakes'),
+            at('dive', 3.7, 'gasp_1', 'voice', -12, label='you see the sky'), at('tickle', 1.3, 'rubber_2', 'foley', -11, label='his glove'), at('shadow', .75, 'whoosh_low', 'whoosh', -3, label='something passes'), at('wait_', .9, 'dog_1', 'voice', -14, pan=.5, label='the neighbours have a dog'), at('wait_', 2.85, 'cloth_1', 'foley', -5, label='the umbrella opens'),
+            at('bite', .35, 'screams_1', 'voice', -10, label='the whole street'), at('bite', 3.1, 'gulp_1', 'voice', -13, cut=.5, label='in the dark'), at('rinse', 1.6, 'e_wet_3', 'foley', -11, label='water'), at('loom', .1, 'gasps_3', 'voice', -12, label='the street looks up'), at('stare', .1, 'whoosh_low', 'whoosh', -8, label='closer'),
+            at('nothanks', 2.3, 'claps_2', 'voice', -15, cut=1.1, fade_out=.3, pitch=6, label='very small hands'), at('giant', 5.2, 'dog_1', 'voice', -16, pan=.5, label='a dog'), at('giant', 6.3, 'gulp_1', 'voice', -13, cut=.5, label='you swallow')]
     return PACE.cues(out)
+
+
+def music():
+    """A dentist's radio that knows something."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(s('open_', .12), s('dive', .28), 'upside', -2, end='cut', room='room'), tune(s('dive', 1.7), s('tickle', 2.1), 'upside', -3, at=8, fade=(.6, .3)),
+            tune(s('shadow', .9), s('bite', .06), 'villain', 0, end='cut', fade=(1.2, .1), room='mouth'), tune(s('bite', 2.45), s('rinse', 2.3), 'upside', -6, at=16, fade=(.8, .5)),
+            tune(s('loom', .2), s('stare', 1.5), 'villain', -1, at=6.67, end='cut', fade=(.5, .1)), tune(s('nothanks', 1.95), s('giant', .9), 'ready', -2, fade=(.1, .9)), tune(s('giant', 2.4), s('giant', 7.36), 'upside', -5, at=0, end='stop', fade=(1.2, .1))]

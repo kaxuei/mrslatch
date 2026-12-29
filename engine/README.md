@@ -36,7 +36,9 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `pixel.py` | Pixel pictures (`Skin`), few-color painting, 3D parts with square pixels (`Part`), flat pieces with thickness (`slab`), glow |
 | `folk.py` | A person from numbers: face, hair, clothes, any pose, `walk(0..1)` and `run(0..1)` |
 | `cutouts.py` | Turns free CC0 objects from Poly Haven, and our own people, into flat pixel pictures (`cut`, `sprites`). `FINE` is the size of one pixel of a person, `FLAT` how flat the light of the room falls on them: big pixels and flat light look 2D, small pixels look 3D |
-| `acting.py` | Poses (`stand`, `sit`, `drive`) and the way from one to the next (`Act`), breathing (`alive`) |
+| `acting.py` | Poses (`stand`, `sit`, `seated`, `drive`) and the way from one to the next (`Act`), breathing (`alive`) |
+| `company.py` | What every film needs: people with their things, talking poses, crowds, ropes, where a hand is, glows |
+| `townsfolk.py` | Nine more people for crowds, also dressed for a funeral |
 | `town.py` | The evening street: seven shops, the bank, lamps, signs, birds, traffic, and the people who live there |
 | `trees.py` | Trees with a trunk, branches and clumps of leaves that move in the wind. `python -c "import trees; trees.pictures(1, 'rust')"` draws one |
 | `cars.py` | Ten cars of five kinds, inside and out: `KINDS`, `SHAPES`, `Car` |

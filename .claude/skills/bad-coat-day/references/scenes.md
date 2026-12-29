@@ -1,12 +1,15 @@
 # Building the pictures
 
-Start from `assets/film.py.txt`: copy it to `engine/episodes/<film>.py`. It runs as it is: one street, one shot, you. `episodes/driving_test.py` is the fullest example: 13 shots, 12 people, 10 cars, two places.
+Start from `assets/film.py.txt`: copy it to `engine/episodes/<film>.py`. It runs as it is: one street, one shot, you. `episodes/five_minutes.py` is the newest and fullest example: 20 shots, a crowd, puddles that mirror another truth.
 
 ## Numbers that hold everywhere
 
 - 1 unit is 1 metre. x goes right, y goes away from the camera, z goes up. One pixel of the world is `P` = 12 mm.
 - The picture is upright, 9:16. From the side the camera stands at about y -7.4, height 1.3, with a lens of 38 to 78.
 - People change 12 times a second (`step(t)`), the film has 24 pictures a second, and things and camera move in all of them.
+- The painted ground of the street begins at y -5.2. Nearer to the camera there is nothing, so keep it out of the picture or lay your own.
+- `level('lamp', k)` multiplies the lamp's own power. A lamp built with power 0 stays dark forever: build it with 1 and give `level` the watts.
+- `show(pose, x, z, y, left=, roll=)`: z comes before y. A positive roll turns to the right.
 - Street (`town.Town`): cars drive at y 0, the pavement begins at `KERB` 1.12, the middle line is at `MID` -1.22, the crossing at x `ZEBRA` 4.8.
 
 ## A place
@@ -31,6 +34,11 @@ Start from `assets/film.py.txt`: copy it to `engine/episodes/<film>.py`. It runs
 - Held things: `held={'bag': ('R', (x, y, z), tilt, turn)}` hangs on that hand.
 - `Act(poses, (0, 'wait'), (1.5, 'jump', 3), ...)` plays them. The third value is how many pictures the way takes. `'walk*10', 1.2` is a cycle of 10 pictures, 1.2 rounds a second. `'pass_'` is a pose with mouths (`pass_ah`, `pass_ee`, ...), and `.at(t, said('line'))` moves the lips.
 - `alive(poses, ...)` lets those who wait breathe and shift their weight.
+- `company.py` is the tool box since film 8: `maker` (person with clothes and things), `each` (one talking pose, four mouths), `cycle` (walking, running), `many` and `Twin` (crowds that share their pictures), `Line` and `rope`, `hand(pose, side)` (where a hand is), `halo`, `breathe`.
+- Crowds: `townsfolk.py` holds nine more people of the town, `townsfolk.mourning(k)` dresses them in black. Nobody may stand in one picture twice.
+- Who sits: `acting.seated(top=, floor=, tall=, yaw=)`. Add `SEATED` and `tall_of` to the film file, and the film to `FILMS` in `tests/test_body.py`. It measures hips, thighs and feet against the seat.
+- A held thing keeps facing the camera with `turn` = minus the yaw of the pose.
+- Poses made from hand positions (`L=(x, y, z)`) need their four mouths made by hand from `company.TALK`. `each` would give them elbows that stick out.
 - Close by: build `folk.Person` itself in the place and call `self.act(person, pose, face, seat)` (see `Cabin` in the driving test).
 
 ## Light
@@ -50,6 +58,10 @@ Start from `assets/film.py.txt`: copy it to `engine/episodes/<film>.py`. It runs
 - Something blurred stands close to the camera, and something hazy far behind.
 - A blow: three to six hundredths of `shake` that die away, and a slower clock (`PACE`).
 - Look at every shot's first and last moment. That is where edges, cut-off heads and hidden faces turn up.
+
+## Darkness
+
+`town.fade(things, off, grey, tone, dark)` changes the paint itself. For a house that goes dark and comes back, make a second set with its own paint (`dimmed()` in `dont_swipe.py`) and switch between the two.
 
 ## Before stop 2
 

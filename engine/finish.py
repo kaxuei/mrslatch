@@ -94,7 +94,7 @@ def sound_of(f, name, end, out):
     return x
 
 
-def level(wav, target=-15.5, most=5.):
+def level(wav, target=-14.5, most=7.):
     """As loud as the other videos on a phone: everything is lifted evenly, and only the hardest blows are held back so that they don't crackle. Gives back how many dB it was lifted."""
     run = lambda *q: subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-nostats', '-y', '-i', wav, *q], capture_output=True, text=True, encoding='utf-8', errors='replace', check=True).stderr
     now = float(re.findall(r'I:\s+(-?[\d.]+|-inf) LUFS', run('-af', 'ebur128', '-f', 'null', '-'))[-1])

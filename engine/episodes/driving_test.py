@@ -1410,4 +1410,20 @@ def cues():
     # five metres
     out += [wet('again', .26, 4, -4), wet('again', .79, 7, -4), wet('again', 1.24, 0, -5), at('again', 2.27, 'slam_2', 'hit', 1, with_=[cue(0, 'e_door', 'hit', -3)], label='bank doors'), wet('again', 2.56, 2, -2), wet('again', 2.80, 5, -1),
             at('again', 3.18, 'body_1', 'hit', 0, with_=[cue(.02, 'cloth_1', 'foley', -3)], label='on your back'), at('again', 3.63, 'e_plate_1', 'foley', -1, label='the L falls'), at('again', 5.22, 'sigh_2', 'foley', -4, cut=.55, fade_out=.1, label='sigh')]
+    # what else you would hear if you stood there
+    out += [bed(AT['mirror'], AT['crawl'], 'town', -56), bed(AT['fly'], AT['passed'], 'e_wind', -48), at('out', .30, 'breaker_1', 'foley', -12, label='the alarm starts'), at('out', 1.0, 'cloth_1', 'foley', -5, label='your coat'), at('out', 2.35, 'slam_3', 'hit', -3, label='car door'),
+            at('mirror', .95, 'squeak_1', 'foley', -14, label='the mirror turns'), at('mirror', 2.55, 'gulp_1', 'voice', -16, cut=.5, label='he swallows'), at('crawl', 1.9, 'flap_1', 'foley', -7, pan=.5, label='a pigeon'), at('crawl', 2.7, 'flap_3', 'foley', -10, pan=-.4, label='it overtakes'),
+            at('whisper', 1.0, 'rubber_1', 'foley', -12, label='the seat'), at('chase', 1.2, 'cars_by', 'vehicle', -16, anchor='start', cut=4.6, fade_in=.6, fade_out=.8, label='ten police cars, slowly'), at('chase', 4.9, 'dog_1', 'voice', -15, pan=.6, label='a dog on the pavement'),
+            at('signal', .8, 'horn_1', 'vehicle', -17, cut=.35, fade_out=.1, pan=.5, label='somebody behind'), at('zebra', 2.9, 'bike_1', 'foley', -17, cut=1.1, fade_out=.3, pan=-.6, label='a bicycle waits'), at('zebra', 3.9, 'sniff_1', 'voice', -12, pan=.3, label='a police officer is bored'),
+            at('brake', .5, 'pencil_1', 'paper', -9, cut=.4, label='she smiles and writes'), at('fly', 1.05, 'whoosh_low', 'whoosh', -2, label='through the air'), at('fly', 2.9, 'screams_1', 'voice', -11, label='ten cars of police'), at('fly', 4.0, 'e_plate_2', 'foley', -7, label='a wheel cap'),
+            at('passed', 2.2, 'cheer_2', 'voice', -12, anchor='start', cut=3., fade_in=.2, fade_out=.6, label='fifty police'), at('mask', 1.6, 'gasp_1', 'voice', -11, label='you see the car'), at('mask', 2.2, 'gulp_1', 'voice', -14, cut=.5, label='you swallow'), at('again', 4.3, 'dog_1', 'voice', -16, pan=-.5, label='a dog'), at('again', 4.75, 'claps_2', 'voice', -17, cut=.7, fade_out=.2, label='one officer claps')]
     return PACE.cues(out)
+
+
+def music():
+    """A chase, until they look at each other. From then on the slowest getaway music in the world."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(0, s('mirror', .02), 'chase', 1, end='stop'), tune(s('mirror', 1.95), s('signal', 3.95), 'sneak', -2, end='fade', fade=(.3, .5)),
+            tune(s('zebra', .15), s('brake', 1.58), 'stroll', -1, end='cut', room='car'), tune(s('coin_', 1.95), s('mask', .60), 'proud', -1, fade=(.5, 1.0)),
+            tune(s('mask', .75), s('mask', 3.55), 'stare', -3, end='cut'), tune(s('mask', 3.62), s('again', 2.22), 'chase', 1, end='cut'), tune(s('again', 3.95), T[-1], 'sneak', -3, at=8, end='cut', fade=(.5, .1))]

@@ -1365,4 +1365,17 @@ def cues():
     out += [at('more_', .36, 'wood_2', 'foley', -6, cut=.3, label='the umbrella is back'), at('more_', 1.85, 'coin_1', 'foley', -8, cut=.65, label='five more')]
     out += [at('there_', 1.35, 'accordion_1', 'hit', -4, cut=4.25, fade_out=.5, label='the music')] + [foot('there_', 1.6 + .44 * i, -14) for i in range(9)]
     out += [foot('alone', .1 + .55 * i, -13 - i, pan=.2 + .06 * i) for i in range(8)] + [at('alone', 2.75, 'plop_1', 'foley', -9, label='the last drop')]
+    # what else you would hear if you stood there
+    out += [bed(AT['house'], AT['jars'], 'e_rain', -52), bed(AT['rain_'], AT['horse_'], 'e_rain', -43), bed(AT['stopped'], AT['alone'], 'e_rain', -43), at('sale', .6, 'murmur', 'voice', -17, anchor='start', cut=2.8, fade_in=.4, fade_out=.6, label='the market'), at('jars', 1.7, 'latch_1', 'foley', -10, label='a glass lid'), at('jars', 3.9, 'gulp_1', 'voice', -13, cut=.5, label='you swallow'),
+            at('deal', 1.2, 'cloth_1', 'foley', -9, label='the umbrella'), at('what', .3, 'gasps_3', 'voice', -11, label='the whole market'), at('where', .4, 'cloth_1', 'foley', -9, label='he bends down'), at('horse_', .45, 'laugh_1', 'voice', -12, cut=.9, fade_out=.2, label='he laughs'), at('cream_', .55, 'laugh_1', 'voice', -14, cut=.5, fade_out=.1, pitch=2, label='two at once'), at('roof_', .15, 'screams_1', 'voice', -11, label='all the way down'), at('hat_', .5, 'whoosh_2', 'whoosh', -7, label='his hat'),
+            at('stopped', .8, 'sigh_2', 'voice', -10, label='he lets go'), at('thumb', .45, 'breath', 'voice', -12, anchor='start', cut=.6, label='your thumb stops'), at('me', 1.2, 'tick_1', 'foley', -5, label='the last minute'), at('knows', .7, 'plop_1', 'foley', -10, label='the hole in the umbrella'), at('knows', 1.9, 'plop_1', 'foley', -11, label='the hole in the umbrella'), at('knows', 2.6, 'cloth_1', 'foley', -10, label='he looks at the rain'),
+            at('knees', .8, 'cloth_1', 'foley', -10, label='she looks down'), at('knees', 3.0, 'sniff_1', 'voice', -12, label='she nearly cries'), at('more_', 1.1, 'sniff_2', 'voice', -12, label='and he'), at('there_', 2.7, 'cloth_1', 'foley', -9, label='her coat turns'), at('there_', 4.0, 'cloth_1', 'foley', -9, label='her coat turns'), at('alone', 4.4, 'sigh_1', 'voice', -12, label='still warm')]
     return PACE.cues(out)
+
+
+def music():
+    """A piano in the rain. Four minutes go by like a fairground. The last one is a waltz."""
+    from music import tune
+    s = lambda shot, t: AT[shot] + t
+    return [tune(.05, s('rain_', .5), 'sad', -2, fade=(.5, 1.0)), tune(s('list_', .75), s('stopped', .10), 'city', 1, end='stop', fade=(.05, .1)), tune(s('stopped', 1.3), s('thumb', 1.52), 'true', 0, at=6, end='cut', fade=(1.0, .1), room='street'),
+            tune(s('me', .5), s('more_', 1.85), 'true', 0, at=12, end='cut', fade=(1.0, .1), room='street'), tune(s('there_', 1.40), s('alone', .30), 'stargazing', 2, end='cut', fade=(.2, .1), room='street'), tune(s('alone', .35), T[-1] - .25, 'stargazing', -7, at=5.9, how='far', fade=(.6, 2.2))]
