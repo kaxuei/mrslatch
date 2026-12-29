@@ -83,7 +83,11 @@ def test_a_file_that_somebody_holds():
 
 def test_the_plan_fits_this_computer():
     import spare
-    n, threads, card = spare.plan(1)
+    real, spare.now = spare.now, lambda: (16., [])             # as if nothing else were running
+    try:
+        n, threads, card = spare.plan(1)
+    finally:
+        spare.now = real
     assert n == 1 and threads == os.cpu_count() and card in (True, False, None)
 
 
@@ -108,7 +112,7 @@ if __name__ == '__main__':
             try:
                 f()
                 print('ok  ', k)
-            except Exception as e:
+            except (Exception, SystemExit) as e:
                 wrong += 1
                 print('BAD ', k, type(e).__name__, str(e)[:500])
     sys.exit(bool(wrong))

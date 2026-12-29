@@ -22,8 +22,8 @@ Written December 29, 2026, for ChatGPT (Codex, or ChatGPT in the browser) or any
 | 2 The wrong suitcase | Wed Dec 30 | finished, sent | nothing |
 | 3 Everyone's robbing the bank | Fri Jan 1 | finished, sent | nothing |
 | 4 Getaway driving test | Sat Jan 2 | small version shown. The owner sent back two things: in the hug his feet hung in the air, and the old lady's scarf floated. **Both are repaired and look right in eight single pictures** (`zebra`, `passed`). The owner has not seen them yet | film those two shots of the small version again, show it, ask for the yes, then film full size |
-| 5 Late for your funeral | Sun Jan 3 | all scenes built, tested, looked at in single pictures. The small version was filmed on the cloud computer and is not checked | film it small, check 40 moments, show it |
-| 6 The pilot's on his break | Mon Jan 4 | people, places, sounds and words are written. **No scene has ever been drawn** | `tests/test_moments.py pilot_break`, then draw every shot and repair the staging |
+| 5 Late for your funeral | Sun Jan 3 | all scenes built, filmed small and looked at. Two repairs after that: the pull away from the truck is now a tumble with a landing (`truck_`), and no shop sign stands behind the words any more (`slide`) | film it small, look at those two shots, show it |
+| 6 The pilot's on his break | Mon Jan 4 | people, places, sound and words are finished, and every moment runs through the tests. **No scene has ever been drawn** | draw every shot with `look.py`, repair the staging, then film it small |
 | 7 Open wide | Tue Jan 5 | voices recorded. `episodes/open_wide.py` has people, props, the dentist's room and the street of teeth. Missing: the last place (the night street, `giant`), the shot list, words, acting beats (`DO`), sounds (`cues`) | see section 9 |
 | 8 Suitcase on a hook | Wed Jan 6 | story approved, voices recorded | build it |
 | 9 Police ran past you | Thu Jan 7 | story approved, voices recorded | build it |
@@ -88,7 +88,7 @@ Never say that something works or looks good before a test ran or you saw the pi
 git clone -b claude/laughing-einstein-i06ur2 https://github.com/kaxuei/mrslatch
 ```
 
-or on GitHub: choose the branch, Code, Download ZIP, unpack it to a short path such as `C:\mrslatch`, outside OneDrive.
+or on GitHub: choose the branch, Code, Download ZIP (it has no history, so nobody can push from it), unpack it to a short path such as `C:\mrslatch`, outside OneDrive.
 
 1. Double-click `engine\INSTALL.bat` once. It fetches Python 3.13, Blender 5.3.1 as a Python part, and a few small programs into this folder (about 3 GB). Nothing else on the PC changes. Then it runs the quick tests and `tune.py`.
 2. Double-click `engine\MAKE.bat`: pick a film, then what to do (look, small version, full size, people, sound, test, measure again).

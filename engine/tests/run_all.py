@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 import spare
 
 QUICK = ['test_pixel', 'test_body', 'test_sound', 'test_crew', 'test_spare', 'test_port']
-NOISE = 'render  ', 'HIP', 'CUEW', 'use_nodes'
+NOISE = 'render  ', 'HIP', 'CUEW', 'use_nodes', 'color_management'
 
 
 def one(name):
