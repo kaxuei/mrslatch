@@ -10,8 +10,8 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
 | 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
 | 4 | Getaway driving test | Sat, January 2 | yes, recorded | being filmed | | |
-| 5 | Late for your funeral | Sun, January 3 | yes, recorded | | | |
-| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | | | |
+| 5 | Late for your funeral | Sun, January 3 | yes, recorded | people, places and sounds built, no pictures yet | | |
+| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | people, places and sounds built, no pictures yet | | |
 | 7 | Open wide | Tue, January 5 | yes, recorded | | | |
 | 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | | | |
 | 9 | Police ran past you | Thu, January 7 | yes, recorded | | | |

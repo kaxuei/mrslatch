@@ -156,9 +156,9 @@ YOU = {
     'no': (sit(yaw=10, look=0, lean=-6, nod=12, shrug=.05, L=arm(52, 18, 104, -30, -10), R=arm(52, 18, 104, -30, -10), lc='spread', rc='spread'), F('terror', 'frown'))}
 
 HOST = {
-    **each('fly', stand(1, yaw=-24, tilt=8, nod=-2, L=arm(40, 14, 92, 6, -70), R=arm(26, 40, 88, -50, -60), lc=.2, rc=.05, **hold('tray', -24, 'L', (0, -.07, .035))), F('happy', 'smile')),
-    'wait': (stand(1, yaw=-24, tilt=4, L=arm(40, 14, 92, 6, -70), R=arm(6, 14, 30, 16), lc=.2, **hold('tray', -24, 'L', (0, -.07, .035))), F('kind')),
-    'point': (stand(-1, yaw=-66, tilt=6, lean=6, R=arm(84, 4, 6, 4, 20), L=arm(40, 14, 92, 6, -70), rc='point', lc=.2, **hold('tray', -66, 'L', (0, -.07, .035))), F('happy', 'smile')),
+    **each('fly', stand(1, yaw=-24, tilt=8, nod=-2, L=arm(16, 34, 86, -20, -70), R=arm(26, 40, 88, -50, -60), lc=.2, rc=.05, **hold('tray', -24, 'L', (0, -.07, .035))), F('happy', 'smile')),
+    'wait': (stand(1, yaw=-24, tilt=4, L=arm(16, 34, 86, -20, -70), R=arm(6, 14, 30, 16), lc=.2, **hold('tray', -24, 'L', (0, -.07, .035))), F('kind')),
+    'point': (stand(-1, yaw=-66, tilt=6, lean=6, R=arm(84, 4, 6, 4, 20), L=arm(16, 34, 86, -20, -70), rc='point', lc=.2, **hold('tray', -66, 'L', (0, -.07, .035))), F('happy', 'smile')),
     'clap0': (stand(1, yaw=-20, tilt=5, L=arm(44, 14, 82, 10, 0), R=arm(44, 14, 82, 10, 0), lc=0., rc=0.), F('happy', 'smile')),
     'clap1': (stand(1, yaw=-20, tilt=-3, L=arm(44, 4, 82, 40, 0), R=arm(44, 4, 82, 40, 0), lc=0., rc=0.), F('happy', 'laugh'))}
 
@@ -175,8 +175,8 @@ PILOT = {
     'last': (sit(yaw=20, lean=5, nod=-10, L=arm(8, 26, 14, 0, 70), R=arm(60, 8, 132, 34, 20), lc=0., rc='pinch', **PERCH, **bread(2, 20, (0, -.03, .0))), F('happy', 'ah')),
     'in0': (S(yaw=-84, lean=34, nod=-20, hips=.62, arms={'L': arm(64, 14, 40, 6, 40), 'R': arm(70, 14, 34, 6, 40)}, curl={'L': 'grip', 'R': 'grip'}, feet={'L': (.10, .20, .24), 'R': (-.10, -.34, .30)}, toes={'L': -40}), F('kind')),
     'in1': (S(yaw=-76, lean=18, nod=-8, hips=.64, arms={'L': arm(40, 18, 50, 6, 40), 'R': arm(76, 14, 24, 6, 40)}, curl={'L': 'rest', 'R': 'grip'}, feet={'L': (.10, -.18, .0), 'R': (-.10, .24, .16)}, toes={'R': -36}), F('kind')),
-    **{f'dust{i}': (stand(1, yaw=-24, nod=20, lean=5, L=arm(24 + 8 * i, 8, 96 - 10 * i, 48, 20), R=arm(30 - 8 * i, 8, 86 + 10 * i, 48, 20), lc=0., rc=0.), F('calm')) for i in (0, 1)},
-    **each('hello', sit(yaw=-46, look=30, lean=2, nod=-4, tilt=7, L=arm(66, 24, 122, 10, 10), R=arm(20, 12, 50, 16, 40), lc=0.), F('happy', 'smile')),
+    **{f'dust{i}': (stand(1, yaw=-24, nod=7, lean=4, L=arm(24 + 8 * i, 8, 96 - 10 * i, 48, 20), R=arm(30 - 8 * i, 8, 86 + 10 * i, 48, 20), lc=0., rc=0.), F('calm')) for i in (0, 1)},
+    **each('hello', sit(yaw=-40, look=26, lean=2, nod=-4, tilt=7, L=arm(48, 62, 92, -34, -40), R=arm(20, 12, 50, 16, 40), lc='spread'), F('happy', 'smile')),
     'tick0': (sit(yaw=66, lean=8, nod=6, L=arm(20, 8, 50, 14, 40), R=arm(70, 6, 30, 6, 10), rc='pinch'), F('kind')),
     'tick1': (sit(yaw=66, lean=10, nod=8, L=arm(20, 8, 50, 14, 40), R=arm(58, 6, 34, 6, 10), rc='pinch'), F('happy', 'smile')),
     'fly': (sit(yaw=62, lean=-6, nod=-4, tilt=4, L=arm(24, 8, 48, 14, 40), R=arm(24, 8, 52, 14, 40)), F('happy', 'smile'))}
@@ -185,22 +185,22 @@ PILOT = {
 def rider(busy, face, **own):
     """Somebody on seat such-and-such. Falling out of the sky is no reason to stop what you do."""
     return {
-        **{f'busy{i}': (sit(**{'yaw': 58, 'tilt': 2 - 4 * i, **q}), face) for i, q in enumerate(busy)},
-        'look': (sit(yaw=56, look=10, lean=4, nod=-10, **LAP), F('calm')),
-        'ahead': (sit(yaw=62, lean=9, nod=-4, tilt=4, R=arm(86, 6, 6, 4, 20), L=arm(22, 8, 50, 16, 40), rc='point'), F('happy', 'smile')),                # you, there in front
-        'back': (S(yaw=-58, look=6, lean=9, nod=0, hips=.60, arms={'L': arm(86, 4, 6, 4, 20), 'R': arm(46, 12, 60, 6, 30)}, curl={'L': 'point', 'R': 'grip'}, feet={'L': (.10, .10, .10), 'R': (-.10, .10, .10)}), F('happy', 'smile')),   # you, there behind
-        'clap0': (sit(yaw=48, lean=4, nod=-4, tilt=4, L=arm(44, 14, 82, 10, 0), R=arm(44, 14, 82, 10, 0), lc=0., rc=0.), F('happy', 'smile')),
-        'clap1': (sit(yaw=48, lean=4, nod=-2, tilt=-2, L=arm(44, 4, 82, 40, 0), R=arm(44, 4, 82, 40, 0), lc=0., rc=0.), F('happy', 'laugh')), **own}
+        **{f'busy{i}': (sit(**{'yaw': 40, 'tilt': 2 - 4 * i, **q}), face) for i, q in enumerate(busy)},
+        'look': (sit(yaw=36, look=14, lean=4, nod=-10, **LAP), F('calm')),
+        'ahead': (sit(yaw=50, look=-14, lean=9, nod=-4, tilt=4, R=arm(86, 6, 6, 4, 20), L=arm(22, 8, 50, 16, 40), rc='point'), F('happy', 'smile')),                # you, there in front
+        'back': (S(yaw=-50, look=16, lean=9, nod=0, hips=.60, arms={'L': arm(86, 4, 6, 4, 20), 'R': arm(46, 12, 60, 6, 30)}, curl={'L': 'point', 'R': 'grip'}, feet={'L': (.10, .10, .10), 'R': (-.10, .10, .10)}), F('happy', 'smile')),   # you, there behind
+        'clap0': (sit(yaw=30, lean=4, nod=-4, tilt=4, L=arm(44, 14, 82, 10, 0), R=arm(44, 14, 82, 10, 0), lc=0., rc=0.), F('happy', 'smile')),
+        'clap1': (sit(yaw=30, lean=4, nod=-2, tilt=-2, L=arm(44, 4, 82, 40, 0), R=arm(44, 4, 82, 40, 0), lc=0., rc=0.), F('happy', 'laugh')), **own}
 
 
-both = lambda thing, at, a=0: S(held={thing: ('LR', at, -58, 0)})
+both = lambda thing, at, a=0: S(held={thing: ('LR', at, -40, 0)})
 CASTING = {
     'you': (person('you'), YOU), 'host': (person('host'), HOST), 'pilot': (person('pilot'), PILOT),
     'gran': (person('gran'), rider([S(lean=8, nod=16, L=arm(36, 8, 82, 34 - 8 * i, 0), R=arm(36, 8, 78, 26 + 8 * i, 0), lc='pinch', rc='pinch', **both('knit', (0, -.05, -.22))) for i in (0, 1)], F('calm'))),
-    'kid': (person('kid'), rider([S(lean=4, nod=-10, L=arm(20, 8, 50, 14, 40), R=arm(96 + 10 * i, 12, 22, 0, 20), rc='pinch', **hold('toy', 58, 'R', (.02, -.02, .05), tilt=0)) for i in (0, 1)], F('happy', 'laugh'))),
+    'kid': (person('kid'), rider([S(lean=4, nod=-10, L=arm(20, 8, 50, 14, 40), R=arm(96 + 10 * i, 12, 22, 0, 20), rc='pinch', **hold('toy', 40, 'R', (.02, -.02, .05), tilt=0)) for i in (0, 1)], F('happy', 'laugh'))),
     'boss': (person('boss'), rider([S(lean=0, nod=8 + 4 * i, L=arm(44, 12, 80, 20, 0), R=arm(44, 12, 80, 20, 0), lc='pinch', rc='pinch', **both('paper', (0, -.10, -.05))) for i in (0, 1)], F('calm'))),
-    'learner': (person('learner'), rider([S(lean=-12 + 2 * i, nod=-16 + 3 * i, tilt=12, **LAP) for i in (0, 1)], {**F('calm', 'ah'), 'eye': 'shut'})),
-    'examiner': (person('examiner'), rider([S(lean=5, nod=14, L=arm(34, 8, 88, 28, -40), R=arm(40 + 5 * i, 8, 92 - 6 * i, 40, 20), lc=.4, rc='pinch', **hold('score', 58, 'L', (0, -.05, .06), tilt=-14)) for i in (0, 1)], F('strict'))),
+    'learner': (person('learner'), rider([S(yaw=30, lean=-10 + 2 * i, nod=-6 + 3 * i, tilt=17, **LAP) for i in (0, 1)], {**F('calm', 'ah'), 'eye': 'shut'})),
+    'examiner': (person('examiner'), rider([S(lean=5, nod=14, L=arm(34, 8, 88, 28, -40), R=arm(40 + 5 * i, 8, 92 - 6 * i, 40, 20), lc=.4, rc='pinch', **hold('score', 40, 'L', (0, -.05, .06), tilt=-14)) for i in (0, 1)], F('strict'))),
     'chief': (person('chief'), rider([S(lean=3, nod=-2, look=6 - 12 * i, L=arm(20, 10, 60, 40, 30), R=arm(20, 10, 64, 40, 30), lc=.5, rc=.5) for i in (0, 1)], F('calm')))}
 for _, _poses in CASTING.values():
     alive(_poses, *[k for k in _poses if '@' not in k and '_' not in k and not k[-1].isdigit()])

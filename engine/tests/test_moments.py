@@ -11,6 +11,7 @@ import traceback
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
+import spare
 
 
 def walk(name, part, of):
@@ -45,7 +46,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 3 and sys.argv[2] == '--part':
         sys.exit(walk(sys.argv[1], *map(int, sys.argv[3].split('/'))))
     T, films = time.time(), sys.argv[1:] or sorted(os.path.basename(f)[:-3] for f in glob.glob(f'{HERE}/episodes/*.py'))
-    k, wrong = min(4, os.cpu_count() or 1), 0
+    k, wrong = spare.programs(min(4, os.cpu_count() or 1)), 0
     for f in films:
         run = [subprocess.Popen([sys.executable, __file__, f, '--part', f'{i}/{k}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(k)]
         for p in run:

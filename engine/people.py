@@ -8,12 +8,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
+import spare
 
 
 def sheet(name, out, who=(), big=2, cols=14):
     import cv2
     import numpy as np
 
+    spare.programs(1, 1.6)
     import cutouts
     from stage import P
     film = __import__(name)

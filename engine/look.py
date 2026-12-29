@@ -11,6 +11,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
+import spare
 
 
 def load(path):
@@ -35,10 +36,10 @@ def sheet(path, out, moments, size, cols, rounds):
     t = [f'{second(m):.2f}' for m in moments]
     w, h = size.split('x')
     with tempfile.TemporaryDirectory() as d:
-        run = []
-        for i in range(min(4, len(t))):
+        run, n = [], spare.programs(min(4, len(t)), 3.5)
+        for i in range(n):
             log = open(f'{d}/{i}.log', 'w')
-            run.append((subprocess.Popen([sys.executable, f'{HERE}/stage.py', path, f'{d}/p.png', w, h, rounds, *t[i::4]], stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, THREADS='1')), f'{d}/{i}.log'))
+            run.append((subprocess.Popen([sys.executable, f'{HERE}/stage.py', path, f'{d}/p.png', w, h, rounds, *t[i::n]], stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, THREADS='1')), f'{d}/{i}.log'))
         for p, log in run:
             if p.wait():
                 print('\n'.join(q for q in open(log).read().splitlines() if 'HIP' not in q and 'CUEW' not in q and 'use_nodes' not in q)[-1500:])

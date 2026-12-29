@@ -42,6 +42,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `voice.py`, `cut_voices.py` | Puts the voices into their rooms, and cuts a new recording into lines |
 | `look.py` | Draws single moments of a film on one sheet |
 | `people.py` | Everybody of a film on one sheet, in all poses |
+| `spare.py` | How many programs still fit into the memory. A running film comes first, so `look.py`, `people.py` and `tests/test_moments.py` wait until it is done |
 | `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
 | `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |
 | `tests/looks/street_sound.py` | Its sound |
