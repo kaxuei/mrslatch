@@ -231,6 +231,8 @@ SELLER = {'look': (stand(1, yaw=-50, look=-10, nod=2, L=arm(6, 8, 30, 12), R=arm
 CASTING = {'you': (person('you'), YOU), 'vicar': (person('vicar'), VICAR), 'girl': (person('girl'), GIRL), 'gran': (person('gran'), GRAN), 'tall': (person('tall'), TALL), 'driver': (person('driver'), DRIVER), **{k: (person(k), MOURN) for k in ('lady', 'uncle', 'cousin', 'niece')}}
 for _poses in (YOU, VICAR, GIRL, GRAN, TALL, MOURN, DRIVER, SELLER):
     alive(_poses, *[k for k in _poses if '@' not in k and '_' not in k and not k[-1].isdigit()])
+    _all = sorted(_poses.items(), key=lambda q: abs(q[1][0].get('yaw', 0)))      # whoever is drawn first picks the colors for all their pictures: a pose that shows shirt, face and hands
+    _poses.clear(), _poses.update(_all)
 
 
 # ---------- the church yard ----------
@@ -1296,5 +1298,38 @@ ROOMS = {'Yard': 'stone', 'Lane': 'street', 'Stairs': 'street'}
 
 
 def cues():
-    from soundtrack import bed
-    return PACE.cues([bed(0, T[-1], 'wind', -50)])
+    """Every sound and the moment it belongs to. One clear sound for one thing you see, and nearly silence between them."""
+    from soundtrack import bed, cue
+    at = lambda shot, t, name, *a, **k: cue(AT[shot] + t, name, *a, **k)
+    foot = lambda shot, t, i, db=-3., **k: at(shot, t, f'gravel_{i % 4 + 1}', 'foley', db, cut=.40, label='step on gravel', **k)
+    road = lambda shot, t, i, db=-4., **k: at(shot, t, f'run_{i % 8 + 1}', 'foley', db, cut=.30, label='step', **k)
+    fifty = lambda shot, t, db=0., **k: at(shot, t, 'gravel_1', 'hit', db, with_=[cue(.015, 'gravel_3', 'foley', db - 2, pan=.4), cue(.03, 'gravel_2', 'foley', db - 2, pan=-.4), cue(.01, 'body_3', 'hit', db - 5)], label='fifty people, one step', **k)
+    out = [bed(AT['late'], AT['market_'], 'e_wind', -46), bed(AT['market_'], AT['slide'], 'town', -44), bed(AT['slide'], AT['cake_'], 'gulls', -44), bed(AT['cake_'], AT['again'], 'town', -50), bed(AT['again'], T[-1], 'e_wind', -46)]
+    # a church bell. You walk by. They turn
+    out += [at('late', .04, 'toll_1', 'hit', -3, anchor='start', cut=1.7, fade_out=.8, label='church bell'), foot('late', .32, 0), foot('late', .85, 1), foot('late', 1.38, 2), foot('late', 1.90, 3, -5),
+            fifty('late', 2.28, 1), at('late', 2.62, 'flap_1', 'foley', -5, label='crows fly off'), at('late', 4.35, 'crow_1', 'foley', -9, pan=.4, label='a crow')]
+    # your photo, and a coffin
+    out += [foot('photo_', 1.75, 1, -7), foot('photo_', 2.30, 3, -7), at('photo_', 3.15, 'creak_2', 'foley', -5, cut=.8, label='the coffin creaks'), at('photo_', 4.05, 'crow_2', 'foley', -13, anchor='start', cut=.8, fade_out=.3, pan=-.5, label='crows, far away')]
+    # the card, and the clock
+    out += [at('card_', 4.30, 'crumple_2', 'paper', -7, cut=.4, label='she gives you the card'), at('card_', 5.05, 'tick_1', 'foley', -2, label='church clock'), at('card_', 5.60, 'tick_2', 'foley', -3, label='church clock')]
+    # not yet
+    out += [at('notyet', 2.05, 'latch_2', 'foley', -6, cut=.3, label='his watch opens'), at('notyet', 2.45, 'tick_1', 'foley', -7, label='his watch'), at('notyet', 2.80, 'tick_2', 'foley', -8, label='his watch'),
+            foot('notyet', 4.55, 2, 1), fifty('notyet', 5.45, 3), at('notyet', 5.62, 'flap_2', 'foley', -6, label='crows fly off'), foot('notyet', 5.95, 0, -4)]
+    # in step, through the market
+    n = 1 / 1.7 / 2
+    out += [road('market_', .10 + n * i, i, -3 + (i % 2)) for i in range(16)]
+    out += [at('market_', .42, 'whoosh_1', 'whoosh', -7, label='over the first bed'), at('market_', 2.02, 'e_leaves', 'foley', -5, cut=.5, label='over the second'), at('market_', 3.52, 'cloth_1', 'foley', -4, label='washing')]
+    # the quick way down
+    out += [at('slide', .05, 'stairs_1', 'vehicle', -5, anchor='start', cut=5.1, fade_in=.15, fade_out=.15, label='a coffin on stairs')]
+    out += [at('slide', .30 + .62 * i, f'wood_{i % 3 + 1}', 'hit', -5 - 3 * (2 <= i <= 4), cut=.5, label='bump') for i in range(8)]
+    # closer
+    out += [fifty('cake_', .42, -3), fifty('cake_', 1.22, -4), fifty('cake_', 2.02, -5), at('cake_', 3.15, 'toll_1', 'hit', 1, cut=1.3, fade_out=.5, label='five past three'), fifty('cake_', 3.82, 0)]
+    # five past three
+    out += [at('truck_', .10, 'horn_1', 'hit', 2, anchor='start', cut=.82, pitch=-5, fade_out=.05, label='horn'), at('truck_', .62, 'cloth_1', 'foley', 0, label='she grabs your sleeve'), at('truck_', 1.00, 'truck_1', 'hit', 3, cut=2.3, fade_out=.7, pitch=-3, label='the truck'),
+            at('truck_', 2.98, 'skid_2', 'hit', -4, anchor='start', cut=.60, fade_out=.10, label='brakes'), at('truck_', 3.62, 'air_1', 'foley', -4, cut=.7, fade_out=.2, label='air brakes')]
+    # oh well
+    out += [at('ohwell', .55, 'tick_1', 'foley', -3, label='six minutes past'), at('ohwell', 2.20, 'cloth_1', 'foley', -6, cut=.4, label='handshake'), at('ohwell', 3.72, 'plate_1', 'foley', -1, label='cake'), at('ohwell', 4.55, 'munch_1', 'foley', -5, cut=.5, fade_out=.1, label='she eats')]
+    # next, please
+    out += [at('again', .45, 'munch_1', 'foley', -4, cut=.5, fade_out=.1, label='she eats'), at('again', 1.45, 'plate_1', 'foley', -9, cut=.4, label='plate'), fifty('again', 2.68, 1), at('again', 2.95, 'flap_3', 'foley', -6, label='crows fly off'),
+            at('again', 4.45, 'e_plate_1', 'foley', -5, cut=.5, label='his cup'), at('again', 4.85, 'toll_1', 'hit', -7, anchor='start', cut=.55, fade_out=.1, label='church bell')]
+    return PACE.cues(out)

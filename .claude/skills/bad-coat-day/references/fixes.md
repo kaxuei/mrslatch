@@ -23,7 +23,9 @@
 | Things pop into the picture | They start inside the frame | Start outside, or behind something |
 | The words flash past | The line is short and the shot ends | Longer shot, or start the line earlier. `tests/test_films.py` finds it |
 | Voices too loud against the place | Two places in one shot | `ROOMS`, one name for each place |
-| The computer kills a program | Four film programs take 8 GB | Nothing heavy beside a film. Never read the whole chat log into memory |
+| The computer kills a program | Four film programs take 11 GB of 16 | `film.py` gives its pictures to the others and goes on. Still: beside a film only small things, one at a time. Never read the whole chat log into memory |
+| Somebody has grey hands or a grey shirt on small pictures | The first pose of a person picks the colors for all of them, and it showed the back | Put the pose that faces the camera first in the list of poses (`late_funeral.py` sorts them) |
+| A pale, empty wall between two shops | A gap in a copied row of houses, with the sky behind | Look down the road from inside: every row needs a house in every place (`BAD LAWYERS` in `town.py`) |
 | `No space left on device` | Old pictures in `out/` | Delete the folders of films you have handed over. Keep the mp4 files |
 | A check says BAD but the program ends with 0 | It printed without failing | A test has to end with `sys.exit(1)` |
 

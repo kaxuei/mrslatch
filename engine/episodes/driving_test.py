@@ -460,7 +460,7 @@ class Road(Town):
         self.ride('signal', t, x, sig=on, talk={'examiner': said('safe')})
         self.line(t, x, sig=WAVE + .08, pose=lambda i: 'yes' if 0 < t - WAVE - .10 * i - .1 < .34 else 'drive', chief=DO['signal']['chief'].at(t))
         go = float(np.interp(t, (0, WAVE - .1, WAVE + .25, 3.5, 4.1), (0, 0, .5, 8.6, 9.2)))
-        c = x - 1.42 - go
+        c = x - 1.42 - go + 1.12 * (1 - SM((t - 1.05) / .85))       # first the two who talk, then everybody behind them
         self.lights(t, x - 3.2 - go, .8)
         self.inside('cabin2', x - self.gap - go)
         self.follow(x - 1.9 - go, -.4)

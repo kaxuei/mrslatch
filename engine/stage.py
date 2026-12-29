@@ -470,8 +470,12 @@ def main():
         left.sort(key=lambda q: now[0] is None or q[0] != now[0].__name__)      # stay in the same place as long as possible
         if not left:
             break
+        if now[0] is not None and left[0][0] != now[0].__name__:
+            sys.exit(7)                                                # the next place needs its own 2 to 3 GB: film.py starts a fresh program for it
         try:
-            os.close(os.open(f'{folder}/{left[0][1][0]:04d}.taken', os.O_CREAT | os.O_EXCL))
+            f = os.open(f'{folder}/{left[0][1][0]:04d}.taken', os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(f, str(os.getpid()).encode())
+            os.close(f)
         except FileExistsError:
             continue
         T = time.time()

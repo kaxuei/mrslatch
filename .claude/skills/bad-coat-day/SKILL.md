@@ -39,7 +39,7 @@ Say in one or two short sentences what you will do before you start, and a line 
 
 1. **Story:** `references/story.md`. Lines under 8 words, one clear rule for the picture, a turn at the end.
 2. **Voices,** after the yes: `references/sound.md`, part 1. Then `$B cut_voices.py`.
-3. **People first:** clothes, hats, hands, poses with `acting.py`. Then `$B tests/test_body.py`, and look at every pose on a sheet. Bodies were sent back twice, so do this before any scene.
+3. **People first:** clothes, hats, hands, poses with `acting.py`. Then `$B tests/test_body.py`, and `$B people.py <film> <sheet.png>` draws every pose on one sheet: open it and zoom in. Bodies were sent back twice, so do this before any scene.
 4. **Places, props, light, camera:** `references/scenes.md`. Start from `assets/film.py.txt`. `episodes/driving_test.py` is the fullest example.
 5. **Look often:** `$B look.py <film> <sheet.png> crawl:1.6 zebra:2.1`. Open the sheet and zoom in.
 6. **Every moment runs:** `$B tests/test_moments.py <film>` (1 minute). Do it before every filming. A film that stops halfway costs half an hour.

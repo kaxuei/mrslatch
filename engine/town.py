@@ -824,6 +824,17 @@ class Town(Stage):
         again(copy[len(left):], (-52, 0, 0))
         self.near = again(copy, (0, 0, 0), 180, (4, MID)) + again(copy, (-31, 0, 0), 180, (4, MID))      # the other side: only when you look along the road
         self.near += again(copy, (31, 0, 0), 180, (4, MID)) + again(copy, (31, 0, 0)) + again(bank, (31, 0, 0))      # and up ahead, on both sides
+        three = r.all[k:]
+        three = [o for o in three if -1.2 < o.location.x < 10.4]
+        for X, a in ((49.5, -90), (-47, 90)):                      # where the road ends there are shops too
+            self.near += again(three, (X - 4.7, MID - 2.55, 0), a, (4.7, 2.55))
+        other = Row(2.55)                                          # across from the bank, and wherever a copy of the street has no bank: no gaps
+        other.house(-6.2, 5.4, 2, SLATE, 'wood', 'clocks', 'BAD LAWYERS', ('e8e0cc', '6a2a3a'), seed=26, top='roof')
+        for d in (0, -31, 31):
+            self.near += again(other.all, (d, 0, 0), 180, (4, MID))
+        again(other.all, (-31, 0, 0))
+        for o in other.all:
+            o.hide_render = True
         gl = again([g], (-38, 0, 0))
         wet(gl[0])
         # --- on the walls

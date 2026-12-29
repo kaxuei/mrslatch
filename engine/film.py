@@ -14,6 +14,34 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIND = {'preview': (360, 640, 6), 'sharp': (648, 1152, 6), 'full': (1080, 1920, 2), 'final': (1080, 1920, 20)}      # width, height, rounds of light
 
 
+OTHER = 7                                                      # what stage.py answers when only pictures of another place are left
+
+
+def crew(start, workers, folder):
+    """Keeps the programs going. Each one films one place and then makes room for a fresh one, because a place takes 2 to 3 GB. If the computer kills one (no memory left), the others get its pictures.
+    True when everything is filmed, False when a film has a mistake in it."""
+    run, good, lost = [start() for _ in range(workers)], True, False
+    while run:
+        time.sleep(.2)
+        for p in [q for q in run if q.poll() is not None]:
+            run.remove(p)
+            if p.returncode == 0:
+                continue
+            for q in glob.glob(f'{folder}/*.taken'):               # what it was working on is free again
+                if open(q).read() == str(p.pid) and p.returncode != 1:
+                    os.remove(q)
+            if p.returncode == OTHER:
+                run.append(start())
+            elif p.returncode < 0:
+                lost = True
+                print(f'One program ran out of memory. {len(run)} go on.', flush=True)
+            else:
+                good = False
+        if lost and not run:                                      # was something left over?
+            lost = run.append(start())
+    return good
+
+
 def main(name, kind='preview', workers=2):
     name = os.path.basename(name).removesuffix('.py')
     w, h, spp = KIND[kind]
@@ -25,8 +53,8 @@ def main(name, kind='preview', workers=2):
     free = lambda: [os.remove(q) for q in glob.glob(f'{folder}/*.taken')]                  # who works on which piece
     free()
     T = time.time()
-    run = [subprocess.Popen([sys.executable, f'{HERE}/stage.py', film, f'{folder}/%04d.png', str(w), str(h), str(spp), '0', 'end'], stdout=open(f'{folder}/film.log', 'a')) for _ in range(workers)]
-    if any([p.wait() for p in run]):
+    start = lambda: subprocess.Popen([sys.executable, f'{HERE}/stage.py', film, f'{folder}/%04d.png', str(w), str(h), str(spp), '0', 'end'], stdout=open(f'{folder}/film.log', 'a'))
+    if not crew(start, workers, folder):
         sys.exit('The filming stopped. Run the same command again and it goes on from there.')
     free()
     print(f'filmed in {(time.time() - T) / 60:.0f} minutes')

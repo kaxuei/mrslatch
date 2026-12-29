@@ -18,7 +18,8 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - One clear bright spot where you should look.
 - You can see who sits in a car or behind a window: a small lamp only for people (`people=True`).
 - Trees come from `trees.py`, never as flat pictures pushed through each other.
-- Down the road there is always something: shops on both sides, a tower, lit windows.
+- Down the road there is always something: shops on both sides, a tower, lit windows. No gaps in a row of houses, and a row across the end.
+- The camera shows whoever is talking. If the line comes from a car, start with the car in the middle.
 - Fire, sparks and explosions come from `fire.py` and light what stands near them.
 
 ## People

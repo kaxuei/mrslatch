@@ -8,6 +8,7 @@ It turns one story file into one finished phone video: pictures, words and sound
 
 ```
 B=v/bin/python                                                      on Windows: v\Scripts\python
+$B people.py driving_test sheet.png                                 everybody in all their poses, on one sheet
 $B tests/test_moments.py driving_test                               does every moment work? One minute, nothing is drawn
 $B look.py driving_test sheet.png chase:.5 zebra:2.1                single moments, or: 0 end 24
 REAL_SFX=... SFX_WORK=... $B soundtrack.py episodes/driving_test.py the sound, after a change to cues()
@@ -40,6 +41,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `fire.py` | Flames, explosions and sparks, and the light they throw. `tests/looks/burning.py` shows them all |
 | `voice.py`, `cut_voices.py` | Puts the voices into their rooms, and cuts a new recording into lines |
 | `look.py` | Draws single moments of a film on one sheet |
+| `people.py` | Everybody of a film on one sheet, in all poses |
 | `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
 | `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |
 | `tests/looks/street_sound.py` | Its sound |
@@ -69,6 +71,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `finish.py` | Joins pictures, word cards and sound into a phone-ready video |
 | `film.py` | All of it in one command |
 | `tests/test_sound.py` | Checks the echo of each place (`voice.ROOMS`) and that a phone can play the low blows |
+| `tests/test_crew.py` | The film programs: one place each, and nobody's pictures get lost |
 | `tests/test_moments.py` | Sets up every moment of a film, so that no program stops halfway |
 | `tests/test_body.py` | Checks every pose: how far elbows and wrists bend, and whether hands reach what they hold |
 | `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |
