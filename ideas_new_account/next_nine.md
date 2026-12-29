@@ -1,6 +1,6 @@
 # The next nine films
 
-Written December 29, 2026. **Approved on December 29, 2026: all nine stories and the voices (Gemini for everybody). The lines are recorded in `engine/voice/`.** Same town as the first three films. Every line is also on screen. On the same day the user asked to turn the last three into "In this town" stories. In those, the yellow coat tells the rule and the others still talk. A star marks a line that is already recorded. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
+Written December 29, 2026. **Approved on December 29, 2026: all nine stories and the voices (Gemini for everybody). The lines are recorded in `engine/voice/`.** Same town as the first three films. Every line is also on screen. On the same day the user asked to turn the last three into "In this town" stories. In those, the yellow coat tells the rule and the others still talk. They approved the three new versions the same day, and the new lines are recorded (2.1 US cents). A star marks a line from the first recording. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
 
 ## Where each film stands
 
@@ -9,15 +9,15 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 1 | You're already home | Tue, December 29 | yes | yes | sent | |
 | 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
 | 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
-| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent December 29, waits for a yes | | |
-| 5 | Late for your funeral | Sun, January 3 | yes, recorded | people, places and sounds built, no pictures yet | | |
+| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent December 29; two repairs asked for (hug, scarf) | | |
+| 5 | Late for your funeral | Sun, January 3 | yes, recorded | being filmed | | |
 | 6 | The pilot's on his break | Mon, January 4 | yes, recorded | people, places and sounds built, no pictures yet | | |
 | 7 | Open wide | Tue, January 5 | yes, recorded | | | |
 | 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | | | |
 | 9 | Police ran past you | Thu, January 7 | yes, recorded | | | |
-| 10 | In this town, whatever a kid says comes true | Fri, January 8 | new version, waits for a yes | | | |
-| 11 | In this town, you pay with minutes of your life | Sat, January 9 | new version, waits for a yes | | | |
-| 12 | In this town, we only exist while you're watching | Sun, January 10 | new version, waits for a yes | | | |
+| 10 | In this town, whatever a kid says comes true | Fri, January 8 | new version, yes, recorded | | | |
+| 11 | In this town, you pay with minutes of your life | Sat, January 9 | new version, yes, recorded | | | |
+| 12 | In this town, we only exist while you're watching | Sun, January 10 | new version, yes, recorded | | | |
 
 ## 4. Getaway driving test
 
