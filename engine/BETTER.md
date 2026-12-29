@@ -43,3 +43,5 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - One clear real sound for each thing you see. Voices with feeling, echo of the place.
 - Fat white and gold words, each line under 8 words, never over a face.
 - The last picture leads back into the first.
+- Look at the edges of every picture and through every window: no end of a painting, no cut head, no blank wall.
+- A hand that pulls, pushes or takes something is on it, in the picture where it happens.

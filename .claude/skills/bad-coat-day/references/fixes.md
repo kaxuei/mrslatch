@@ -45,6 +45,12 @@
 | Somebody sits in the air | `show()` puts the feet at that height, not the seat | Seat height is hips minus .08. Compare it with the top of the step or chair in the code, then zoom in |
 | A body without a head, or a stranger, in a place from an older film | That place keeps its own people, shadows and hands | List them and hide them in your class: `Night.gone` in `open_wide.py` |
 | A mirror, a photo or a screen gives the surprise away | It shows the surprise from the first picture on | Two pictures: empty glass before and after, the surprise only in its moment |
+| Somebody holds a thing or wears clothes you already changed | The engine keeps drawn poses, and nobody told it | `return cutouts.known(make, clothes, things)` at the end of `person()` |
+| A head is missing behind a small window | The person stands too high for the hole | Lower them until the face is in it. Look at every window of every shot |
+| A blank block behind the scene, with a straight edge | The painted ground, sky or street ends there, often because it drifts with the time | Let it sway (`sin`) instead of drift, or move it along with the camera |
+| Dark was asked for, and the picture comes out grey | The engine lifts a picture that has no lamp in it | Leave one very weak lamp (energy about 2 percent), and put out everything that glows: windows, doors, street lamps |
+| Somebody seen through a side window looks squashed | A person is a flat picture. It is turned too far from the camera | `turn` between half and all of the angle to the camera |
+| White lines or clouds cross a face indoors | Wind and clouds in front of the cut-away wall | Outside things stay behind the wall in an indoor shot |
 | A check says BAD but the program ends with 0 | It printed without failing | A test has to end with `sys.exit(1)` |
 
 ## How fast it is

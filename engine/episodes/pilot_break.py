@@ -1394,6 +1394,7 @@ class Low(town.Town):
         for a in self.who.values():
             a.hide()
         self.view(X)
+        self.sky_.location.x = 1 + .75 * X                         # the sky is wide, but not that wide
         self.life(t, 1.2, at=(X, 1.2))
         z = 2.95 + .16 * math.sin(t * 2.7)
         tip = 3.0 * math.sin(t * 3.3)

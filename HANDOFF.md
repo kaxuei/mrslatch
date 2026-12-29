@@ -21,10 +21,10 @@ Written December 29, 2026, for ChatGPT (Codex, or ChatGPT in the browser) or any
 | 1 You're already home | Tue Dec 29 | finished, sent | nothing |
 | 2 The wrong suitcase | Wed Dec 30 | finished, sent | nothing |
 | 3 Everyone's robbing the bank | Fri Jan 1 | finished, sent | nothing |
-| 4 Getaway driving test | Sat Jan 2 | small version shown. The owner sent back two things: in the hug his feet hung in the air, and the old lady's scarf floated. **Both are repaired and look right in eight single pictures** (`zebra`, `passed`). The owner has not seen them yet | film those two shots of the small version again, show it, ask for the yes, then film full size |
+| 4 Getaway driving test | Sat Jan 2 | small version with the repaired hug and scarf **filmed, checked and sent on December 29**. Not approved yet | wait for the yes, then full size |
 | 5 Late for your funeral | Sun Jan 3 | all scenes built, filmed small and looked at. Two repairs after that: the pull away from the truck is now a tumble with a landing (`truck_`), and no shop sign stands behind the words any more (`slide`) | film it small, look at those two shots, show it |
-| 6 The pilot's on his break | Mon Jan 4 | people, places, sound and words are finished, and every moment runs through the tests. **No scene has ever been drawn** | draw every shot with `look.py`, repair the staging, then film it small |
-| 7 Open wide | Tue Jan 5 | the owner filmed the small version on their PC and **did not approve it**. Everything they listed is rebuilt (section 9), and the new small version is ready to be watched | wait for the yes to the new small version. Not at full size before that |
+| 6 The pilot's on his break | Mon Jan 4 | every shot drawn for the first time on December 29 and repaired: heads were missing in the plane's windows, the pilot was hidden behind the window frame, the seat hid the card, the painted ground ended inside the picture, everything was too white. First small version filmed after that | look at it as strips, show it, wait for the yes |
+| 7 Open wide | Tue Jan 5 | the owner **did not approve** the version filmed on their PC. Everything they listed is rebuilt (section 9). The new small version was **sent on December 29** with before and now pictures. Not approved yet | wait for the yes. Not at full size before that |
 | 8 Suitcase on a hook | Wed Jan 6 | story approved, voices recorded | build it |
 | 9 Police ran past you | Thu Jan 7 | story approved, voices recorded | build it |
 | 10 In this town, whatever a kid says comes true | Fri Jan 8 | story approved, voices recorded | build it |
@@ -204,6 +204,12 @@ The owner watched the first small version and sent it back. Each fault, its caus
 | The night sky and the big mirror are unclear | a flat slit, a mirror cut off by the house | the night is one painting and opens like a mouth (`sky_mouth`). Behind it the same dentist, 34 times as big, with the same little mirror. In it you see your own house |
 
 43 seconds now, 47.5 before, 33 in the first plan. The giant line alone takes 5 seconds, and the rescue needs its steps. New shot: `loom`, the town from behind, looking at a glass as big as the weather.
+
+Repaired after that, on December 29: the little mirror is empty until it is in your mouth (`small_mirror(k, teeth=False)`), the glass in the doors and the street lamps go out when the teeth close, the light of the water is weaker, and the night is taller, with a real moon and ground up to the camera.
+
+**Which of the changes made on the owner's PC are in here:** the lamp that is imported from `stage`, the sound of the film, and the pictures between two poses for each person of the crowd (`_all`). `spare.py` has the 3.4 GB rule for each worker (`GROWS, KEEP`). The PC's own repair of how `spare.py` recognizes its workers on Windows is **not** in here: nobody has sent it. Compare the two files before you replace one.
+
+**Old pictures of people:** the engine keeps every drawn pose. Until December 29 it did not notice when somebody's clothes or a thing in their hand changed, and the old picture stayed in the film. Now `cutouts.known(make, wears, things)` tells it. All people of films 4 to 7 are drawn again once after this change (a few minutes). A new film needs the same line at the end of its `person()`.
 
 Films 8 to 12 have no film file yet. Their stories, lines, clues and texts are in `next_nine.md`. Rules for the picture: 8, the suitcase and the burger are the only bright things in a grey morning. 9, everybody runs, nobody looks at you. 10, grown-ups are small and careful, every kid stands higher. 11, puddles tell the truth. 12, the edge of the screen is the edge of their world.
 

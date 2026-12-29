@@ -9,10 +9,10 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 1 | You're already home | Tue, December 29 | yes | yes | sent | |
 | 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
 | 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
-| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent December 29; two repairs asked for (hug, scarf) | | |
-| 5 | Late for your funeral | Sun, January 3 | yes, recorded | being filmed | | |
-| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | people, places and sounds built, no pictures yet | | |
-| 7 | Open wide | Tue, January 5 | yes, recorded | | | |
+| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent again December 29 with hug and scarf repaired | | |
+| 5 | Late for your funeral | Sun, January 3 | yes, recorded | filmed, two shots being repaired | | |
+| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | first small version filmed December 29 | | |
+| 7 | Open wide | Tue, January 5 | yes, recorded | first one sent back; repaired one sent December 29 | | |
 | 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | | | |
 | 9 | Police ran past you | Thu, January 7 | yes, recorded | | | |
 | 10 | In this town, whatever a kid says comes true | Fri, January 8 | new version, yes, recorded | | | |
