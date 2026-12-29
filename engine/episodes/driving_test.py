@@ -73,33 +73,59 @@ def megaphone_front():
     return s
 
 
+YARN = pal('d8385a', 'f0b84a', '3f8a86', 'e6dcc4', '7a5a9a')          # one stripe after the other, for as long as she lives
+
+
+def knitted(s, along, across, i=0):
+    """Stitches: small slanted steps, a lighter middle, a new color every 18 centimetres."""
+    c = YARN[(along // 15 + i) % 5]
+    s.c[:] = c * (1.02 - .22 * abs(across) - .20 * ((along + abs(np.round(across * 6)).astype(int)) % 3 == 0) + .10 * ((along % 15) == 0))[..., None]
+
+
 def needles():
-    """Two needles and the beginning of a very long scarf."""
-    s = Skin(24, 30, 3)
+    """Two needles, and the scarf hangs down from them to the ground. There it goes on: Knit."""
+    s = Skin(24, 101, 3)
     x, y = s.x, s.y
-    wool = (abs(x - 11.5) < 7) & (y > 9)
+    bend = 1.6 * np.sin(y / 17.) * np.clip((y - 14) / 30, 0, 1)
+    wool = (abs(x - 11.5 - bend) < 6.6) & (y > 9)
     s.a = wool | (abs(x - 3 - y * .7) < .9) & (y < 14) | (abs(x - 20 + y * .7) < .9) & (y < 14)
+    k = Skin(24, 101, 3)
+    knitted(k, y, (x - 11.5 - bend) / 6.6)
     s.c[:] = pal('fff0cf')[0]
-    s.c[wool] = pal('d8385a')[0]
-    s.c[wool & ((y // 4) % 2 == 0)] = pal('f0b84a')[0]
-    s.c[wool & ((x + y) % 3 == 0)] *= .8
+    s.c[wool] = k.c[wool]
     return s
 
 
-def scarf(k=0):
-    """Three metres of it, seen from the side. It leaves her hands on the left and comes along on the ground."""
-    w, h = N(3.4), N(1.0)
-    s = Skin(w, h, 3)
-    x = s.x * P
-    mid = h - 7 - (h - 13) * np.exp(-x / .24) - 3.2 * np.sin(x * 5.5 + k * 2.1) * np.clip(x * 1.2, 0, 1) - 2
-    d = s.y - mid
-    s.a = abs(d) < 6.2 + 1.4 * np.sin(x * 9 + k)
-    c = pal('d8385a', 'f0b84a', '3f8a86', 'e6dcc4', '7a5a9a')[(s.x // 15) % 5]
-    s.c[:] = c * (.95 - .30 * np.clip(d / 6, -1, 1) - .16 * ((s.x + s.y) % 3 == 0))[..., None]
-    tip = (s.x > w - 9) & (s.x % 3 > 0)
-    s.a &= ~((s.x > w - 9) & (s.x % 3 == 0)) & (s.x < w - 1)
-    s.c[tip] = pal('d8385a')[0]
-    return s
+class Knit:
+    """The rest of it: three metres that lie on the ground and come along behind her, over the kerb and round the corner."""
+    def __init__(self, n=29, step=.118):
+        self.n, self.step, self.o = n, step, []
+        for i in range(n):
+            s = Skin(13, 13, 3)
+            s.c[:] = s.c * 0 + YARN[(i + 2) % 5] * (1.02 - .22 * abs(s.y - 6) / 6.6 - .20 * ((s.x + abs(s.y - 6)) % 3 == 0))[..., None]
+            if i == n - 1:                                         # the fringe
+                s.a = (s.x < 6) | (s.y % 3 > 0)
+            self.o.append(slab(f'knit{i}', s, (0, 0, 0), .020, pixel=P))
+
+    def put(self, x, y):
+        """x, y: where it reaches the ground, just under her hands."""
+        d = np.arange(0, 6, .02)
+        Y = y + d
+        turn = np.clip(Y - 1.34, 0, None)                          # on the pavement it lies the way she came
+        a = np.clip(turn / .34, 0, math.pi / 2)
+        X = x + .17 * np.sin(np.clip(d / 1.0, 0, 1) * math.pi) + .07 * np.sin(Y * 5.2) * np.clip(d - .7, 0, 1) - .34 * (1 - np.cos(a)) - np.clip(turn - .34 * math.pi / 2, 0, None)
+        Y = np.where(turn > 0, 1.34 + .34 * np.sin(a) + .05 * np.sin(np.clip(turn - .53, 0, None) * 5), Y)
+        Z = np.interp(Y, (1.07, 1.17), (.018, .160))
+        q = np.stack([X, Y, Z], 1)
+        run = np.append(0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1)))
+        at = lambda s: np.array([np.interp(s, run, q[:, k]) for k in range(3)])
+        for i, o in enumerate(self.o):
+            a, b = at(i * self.step), at((i + 1) * self.step + .03)
+            v = b - a
+            way, up = math.atan2(v[1], v[0]), math.atan2(v[2], math.hypot(v[0], v[1]))
+            m = (a + b) / 2 + 13 * P / 2 * np.array([math.sin(way), -math.cos(way), 0])
+            o.hide_render, o.location = False, (m[0], m[1], m[2] + .003 * (i % 2))
+            o.rotation_euler = (math.radians(-90), -up, way)
 
 
 def swag():
@@ -204,7 +230,9 @@ DRIVER = {
     'cry': (stand(-1, yaw=-24, lean=2, hips=.65, nod=-12, tilt=8, L=arm(58, 26, 138, -4), R=arm(58, 26, 138, -4), lc='rest', rc='rest'), OFF(F('crying'))),
     'yay': (S(yaw=10, hips=.735, lean=-10, side=4, slope=-6, nod=-16, arms={'L': arm(168, 24, 16), 'R': arm(158, 34, 34)}, curl={'L': 'spread', 'R': 'fist'}, feet={'L': (.12, .10, .16), 'R': (-.08, .0, .08)}, toes={'L': -50, 'R': -40}, cloth=(-.02, .02)), OFF(F('joy'))),
     **cycle('dash', 8, lambda ph: pose(folk.run(ph), yaw=78, L=arm(64, 38, 26, -10), R=arm(56, 46, 34, -10), lc='spread', rc='spread'), OFF(F('joy'))),
-    'hug': (S(yaw=80, lean=18, nod=2, tilt=16, hips=.69, twist=10, arms={'L': arm(78, 14, 48, 62), 'R': arm(66, 10, 56, 58)}, curl={'L': .35, 'R': .35}, feet={'L': (.08, .06, 0), 'R': (-.06, .34, .22)}, toes={'L': -34, 'R': -60}), OFF(F('joy', 'wobble'))),
+    'leap': (S(yaw=80, lean=20, nod=0, tilt=10, hips=.70, twist=8, arms={'L': arm(88, 24, 22, 30), 'R': arm(78, 22, 30, 30)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.08, .02, .10), 'R': (-.07, .30, .20)}, toes={'L': -30, 'R': -50}, cloth=(-.04, .02)), OFF(F('joy'))),
+    'hug': (stand(-1, yaw=80, lean=17, nod=4, tilt=15, hips=.672, twist=10, L=arm(78, 14, 48, 62), R=arm(66, 10, 56, 58), lc=.35, rc=.35, feet={'L': (.10, .13, 0), 'R': (-.09, -.10, 0)}), OFF(F('joy', 'wobble'))),
+    'hug2': (stand(-1, yaw=80, lean=14, nod=10, tilt=19, hips=.660, twist=12, shrug=.02, L=arm(76, 12, 54, 64), R=arm(64, 8, 62, 60), lc=.3, rc=.3, feet={'L': (.10, .13, 0), 'R': (-.09, -.10, 0)}), OFF(F('joy', 'smile'))),
     'king0': (sit(yaw=24, lean=-4, nod=-8, tilt=3, L=arm(150, 36, 40, -30), R=arm(158, 30, 30, -20), lc='fist', rc='fist'), OFF(F('joy'))),
     'king1': (sit(yaw=18, lean=-8, hips=.49, nod=-16, tilt=-4, slope=5, L=arm(166, 28, 12), R=arm(146, 44, 24, -30), lc='spread', rc='spread'), OFF(F('joy', 'scream')))}
 
@@ -248,10 +276,10 @@ COP = {'stand': (stand(-1, yaw=-66, nod=2, L=arm(-16, 16, 40, 30), R=arm(-16, 16
        **cycle('lift', 8, lambda ph: pose(folk.walk(ph, .17, 1), yaw=76, look=0, nod=-10, L=arm(164, 14, 26), R=arm(156, 16, 34), lc=.3, rc=.3), OFF(F('happy')))}
 
 # the street
-wool = lambda yaw: {'wool': ('LR', (0, -.03, -.19), -yaw, 0)}
+wool = lambda yaw: {'wool': ('LR', (0, -.03, -.93), -yaw, 0)}
 KNIT = lambda i=0: S(L=arm(34, 8, 92 + 8 * i, 26, 20), R=arm(34, 8, 100 - 8 * i, 26, 20), lc=.8, rc=.8)
 GRAN = {**cycle('go', 10, lambda ph: pose(folk.walk(ph, .11, 4), yaw=-78, look=0, nod=14, **KNIT(int(ph * 4) % 2), held=wool(-78)), OFF(F('calm'))),
-        **each('thank', stand(1, yaw=-100, look=-14, twist=-10, nod=-6, tilt=8, L=arm(56, 8, 88, 24, 20), R=arm(40, 46, 96, -62), lc=.8, rc=.12, held={'wool': ('L', (-.02, -.03, -.19), 100, 0)}), OFF(F('kind'))),
+        **each('thank', stand(1, yaw=-100, look=-14, twist=-10, nod=-6, tilt=8, L=arm(56, 8, 88, 24, 20), R=arm(40, 46, 96, -62), lc=.8, rc=.12, held={'wool': ('L', (-.02, -.03, -1.02), 100, 0)}), OFF(F('kind'))),
         **{f'knit{i}': (stand(1, yaw=-12, nod=16, tilt=3 * i, **KNIT(i), held=wool(-12)), OFF(F('calm' if i else 'kind'))) for i in (0, 1)}}
 pop = lambda yaw: {'pop': ('R', (0, -.02, -.03), -yaw, 0)}
 KID = {**cycle('go', 10, lambda ph: pose(folk.walk(ph, .19, 2), yaw=76, look=-34, R=arm(48, 12, 104, 6), rc=.85, held=pop(76)), OFF(F('bored'))),
@@ -286,7 +314,7 @@ DO = {
     'zebra': dict(you=_act('you', (0, 'front')), learner=_act('learner', (0, 'f_go'), (1.6, 'f_look', 6), (3.0, 'f_sorry', 6)), examiner=_act('examiner', (0, 'f_write'), (3.6, 'f_up', 6)), chief=_act('chief', (0, 'f_wait'), (2.6, 'f_look', 6), (4.0, 'f_wait', 6)),
                   gran=_act('gran', (0, 'go*10', .95), (2.10, 'thank_', 6), (4.05, 'go*10', .95))),
     'fly': dict(you=_act('you', (0, 'peek2'), (.06, 'howl', 3)), learner=_act('learner', (0, 'brake')), examiner=_act('examiner', (0, 'float')), kid=_act('kid', (0, 'lick'), (.45, 'up', 5))),
-    'passed': dict(examiner=_act('examiner', (0, 'stamp0'), (.42, 'stamp1', 3), (.85, 'passed_', 6)), learner=_act('learner', (0, 'hope'), (2.05, 'cry', 6), (2.80, 'yay', 5), (3.35, 'dash*8', 1.9), (3.95, 'hug', 4)), chief2=_act('chief2', (0, 'stand'), (3.40, 'huh', 4), (4.15, 'aww', 6), (4.75, 'pat', 5)), you=_act('you', *_busy(0, 5, 'clap', .25))),
+    'passed': dict(examiner=_act('examiner', (0, 'stamp0'), (.42, 'stamp1', 3), (.85, 'passed_', 6)), learner=_act('learner', (0, 'hope'), (2.05, 'cry', 6), (2.80, 'yay', 5), (3.35, 'dash*8', 1.9), (3.86, 'leap', 3), (4.05, 'hug', 3), (4.55, 'hug2', 6)), chief2=_act('chief2', (0, 'stand'), (3.40, 'huh', 4), (4.15, 'aww', 6), (4.75, 'pat', 5)), you=_act('you', *_busy(0, 5, 'clap', .25))),
     'again': dict(you=_act('you', (0, 'trudge*10', .95), (1.25, 'lost', 6), (1.70, 'lost2', 6), (2.25, 'hear', 4), (2.65, 'see', 4), (3.15, 'oof', 3), (3.50, 'mule', 5), (4.45, 'mule2', 6), (5.15, 'signal', 6)), red=_act('red', (0, 'run*8', 2.3), (2.92, 'leap', 3), (3.18, 'ride0', 3), (4.2, 'point', 5)))}
 
 FRONT = -.06, -.30, .04                                         # where they sit: the driver, the examiner, you
@@ -312,7 +340,7 @@ class Road(Town):
             self.back.append(self.back[-1] + (a.q['w'] + b.q['w']) / 2 * P + .32)
         self.gap = (self.car.q['w'] + self.police[0].q['w']) / 2 * P + .32
         self.others = [Car(k, k) for k in ('taxi', 'cherry', 'bakery', 'plum')]      # they live here
-        self.scarf = [slab(f'scarf{k}', scarf(k), (0, 0, 0), .02, 90, pixel=P) for k in range(3)]
+        self.scarf = Knit()
         self.lost = slab('lostL', learner(), (0, 0, 0), .02, pixel=P)
         self.dust = self.scraps('dust', 60, (.62, .46, .42), (0, 0, .1), (.7, .3, .05), ((.7, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3)
         self.dust2 = self.scraps('dust2', 60, (.62, .46, .42), (0, 0, .1), (.9, .3, .05), ((.8, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3, seed=4)
@@ -332,7 +360,7 @@ class Road(Town):
             a.hide()
         for c in (self.car, *self.police, *self.others):
             c.show(False)
-        for o in (*self.scarf, self.lost):
+        for o in (*self.scarf.o, self.lost):
             o.hide_render = True
         for f in (self.dust, self.dust2, self.paper):
             f(0)
@@ -490,9 +518,7 @@ class Road(Town):
         y = 1.02 - .60 * step(walked)
         g = self.who['gran']
         g.show(DO['zebra']['gran'].at(t, said('thanks')), ZEBRA - .05, 0, y, turn=90)
-        k = frame(walked, 5) % 3
-        o = self.scarf[k]
-        o.hide_render, o.location = False, (ZEBRA - .10, y + 1.98, .012)
+        self.scarf.put(ZEBRA - .03, y - .33)                       # it hangs from her needles and trails behind her
         p = SM(t / 5.4)
         self.follow(ZEBRA, y)
         for n, d in (('warm', .46), ('cold', -.5)):                # the camera looks along the road, so left and right are y here
@@ -560,6 +586,7 @@ class Road(Town):
         self.who['examiner'].show(a['examiner'].at(t, said('passed')), 3.02, 0, y)
         jump = max(0, math.sin(min(max((h - 2.95) / .36, 0), 1) * math.pi)) * .22
         x = float(np.interp(h, (0, 3.35, 3.95), (3.72, 3.72, 4.68)))
+        jump += .09 * max(0, math.sin(min(max((h - 3.84) / .22, 0), 1) * math.pi))      # one hop, and then both feet are on the road again
         self.who['learner'].show(a['learner'].at(t), x, jump, y - .03)
         self.who['chief2'].show(a['chief2'].at(t), 5.20 + .10 * SM((h - 3.9) / .1) * math.exp(-max(h - 3.95, 0) * 4), 0, y + .04)
         for k, X2, y2, beat in (('cop', 5.74, -.94, 0), ('cop2', 6.22, -1.06, .13)):

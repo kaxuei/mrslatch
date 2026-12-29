@@ -1,6 +1,6 @@
 # The next nine films
 
-Written December 29, 2026. **Approved on December 29, 2026: all nine stories and the voices (Gemini for everybody). The lines are recorded in `engine/voice/`.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
+Written December 29, 2026. **Approved on December 29, 2026: all nine stories and the voices (Gemini for everybody). The lines are recorded in `engine/voice/`.** Same town as the first three films. Every line is also on screen. On the same day the user asked to turn the last three into "In this town" stories. In those, the yellow coat tells the rule and the others still talk. A star marks a line that is already recorded. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
 
 ## Where each film stands
 
@@ -15,9 +15,9 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 7 | Open wide | Tue, January 5 | yes, recorded | | | |
 | 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | | | |
 | 9 | Police ran past you | Thu, January 7 | yes, recorded | | | |
-| 10 | The floor is lava | Fri, January 8 | yes, recorded | | | |
-| 11 | I sold five minutes | Sat, January 9 | yes, recorded | | | |
-| 12 | Don't swipe | Sun, January 10 | yes, recorded | | | |
+| 10 | In this town, whatever a kid says comes true | Fri, January 8 | new version, waits for a yes | | | |
+| 11 | In this town, you pay with minutes of your life | Sat, January 9 | new version, waits for a yes | | | |
+| 12 | In this town, we only exist while you're watching | Sun, January 10 | new version, waits for a yes | | | |
 
 ## 4. Getaway driving test
 
@@ -172,76 +172,100 @@ Thursday, January 7, 11 PM. Big chase. About 35 seconds.
 - Caption: You stole the hand off the town clock. Fifty police are running. They are not running after you. #shortfilm #pixelart #animation
 - Pinned comment: The end is also the beginning. Did you catch it?
 
-## 10. The floor is lava
+## 10. In this town, whatever a kid says comes true
 
-Friday, January 8, 11 PM. Big, funny, then creepy. About 40 seconds.
+Friday, January 8, 11 PM. Big, funny, then creepy. About 50 seconds. **New version of "The floor is lava", written December 29, 2026.**
 
-**Rule of the picture:** What the kid says comes true.
-
-| Who | Line | What you see |
-| --- | --- | --- |
-| Kid in a paper crown, very serious | The floor is lava. | The kid stands on your letterbox, number 9 |
-| You, laughing | Good one. | Your shoe starts to smoke. The street glows through every crack |
-| Old lady, standing on her garden wall | Not again. | She does not even look up from her knitting |
-| You, hanging on a lamp post | Make it stop! |  |
-| Kid, already running | Catch me first! | Over the car roofs. Each one sinks as you jump off it |
-| Police chief, on top of his car | Nobody move! | His car tips over, slowly |
-|  |  | A wave of lava comes round the corner. You ride it on a red suitcase, let go, and jump |
-| You, out of breath | Got you! | One finger on a sleeve. Cold runs out over the whole street. Black stone, steam, silence |
-| Kid, thinking | Okay. Hide and seek. | Everybody gasps. Doors shut. The lamps go out, one after another |
-| Giant voice, slow | Ten. Nine. | We look up. Behind the roofs somebody stands as high as the church, with their hands over their eyes |
-| Kid, whispering | Hide. | From inside the letterbox. The kid is looking at you |
-
-**From the other films:** It is the kid from the MISSING poster in the first film.
-
-- YouTube title: The kid said the floor is lava. It was.
-- Caption: The kid said the floor is lava. The kid was not joking. #shortfilm #pixelart #animation
-- Pinned comment: Ten seconds. Where do you hide?
-
-## 11. I sold five minutes
-
-Saturday, January 9, 11 PM. Funny, then it gets you. About 36 seconds.
-
-**Rule of the picture:** Puddles tell the truth. They show who is really dancing.
+**Rule of the town:** Whatever a kid says out loud comes true. Only the same kid can take it back.
+**Rule of the picture:** Grown-ups are small and careful. Every kid stands higher than they do.
 
 | Who | Line | What you see |
 | --- | --- | --- |
-| Trader, sly | Five minutes for an umbrella? | Night, rain, a market stall full of ticking jars. You are soaked. You shake hands |
-| You, lost | What did I do? | Cut. You are holding hands with an old man you have never met, in the middle of a dance. Fifty police stand around you. All of them are crying |
-| Police chief, sobbing | Where do I start? | He holds up a list from your pocket: horse, two ice creams, church roof, his hat, dance. It is not your handwriting |
-|  |  | The five minutes, very fast: you ride a horse through the bank, eat two ice creams at once, slide down the church roof and pull the hat over his eyes |
-| Old man, let down | You stopped. | He lets go of your hands, sits down and looks past you. On the list, only the dance has no tick |
-| Old lady, softly | That was me, dear. | She sits at the other end of the bench, with a blanket on her knees and a ticking jar in her lap |
-| Old lady, still looking at him | He only remembers the dancing. | He does not know who she is. No sound, only rain |
-| You, to the trader | Five more, please. | You put the umbrella back on the counter |
-| Old man, very quietly | There you are. | The music starts again and you dance. In the puddle under you, it is her |
+| You, telling | In this town, whatever a kid says comes true. | A small girl points at a bus. The bus takes off. The people in it go on reading |
+| You, telling | So we are very, very polite to them. | Men in suits bow to a baby in a pram. Two policemen guard the toy shop like a bank. In the park there is a pond in the shape of a giant slipper |
+| You, telling | Once, a boy cancelled Monday. We never got it back. | A shop sign: OPEN TUESDAY TO SUNDAY. On the calendar there is a hole |
+| You, telling | Today I told one to get off my letterbox. | You in slippers with your coffee. The kid in the paper crown turns round, very slowly |
+| Kid, very serious | The floor is lava. * | Silence. Your slipper starts to smoke |
+| Old lady, already on her garden wall | Not again. * | Sirens. The whole street is up on walls and roofs in two seconds. They have practised this |
+| You, on a lamp post | Make it stop! * |  |
+| Kid, running | Catch me first! * | Over the car roofs. Each one sinks as you jump off it |
+| Police chief, on his car | Nobody move! * | His car tips over, slowly |
+| You, telling | I tried ice cream. It turned into soup. | You hold out a cone. It is gone before the kid can take it |
+| You, out of breath | Got you! * | A wave of lava comes round the corner. You ride it on a red suitcase, let go, jump, and hold one sleeve |
+| Kid, calm | My fingers were crossed. | The lava keeps coming |
+| You, telling | So I said the worst thing a grown-up can say. | The street holds its breath. The old lady stops knitting |
+| You | I'm telling your mom. | Cold runs out over the whole street. Black stone, steam, silence |
+| Kid, smiling | Okay. She's bigger than the church. | A shadow falls over all the roofs |
+| Kid, whispering | Hide. * | From inside your letterbox. The kid is sitting next to you |
+| Mom, giant, very sweet | Ten. Nine. | Behind the roofs she stands with her hands over her eyes. One foot has no slipper |
 
-**From the other films:** The old lady is knitting in four of the other films. At the end, he is wearing it.
+**Clue:** the pond in the shape of a slipper, in second five.
+**From the other films:** The kid from the MISSING poster. The red suitcase from the airport.
 
-- YouTube title: I sold five minutes of my life. Then I saw what I did.
-- Caption: You sold five minutes of your life for an umbrella. Now fifty police are crying and you don't know why. #shortfilm #pixelart #animation
-- Pinned comment: Look at the puddles.
+- YouTube title: In this town, whatever a kid says comes true
+- Caption: I told a kid to get off my letterbox. Big mistake. #shortfilm #pixelart #animation
+- Pinned comment: You're a kid for one sentence. What do you say?
 
-## 12. Don't swipe
+## 11. In this town, you pay with minutes of your life
 
-Sunday, January 10, 11 PM. Panic, then very close. Everybody is in it. About 32 seconds.
+Saturday, January 9, 11 PM. Funny, then it gets you. About 50 seconds. **New version of "I sold five minutes", written December 29, 2026.**
 
+**Rule of the town:** Everything costs minutes. If you sell some, somebody else gets to be you for that long, and you never find out what it was like.
+**Rule of the picture:** Puddles tell the truth. They show who is really there.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| You, telling | In this town, you pay with minutes of your life. | Night market, rain. A baker holds a jar under a wrist. One glowing minute drops in, and one hair turns grey |
+| You, telling | Bread costs one. A house costs eleven years. | A young couple walks in at the front door. They look out of the window, old and very happy |
+| You, telling | You can sell some, too. Then somebody else gets to be you. | A row of ticking jars with names on them |
+| Trader, sly | Five minutes for an umbrella? * | You are soaked. You shake hands |
+| You, telling | It was raining. | You open the umbrella. It has a hole |
+| You, lost | What did I do? * | Cut. You are holding hands with an old man you have never met, in the middle of a dance. Fifty police stand around you. All of them are crying |
+| Police chief, sobbing | Where do I start? * | A list from your pocket: horse, two ice creams, church roof, his hat, dance. It is not your handwriting |
+| You, telling | Somebody had used my five minutes very well. | Very fast: you ride a horse through the bank, eat two ice creams at once, slide down the church roof, pull the hat over the chief's eyes |
+| Old man, let down | You stopped. * | He lets go of your hands, sits down and looks past you |
+| You, telling | Only one thing on the list had no tick. | Your thumb on the last word: DANCE |
+| Old lady, softly | That was me, dear. * | She sits at the other end of the bench, a blanket on her knees, a ticking jar in her lap |
+| Old lady, still looking at him | He only remembers the dancing. * | He does not know who she is. Only rain |
+| You, telling | Her knees were ninety. Mine were not. | You look at your shoes |
+| You, to the trader | Five more, please. * | You put the umbrella back on the counter |
+| Old man, very quietly | There you are. * | The music starts and you dance. In the puddle under you, it is her |
+| You, telling | The best five minutes of my life. I wasn't there. | The rain stops. You stand alone in the square with his scarf round your neck |
+
+**Clue:** the first puddle, in the market, shows somebody else in your coat.
+**From the other films:** The old lady knits in four of the other films. Now you know who it was for.
+
+- YouTube title: In this town, you pay with minutes of your life
+- Caption: Bread costs one minute. A house costs eleven years. I sold five for an umbrella. #shortfilm #pixelart #animation
+- Pinned comment: What would you buy for five minutes?
+
+## 12. In this town, we only exist while you're watching
+
+Sunday, January 10, 11 PM. Panic, then very close. Everybody is in it. About 45 seconds. **New version of "Don't swipe", written December 29, 2026.**
+
+**Rule of the town:** They exist as long as somebody watches. When the viewer swipes, the street goes dark.
 **Rule of the picture:** The edge of the screen is the edge of their world.
 
 | Who | Line | What you see |
 | --- | --- | --- |
-| You, shouting at the screen | Don't swipe! | The whole picture jumps up, as if somebody just swiped. Everybody grabs a lamp post. A thumb as big as the church lies on the sky |
-| Police chief, hanging on | What happens if they do? |  |
-| Old lady, looking up | Ask yesterday. | Above the roofs hangs another street, dark and still. Everybody in it has stopped in the middle of a step |
-| Police chief, shouting | Do something! | The town puts on a show. Fifty people in black build a pyramid, the pilot loops under the washing, the horse dances |
-| Kid, bored | Seen it. | The thumb pushes. The street slides up. Chairs, cars and the chief roll past you |
-|  |  | The giant, the walking clock tower and the lava all come at once. The thumb still pushes. The first roofs go dark |
-| You, out of breath | Hi. | You have climbed right up to the glass. No sound at all. Your breath makes a little cloud on it. You put your hand flat on the screen |
-| Old lady, whispering | They're still here. | The thumb has stopped. It lies on the other side of the glass, on your hand. Nobody dares to move |
-| Kid, delighted | Again! | Everybody runs back to where they stood at the start. Then the film begins again |
+| You, telling, into the camera | In this town, we only exist while you're watching. | A dark, still street. The light comes on, and everybody runs to their place and acts normal |
+| You, telling | See the street above us? Their person left yesterday. | Over the roofs hangs another street, dark. Everybody in it has stopped in the middle of a step |
+| You, telling | Somebody yawned once. We lost the bakery. | A black gap between two houses. A baker stands in front of it with one bread |
+| You, shouting at the screen | Don't swipe! * | The picture jumps up a little. Everybody grabs a lamp post. A thumb as big as the church lies on the sky |
+| Police chief, hanging on | Do something! * |  |
+| You, telling | So we gave you everything we had. | Fifty people in black build a pyramid, the pilot loops under the washing, the horse dances |
+| Kid, bored | Seen it. * | The thumb pushes. The street slides up. Chairs, cars and the chief roll past you |
+| You, telling | It wasn't enough. | The giant mom, the clock tower and the lava all come at once. The first roofs go dark |
+| You, telling | Then I did the one thing we never do. | You climb up the lamp post, the washing line, the church, right to the glass |
+| You, out of breath | Hi. * | No sound at all. Your breath makes a little cloud on the screen |
+| You, quietly | You've been scrolling for a while. | You put your hand flat on the glass |
+| Old lady, whispering | They're still here. * | The thumb has stopped. It lies on the other side, on your hand |
+| You, whispering | Nobody ever stays this long. | One after another, the lights in the street above come back on |
+| Kid, delighted | Again! * | Everybody runs back to where they stood at the start. The light goes out. The film begins again |
 
+**Clue:** in the first second one person in the street above is waving.
 **From the other films:** Somebody from every one of the other eleven films is in this one.
 
-- YouTube title: They know you are about to swipe
-- Caption: A whole town finds out what happens when you swipe. #shortfilm #pixelart #animation
+- YouTube title: In this town, we only exist while you're watching
+- Caption: The street above us went dark yesterday. Please don't blink. #shortfilm #pixelart #animation
 - Pinned comment: Who did you spot first?
