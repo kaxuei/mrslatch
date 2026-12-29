@@ -21,7 +21,7 @@ Written December 29, 2026, for ChatGPT (Codex, or ChatGPT in the browser) or any
 | 1 You're already home | Tue Dec 29 | finished, sent | nothing |
 | 2 The wrong suitcase | Wed Dec 30 | finished, sent | nothing |
 | 3 Everyone's robbing the bank | Fri Jan 1 | finished, sent | nothing |
-| 4 Getaway driving test | Sat Jan 2 | small version shown. The owner sent back two things: in the hug his feet hung in the air, and the old lady's scarf floated. **Both are rewritten in the code, and nobody has looked at them yet** | draw `zebra` and `passed`, look, fix, show a picture, ask for the yes, then film full size |
+| 4 Getaway driving test | Sat Jan 2 | small version shown. The owner sent back two things: in the hug his feet hung in the air, and the old lady's scarf floated. **Both are repaired and look right in eight single pictures** (`zebra`, `passed`). The owner has not seen them yet | film those two shots of the small version again, show it, ask for the yes, then film full size |
 | 5 Late for your funeral | Sun Jan 3 | all scenes built, tested, looked at in single pictures. The small version was filmed on the cloud computer and is not checked | film it small, check 40 moments, show it |
 | 6 The pilot's on his break | Mon Jan 4 | people, places, sounds and words are written. **No scene has ever been drawn** | `tests/test_moments.py pilot_break`, then draw every shot and repair the staging |
 | 7 Open wide | Tue Jan 5 | voices recorded. `episodes/open_wide.py` has people, props, the dentist's room and the street of teeth. Missing: the last place (the night street, `giant`), the shot list, words, acting beats (`DO`), sounds (`cues`) | see section 9 |
@@ -99,8 +99,12 @@ or on GitHub: choose the branch, Code, Download ZIP, unpack it to a short path s
 **Everything is in the repository:** all films, voices, sounds, letters, the cut-out objects (`ready/`), the sound mixer (`real_sfx/`), the tests, the skill. The first time a film is opened, its people are drawn once (one or two minutes), then they are kept in `work/cache`. The internet is only needed for the installation and for new Poly Haven objects.
 
 **What was tested, and what was not (December 29, 2026):**
-- The real Windows Blender, Python and all other Windows programs ran inside Wine 9 on Linux. The small tests passed, and six pictures of film 5 came out like the Linux ones (0.2 to 0.3 of 255 apart; one in-between picture 2.6, because the piece ended there).
-- **Never tested: a real Windows PC, `INSTALL.bat` and `MAKE.bat` themselves, and any graphics card.** If something breaks there, it is most likely in `INSTALL.bat`, `core.pick_device`, or `light._cleaner`. Read the lines in the window first.
+- The real Windows Blender, Python and all other Windows programs ran inside Wine 9 on Linux:
+  - A fresh copy of the repository with an empty cache filmed three pieces of film 1 with three programs at once and made the finished video, picture and sound. The other pictures were already there, so a whole film has not been filmed that way.
+  - `MAKE.bat`, the menu and the film test in it worked in the Windows command window.
+  - `run_all.py quick`'s tests for sound, programs, memory and files passed, and six full-size pictures of film 5 came out like the Linux ones (0.2 to 0.3 of 255 apart; one in-between picture 2.6, because the piece ended there).
+  - All 22 parts in `requirements.txt` have a ready-made Windows version for Python 3.13.
+- **Never tested: a real Windows PC, `INSTALL.bat`, and any graphics card.** If something breaks there, it is most likely in `INSTALL.bat`, `core.pick_device`, or `light._cleaner`. Read the lines in the window first.
 - Mistakes that only Windows showed, so that you don't make them again: a path split at `/`; more than one program reading or saving the same file (use `pixel.patient` and `pixel.settle`); the installed `python.exe` is only a starter with a process number of its own (`spare.who`); a temporary folder deleted while a file in it was still open; `.bat` files need CRLF line ends (`.gitattributes` does it); a killed program gives any number, not one below 0.
 
 ## 6. How to make a film, step by step
@@ -133,6 +137,7 @@ To film a part again: move its pictures out of `out/<film>_<kind>/` (the number 
 | Memory of one program | 3.6 GB | 2.1 to 2.7 GB, so four programs fit in 16 GB instead of three |
 | Light drawn for | every picture | about every second one |
 | Trembling of the light | 1.58 | 0.74, so it is calmer than before |
+| The same check on the road, in the car and in the bank | | the look is the same, the light is as calm or calmer |
 | Four programs together on 4 cores | not measured the same way | 1.2 pictures a second, a 50 s film in roughly 16 minutes plus building |
 
 How: every step of the painter runs on all threads (`surface.share`), the lens blur makes one pass instead of a dozen, poses are read when somebody needs them (`cutouts.Poses`), a flame or a flapping bird no longer asks for new light, and the file is written while the next picture is painted.

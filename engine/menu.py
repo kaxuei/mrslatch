@@ -35,10 +35,11 @@ def main():
     os.makedirs('out', exist_ok=True)
     name = FILMS[ask('Which film?', FILMS)]
     while True:
-        _, cmd = WORK[ask(f'{name}: what now?', [w for w, _ in WORK])]
+        i = ask(f'{name}: what now?', [w for w, _ in WORK])
+        cmd = WORK[i][1]
         bad = subprocess.run([sys.executable, *cmd(name)], env={**os.environ, 'PYTHONUTF8': '1'}).returncode
         print('\n Something went wrong. Copy the lines above, or take a picture of this window, and send it to whoever helps you.' if bad else f'\n Done. Pictures and videos are in {os.path.join(HERE, "out")}')
-        if not bad and os.name == 'nt':
+        if not bad and i < 5 and os.name == 'nt':                 # there is something new to look at
             os.startfile('out')
 
 
