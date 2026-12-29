@@ -190,6 +190,12 @@ class Bits:
         self.me.vertices.foreach_set('co', q.ravel())
         self.me.update()
 
+    def put(self, at, w, h, roll=0.):
+        """Upright and facing us. at: middles (n, 3), w and h: half width and half height, roll: how far each one is turned."""
+        w, h, r = (np.broadcast_to(np.asarray(q, float), len(at)) for q in (w, h, roll))
+        c, s, o = np.cos(r), np.sin(r), np.zeros(len(at))
+        self.set(np.asarray(at, float), np.stack([c * w, o, s * w], 1), np.stack([-s * h, o, c * h], 1))
+
 
 def breath(s):
     """Breathing out: everything above the belt one pixel lower."""

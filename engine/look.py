@@ -36,10 +36,11 @@ def sheet(path, out, moments, size, cols, rounds):
     t = [f'{second(m):.2f}' for m in moments]
     w, h = size.split('x')
     with tempfile.TemporaryDirectory() as d:
-        run, n = [], spare.programs(min(4, len(t)), 3.5)
+        run, n = [], spare.programs(min(4, len(t)), 3.6)
+        turn = sorted(t, key=float)                            # neighbours together: then each program builds one or two places, not all of them
         for i in range(n):
             log = open(f'{d}/{i}.log', 'w')
-            run.append((subprocess.Popen([sys.executable, f'{HERE}/stage.py', path, f'{d}/p.png', w, h, rounds, *t[i::n]], stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, THREADS='1')), f'{d}/{i}.log'))
+            run.append((subprocess.Popen([sys.executable, f'{HERE}/stage.py', path, f'{d}/p.png', w, h, rounds, *turn[len(t) * i // n:len(t) * (i + 1) // n]], stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, THREADS='1')), f'{d}/{i}.log'))
         for p, log in run:
             if p.wait():
                 print('\n'.join(q for q in open(log).read().splitlines() if 'HIP' not in q and 'CUEW' not in q and 'use_nodes' not in q)[-1500:])

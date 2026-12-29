@@ -47,8 +47,16 @@ def book():
     return s
 
 
-def card():
-    """YOUR FUNERAL. 3:05."""
+def card(k=1):
+    """YOUR FUNERAL. 3:05. k: how many times finer, for close by."""
+    if k > 1:
+        s = Skin(30 * k, 22 * k, 3)
+        s.tone(np.clip(.9 + (s.blotch(20, 4) - .5) * .4 - s.y / s.h * .15, 0, 1), pal('b8a888', 'ddd0b0', 'f0e6cc', 'f8f0dc'), .3)
+        d = np.minimum(np.minimum(s.x, s.w - 1 - s.x), np.minimum(s.y, s.h - 1 - s.y))
+        s.c[(d > k - 1) & (d < 2 * k - 1) | (d == 2 * k + 1)] = pal('14121a')[0]
+        s.c[letters(s, 'YOU', s.w / 2, s.h * .34, 8 * k)] = pal('14121a')[0]
+        s.c[letters(s, '3:05', s.w / 2, s.h * .69, 9 * k)] = pal('b8242a')[0]
+        return s
     s = Skin(30, 22, 3)
     s.c[:], s.glow[:] = pal('f6efdc')[0], .10
     s.c[(np.minimum(s.x, 29 - s.x) == 1) | (np.minimum(s.y, 21 - s.y) == 1)] = pal('14121a')[0]
@@ -158,7 +166,7 @@ YOU = {
     'round0': (stand(1, yaw=-40, look=-30, twist=-14, lean=4, shrug=.02, L=arm(30, 24, 74, 4, 40), R=arm(34, 24, 78, 4, 40), lc='spread', rc='spread'), F('panic')),
     'round1': (stand(-1, yaw=46, look=30, twist=14, lean=4, shrug=.02, L=arm(34, 24, 78, 4, 40), R=arm(30, 24, 74, 4, 40), lc='spread', rc='spread'), F('panic')),
     'small': (stand(1, yaw=4, lean=10, nod=10, hips=.655, shrug=.05, L=arm(40, 2, 126, 40, 30), R=arm(40, 2, 126, 40, 30), lc='fist', rc='fist'), F('terror', 'press')),
-    'yank': (S(yaw=-70, look=60, lean=-24, twist=12, nod=6, hips=.63, arms={'L': arm(84, 50, 14, -10, 40), 'R': arm(96, 10, 8, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.12, -.30, .10), 'R': (-.10, -.12, 0)}, toes={'L': 30, 'R': 10}, cloth=(-.10, .02), hair=(-.07, 0)), F('shock', 'scream')),
+    'yank': (S(yaw=-40, look=20, lean=-24, twist=12, nod=-10, hips=.63, arms={'L': arm(84, 50, 14, -10, 40), 'R': arm(96, 10, 8, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.12, -.30, .10), 'R': (-.10, -.12, 0)}, toes={'L': 30, 'R': 10}, cloth=(-.10, .02), hair=(.05, 0)), F('shock', 'scream')),
     'shake': (stand(-1, yaw=30, lean=6, shrug=.035, nod=4, L=arm(26, 14, 92, 34, 20), R=arm(26, 14, 96, 34, 20), lc='fist', rc='fist'), F('shock', 'press')),
     **{f'hand{i}': (stand(1, yaw=60, look=0, nod=2, lean=4, L=arm(4, 10, 30, 14, 10), R=arm(40 + 9 * i, 6, 44 + 10 * i, 14, 0), rc=.45), F('confused', 'smile')) for i in (0, 1)},
     'cake': (stand(-1, yaw=22, nod=16, tilt=5, L=arm(36, 8, 88, 26, -60), R=arm(6, 8, 26, 14), lc=.3, held={'cake': ('L', (0, -.05, .0), -22, 0)}), F('confused')),
@@ -181,7 +189,7 @@ GIRL = {
     'stand': (stand(1, yaw=-150, nod=10, **FOLDED), F('calm')),
     'turn': (stand(1, yaw=-34, nod=-8, R=arm(22, 6, 76, 24, 0), L=arm(18, 6, 74, 24, 0), lc='pinch', rc='pinch', held=given(-34)), F('bored')),
     **each('funeral', stand(1, yaw=-28, nod=12, R=arm(24, 6, 78, 24, 0), L=arm(20, 6, 76, 24, 0), lc='pinch', rc='pinch', held=given(-28)), F('bored')),
-    'give': (stand(-1, yaw=-62, lean=12, nod=-14, R=arm(88, 6, 8, 6, 0), L=arm(-4, 10, 20, 12), rc='pinch', held=given(-62)), F('kind')),
+    'give': (stand(-1, yaw=-62, lean=12, nod=-14, R=arm(88, 6, 8, 6, 0), L=arm(-4, 10, 20, 12), rc='pinch', held={'cake': ('R', (0, -.05, .0), 62, 0)}), F('kind')),
     **cycle('run', 8, lambda ph: pose(folk.run(ph, .24, 10), yaw=78, nod=-8), F('happy')),
     **each('cut', S(yaw=-30, lean=10, nod=-14, hips=.68, arms={'L': arm(4, 34, 30, -20), 'R': arm(8, 34, 34, -20)}, curl={'L': 'fist', 'R': 'fist'}, feet={'L': (.11, -.05, 0), 'R': (-.11, .05, 0)}), F('angry')),
     'grab': (S(yaw=-84, lean=26, nod=-10, hips=.66, arms={'L': arm(86, 8, 6, 10, 40), 'R': arm(92, 6, 8, 10, 40)}, curl={'L': .9, 'R': .9}, feet={'L': (.10, -.28, 0), 'R': (-.08, .16, 0)}, toes={'R': -24}), F('scared', 'grit')),
@@ -292,7 +300,7 @@ def front(w, h):
     for X in (.17, .83):                                       # two narrow windows
         q = (abs(x - w * X) < 13) & (y > h - N(2.3)) & (y < h - N(.95)) | (np.hypot(x - w * X, y - h + N(2.3)) < 13)
         s.tone(np.clip(.9, 0, 1), STONE, .2, (abs(x - w * X) < 18) & (y > h - N(2.3)) & (y < h - N(.95) + 5) | (np.hypot(x - w * X, y - h + N(2.3)) < 18))
-        s.c[q], s.glow[q] = (pal('f0c050', 'd87a3a')[((x + y) // 9) % 2])[q], .5
+        s.c[q], s.glow[q] = (pal('f0c050', 'd87a3a')[((x + y) // 9) % 2])[q] * .8, .14
         s.c[q & (((x + y) % 9 == 0) | ((x - y) % 9 == 0))] = pal('1a1614')[0]
     ivy = (s.blotch(22, 8) * .7 + s.blotch(7, 9) * .5 + x / w * .55 - y / h * .25 > .92) & s.a & ~glass
     s.tone(np.clip(.4 + (s.blotch(3, 5) - .5) * .9, 0, 1), GRASS[:5], .5, ivy)
@@ -316,7 +324,11 @@ def tower(w, h):
         s.c[q & (y % 11 < 3)] = pal('4a4248')[0]
     for Y in (h - N(2.0), h - N(1.1)):
         q = (abs(x - c) < 7) & (abs(y - Y) < 26)
-        s.c[q], s.glow[q] = pal('f0c050')[0], .4
+        s.a[q] = True
+        s.tone(np.clip(.75 - (y - Y + 26) / 90, 0, 1), pal('5a2c10', 'a8641f', 'dc9a3c'), .4, q)
+        s.glow[q] = .12
+        s.c[q & (((x + y) % 9 < 1.5) | ((x - y) % 9 < 1.5))] = pal('2a1c16')[0]
+        s.c[(abs(x - c) < 10) & (abs(y - Y) < 30) & ~q] = pal('4c4640')[0]
     return s
 
 
@@ -485,9 +497,13 @@ class Twin(Actor):
         if name not in self.made and self.first:
             q = self.first.thing(name)
             o = self.made[name] = bpy.data.objects.new(q.name, q.data)
+            bpy.context.scene.collection.objects.link(o)
             self.stage.only.objects.link(o)
-            o['who'], o.hide_render = self.tag, True
-        return super().thing(name)
+            o['who'] = self.tag
+        o = super().thing(name)
+        if self.first is None:                                     # the one the others copy never comes out itself
+            o.hide_render = True
+        return o
 
 
 CROWD = 'lady', 'uncle', 'cousin', 'niece'
@@ -523,14 +539,14 @@ class Yard(Stage):
         q = Skin(900, 700, 6).tone(np.clip(k + .28, 0, 1), pal('8a9a94', 'b8b49a', 'e0c894', 'f8dc9a', 'fff0c4'), .7)
         m = c > town.BAYER_(s)
         s.c[m] = q.c[m]
-        s.glow[:] = .80
+        s.glow[:] = .50
         slab('sky', s, (2, 26, -6), .01, pixel=.044)
         hills = Skin(900, 150, 4)
         hills.a = hills.y > 70 + 26 * np.sin(hills.x / 90) + 14 * np.sin(hills.x / 37 + 1) + 5 * hills.blotch(6, 4)
         hills.tone(np.clip(.4 + (hills.blotch(9, 3) - .5) * .7 + hills.y / 400, 0, 1), pal('7a8a72', '92997a', 'aca884', 'c8bc8e'), .5)
-        hills.glow[:] = .34
+        hills.glow[:] = .24
         slab('hills', hills, (1, 17, -.6), .05, pixel=.030)
-        self.sun_ = self.halo(-4.6, 15.5, 4.2, 7.0, .85, (1, .86, .52)), self.halo(-4.6, 15.4, 4.2, 1.9, 1.5, (1, .94, .74))
+        self.sun_ = self.halo(-4.6, 15.5, 4.2, 7.0, .42, (1, .80, .44)), self.halo(-4.6, 15.4, 4.2, 1.9, 1.1, (1, .92, .70))
         # --- the church
         X, Y = 2.7, 4.3
         slab('front', front(N(5.2), N(6.5)), (X, Y, .60), .35, pixel=P)
@@ -551,7 +567,7 @@ class Yard(Stage):
             slab('wallS', stones(N(.34), N(.86), STONE, 24, 5, .12), (X + k * 2.12, Y - 1.5, 0), 1.3, pixel=P)
             slab('pot', self.cuts['pot'], (X + k * 2.12, Y - 1.2, .86), .06, pixel=P)
         # --- graves, trees, fence
-        for i, (x, y, rows, kind) in enumerate(((-5.6, 2.6, ('TOLD', 'YOU'), 0), (-4.7, 1.75, ('EARLY', 'BIRD'), 2), (-3.7, 2.9, (), 1), (-2.9, 1.95, ('BACK', 'SOON'), 0), (6.1, 2.2, ('JUST', 'RESTING'), 0), (7.0, 2.9, (), 1), (7.7, 1.8, ('NOT', 'HERE'), 2), (8.8, 2.5, ('94'), 0), (-6.8, 1.9, ('ON', 'TIME'), 0))):
+        for i, (x, y, rows, kind) in enumerate(((-5.6, 2.6, ('TOLD', 'YOU'), 0), (-4.7, 1.75, ('EARLY', 'BIRD'), 2), (-3.7, 2.9, (), 1), (-1.72, 2.0, ('BACK', 'SOON'), 0), (6.1, 2.2, ('JUST', 'RESTING'), 0), (7.0, 2.9, (), 1), (7.7, 1.8, ('NOT', 'HERE'), 2), (8.8, 2.5, ('94'), 0), (-6.8, 1.9, ('ON', 'TIME'), 0))):
             o = slab('grave', grave(rows, kind, 5 + i), (x, y, 0), .13, ((i * 37) % 9 - 4), pixel=P * 1.12)
             o.rotation_euler.y = math.radians((i * 53) % 11 - 5)
             slab('tuft', flowers(46, 15, 60 + i), (x + .05, y - .10, 0), .02, pixel=P)
@@ -560,6 +576,31 @@ class Yard(Stage):
         f = slab('fence', irons(N(6.0), N(1.15)), (-6.2, 5.6, 0), .03, pixel=P)
         town.again([f], (14.6, 0, 0))
         self.front = [slab('fenceF', irons(N(3.4), N(1.05)), (-5.1, -4.5, 0), .03, pixel=P), slab('bloomF', flowers(N(1.5), N(.74), 31), (3.9, -4.7, 0), .03, pixel=P), slab('graveF', grave(('LATE',), 0, 9), (6.9, -4.3, 0), .13, 6, pixel=P * 1.5)]
+        self.front += town.again(self.front[1:2], (-6.35, .1, 0)) + town.again(self.front[1:2], (-2.75, -.1, 0))
+        hole = Skin(N(1.95), N(.80), 4)                        # it is ready
+        u, v = abs(hole.x - hole.w / 2 + .5) / (hole.w / 2), abs(hole.y - hole.h / 2 + .5) / (hole.h / 2)
+        rim = np.maximum(u ** 8, v ** 6) + (hole.blotch(5, 3) - .5) * .35
+        hole.a = rim < 1
+        hole.tone(np.clip(rim * .9 - .15 + (hole.blotch(4, 5) - .5) * .2 + .25 * (hole.y > hole.h * .72), 0, 1), pal('060404', '120a08', '2c1a10', '5a3a20', '8a6034'), .4)
+        o = slab('hole', hole, (1.55, -1.52, .012), .01, pixel=P)
+        o.rotation_euler.x = math.radians(-90)
+        for i, (w, h, dy) in enumerate(((1.75, .30, 0), (1.45, .42, .14), (1.0, .50, .28))):
+            heap = Skin(N(w), N(h), 6 + i)
+            u = (heap.x - heap.w * (.46 + .05 * i)) / (heap.w * .52)
+            top = heap.h * (1 - np.clip(1 - u * u, 0, 1) ** .8 * .95) + (heap.blotch(7, 3) - .5) * 9
+            heap.a = heap.y > top
+            heap.tone(np.clip(.88 - (heap.y - top) / heap.h * .8 - .15 * u + (heap.blotch(3, 2) - .5) * .8 + .06 * i, 0, 1), pal('120a08', '26160e', '40281a', '5e3e26', '86603c'), .6)
+            heap.c[heap.a & (heap.r.random(heap.a.shape) > .985)] = pal('a89a84')[0]
+            slab('heap', heap, (3.45, -1.0 + dy, 0), .03, pixel=P)
+        spade = Skin(26, N(1.05), 3)
+        spade.a = (abs(spade.x - 12.5) < 1.6) & (spade.y > 6) | (abs(spade.x - 12.5) < 6) & (spade.y < 5) | (abs(spade.x - 12.5) < 9 - np.maximum(0, spade.y - spade.h + 12) * .5) & (spade.y > spade.h - 27)
+        spade.tone(np.clip(.9 - spade.x / 30 + (spade.blotch(5, 3) - .5) * .3, 0, 1), WOOD_, .4)
+        spade.tone(np.clip(.9 - spade.x / 34, 0, 1), pal('3a3a44', '6a6c78', 'a8aab4', 'e8e8ec'), .4, spade.y > spade.h - 27)
+        slab('spade', spade, (3.62, -.78, .30), .03, pixel=P).rotation_euler.y = math.radians(13)
+        self.sign = slab('reserved', town.aboard(['RESERVED'], '3a2214', w=74, size=13), (.42, -1.02, 0), .05, 6, pixel=P)
+        fallen, q = Bits('fallen', 170, (.60, .26, .07), 0, .8), np.random.default_rng(21).random((170, 5))      # what the trees have dropped
+        w_ = (q[:, 3] * 6.28)
+        fallen.set(np.stack([-6 + 15 * q[:, 0], -3.6 + 5.0 * q[:, 1], .012 + .01 * q[:, 2]], 1), np.stack([np.cos(w_), np.sin(w_), 0 * w_], 1) * (.018 + .018 * q[:, 4:5]), np.stack([-np.sin(w_), np.cos(w_), 0 * w_], 1) * (.012 + .010 * q[:, 4:5]))
         # --- your day
         self.box = coffin()
         self.box.location = (1.55, 1.42, .52)
@@ -578,13 +619,13 @@ class Yard(Stage):
             slab('bloom', flowers(N(w), N(.30), 80 + i), (x, y, 0), .03, pixel=P)
         slab('table', cloth_table(N(1.25), N(.72)), (4.75, 1.5, 0), .55, pixel=P)
         slab('cake', cake(), (4.62, 1.72, .72), .30, pixel=P)
-        slab('news', town.aboard(['TODAY', '3:05', 'YOU'], '16141c', gold=(1,), w=70, size=17), (-1.72, 1.12, 0), .06, pixel=P)
+        slab('news', town.aboard(['TODAY', '3:05', 'YOU'], '16141c', gold=(1,), w=70, size=17), (-2.78, 1.12, 0), .06, pixel=P)
         slab('bench', self.cuts['bench'], (-2.3, 2.75, 0), .3, pixel=P)
         self.flames = []
         for x, y, z in ((.62, 1.02, .0), (2.62, 1.02, .0), (5.28, 1.42, .72)):
             c = Skin(12, 30 if z else 46, 3)
             c.a = (abs(c.x - 5.5) < 3) | (c.y > c.h - 4)
-            c.tone(np.clip(.9 - c.x / 16, 0, 1), WHITE, .3)
+            c.tone(np.clip(.72 - c.x / 16, 0, 1), WHITE * .82, .3)
             slab('candle', c, (x, y, z), .06, pixel=P)
             top = z + c.h * P
             fl = Skin(6, 10, 2)
@@ -617,7 +658,8 @@ class Yard(Stage):
         self.lamp('door', (X, Y - .2, 2.1), (X, 1.2, .4), .8, 90, (1, .70, .36))
         self.lamp('back', (-4, 9, 5), (2, 2, 1), 1.6, 420, (1, .84, .52))
         self.rims(warm=(1, .82, .50), cold=(.66, .80, 1), face=30)
-        self.girl = Robber(name='girl3d', **PEOPLE['girl'], things={'card': slab('girl3d_card', card(), (0, 0, 0), .012, pixel=.0105)})
+        self.face_ = self.lamps['face'][0].data.energy
+        self.girl = Robber(name='girl3d', **PEOPLE['girl'], things={'card': slab('girl3d_card', card(4), (0, 0, 0), .012, pixel=.0105 / 4)})
         for o in self.girl.objects():
             self.only.objects.link(o)
         self.leaves = Bits('leaves', 60, (.62, .30, .08), 0, .7)
@@ -655,6 +697,8 @@ class Yard(Stage):
 
     # ---- everybody goes home before each picture ----
     def clear(self, t, minute=1, scare=None):
+        self.lid.hide_render = self.sign.hide_render = False
+        self.lamps['face'][0].data.energy = self.face_
         for a in self.who.values():
             a.hide()
         for a, *_ in self.crowd:
@@ -684,9 +728,9 @@ class Yard(Stage):
         for k, X, y in (('vicar', -.92, 1.18), ('gran', .72, .92), ('girl', .28, .66), ('tall', 3.45, 1.52)):
             self.who[k].show(a[k].at(t, said('late') if k == 'vicar' else 'press'), X, 0, y)
         p = SM((t - 2.7) / 2.2)
-        c = float(np.interp(t, (0, 1.9, 2.8), (-1.55, -.55, -.40)))
+        c = float(np.interp(t, (0, 1.9, 2.8), (-1.55, -.75, -.62)))
         self.follow(x + .7 * p, .3)
-        self.look((c - .28 * p, -7.4 + 1.5 * p, 1.35), (c - .10 - .30 * p, 1.2, 1.78 - .42 * p), 40 + 14 * p, 5.6, focus=8.0 - 1.4 * p, t=t)
+        self.look((c - .28 * p, -7.4 + 1.5 * p, 1.35), (c - .10 - .30 * p, 1.2, 1.78 - .42 * p), 40 + 10 * p, 5.6, focus=8.0 - 1.4 * p, t=t)
 
     # ---- 2 ----
     def photo_(self, t):
@@ -719,11 +763,12 @@ class Yard(Stage):
         q = dict(p)
         q['at'] = (-.32, .62, 0)
         self.girl.pose(**q)
-        for o in self.girl.objects():
-            o.hide_render = False
+        for k, q in self.girl.parts.items():
+            q.o.hide_render = k == 'mask'
         at = V((-.36, -.62, 1.30)).lerp(V((-.44, -.70, 1.30)), up)
         to = V((-.30, .62, .86)).lerp(V((-.80, 4.0, 4.72)), up)
-        self.follow(-.2, .5)
+        self.follow(-.32, 1.02)                                    # the light comes from behind her
+        self.lamps['face'][0].data.energy = self.face_ * .30
         self.look(at, to, 31 + 3 * SM(t / 4) + 17 * up, 4.5, focus=float(np.interp(t, (0, 4.75, 5.3), (1.30, 1.25, 5.8))), roll=.6 * math.sin(t * 1.1), t=t)
 
     # ---- 4 ----
@@ -753,16 +798,17 @@ class Yard(Stage):
         TURN = 2.55
         self.clear(t, minute=6, scare=TURN)
         a = DO['again']
-        self.people(lambda i, X, r: (a['crowd'][int(r > .5)].at(t), X < 2.7), gap=(2.12, 3.30))
-        self.who['driver'].show(a['driver'].at(t), 2.72, -.02, 2.42)
-        for k, X, y, left in (('vicar', 1.55, 1.02, True), ('gran', 4.20, 1.20, False), ('tall', 3.72, 1.60, False)):
+        self.people(lambda i, X, r: (a['crowd'][int(r > .5)].at(t), X < 2.9), gap=(2.30, 3.62))
+        self.lid.hide_render = self.sign.hide_render = True        # a free look at the steps
+        self.who['driver'].show(a['driver'].at(t), 2.96, .10, 2.44)
+        for k, X, y, left in (('vicar', 1.92, .98, True), ('gran', 4.10, 1.20, False), ('tall', 3.82, 1.75, False)):
             self.who[k].show(a[k].at(t, said('late2') if k == 'vicar' else 'press'), X, 0, y, left)
-        self.who['girl'].show(a['girl'].at(t), .62, 0, .02)
-        self.who['you'].show(a['you'].at(t), -.02, 0, -.06)
-        p = SM(t / 5.4)
-        self.follow(.9, 0)
+        self.who['girl'].show(a['girl'].at(t), .98, 0, .02)
+        self.who['you'].show(a['you'].at(t), .40, 0, -.06)
+        p = SM((t - .5) / 4.6)
+        self.follow(1.1, 0)
         self.lamps['cold'][0].location = (2.2, 1.2, 1.5)
-        self.look((1.32 + .25 * p, -7.4 + 1.1 * p, 1.35), (1.42 + .25 * p, 1.2, 1.55 - .10 * p), 45 + 6 * p, 5.6, focus=float(np.interp(t, (0, 1.5, 2.3), (7.4, 7.4, 9.0))), t=t)
+        self.look((1.62 + .75 * p, -7.4 + 1.5 * p, 1.35), (1.72 + .72 * p, 1.2, 1.55 - .22 * p), 45 + 12 * p, 5.6, focus=float(np.interp(t, (0, 1.5, 2.3, 5.4), (7.4, 7.4, 9.3, 8.2))), t=t)
 
 
 # ---------- the market, and the main road ----------
@@ -827,15 +873,15 @@ def price(words, ink='1a1418', ground='f2e6c4'):
 
 def wash(kind, seed=1):
     """What hangs on the line."""
-    c = [pal('8a8494', 'b4aebc', 'dcd6dc', 'faf6f2'), pal('1c3450', '34587c', '5a86ac', '9cc0d8'), pal('5a1c1c', '943430', 'c85a48', 'f09a7c'), pal('6a4a0a', 'b07c14', 'e0ac2c', 'ffdc6a'), pal('24442c', '3e6a42', '66945c', 'a4c88c')][seed % 5]
+    c = [pal('6a6678', '948ea0', 'bcb4bc', 'dcd4cc'), pal('1c3450', '34587c', '5a86ac', '9cc0d8'), pal('5a1c1c', '943430', 'c85a48', 'f09a7c'), pal('6a4a0a', 'b07c14', 'e0ac2c', 'ffdc6a'), pal('24442c', '3e6a42', '66945c', 'a4c88c')][seed % 5]
     w, h = {'sheet': (128, 104), 'shirt': (74, 62), 'socks': (50, 34), 'pants': (52, 74), 'dress': (62, 92)}[kind]
     s = Skin(w, h, seed)
     x, y = abs(s.x - w / 2 + .5), s.y
     hem = h - 4 - 2.5 * np.sin(s.x * .24 + seed)
     s.a = {'sheet': y < hem, 'shirt': (x < 20) & (y < hem) | (x < 36 - abs(y - 12) * .2) & (y > 2) & (y < 20 + x * .16), 'socks': (s.x % 25 < 9) & (y < h - 6) | (s.x % 25 < 16) & (y > h - 14) & (y < h - 4),
-           'pants': (x < 19) & (y < 16) | (abs(x - 11 - y * .05) < 8.5) & (y < hem), 'dress': (x < 10 + y * .20) & (y < hem) & ((y > 7) | (x > 5))}[kind]
+           'pants': (x < 19) & (y < 16) | (abs(x - 11 - y * .05) < 8.5) & (y < hem), 'dress': ((x < 13) & (x > 6) & (y < 12) | (x < 14 - y * .12) & (y >= 9) & (y < 36) | (x < 9 + (y - 34) * .36) & (y >= 34)) & (y < hem)}[kind]
     fold = np.sin(s.x * .19 + s.y * .02 + seed) * .5 + np.sin(s.x * .43 + seed * 2) * .25
-    s.tone(np.clip(.66 + fold * .30 - y / h * .12, 0, 1), c, .45)
+    s.tone(np.clip(.56 + fold * .30 - y / h * .12, 0, 1), c, .45)
     if kind == 'sheet' and seed % 2:
         s.c[(s.y % 22 < 3) & s.a] = pal('6a8ab0')[0]
     for X in (.16, .84):
@@ -946,18 +992,25 @@ class Lane(town.Town):
             self.market.append(put('bed', town.plate(N(w), 20, WOOD_, 3, (0, 0), .4, .5), x, -.02, 0, .34))
             self.market.append(put('bedB', flowers(N(w) - 6, N(.34), 70 + int(-x)), x, -.10, .20, .03))
         # --- the main road
+        self.cake = [put('trolley', cloth_table(N(.86), N(.70)), 0, 0, 0, .42), put('cake', cake(), 0, 0, 0, .30)]
+        piece = Skin(26, 30, 3)                                    # what is left of the first slice
+        piece.a = (piece.y > 24) & (abs(piece.x - 12.5) < 12.5) | (piece.y > 6) & (piece.y < 25) & (piece.x > 5 + (piece.y - 6) * .1) & (piece.x < 20)
+        piece.tone(np.clip(.9 - piece.x / 34, 0, 1), pal('8a7a90', 'd4c6d0', 'f4eae8'), .3)
+        piece.c[(piece.y > 6) & (piece.y < 10) | (piece.y > 15) & (piece.y < 18) & (piece.x < 20)] = pal('5a1c34')[0]
+        self.cake.append(put('piece', piece, 0, 0, 0, .12))
         self.dials = {m: put('dial', post_clock(m), 4.30, 1.42, 0, .10) for m in (4, 5, 6)}
         self.box = coffin()
         self.lid = slab('lid', lid(), (0, 0, 0), .05, pixel=P)
         self.lid.rotation_euler = (math.radians(-90), 0, math.radians(90))
         self.lorry = [slab('truck', truck(), (0, 0, 0), 1.9, pixel=P)] + [slab('tw', truck('wheel'), (0, 0, 0), .26, pixel=P) for _ in range(3)]
-        self.beam = shine('beam', np.clip(1 - np.hypot((np.mgrid[0:90, 0:200][1] / 200.), (np.mgrid[0:90, 0:200][0] / 45. - 1) * (.35 + .9 * np.mgrid[0:90, 0:200][1] / 200.) ** -1 * .6), 0, 1)[..., None] ** 1.5 * np.array((1, .9, .62)), (0, 0, 0), (5.0, 2.2), .9, steps=0)
+        self.beam = shine('beam', np.clip(1 - np.hypot((np.mgrid[0:90, 0:200][1] / 200.), (np.mgrid[0:90, 0:200][0] / 45. - 1) * (.35 + .9 * np.mgrid[0:90, 0:200][1] / 200.) ** -1 * 1.15), 0, 1)[..., None] ** 1.8 * np.array((1, .9, .62)), (0, 0, 0), (5.0, 2.2), .85, steps=0)
         # --- people
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in {**self.cast, **self.sellers}.items() if k not in CROWD}
         first = {k: Twin(self, f'{k}0', self.cast[k], pixel=P) for k in CROWD}
         self.many = [Twin(self, f'{CROWD[(i * 7 + i // 5) % 4]}{i + 1}', self.cast[CROWD[(i * 7 + i // 5) % 4]], first=first[CROWD[(i * 7 + i // 5) % 4]], pixel=P, size=.95 + .10 * ((i * 37) % 10) / 10) for i in range(26)]
         self.rims(warm=(1, .74, .42), cold=(.62, .70, 1), face=34, tone=(1, .88, .74))
         self.lamp('head', (0, -1, 1), None, .2, 0, (1, .90, .66))
+        self.lamp('crowd', (3.0, -1.9, 3.3), (3.0, 1.6, 1.3), 1.8, 120, (1, .80, .58), True)      # what the street lamps throw back at them
         self.lamp('noon', (-9, -6, 5), (-9, 1, 1), 2.2, 0, (1, .84, .58))
         self.dust = self.scraps('dust', 70, (.62, .50, .40), (0, 0, .1), (1.1, .3, .05), ((1.2, .3, .4), (1.2, -.1, .8)), big=2, g=1.2, drag=2.4)
         self.petals = self.scraps('petals', 80, (.94, .60, .66), (0, 0, .4), (.4, .2, .1), ((.9, .5, .6), (.5, -.1, 1.5)), big=2, g=1.3, drag=2.2, seed=5)
@@ -966,7 +1019,7 @@ class Lane(town.Town):
     def clear(self, t, x, minute=4, market=False, scare=None):
         for a in (*self.who.values(), *self.many):
             a.hide()
-        for o in (*self.lorry, self.beam):
+        for o in (*self.lorry, *self.cake, self.beam, *self.beacons[1::2]):    # the zebra lamp on our side stands in front of everybody
             o.hide_render = True
         for m, o in self.dials.items():
             o.hide_render = m != minute
@@ -976,7 +1029,9 @@ class Lane(town.Town):
         self.life(t, scare, at=(x + .6, .9))
         self.lamps['head'][0].data.energy = 0
         self.lamps['noon'][0].data.energy = 420 * market
+        self.lamps['crowd'][0].hide_render = market
         self.lamps['noon'][0].location.x = x - 1.5
+        self.lamps['face'][0].location = (x - 1.2, -2.6, 2.2)      # every scene starts with the lamp in the same place
         T_ = pace.now(t)
         for o, k in self.line:
             o.rotation_euler = (math.radians(6 * math.sin(T_ * 2.1 + k) + 3 * math.sin(T_ * 3.7 + k * 2)), 0, math.radians(2 * math.sin(T_ * 1.3 + k)))
@@ -1015,6 +1070,10 @@ class Lane(town.Town):
         self.follow(X - .3 - 1.0 * SM((t - .8) / 1.8), -.2)
         self.look((c, -7.2, 1.20), (c + .12, .4, 1.55), 46 - 3 * SM((t - .8) / 1.8), 5.6, focus=7.2, shake=.006, roll=.5 * math.sin(t * 5.3), t=t)
 
+    def serve(self, x, y, z=0.):
+        for o, dx, dy, h in zip(self.cake, (0, -.10, .29), (0, .05, .04), (0, .70, .70)):
+            o.hide_render, o.location = False, (x + dx, y + dy, z + h)
+
     # ---- 7 ----
     def cake_(self, t):
         """The main road. There is no way out, and there is cake."""
@@ -1024,39 +1083,40 @@ class Lane(town.Town):
         a = DO['cake_']
         near = float(np.interp(h, (0, .30, .45, 1.10, 1.25, 1.90, 2.05), (0, 0, .33, .33, .66, .66, 1)))      # closer, all at the same time
         gone = grow(h, STRIKE + .55, STRIKE + .80)                 # and one step back, all at the same time
-        self.who['you'].show(a['you'].at(t), 3.02, 0, -.35)
+        self.who['you'].show(a['you'].at(t), 2.74, 0, -.35)
+        self.serve(3.42 + .40 * gone, -.12 + 1.8 * gone, .14 * (gone > .6))
         ring = [(ang, i) for i, ang in enumerate(np.linspace(-28, 208, 15))]
         for ang, i in ring:
             R = 2.45 - .95 * near + 1.0 * gone
-            X, y = 3.02 + R * math.cos(math.radians(ang)) * 1.05, -.35 + R * math.sin(math.radians(ang)) * .92
-            self.many[i].show(a['crowd'][i % 2].at(t), X, .14 * (y > KERB_), y, X < 3.02)
+            X, y = 3.10 + R * math.cos(math.radians(ang)) * 1.05, -.35 + R * math.sin(math.radians(ang)) * .92
+            self.many[i].show('eat' if i in (4, 9) and gone == 0 else a['crowd'][i % 2].at(t), X, .14 * (y > KERB_), y, X < 3.1)
         for i, X in enumerate((1.05, 5.05)):                       # two dark backs close to the camera
             self.many[20 + i].show('stand', X + (.16 if i == 0 else -.16) * near + (-1.2 if i == 0 else 1.2) * gone, 0, -2.35, i == 0)
-        self.who['girl'].show(a['girl'].at(t, said('cake')), 3.72 + .55 * gone, .14 * gone, -.62 + 1.9 * gone)
-        self.who['vicar'].show(a['vicar'].at(t), 2.12 - .5 * gone, .14 * gone, .05 + 1.3 * gone, True)
+        self.who['girl'].show(a['girl'].at(t, said('cake')), 4.06 + .40 * gone, .14 * gone, -.50 + 1.8 * gone)
+        self.who['vicar'].show(a['vicar'].at(t), 1.98 - .5 * gone, .14 * gone, .05 + 1.3 * gone, True)
         self.bear(t, 5.4, 1.95, .52)
         p, q = SM(t / 2.3), SM((t - STRIKE + .1) / .7)
         L = self.lamps['head'][0]
         L.location, L.data.energy = (-.6, -1.3, .9), 130 * SM((t - STRIKE - .75) / .55)
-        self.follow(3.02, -.35)
-        self.look((3.0 + .1 * p, -6.6 + .9 * p - .5 * q, 1.35), (3.02 + .28 * q, .3, 1.40 - .10 * p + .52 * q), 48 + 12 * p - 14 * q, 5.6, focus=6.3 - .8 * p + .4 * q, t=t)
+        self.follow(2.8, -.35)
+        self.look((3.12 + .16 * p, -6.6 + .9 * p - .5 * q, 1.35), (3.14 + .16 * p + .1 * q, .3, 1.40 - .12 * p + .52 * q), 48 + 8 * p - 10 * q, 5.6, focus=6.3 - .8 * p + .4 * q, t=t)
 
     # ---- 8 ----
     def truck_(self, t):
         """Five past three. Somebody pulls your sleeve."""
         HIT = .92
         SLOW = 2.0                                                 # how long the slow part lasts
-        self.clear(t, 3.0, minute=5)
+        self.clear(t, 3.0, minute=5, scare=.25)
         h = step(t)
         a = DO['truck_']
         s = max(t - HIT, 0)
         drive_ = float(np.interp(t, (0, HIT, HIT + SLOW, HIT + SLOW + .5, 6), (-9.6, 1.1, 6.0, 8.05, 8.2)))      # where the nose is
         pull = float(np.interp(t, (0, .62, HIT, HIT + 1.1), (0, 0, .62, 1)))
         pull = 1 - (1 - pull) ** 1.3
-        X, y = 3.02 + .52 * pull, -.10 - 1.62 * pull
+        X, y = 2.74 + .80 * pull, -.35 - 1.37 * pull
         lift = .16 * math.sin(math.pi * min(1, max(0, (t - .72) / 1.5)))
         self.who['you'].show(a['you'].at(t), X, lift, y, roll=-9 * math.sin(math.pi * min(1, max(0, (t - .75) / 1.6))))
-        self.who['girl'].show(a['girl'].at(t), 3.62 + .62 * pull, 0, -.52 - 1.42 * pull)
+        self.who['girl'].show(a['girl'].at(t), float(np.interp(h, (0, .1, .5), (4.06, 4.02, 3.36))) + .84 * pull, 0, -.50 - 1.30 * pull)
         body, *wheels = self.lorry
         W = 6.6
         for o in self.lorry:
@@ -1083,7 +1143,7 @@ class Lane(town.Town):
         e = SM((t - HIT - SLOW) / 1.0)
         self.follow(X, y)
         self.lamps['face'][0].location = (X - 1.0, y - 2.2, 2.2)
-        self.look((3.15 + .25 * p + .1 * e, -7.0 + .2 * p, 1.20), (3.22 + .28 * p, -.4, 1.50 - .22 * p), 47 + 11 * p - 4 * e, 4.5, focus=float(np.interp(t, (0, .6, 1.3), (6.9, 6.7, 5.3))), roll=-2.2 * math.sin(math.pi * min(1, s / 2.2)) * (s > 0), shake=.03 * math.exp(-s * 3) * (s > 0) + .004 * SM((t - .3) / .5) * (s == 0), t=t)
+        self.look((3.20 + .46 * p + .05 * e, -7.0 + .2 * p, 1.20), (3.26 + .48 * p, -.4, 1.50 - .22 * p), 47 + 11 * p - 4 * e, 4.5, focus=float(np.interp(t, (0, .6, 1.3), (6.9, 6.7, 5.3))), roll=-2.2 * math.sin(math.pi * min(1, s / 2.2)) * (s > 0), shake=.03 * math.exp(-s * 3) * (s > 0) + .004 * SM((t - .3) / .5) * (s == 0), t=t)
 
     # ---- 9 ----
     def ohwell(self, t):
@@ -1091,21 +1151,22 @@ class Lane(town.Town):
         self.clear(t, 3.4, minute=5 if t < .55 else 6)
         h = step(t)
         a = DO['ohwell']
-        self.who['you'].show(a['you'].at(t), 3.05, .14, 1.30)
-        self.who['vicar'].show(a['vicar'].at(t, said('ohwell')), 2.38 if h < 2.0 else 2.42, .14, 1.36, True)
-        self.who['girl'].show(a['girl'].at(t), 3.95 - .22 * grow(h, 3.3, 3.6), .14, 1.18)
+        self.who['you'].show(a['you'].at(t), 2.72, .14, 1.30, 2.02 < h < 3.5)
+        self.who['vicar'].show(a['vicar'].at(t, said('ohwell')), 2.12 if h < 2.0 else 2.16, .14, 1.36, True)
+        self.who['girl'].show(a['girl'].at(t), 3.36 - .12 * grow(h, 3.3, 3.6), .14, 1.18)
         self.who['gran'].show(a['gran'].at(t), 5.15, .14, 1.50, True)
-        self.who['tall'].show(a['tall'].at(t), 1.35, .14, 1.62, True)
+        self.who['tall'].show(a['tall'].at(t), .95, .14, 1.62, True)
         for i in range(12):
             X = -.45 + .62 * i
-            if 2.0 < X < 4.2 or i in (2, 9):
+            if 1.6 < X < 3.75 or i in (2, 9):
                 continue
             q = a['crowd'][i % 2].at(t)
-            self.many[i].show(q, X, .14, 1.86 + .10 * (i % 2), X < 3)
+            self.many[i].show(q, X, .14, 1.86 + .10 * (i % 2), X < 2.6)
         self.bear(t, 6.05, 1.95, .52, shut=True)
         p = SM(t / 5)
-        self.follow(3.0, 1.3)
-        self.look((3.10 + .15 * p, -5.9 + .9 * p, 1.35), (3.12 + .12 * p, 1.2, 1.42 - .05 * p), 50 + 8 * p, 5.6, focus=7.2 - .9 * p, t=t)
+        self.follow(2.65, 1.3)
+        self.lamps['face'][0].location = (1.7, -1.2, 2.3)
+        self.look((2.98 - .30 * p, -5.9 + .9 * p, 1.35), (3.00 - .32 * p, 1.2, 1.46 - .09 * p), 45 + 12 * p, 5.6, focus=7.2 - .9 * p, t=t)
 
 
 KERB_ = 1.0
@@ -1139,6 +1200,20 @@ class Stairs(Stage):
             x = i * RUN
             o = slab('stair', stones(N(RUN) + 2, N(RISE) + 26, STONE, 19, 40 + i % 6, .12), (x + RUN / 2, -1.30, g(x) - RISE - 26 * P), WIDE, pixel=P)
             self.steps.append(o)
+        W, H = N(18), N(18 * RISE / RUN + 2.9)                     # the wall the stairs stand on
+        s = stones(W, H, STONE, 30, 77, .12)
+        y = s.y - np.floor(s.x / N(RUN)) * RISE / P
+        s.a = y > 0
+        s.c *= .62
+        s.tone(np.clip(.5 + (s.blotch(5, 4) - .5) * .6, 0, 1), pal('1c2618', '2c3c22', '445632', '62744a'), .4, s.a & (s.blotch(16, 9) > .64) & (y > 14))      # moss
+        for X, words in ((210, ('LOST', 'ONE SHOE')), (560, ('NO', 'HURRY')), (905, ('MAIN ROAD', 'THIS WAY')), (1190, ('LOST', 'ONE SHOE'))):
+            k = (abs(s.x - X) < 34) & (abs(y - N(.62)) < 24)
+            cy = float(np.median(s.y[k]))
+            m = (abs(s.x - X) < 36) & (abs(s.y - cy) < 22)
+            s.tone(np.clip(.8 + (s.blotch(6, 3) - .5) * .3, 0, 1), pal('8a7a5c', 'b8a884', 'dccfa8', 'f0e6c8'), .4, m)
+            for j, q in enumerate(words):
+                s.c[letters(s, q, X, cy - 9 + 17 * j, 12) & m] = pal('3a1410')[0]
+        slab('under', s, (-4.2 + 9 - .0, -1.33, g(-4.2) - H * P), .03, pixel=P)
         # --- the wall behind, the houses on it: each one lower than the one before
         r = self.row = town.Row(2.1)
         x = -9.0
@@ -1177,7 +1252,10 @@ class Stairs(Stage):
             slab('pot', self.cuts[('pot', 'pot2')[i % 2]], (j * RUN + .15, .86, g(j * RUN)), .08, pixel=P)
         slab('bike', town.bike(), (3.35, 1.5, g(3.9) + .0), .04, pixel=P).rotation_euler.y = math.radians(9)
         slab('arrow', town.aboard(['MAIN ROAD', 'STRAIGHT', 'DOWN'], '1c2c3a', gold=(2,), w=84), (-2.55, .92, g(-2.7)), .06, pixel=P)
-        slab('slow', town.aboard(['NO SLEDGES'], '5a1a18', w=92), (8.3, .92, g(8.1)), .06, pixel=P)
+        slab('slow', town.aboard(['NO SLEDGES'], '5a1a18', w=92), (8.3, .92, g(8.1) + 1.30), .06, pixel=P)
+        pole = Skin(7, N(1.45), 3)
+        pole.tone(np.clip(.85 - pole.x / 9, 0, 1), WOOD_, .3)
+        slab('slowpole', pole, (8.3, .98, g(8.1)), .05, pixel=P)
         # --- the bunting, the sea, the town below
         for i in range(3):
             b = slab('bunting', town.bunting(N(6.4), 30, 5 + i), (-2.2 + 5.6 * i, .95, g(-2.2 + 5.6 * i) + 2.62), .008, pixel=P)
@@ -1222,14 +1300,14 @@ class Stairs(Stage):
         hop = .10 * abs(math.sin(math.pi * X / RUN / 2))
         self.who['you'].show(a['you'].at(t), you, zy + hop, .30)
         s = t                                                      # it comes from behind, is beside you, and stays there
-        c = -.6 + 1.95 * t + float(np.interp(t, (0, 1.35, 3.6, 5.4), (-3.4, -.15, .10, .95)))
+        c = -.6 + 1.95 * t + float(np.interp(t, (0, 1.35, 3.7, 5.2), (-3.4, -.50, -.42, .95)))
         n = c / RUN
         bump = .030 * abs(math.sin(math.pi * n))
         tilt = self.SLOPE + 2.4 * math.sin(n * math.pi * 2)
         self.box.location, self.box.rotation_euler = (c, -.62, g(c) + .11 + bump), (0, math.radians(tilt), 0)
         self.who['tall'].show(a['tall'].at(t, said('comfy')), c - .30, g(c - .30) - .20 + bump * 1.4, -.60, roll=self.SLOPE * .55)
         for i, q in enumerate(self.sparks):
-            q.put((t * 1.7 + i * .5) % 1 * .6 if t > .1 else -1, (c + (.7, -.7)[i], -.90, g(c + (.7, -.7)[i]) + .05))
+            q.put((t * 1.7 + i * .5) % 1 * .6 if t > .1 else -1, (c + (.7, -.7)[i], -.90, g(c + (.7, -.7)[i]) + .05), floor=g(c + (.7, -.7)[i]) - .10)
         for i in range(12):                                        # the others take the stairs. In step
             q = X - 2.9 - .60 * i
             if q > -7.5:

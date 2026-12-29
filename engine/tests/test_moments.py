@@ -48,10 +48,15 @@ if __name__ == '__main__':
     T, films = time.time(), sys.argv[1:] or sorted(os.path.basename(f)[:-3] for f in glob.glob(f'{HERE}/episodes/*.py'))
     k, wrong = spare.programs(min(4, os.cpu_count() or 1)), 0
     for f in films:
-        run = [subprocess.Popen([sys.executable, __file__, f, '--part', f'{i}/{k}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(k)]
-        for p in run:
-            out = p.communicate()[0]
+        start = lambda i: subprocess.Popen([sys.executable, __file__, f, '--part', f'{i}/{k}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        run = [start(i) for i in range(k)]
+        done = [(p, p.communicate()[0]) for p in run]
+        for i, (p, out) in enumerate(done):
+            if p.returncode < 0:                                   # the computer ran out of memory: once more, alone
+                print(f'part {i + 1} was stopped, no memory left. Again, alone:', flush=True)
+                p = start(i)
+                out = p.communicate()[0]
             wrong |= p.returncode != 0
-            print('\n'.join(q for q in out.splitlines() if q.startswith(('BAD', 'ok', '     ')) or p.returncode and 'Error: ' in q))
+            print('\n'.join(q for q in out.splitlines() if q.startswith(('BAD', 'ok', '     ')) or p.returncode and 'Error: ' in q) or f'BAD  {f} part {i + 1} ended with {p.returncode} and said nothing')
     print(f'{time.time() - T:.0f} s')
     sys.exit(bool(wrong))
