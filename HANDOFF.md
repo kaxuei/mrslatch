@@ -72,3 +72,137 @@ All voices are in `engine/voice/<film>/<line>.ogg`. **No voice needs to be bough
 - Sounds must be CC0 or free to use, with a line in `engine/sounds/CREDITS.csv`. These sites don't want AI helpers to fetch from them, so don't: BigSoundBank, OpenGameArt, Kenney, TikTok, Freesound without the owner's own API key.
 
 **How to talk to the owner:** short, plain sentences. Pictures and moving clips, often looked at on a phone. Say what you will do before you start. Ask when an answer would change the story, the money or the posting day, otherwise go on.
+
+## 4. How you can work here
+
+| You are | You can | So |
+| --- | --- | --- |
+| **Codex or another helper that runs commands in this folder on the owner's PC** | everything: write, test, film, look at pictures | the best way. Go through section 5 once, then section 6 |
+| **ChatGPT in the browser, with the files or the repository** | read and write code, but not run Blender | change one file at a time, say exactly which menu number the owner should pick in `MAKE.bat`, and let them send back the picture from `engine\out` or the lines from the window |
+
+Never say that something works or looks good before a test ran or you saw the picture. If you could not check something, say so.
+
+## 5. On a Windows PC
+
+```
+git clone -b claude/laughing-einstein-i06ur2 https://github.com/kaxuei/mrslatch
+```
+
+or on GitHub: choose the branch, Code, Download ZIP, unpack it to a short path such as `C:\mrslatch`, outside OneDrive.
+
+1. Double-click `engine\INSTALL.bat` once. It fetches Python 3.13, Blender 5.3.1 as a Python part, and a few small programs into this folder (about 3 GB). Nothing else on the PC changes. Then it runs the quick tests and `tune.py`.
+2. Double-click `engine\MAKE.bat`: pick a film, then what to do (look, small version, full size, people, sound, test, measure again).
+3. By hand: `cd engine`, then `v\Scripts\python film.py late_funeral sharp`. On Linux it is `v/bin/python`.
+
+**The engine chooses its own settings.** `tune.py` films the same small piece with the light drawn by the processor and by the graphics card, with more and with fewer programs, and keeps the fastest way in `work/computer.json`. `film.py` uses it. Without that file it makes a careful guess from the memory and the number of cores (`spare.plan`). An NVIDIA card is used through OptiX. Without a card everything works too.
+
+**Everything is in the repository:** all films, voices, sounds, letters, the cut-out objects (`ready/`), the sound mixer (`real_sfx/`), the tests, the skill. The first time a film is opened, its people are drawn once (one or two minutes), then they are kept in `work/cache`. The internet is only needed for the installation and for new Poly Haven objects.
+
+**What was tested, and what was not (December 29, 2026):**
+- The real Windows Blender, Python and all other Windows programs ran inside Wine 9 on Linux. The small tests passed, and six pictures of film 5 came out like the Linux ones (0.2 to 0.3 of 255 apart; one in-between picture 2.6, because the piece ended there).
+- **Never tested: a real Windows PC, `INSTALL.bat` and `MAKE.bat` themselves, and any graphics card.** If something breaks there, it is most likely in `INSTALL.bat`, `core.pick_device`, or `light._cleaner`. Read the lines in the window first.
+- Mistakes that only Windows showed, so that you don't make them again: a path split at `/`; more than one program saving the same file (use `pixel.settle`); a temporary folder deleted while a file in it was still open; `.bat` files need CRLF line ends (`.gitattributes` does it); a killed program gives any number, not one below 0.
+
+## 6. How to make a film, step by step
+
+`B` is the engine's Python. Work in `engine/`.
+
+1. Copy `.claude/skills/bad-coat-day/assets/film.py.txt` to `episodes/<name>.py`, or start from the film that is closest. `driving_test.py` and `late_funeral.py` are the fullest examples.
+2. **People first.** `CASTING = {who: (how to make them, {pose: (body, face)})}`. Bodies only from `acting.py` (`stand`, `sit`, `drive`, `arm`), faces from `folk.feel`. Then `$B tests/test_body.py` and `$B people.py <film> out/people.png`. Look at every pose, big.
+3. **Places** are classes based on `stage.Stage`: `more()` loads people, `build()` puts up the place, one function for each shot gets the second `t` and puts everything where it is at that moment. Nothing may depend on the picture before, because several programs film different parts.
+4. **Acting:** `DO = {shot: {who: Act((second, pose, pictures the way takes), ...)}}`. People change pose 12 times a second, the camera moves 24 times.
+5. `SHOTS`, `PACE` (which moments are slow), `LINES` (who says what, when, from where), `cues()` (one real sound for each thing you see), `ROOMS` (the echo of each place).
+6. Look early and often: `$B look.py <film> out/look.png zebra:1.6 passed:4.2` or `0 end 24`. Zoom in on hands, feet, faces, lettering and the edges.
+7. `$B tests/test_moments.py <film>` before every filming. It takes one to two minutes and saves an hour.
+8. `$B soundtrack.py episodes/<film>.py`, then `$B film.py <film> sharp`.
+9. Go through `BETTER.md` line by line, next to the film before. Fix what is missing.
+10. **Stop 2:** show the owner the small version and one picture that compares it with the film before. After the yes: `$B film.py <film> best`.
+11. Hand over: video under 100 MB, YouTube title, caption, pinned comment, cover, tags, posting time, what it cost, what you could not check. Then update the table in section 2 and in `next_nine.md`, commit and push.
+
+To film a part again: move its pictures out of `out/<film>_<kind>/` (the number is the second times 24) and run the same command. It only makes what is missing. Change no engine file while a film runs. Lamps that a shot moves must be put back in the place's `clear()` or `base()`.
+
+## 7. The engine: what makes it fast, and what you can make better
+
+**How one picture is made.** `surface.py` paints every surface itself, four spots for each pixel, like a game does. Blender (Cycles) only draws the light, at a third of the size, and only when something important moved (`between.must_draw`). Intel's cleaner takes the grain out. `light.py` lays the light on the painted surfaces, adds contact shadows, the mood of the place, the blur of the lens and the film's colors. `stage.save` adds rain, glow and the colors of the place. Several programs film different pieces (`film.crew`).
+
+**What changed on December 29, 2026** (same second of film 5, full size, one program with four threads):
+
+| | Before | Now |
+| --- | --- | --- |
+| One picture | 2.2 s | 1.1 s |
+| Memory of one program | 3.6 GB | 2.1 to 2.7 GB, so four programs fit in 16 GB instead of three |
+| Light drawn for | every picture | about every second one |
+| Trembling of the light | 1.58 | 0.74, so it is calmer than before |
+| Four programs together on 4 cores | not measured the same way | 1.2 pictures a second, a 50 s film in roughly 16 minutes plus building |
+
+How: every step of the painter runs on all threads (`surface.share`), the lens blur makes one pass instead of a dozen, poses are read when somebody needs them (`cutouts.Poses`), a flame or a flapping bird no longer asks for new light, and the file is written while the next picture is painted.
+
+**Where the time goes now** (seconds for one picture, four threads):
+
+| Step | Seconds |
+| --- | --- |
+| Light in Blender (`light.Lamp.draw`) | 0.35 |
+| Rain, glow, file (`stage.save`, second thread) | 0.18 |
+| Painting the surfaces (`surface.Painter.paint`) | 0.17 |
+| Blur of the lens (`light.focus`) | 0.10 |
+| Laying the light on (`light.lay`) | 0.08 |
+| Taking the grain out (`light.clean`) | 0.07 |
+| Finding out where everything is (`between.View`) | 0.04 |
+| Everything else | 0.10 |
+
+**What to try next, the most useful first.** Do one at a time. Measure before and after.
+
+1. **Run `tune.py` on the owner's PC** and write its lines into this file. Everything below depends on whether the light or the painting is the slow part there.
+2. **Grain cleaner on the graphics card.** `light._cleaner` asks for device 1, the processor. The Windows Blender comes with `OpenImageDenoise_device_cuda.dll`. Device 3 is CUDA. It needs buffers made with `oidnNewBuffer` in place of `oidnSetSharedFilterImage`. Fall back to the processor when it fails.
+3. **Paint on the graphics card.** `surface.fill`, `surface.shade`, `light.lay`, `light.focus` and `light.develop` are plain loops over pixels and would be small shaders (for example with `moderngl` or `wgpu`). Keep the processor version: it is the measure for "still the same picture", and computers without a card need it.
+4. **Paint only what moved.** When the camera stands still, the background is the same in every picture. Keep its sheets and paint only the people and what they covered.
+5. **Send less to Blender.** Things that never move could be joined into one mesh for each material. Watch out: light is stored for each thing by its number (`pixel.numbered`).
+6. **More rounds of light with a card.** `final` uses 20 rounds in place of 2. On a card that may cost almost nothing and gives softer, truer shadows. Compare `full` and `final` in the same second.
+7. **Memory.** Blender keeps every pose it ever showed. Removing poses that are not needed for the next 36 pictures would let one more program run.
+8. **Better pictures, in small steps the owner says yes to:** cloth that swings (scarves, coats, flags) with a small chain of points instead of a fixed picture, hands that close around what they hold, more small faces between two feelings, reflections of people in wet ground.
+
+**The rule for every change:** film the same second before and after, then
+
+```
+$B tests/compare.py before after sheet.png
+$B tests/run_all.py
+```
+
+If the change should not touch the picture, it has to stay below 0.05 apart. If it changes the light, the trembling must not go up, and the owner has to like it side by side.
+
+## 8. Traps that cost hours
+
+- A pose that shows shirt, face and hands must come first in `CASTING`: the first pose drawn picks the colors for all of them.
+- A change in `folk.py`, or in the functions of `cutouts.py` that draw people, draws all people again. That is right, it only takes a while.
+- Never leave a lamp, a color or a hidden thing changed for the next shot.
+- Something that lies on the ground needs `rotation_euler = (radians(-90), 0, direction)`.
+- `slab(name, picture, (x, y, z of the middle of its foot))`. y grows away from the camera. The picture width at a distance is distance x 20.25 / lens, the height is distance x 36 / lens.
+- People far away: `Robber(name=..., far=True)`. Close by: the detailed model, `.look_like(**face)` and `.pose(**pose)`.
+- Close-ups through your own eyes: `robbing_the_bank.Eyes`, with `hand()` and `reach()`.
+- A film over 100 MB: `CRF=20` in front of the command, or make it 720 x 1280 for the small version.
+- `.claude/skills/bad-coat-day/references/fixes.md` has many more, with cures. Look there before you investigate.
+
+## 9. What is left in film 7, Open wide (`episodes/open_wide.py`)
+
+Story and lines: `next_nine.md`. Rule for the picture: what is in your mouth looks like your own street.
+
+- Done, never drawn: people (`Masked` dentist, `you`, `me` in slippers, neighbors), props, `Mouth` (the street of teeth: `dive`, `shadow`, `wait_`, `bite`, `stare`), `Room` (your eyes in the dentist's chair: `open_`, `lives`, `tickle`, `rinse`), `Practice` (from the side: `nothanks`).
+- Remove first: the leftover lines `self.tree = trees.Tree(...) if False else None` in `Mouth.build` and `self.hung = ... if False else None` in `Practice.build`.
+- Missing: the last place, `Night`, with `giant` (about 8 s): the street from film 1 at night (`tests/looks/street.py`, class `Street`), the sky opens like a mouth, a dentist's mirror as big as the street comes down, a giant voice says the line, cut back to the lamp.
+- Missing: `SHOTS` and `PACE` (planned lengths: open_ 3.6, lives 4.4, dive 5.0, tickle 2.6, shadow 3.0, wait_ 5.4, bite 4.6, rinse 3.0, stare 2.8, nothanks 4.2, giant 8), `DO`, `LINES`, `NAMES`, `ROOMS` (mouth, room, street), `cues()`.
+- Recorded lines in `voice/open_wide/`: open 0.99 s, lives 1.79, what 0.53, tickle 0.87, wait 0.50, rinse 0.84, nothanks 1.01, giant 5.07.
+
+Films 8 to 12 have no film file yet. Their stories, lines, clues and texts are in `next_nine.md`. Rules for the picture: 8, the suitcase and the burger are the only bright things in a grey morning. 9, everybody runs, nobody looks at you. 10, grown-ups are small and careful, every kid stands higher. 11, puddles tell the truth. 12, the edge of the screen is the edge of their world.
+
+## 10. Voices and sounds
+
+- **Voices for all twelve films are recorded.** If a line must change, tell the owner the new line and the price first. They were made with Gemini text-to-speech (`gemini-3.8-flash-tts`) through the Treg connector, about half a US cent for each call: you = Puck, kid = Leda, old lady = Vindemiatrix, giant = Charon, mom = Sulafat (pitch .80), small lady = Laomedeia, old man = Algenib. `cut_voices.py` cuts a recording into lines, `voice.py` puts them into their room.
+- **Sounds:** `sounds/*.ogg`, all CC0 or computed, listed in `sounds/CREDITS.csv`. At most three sounds in any half second. The loudest point of a sound sits on the moment you see it. Something can be heard in the first half second. The finished film has about -16 LUFS.
+
+## 11. Posting
+
+One film a day, 11 PM Manila, the same time on TikTok, Instagram and YouTube. Titles, captions and pinned comments: `ideas_new_account/posts.md` (films 1 to 3) and `next_nine.md` (4 to 12). YouTube: not made for kids, no age limit, AI use yes. The AI label goes on in every app. The profile shows rows of three, and the covers of three films join into one picture, so the number of films stays a multiple of three. Two days after a post, ask for views and average watch time and write them into `posts.md`.
+
+## 12. The first message for ChatGPT
+
+> Read AGENTS.md and HANDOFF.md completely, then ideas_new_account/next_nine.md. Tell me in a few short sentences where we are and what you will do next. Then start with the first film in the table that is not finished. Show me pictures early. Don't film anything at full size and don't spend money before I say yes.

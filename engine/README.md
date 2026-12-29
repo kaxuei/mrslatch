@@ -2,7 +2,7 @@
 
 It turns one story file into one finished phone video: pictures, words and sound. It costs nothing and works without the internet after the first film.
 
-**Not tested yet on Windows or on an NVIDIA card.** It was built and tested on a Linux computer with 4 cores and no graphics card.
+It was built on a Linux computer with 4 cores and no graphics card. The Windows version was tested with the real Windows Blender in an emulator (Wine), **not yet on a real Windows PC or with an NVIDIA card**. `../HANDOFF.md`, section 5, says exactly what was checked.
 
 ## Make a film
 
@@ -11,14 +11,17 @@ B=v/bin/python                                                      on Windows: 
 $B people.py driving_test sheet.png                                 everybody in all their poses, on one sheet
 $B tests/test_moments.py driving_test                               does every moment work? One minute, nothing is drawn
 $B look.py driving_test sheet.png chase:.5 zebra:2.1                single moments, or: 0 end 24
-REAL_SFX=... SFX_WORK=... $B soundtrack.py episodes/driving_test.py the sound, after a change to cues()
-$B film.py driving_test sharp 4                                     small moving version, 4 programs share the work
-$B film.py driving_test full 4                                      full size, ready to post
+$B soundtrack.py episodes/driving_test.py                           the sound, after a change to cues()
+$B film.py driving_test sharp                                       small moving version
+$B film.py driving_test best                                        full size, ready to post
+$B tune.py                                                          once: finds the fastest way to film on this computer
+$B tests/run_all.py                                                 all tests
+$B tests/compare.py before after sheet.png                          is it still the same picture?
 ```
 
 If it stops halfway, start it again: it goes on where it stopped. The video lands in `out/`.
 
-On Windows: double-click `INSTALL.bat` once (about 2 GB in this folder, nothing else changes), then `MAKE.bat`, and pick a story and a size.
+On Windows: double-click `INSTALL.bat` once (about 3 GB in this folder, nothing else changes), then `MAKE.bat`, and pick a film and what to do.
 
 ## Write a film
 
@@ -42,6 +45,10 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `voice.py`, `cut_voices.py` | Puts the voices into their rooms, and cuts a new recording into lines |
 | `look.py` | Draws single moments of a film on one sheet |
 | `people.py` | Everybody of a film on one sheet, in all poses |
+| `tune.py` | Films a small piece in several ways, once, and keeps the fastest one for this computer |
+| `menu.py` | What `MAKE.bat` opens |
+| `ready/` | The cut-out objects of all films, so that nothing has to be downloaded |
+| `real_sfx/` | The mixer that puts recordings on their moments (MIT, see its README) |
 | `spare.py` | How many programs still fit into the memory. A running film comes first, so `look.py`, `people.py` and `tests/test_moments.py` wait until it is done |
 | `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
 | `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |
@@ -51,7 +58,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 
 ### The films
 
-`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card (few rounds of light, steadied with the light before: `light.calm`), `final` is full size with more light and wants a card. On Windows, MAKE.bat asks which one you want.
+`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card (few rounds of light, steadied with the light before: `light.calm`), `final` is full size with more light and wants a card. `best` picks between the two. On Windows, MAKE.bat asks what you want.
 
 | File | What it does |
 | --- | --- |
@@ -64,13 +71,16 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `light.py` | Lets Blender draw only the light, at a third of the size and only when somebody moves, cleans it, adds the shadows where things touch (`touch`) and the character of the place (`mood`: how deep the shadows are and how much color the lamps have; each place can set its own), lays it on the painted surfaces with one light for each whole square, then the blur of the lens and the film's colors. In between, the light follows the things it fell on |
 | `between.py` | Where the camera and everybody are, whether new light is needed, and the rain. Each film leaves a `film.log` that says how often light was drawn |
 | `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
-| `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. A film can give each place its own echo: `ROOMS = {'Lobby': 'stone', 'Vault': 'metal'}`. Needs the Real SFX skill once (`REAL_SFX` = its folder). The result is kept in `sfx/`, so your PC doesn't need it |
+| `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. A film can give each place its own echo: `ROOMS = {'Lobby': 'stone', 'Vault': 'metal'}`. It uses `real_sfx/`. The result is kept in `sfx/` |
 | `sfx/` | The finished sound of each film |
 | `real_sound.py` | An older, simpler way to add recordings. The street test still uses it |
 | `sounds/` | About 100 public-domain recordings (CC0) from FSD50K, the Freesound team's dataset, and about 45 sounds computed by [Earshot](https://github.com/Leonxlnx/earshot), which learned them from public-domain recordings. `CREDITS.csv` says where each one is from |
 | `cut_sounds.py` | How the recordings were cut. Only needed to change them |
 | `finish.py` | Joins pictures, word cards and sound into a phone-ready video |
 | `film.py` | All of it in one command |
+| `tests/run_all.py` | All tests, side by side. `quick` leaves out the walk through every film |
+| `tests/compare.py` | Compares pictures from before and after a change to the engine |
+| `tests/test_port.py` | What must be the same on Windows and Linux |
 | `tests/test_sound.py` | Checks the echo of each place (`voice.ROOMS`) and that a phone can play the low blows |
 | `tests/test_crew.py` | The film programs: one place each, and nobody's pictures get lost |
 | `tests/test_moments.py` | Sets up every moment of a film, so that no program stops halfway |
