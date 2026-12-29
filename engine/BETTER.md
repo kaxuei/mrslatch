@@ -44,6 +44,7 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - Its own music, not one of the last film's pieces. It starts, stops and changes with the story, it steps back for every word, and it is gone just before a scare.
 - No dead air: `tests/test_films.py` finds every stretch longer than .9 seconds. Rooms and streets can be heard, and everything that moves makes its own real sound.
 - Hands keep what they hold from one shot to the next, and a thing that broke stays broken (film 7: the red umbrella is on the drill, so the old lady brings hers). Look at every cut: last picture before, first picture after (`$B tests/cuts.py <film> <pictures> <sheet>`).
+- Nothing appears in a hand or leaves it on its own. `$B tests/held.py <film>` lists every moment where that happens, with the second. For each line say where the thing comes from: they reach for it and take it (film 5: cake from the table; film 8: both hands in the burger), somebody hands it over (film 11: the umbrella), or it falls and stays there (film 4: the money bag; film 5: the card; film 10: the mug).
 - Everything on the screen makes sense to somebody who has never seen another film of ours.
 - A beat without music before each surprise and after each important line. Only blows and escapes are fast. Blows shake and slow down time.
 - Something happens outside the story too: traffic on the other side, somebody waving, a bird that is faster than you.
