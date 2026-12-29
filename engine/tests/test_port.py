@@ -49,6 +49,25 @@ def test_every_thing_of_the_films_comes_along():
     assert len([f for f in os.listdir(f'{HERE}/ready') if f.endswith('.npz')]) > 100
 
 
+def test_many_read_while_one_saves():
+    """Two programs that want the same small file in the same moment stopped a film on Windows."""
+    from pixel import patient, settle
+    with tempfile.TemporaryDirectory() as d:
+        np.savez(f'{d}/x.npz', a=np.ones(9))
+        code = f"""import sys; sys.path.insert(0, {HERE!r})
+import numpy as np, shutil, os, time
+from pixel import patient, settle
+end = time.time() + 1.5
+while time.time() < end:
+    if {{!r}} == 'save':
+        p = {d!r} + '/' + str(os.getpid()) + '.npz'; np.savez(p, a=np.ones(9)); settle(p, {d!r} + '/x.npz')
+    else:
+        with patient(np.load, {d!r} + '/x.npz') as q: assert q['a'].sum() == 9"""
+        run = [subprocess.Popen([sys.executable, '-c', code.format(w)], stderr=subprocess.PIPE, text=True) for w in ('save', 'read', 'read')]
+        said = [p.communicate()[1] for p in run]
+        assert not any(p.returncode for p in run), [q[-300:] for q in said]
+
+
 def test_a_file_that_somebody_holds():
     from pixel import settle
     with tempfile.TemporaryDirectory() as d:

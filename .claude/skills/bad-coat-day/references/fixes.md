@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | A film stops halfway, `KeyError` or `must be real number, not complex` | One moment can't be set up. Often picture 0, or a pose that somebody else reaches in another number of pictures | `$B tests/test_moments.py <film>` before filming. A power like `u ** 1.15` needs `max(u, 0)` |
 | Three programs film instead of four | One crashed, the others went on | `grep Traceback out/<film>_*/film.log`. Stop, fix, start again: finished pictures stay |
-| Every person is drawn again, 2 minutes | `folk.py` or `cutouts.py` changed, or a pose did | Normal. Never change those two while a film runs |
+| Every person is drawn again, 2 minutes | `folk.py` changed, or the part of `cutouts.py` that draws people, or a pose did | Normal. Never change those two while a film runs |
 | People in a car are black | A lamp bigger than .2 without a target shines straight down | Size .12, so it is a point lamp, and more energy |
 | A light seems to come from nowhere | No lamp to be seen | Put the lamp in the picture, with a glow |
 | A white hole where a sign or a lamp is | It glows more than 1, and is cut off there | Lower `glow`, darker colors. A sign in front of the camera: `learner(.62)` |
@@ -23,7 +23,10 @@
 | Things pop into the picture | They start inside the frame | Start outside, or behind something |
 | The words flash past | The line is short and the shot ends | Longer shot, or start the line earlier. `tests/test_films.py` finds it |
 | Voices too loud against the place | Two places in one shot | `ROOMS`, one name for each place |
-| The computer kills a program | Four film programs take 11 GB of 16 | `film.py` gives its pictures to the others and goes on. `look.py`, `people.py` and `test_moments.py` refuse to start beside a film (`spare.py`): write the next film's file meanwhile. Never read the whole chat log into memory |
+| Someone hugs or hangs with legs in the air | The pose was made for a jump and then held | Leap, then a planted pose: `hop` ends on the ground. Look at the feet in `look.py` |
+| A scarf, rope or flag stands in the air | One flat picture, turned as a whole | Cut it into short pieces: they hang from the hand, and the rest lies on the ground (`Knit` in `episodes/driving_test.py`) |
+| `PermissionError` on Windows | Two programs want the same file | `pixel.patient` for reading, `pixel.settle` for saving |
+| The computer kills a program | Four film programs take about 10 GB of 16 | `film.py` gives its pictures to the others and goes on. `look.py`, `people.py` and `test_moments.py` refuse to start beside a film (`spare.py`): write the next film's file meanwhile. Never read the whole chat log into memory |
 | Somebody has grey hands or a grey shirt on small pictures | The first pose of a person picks the colors for all of them, and it showed the back | Put the pose that faces the camera first in the list of poses (`late_funeral.py` sorts them) |
 | A pitch-black figure stands in the middle of the picture and covers everything | All poses of somebody lie on top of each other at the zero point: the copies of a crowd were never put into the scene, or never hidden | `Twin` in `late_funeral.py`: link the copy to the scene, and the one the others copy never comes out itself |
 | Somebody seen close by suddenly wears a white mask on their hair | A loop showed all of their parts again, the pushed-up mask too | `for k, q in who.parts.items(): q.o.hide_render = k == 'mask'` |

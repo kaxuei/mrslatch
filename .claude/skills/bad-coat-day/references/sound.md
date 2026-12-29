@@ -34,6 +34,6 @@ In the film file: `say('crawl', 1.35, 'good', 'VERY GOOD.', .20, 'near')` is sho
 
 `cues()` in the film file lists them: `at('crawl', .36, 'slam_4', 'hit', -1, label='car door falls shut')`. The loudest point of the sound lands on that second. For sounds that go on (a siren, tyres, a pencil) use `anchor='start'` with `cut=` and `fade_out=`. `with_=[cue(...)]` adds a second layer to the same event. `bed(a, b, 'town', -50)` is what a place sounds like when nothing happens. `ROOMS = {'Road': 'street', 'Cabin': 'car'}` gives each place its echo (the list is in `voice.ROOMS`).
 
-Then: `REAL_SFX=<folder> SFX_WORK=<some folder> $B soundtrack.py episodes/<film>.py`. The result is kept in `sfx/`, so nobody needs Real SFX afterwards.
+Then: `$B soundtrack.py episodes/<film>.py`. The mixer is in `engine/real_sfx/`. The result is kept in `sfx/`.
 
 Something audible belongs in the first half second. `tests/test_films.py` checks that, the three-in-half-a-second rule, the credits, and that nobody talks over somebody else.

@@ -29,6 +29,7 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - Moves have a wind-up, go a little too far and come back. Coat and hair follow later.
 - Poses come from `acting.py`: arms as angles, the weight on one leg, hips and shoulders tilted against each other. `Act` draws the way from one pose to the next, so nobody snaps.
 - Held things hang on the hand (`held={'bag': ('R', ...)}`). Run `tests/test_body.py`, then look at every pose on a sheet before building the scenes.
+- Feet stand on the ground, a jump lands. Long cloth hangs from what holds it and then lies on the ground, never stiff in the air.
 - Two hands, two legs, nothing goes through anything. Nobody pops in, and whoever leaves is seen leaving.
 
 ## Camera, time, sound, words

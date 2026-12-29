@@ -207,7 +207,7 @@ def kept(f):
             part = f'{path[:-4]}.{os.getpid()}.npz'
             np.savez_compressed(part, c=np.stack([(s.c * 255).astype(np.uint8) for s in q[0]]), a=np.stack([s.a for s in q[0]]), g=np.stack([s.glow for s in q[0]]).astype(np.float16), t=np.array(q[1]), b=np.array(q[2]))
             pixel.settle(part, path)
-        z = np.load(path)
+        z = pixel.patient(np.load, path)
         return Pictures(z['c'], z['a'], z['g']), z['t'].tolist(), z['b'].tolist()
     return get
 

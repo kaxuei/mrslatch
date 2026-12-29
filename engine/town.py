@@ -11,7 +11,7 @@ import cutouts
 import props
 import trees
 from paint import plate, tiles, writing
-from pixel import Skin, pal, settle, slab
+from pixel import Skin, pal, patient, settle, slab
 from stage import SM, Actor, Bits, N, P, Stage, planks, power, shine, stones, wet
 
 A = np.array
@@ -605,7 +605,7 @@ def kept(f):
         key = hashlib.md5((inspect.getsource(f) + repr((a, sorted(k.items()), P, LANE, KERB, MID))).encode()).hexdigest()[:16]
         path = f'{HERE}/work/cache/pictures/{f.__name__}_{key}.npz'
         if os.path.exists(path):
-            z = np.load(path)
+            z = patient(np.load, path)
             s = Skin(4, 4, 1)
             s.h, s.w = z['a'].shape
             for q in z.files:

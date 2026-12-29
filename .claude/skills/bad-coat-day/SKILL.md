@@ -16,7 +16,7 @@ The account before this one was Old Mrs Latch. They started from zero on Decembe
 1. `ideas_new_account/next_nine.md`: the stories, their lines and texts, and at the top where each film stands.
 2. `engine/BETTER.md`: what every film must have. Each film is better than the one before.
 3. Your memories about this account. The person's newest words win over this skill.
-4. On a fresh computer: `python3 <this skill>/scripts/setup.py`. It prints the two lines to start with (`B=` and `REAL_SFX=`). About 3 minutes.
+4. On a fresh computer: `python3 <this skill>/scripts/setup.py`. It prints the line to start with (`B=`). About 5 minutes. On Windows: `engine/INSTALL.bat`, then `engine/MAKE.bat`.
 
 Say in one or two short sentences what you will do before you start, and a line at each new part. They often read on a phone: short plain words, pictures, moving clips.
 
@@ -44,10 +44,10 @@ Say in one or two short sentences what you will do before you start, and a line 
 5. **Look often:** `$B look.py <film> <sheet.png> crawl:1.6 zebra:2.1`. Open the sheet and zoom in.
 6. **Every moment runs:** `$B tests/test_moments.py <film>` (1 minute). Do it before every filming. A film that stops halfway costs half an hour.
 7. **Sound:** `cues()` in the film file, then `$B soundtrack.py episodes/<film>.py`. `references/sound.md`, part 2.
-8. **Tests:** `for t in tests/test_*.py`. All of them end without BAD.
+8. **Tests:** `$B tests/run_all.py`. It ends with ALL GOOD.
 9. **BETTER.md,** line by line, next to the film before it. Fix what is missing.
-10. **Small version:** `$B film.py <film> sharp 4`, in the background. Watch it as a sheet of 40 moments, and every fast move picture by picture. Then stop 2.
-11. **Full size,** after the yes: `$B film.py <film> full 4`. It picks up where it stopped. One film at a time. Change no engine file while it runs.
+10. **Small version:** `$B film.py <film> sharp`, in the background. Watch it as a sheet of 40 moments, and every fast move picture by picture. Then stop 2.
+11. **Full size,** after the yes: `$B film.py <film> best`. It picks up where it stopped. One film at a time. Change no engine file while it runs.
 12. **Hand over** what "Done means" lists, update the table in `next_nine.md`, commit and push. The computer is wiped, and videos are not in git.
 13. **Two days after posting** ask for views and average watch time, and write them into `ideas_new_account/posts.md`.
 14. **Corrected by the person?** Put the rule where the next session will meet it: `BETTER.md` for every film, `references/fixes.md` for a mistake with a cure.
@@ -67,6 +67,7 @@ Say in one or two short sentences what you will do before you start, and a line 
 | "it looks uglier compared to before" | Never a new style. See above |
 | "poses look awkward and stiff, the bends look off" | `acting.py`, `test_body.py`, a sheet of all poses |
 | "the pacing of everything is too fast" | A beat of silence before a scare and after an important line. Only blows and escapes are fast. The last surprise gets a slow camera move, sound first |
+| "his legs stay in the air" and "the long cloth is floating" | Both feet on the ground, a jump lands. Scarves, ropes and coats hang from what holds them and then lie on the ground |
 | "the man just disappears" and "the kid just appears" | Whoever comes or goes is seen doing it, in full |
 | "the sfx are bad and don't match" | Real recordings, one for each thing you see, near silence between |
 | "the lights look like they come from nowhere" | Every light has a lamp you can see |

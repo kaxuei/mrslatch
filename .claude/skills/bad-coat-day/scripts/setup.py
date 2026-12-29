@@ -1,7 +1,6 @@
 """Get a fresh computer ready for the film engine.
 python3 setup.py [folder of the repository]
-Makes engine/v with Blender and the other programs (about 1.6 GB), looks for Real SFX, runs the quick tests, and prints what to type. Safe to run again."""
-import glob
+Makes engine/v with Blender and the other programs (about 1.6 GB), runs the quick tests, finds the fastest way to film here, and prints what to type. Safe to run again."""
 import os
 import shutil
 import subprocess
@@ -13,7 +12,8 @@ while not os.path.exists(f'{here}/engine/film.py'):
         sys.exit('No engine/film.py found. Run this inside the mrslatch repository, or give its folder.')
     here = os.path.dirname(here)
 E = f'{here}/engine'
-B = f'{E}/v/bin/python'
+B = f'{E}/v/Scripts/python.exe' if os.name == 'nt' else f'{E}/v/bin/python'
+os.environ['PYTHONUTF8'] = '1'
 
 
 def works():
@@ -30,9 +30,8 @@ if not works():
     subprocess.run(pip + ['-r', f'{E}/requirements.txt'], check=True)
     if not works():
         sys.exit('The programs are installed, but Blender does not start. On Linux it needs: apt-get install -y libxrender1 libxi6 libxkbcommon0 libsm6 libgl1')
-bad = [t for t in ('test_pixel', 'test_engine', 'test_body', 'test_sound') if subprocess.run([B, f'tests/{t}.py'], cwd=E, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode]
-print('quick tests:', 'BAD: ' + ', '.join(bad) if bad else 'all good')
-real = [d for d in glob.glob(os.path.expanduser('~/.claude/**/bundled/real-sfx'), recursive=True) if os.path.exists(f'{d}/scripts/mix.py')]
+bad = subprocess.run([B, 'tests/run_all.py', 'quick'], cwd=E).returncode
+if not bad and not os.path.exists(f'{E}/work/computer.json'):
+    subprocess.run([B, 'tune.py'], cwd=E)
 print(f'\ncd {E}\nB={B}')
-print(f'export REAL_SFX={real[0]}' if real else '# Real SFX is not here. It comes with the motion-master skill. Films keep their finished sound in sfx/, so only new sound needs it.')
 sys.exit(bool(bad))

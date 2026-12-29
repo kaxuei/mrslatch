@@ -101,7 +101,7 @@ or on GitHub: choose the branch, Code, Download ZIP, unpack it to a short path s
 **What was tested, and what was not (December 29, 2026):**
 - The real Windows Blender, Python and all other Windows programs ran inside Wine 9 on Linux. The small tests passed, and six pictures of film 5 came out like the Linux ones (0.2 to 0.3 of 255 apart; one in-between picture 2.6, because the piece ended there).
 - **Never tested: a real Windows PC, `INSTALL.bat` and `MAKE.bat` themselves, and any graphics card.** If something breaks there, it is most likely in `INSTALL.bat`, `core.pick_device`, or `light._cleaner`. Read the lines in the window first.
-- Mistakes that only Windows showed, so that you don't make them again: a path split at `/`; more than one program saving the same file (use `pixel.settle`); a temporary folder deleted while a file in it was still open; `.bat` files need CRLF line ends (`.gitattributes` does it); a killed program gives any number, not one below 0.
+- Mistakes that only Windows showed, so that you don't make them again: a path split at `/`; more than one program reading or saving the same file (use `pixel.patient` and `pixel.settle`); the installed `python.exe` is only a starter with a process number of its own (`spare.who`); a temporary folder deleted while a file in it was still open; `.bat` files need CRLF line ends (`.gitattributes` does it); a killed program gives any number, not one below 0.
 
 ## 6. How to make a film, step by step
 

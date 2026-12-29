@@ -93,14 +93,19 @@ class Skin:
         self.c[where], self.up[where], self.rough[where] = color, up, rough
 
 
-def settle(a, b):
-    """The finished file gets its real name. On Windows a virus scanner or another program may hold it for a moment."""
+def patient(f, *a):
+    """Reads or saves a file that another program may be using this very moment. Linux doesn't mind, Windows says no. Then we wait a little and try again."""
     for i in range(20):
         try:
-            return os.replace(a, b)
+            return f(*a)
         except PermissionError:
             time.sleep(.02 * (i + 1))
-    os.replace(a, b)
+    return f(*a)
+
+
+def settle(a, b):
+    """The finished file gets its real name in one step, so nobody can ever read half a file."""
+    patient(os.replace, a, b)
 
 
 def image(name, a, data=False):
