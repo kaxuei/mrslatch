@@ -1,6 +1,6 @@
-# The next seven films
+# The next nine films
 
-Written December 29, 2026. **Not approved yet.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day.
+Written December 29, 2026. **Not approved yet.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
 
 ## 4. Getaway driving test
 
@@ -180,3 +180,51 @@ Friday, January 8, 11 PM. Big, funny, then creepy. About 40 seconds.
 - YouTube title: The kid said the floor is lava. It was.
 - Caption: The kid said the floor is lava. The kid was not joking. #shortfilm #pixelart #animation
 - Pinned comment: Ten seconds. Where do you hide?
+
+## 11. I sold five minutes
+
+Saturday, January 9, 11 PM. Funny, then it gets you. About 36 seconds.
+
+**Rule of the picture:** Puddles tell the truth. They show who is really dancing.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| Trader, sly | Five minutes for an umbrella? | Night, rain, a market stall full of ticking jars. You are soaked. You shake hands |
+| You, lost | What did I do? | Cut. You are holding hands with an old man you have never met, in the middle of a dance. Fifty police stand around you. All of them are crying |
+| Police chief, sobbing | Where do I start? | He holds up a list from your pocket: horse, two ice creams, church roof, his hat, dance. It is not your handwriting |
+|  |  | The five minutes, very fast: you ride a horse through the bank, eat two ice creams at once, slide down the church roof and pull the hat over his eyes |
+| Old man, let down | You stopped. | He lets go of your hands, sits down and looks past you. On the list, only the dance has no tick |
+| Old lady, softly | That was me, dear. | She sits at the other end of the bench, with a blanket on her knees and a ticking jar in her lap |
+| Old lady, still looking at him | He only remembers the dancing. | He does not know who she is. No sound, only rain |
+| You, to the trader | Five more, please. | You put the umbrella back on the counter |
+| Old man, very quietly | There you are. | The music starts again and you dance. In the puddle under you, it is her |
+
+**From the other films:** The old lady is knitting in four of the other films. At the end, he is wearing it.
+
+- YouTube title: I sold five minutes of my life. Then I saw what I did.
+- Caption: You sold five minutes of your life for an umbrella. Now fifty police are crying and you don't know why. #shortfilm #pixelart #animation
+- Pinned comment: Look at the puddles.
+
+## 12. Don't swipe
+
+Sunday, January 10, 11 PM. Panic, then very close. Everybody is in it. About 32 seconds.
+
+**Rule of the picture:** The edge of the screen is the edge of their world.
+
+| Who | Line | What you see |
+| --- | --- | --- |
+| You, shouting at the screen | Don't swipe! | The whole picture jumps up, as if somebody just swiped. Everybody grabs a lamp post. A thumb as big as the church lies on the sky |
+| Police chief, hanging on | What happens if they do? |  |
+| Old lady, looking up | Ask yesterday. | Above the roofs hangs another street, dark and still. Everybody in it has stopped in the middle of a step |
+| Police chief, shouting | Do something! | The town puts on a show. Fifty people in black build a pyramid, the pilot loops under the washing, the horse dances |
+| Kid, bored | Seen it. | The thumb pushes. The street slides up. Chairs, cars and the chief roll past you |
+|  |  | The giant, the walking clock tower and the lava all come at once. The thumb still pushes. The first roofs go dark |
+| You, out of breath | Hi. | You have climbed right up to the glass. No sound at all. Your breath makes a little cloud on it. You put your hand flat on the screen |
+| Old lady, whispering | They're still here. | The thumb has stopped. It lies on the other side of the glass, on your hand. Nobody dares to move |
+| Kid, delighted | Again! | Everybody runs back to where they stood at the start. Then the film begins again |
+
+**From the other films:** Somebody from every one of the other eleven films is in this one.
+
+- YouTube title: They know you are about to swipe
+- Caption: A whole town finds out what happens when you swipe. #shortfilm #pixelart #animation
+- Pinned comment: Who did you spot first?
