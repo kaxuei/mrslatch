@@ -1,0 +1,30 @@
+# What has gone wrong before, and the cure
+
+| You see | Why | Do this |
+| --- | --- | --- |
+| A film stops halfway, `KeyError` or `must be real number, not complex` | One moment can't be set up. Often picture 0, or a pose that somebody else reaches in another number of pictures | `$B tests/test_moments.py <film>` before filming. A power like `u ** 1.15` needs `max(u, 0)` |
+| Three programs film instead of four | One crashed, the others went on | `grep Traceback out/<film>_*/film.log`. Stop, fix, start again: finished pictures stay |
+| Every person is drawn again, 2 minutes | `folk.py` or `cutouts.py` changed, or a pose did | Normal. Never change those two while a film runs |
+| People in a car are black | A lamp bigger than .2 without a target shines straight down | Size .12, so it is a point lamp, and more energy |
+| A light seems to come from nowhere | No lamp to be seen | Put the lamp in the picture, with a glow |
+| A white hole where a sign or a lamp is | It glows more than 1, and is cut off there | Lower `glow`, darker colors. A sign in front of the camera: `learner(.62)` |
+| Fire is white, not orange | Filmed too bright | Keep `glare` low. Color comes from being dark |
+| A strip covers something on the front of a car | The side of the body sticks out | Move the front piece outward by .045 |
+| Two flying things overlap | Too close in time | .78 s apart is enough for cars |
+| The inside of a place is empty or grey | Only the shell was built | Floor, seats, dashboard, things on it, a thing that swings |
+| An arm bends like rubber, a hand goes through a thing | Angles by guess | `arm(fwd, out, bend, inn, pro, wr)`, `held={...}`, then `test_body.py`. A wrist bends 62 degrees at most |
+| Somebody snaps from one pose to the next | No way between them | `Act` with the number of pictures as the third value, 3 for a jump, 6 to 8 for a turn |
+| A kick looks odd | A bent leg and no hold | Straight leg, held for two pictures, body leaning back |
+| A mirror shows hair instead of eyes | Big hair moves the face down in the picture | Cut lower for that person |
+| The camera ends behind something blurred | It moves past seats or hands | Hide your own hands after they have done their work, and end between the seats |
+| A far-away face can't be read | Eyes get one pixel | The far version draws only a dark pupil (`far=True`). Keep it |
+| Things pop into the picture | They start inside the frame | Start outside, or behind something |
+| The words flash past | The line is short and the shot ends | Longer shot, or start the line earlier. `tests/test_films.py` finds it |
+| Voices too loud against the place | Two places in one shot | `ROOMS`, one name for each place |
+| The computer kills a program | Four film programs take 8 GB | Nothing heavy beside a film. Never read the whole chat log into memory |
+| `No space left on device` | Old pictures in `out/` | Delete the folders of films you have handed over. Keep the mp4 files |
+| A check says BAD but the program ends with 0 | It printed without failing | A test has to end with `sys.exit(1)` |
+
+## How fast it is
+
+4 cores, no graphics card, measured December 28 and 29, 2026: 8 moments at 432 x 768 take 45 seconds, all people of a film 2 minutes, every moment without drawing 1 minute. The person asked for about 30 minutes for a finished film. Write the real time of each film into the table in `next_nine.md`, and don't quote times for their own computer: the engine has never been run there.

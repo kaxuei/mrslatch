@@ -9,11 +9,15 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 - Something moves that nobody is acting with: smoke, leaves, birds, washing, a sign, a curtain.
 - Three depths: something blurred close to the camera, the place, something far away in the haze.
 - Its own colors and its own time of day.
+- Things that stand side by side differ in shape, color and lettering. Ten police cars are five kinds of car.
+- The inside of a thing is finished too: floor, seats, dials, what people left there.
 
 ## Light
 - Every light has a lamp you can see, with a glow around it. Lamps keep their color.
 - A light edge on people. A dark line where things touch the ground. Wet or shiny floors mirror the scene.
 - One clear bright spot where you should look.
+- You can see who sits in a car or behind a window: a small lamp only for people (`people=True`).
+- Fire, sparks and explosions come from `fire.py` and light what stands near them.
 
 ## People
 - Far away: flat game sprites with a clear face (version 3). Close: the detailed model. The main character's face never changes.
@@ -27,6 +31,7 @@ Go through this list on the small version, before anybody sees it. Compare it wi
 ## Camera, time, sound, words
 - The camera always moves for a reason. From the side, then through your eyes.
 - A beat of silence before each surprise and after each important line. Only blows and escapes are fast. Blows shake and slow down time.
+- Something happens outside the story too: traffic on the other side, somebody waving, a bird that is faster than you.
 - One clear real sound for each thing you see. Voices with feeling, echo of the place.
 - Fat white and gold words, each line under 8 words, never over a face.
 - The last picture leads back into the first.

@@ -2,6 +2,23 @@
 
 Written December 29, 2026. **Approved on December 29, 2026: all nine stories and the voices (Gemini for everybody). The lines are recorded in `engine/voice/`.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
 
+## Where each film stands
+
+| | Film | Slot (11 PM Manila) | Story and voices | Small version | Full size | Filming time |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | You're already home | Tue, December 29 | yes | yes | sent | |
+| 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
+| 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
+| 4 | Getaway driving test | Sat, January 2 | yes, recorded | being filmed | | |
+| 5 | Late for your funeral | Sun, January 3 | yes, recorded | | | |
+| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | | | |
+| 7 | Open wide | Tue, January 5 | yes, recorded | | | |
+| 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | | | |
+| 9 | Police ran past you | Thu, January 7 | yes, recorded | | | |
+| 10 | The floor is lava | Fri, January 8 | yes, recorded | | | |
+| 11 | I sold five minutes | Sat, January 9 | yes, recorded | | | |
+| 12 | Don't swipe | Sun, January 10 | yes, recorded | | | |
+
 ## 4. Getaway driving test
 
 Saturday, January 2, 11 PM. Comedy. The bank film goes on. About 44 seconds.
