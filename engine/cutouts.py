@@ -254,7 +254,7 @@ def smear(s, dx, dy=0, long=26, thick=3):
 
 OPEN = ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet', 'squint')          # eyes that blink
 FINE = .012                                                  # one pixel of a person: 12 mm, like the things around them. Smaller pixels make people look 3D again
-BOX = (1.30, 1.72)                                           # how wide and how high the picture of a person is, in metres
+BOX = (1.84, 1.94)                                           # how wide and how high the picture of a person is, in metres
 
 
 def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), faces=True, far=True):

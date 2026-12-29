@@ -14,22 +14,10 @@ from paint import plate
 from pixel import pal, slab
 from robbing_the_bank import BRASS, GREEN, WOOD, Bank, bank_wall
 from stage import N, P, SM, Actor
+from town import people
 
 F, S = folk.feel, lambda **q: q
-GREY, BLACK = pal('6d6a7a', '9a97a5', 'c2bfca', 'e0dde2', 'ffffff'), pal('0f0f16', '1d1c28', '34303f', '554d5c', '80737a')
-CAST = {
-    'you': S(),
-    'examiner': S(skin='fair', top='suit', coat=pal('3a1a2c', '5c2a44', '864064', 'b06088', 'd890b0'), shirt=pal('1c4a4a', '2c7a74', '5ab8a8'), hair=pal('3a1408', '6a2810', 'a04a1c', 'd07a34', 'f0b070'), locks=folk.bun, skirt=.45,
-                  trousers=pal('2a1420', '44223a', '643456', '8a5078'), shoes=pal('10080c', '241018', '402030', '604050'), glasses=True, made_up=True, smart=True, seed=31, body=S(limb=.88, wide=.92, chest=.6)),
-    'learner': S(skin='deep', top='knit', coat=pal('0c3a24', '14603a', '208a54', '4ab87c', '90e0ac'), shirt=pal('d8c890', 'f0e6b8', 'fff8dc'), shoes=pal('101820', '243848', '3c5c74', '6a90ac'), hair=BLACK, locks=folk.curly, seed=12, body=S(tall=1.08, wide=.88, limb=.86)),
-    'chief': S(skin='fair', top='suit', coat=pal('0c1430', '16224a', '243668', '3a5290', '6a86c0'), trousers=pal('0a0f1e', '141c34', '20294a', '323f66'), shoes=pal('0b0b10', '1c1a22', '3a3640', '7a7480'), shirt=pal('0a0f1e', '20294a', '4a5a88'),
-               hair=GREY, locks=folk.swept, moustache=True, smart=True, hat=S(kind='peaked'), seed=15, body=S(belly=1., wide=1.12, limb=1.1)),
-    'gran': S(skin='fair', top='knit', coat=pal('2a1f45', '43326b', '644e94', '8d78bd', 'bcaade'), shirt=pal('4d3a18', 'a88436', 'd8b75c', 'f7e29b'), hair=GREY, locks=folk.bun, skirt=.62, trousers=pal('2c1a26', '4a2c3e', '6b4258', '94627a'),
-              shoes=pal('1c1018', '3a2430', '5c3c4c', '80586a'), smart=True, age=1, glasses=True, seed=5, body=S(tall=.90, hunch=22, belly=.5, limb=.92)),
-    'kid': S(skin='fair', top='knit', shoes=pal('2a2408', '6a5a10', 'b89a1c', 'e8cc4a'), coat=pal('5a1814', '96281e', 'cc4430', 'ee7a50', 'ffb58a'), shirt=pal('e0d2b0', 'f0e6cc', 'fbf4e0'), hair=pal('4a2408', '8a4a10', 'c67a1c', 'eea83a', 'ffd880'), seed=7,
-             hat=S(kind='beanie', colors=pal('0c3038', '145059', '1f7a80', '3fa8a4')), head=1.42, body=S(tall=.68, limb=.95)),
-    'boss': S(skin='deep', top='suit', coat=pal('14161d', '24272f', '3a3f4a', '565e6c', '7f8996'), shirt=pal('5a0c14', '98202a', 'd84a4a'), trousers=pal('0f1116', '1c1f27', '2d313b', '454c5a'), shoes=pal('140c0c', '2c1a18', '4a2e28', '7a5244'), smart=True, hair=BLACK, locks=folk.swept, moustache=True, hat=S(kind='bowler', colors=pal('08080c', '14141a', '24242e', '3c3c48')),
-              seed=9, body=S(tall=1.12, belly=.6, chest=.8, wide=1.15))}
+CAST = people()
 REST = S(yaw=-20)
 # who: (how they stand, what they do, face before, face after)
 ACTS = {

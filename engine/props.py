@@ -342,13 +342,14 @@ def _plain(name, c, rough=.6):
 
 
 class Holder(folk.Person):
-    """A person with things in their hands. pose(..., held={'phone': (place, turn, tip)}): place in the body's own measures."""
+    """A person with things in their hands. pose(..., held={'phone': (place, turn, tip)}): place in the body's own measures.
+    held={'phone': ('R', (right, away, up), turn, tip)}: it stays in the right hand, so it can never float. The three numbers are seen from the camera."""
     def __init__(self, *a, things=None, **k):
         super().__init__(*a, **k)
         self.things = {n: (o if isinstance(o, list) else [o]) for n, o in (things or {}).items()}
 
     def pose(self, held=None, **q):
-        from mathutils import Matrix
+        from mathutils import Matrix, Vector
         super().pose(**q)
         body = Matrix.Translation(q.get('at', (0, 0, 0))) @ Matrix.Rotation(math.radians(q.get('yaw', 0.)), 4, 'Z')
         for n, objs in self.things.items():
@@ -356,7 +357,12 @@ class Holder(folk.Person):
             for o in objs:
                 o.hide_render = on is None
                 if on is not None:
-                    at, turn, tip = on
+                    if isinstance(on[0], str):                 # ('R', how far from the hand, turn, tip): it stays in that hand. 'LR': between both hands
+                        where, off, turn, tip = on
+                        g = sum(self.grip[k] for k in where) / len(where)
+                        at = Matrix.Rotation(math.radians(-q.get('yaw', 0.)), 3, 'Z') @ (Vector(g) - Vector(q.get('at', (0, 0, 0))) + Vector(off))
+                    else:
+                        at, turn, tip = on
                     o.matrix_world = body @ Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Rotation(math.radians(tip), 4, 'X')
 
     def objects(self):

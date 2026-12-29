@@ -1,0 +1,32 @@
+# What every new film must have
+
+The user's rule from December 29, 2026: every video looks good and is better than the last one, no bare scenes, and nothing that was improved before gets lost.
+Go through this list on the small version, before anybody sees it. Compare it with the film before it, side by side.
+
+## Places
+- Something to discover in every third of the picture: signs with a joke, things people left there, wear, dirt, plants.
+- At least one thing from an earlier film, and one hint at a later one.
+- Something moves that nobody is acting with: smoke, leaves, birds, washing, a sign, a curtain.
+- Three depths: something blurred close to the camera, the place, something far away in the haze.
+- Its own colors and its own time of day.
+
+## Light
+- Every light has a lamp you can see, with a glow around it. Lamps keep their color.
+- A light edge on people. A dark line where things touch the ground. Wet or shiny floors mirror the scene.
+- One clear bright spot where you should look.
+
+## People
+- Far away: flat game sprites with a clear face (version 3). Close: the detailed model. The main character's face never changes.
+- Everybody looks different: body, age, hair, hat, clothes, shoes. Everybody holds something or does something.
+- Faces change with each thing that happens. Eyes look at what matters. They blink and breathe.
+- Moves have a wind-up, go a little too far and come back. Coat and hair follow later.
+- Poses come from `acting.py`: arms as angles, the weight on one leg, hips and shoulders tilted against each other. `Act` draws the way from one pose to the next, so nobody snaps.
+- Held things hang on the hand (`held={'bag': ('R', ...)}`). Run `tests/test_body.py`, then look at every pose on a sheet before building the scenes.
+- Two hands, two legs, nothing goes through anything. Nobody pops in, and whoever leaves is seen leaving.
+
+## Camera, time, sound, words
+- The camera always moves for a reason. From the side, then through your eyes.
+- A beat of silence before each surprise and after each important line. Only blows and escapes are fast. Blows shake and slow down time.
+- One clear real sound for each thing you see. Voices with feeling, echo of the place.
+- Fat white and gold words, each line under 8 words, never over a face.
+- The last picture leads back into the first.

@@ -187,6 +187,97 @@ def flesh_shirt(seed):
     return cloth(pal('8e9cb0', 'c4cfdb', 'eef3f6', 'ffffff'), seed, level=.75)
 
 
+# ---------- joints ----------
+UPPER, FORE = .235, .225                                      # upper arm, forearm
+
+
+def natural(u, x):
+    """Where an elbow goes when nobody thinks about it. u: from the shoulder to the hand, x: 1 left, -1 right.
+    Hanging: behind you. Hand in front: it points down. Hand over the head: in front."""
+    out = math.degrees(math.asin(np.clip(u[0] * x, -1, 1)))
+    fwd = math.degrees(math.atan2(-u[1], -u[2]))
+    return turn_m((1, 0, 0), -fwd) @ turn_m((0, 1, 0), -out * x) @ A([x * .34, 1, 0]) + A([0, 0, -.35])
+
+
+def arm(fwd=0, out=8, bend=14, inn=0, pro=0, wr=0):
+    """An arm the way a body moves it, in degrees. fwd: the upper arm goes forward (90 straight ahead, 180 up, -40 back). out: away from the body.
+    bend: the elbow (0 straight, 90 a right angle, 140 all the way). inn: the forearm turns inwards, across the body. pro: the palm turns down (90) or up (-90). wr: the hand bends towards its palm."""
+    return fwd, out, bend, inn, pro, wr
+
+
+def chest(q, me, f=.95):
+    """How the chest is turned."""
+    return turn_m((1, 0, 0), q.get('lean', 0.) * f + me['hunch'] * f * f) @ turn_m((0, 0, 1), q.get('twist', 0.) * f) @ turn_m((0, 1, 0), q.get('slope', 0.) * f)
+
+
+def spine(p, q, me, f=None):
+    """Bends the body: hips that shift and tilt, a back that leans, turns and sways, shoulders that tilt the other way."""
+    p = np.asarray(p, float)
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    dz = z - .74
+    f = np.clip(dz / .42, 0, 1) if f is None else np.full_like(z, f)
+    a, t = np.radians(q.get('lean', 0.)) * f + np.radians(me['hunch']) * f * f, np.radians(q.get('twist', 0.)) * f + np.radians(q.get('hipturn', 0.)) * (1 - f)
+    s = np.radians(q.get('tip', 0.)) * (1 - f) + np.radians(q.get('slope', 0.)) * f
+    x, dz = x * np.cos(s) + math.tan(math.radians(q.get('side', 0.))) * np.maximum(dz, 0), dz - x * np.sin(s)
+    x, y = x * np.cos(t) - y * np.sin(t), x * np.sin(t) + y * np.cos(t)
+    sx, sy = q.get('sway', (0., 0.))
+    return np.stack([x + sx, y * np.cos(a) - dz * np.sin(a) - sy, y * np.sin(a) + dz * np.cos(a) + .74 + q.get('hips', .69) - .74 + q.get('bob', 0.)], -1)
+
+
+def limit(v, u, most):
+    """v, but never further than so many degrees away from u."""
+    v, u = unit(v), unit(u)
+    c = float(np.dot(v, u))
+    if c >= math.cos(math.radians(most)):
+        return v
+    w = v - u * c
+    w = unit(w) if np.linalg.norm(w) > 1e-6 else unit(np.cross(u, (0, 0, 1)) + 1e-6)
+    return u * math.cos(math.radians(most)) + w * math.sin(math.radians(most))
+
+
+def arm_of(q, side, me):
+    """Shoulder, elbow, wrist, where the hand points, where the palm looks, and which way the elbow sticks out.
+    q['arms'][side] = arm(...) moves with the body. q['hands'][side] = a place in the room, for hands that touch something."""
+    x = 1 if side == 'L' else -1
+    R = chest(q, me)
+    S0 = spine(A([x * .150 * me['wide'], .004, 1.098]), q, me, .95) + R @ A([0, 0, q.get('shrug', 0.)])
+    blade = lambda u: R @ A([-x * .012 * max(-u[1], 0), -.030 * max(-u[1], 0), .040 * np.clip((u[2] + .25) / 1.25, 0, 1)])      # the shoulder helps when an arm reaches out or up
+    way = (q.get('arms') or {}).get(side)
+    if way is not None and len(way) == 4:                         # four directions, from between()
+        up, fore, fd, pn = (R @ unit(A(v, float)) for v in way)
+        S = S0 + blade(R.T @ up)
+        E = S + up * UPPER
+        W = E + fore * FORE
+        return S, E, W, fd, unit(pn - fd * np.dot(pn, fd)), unit(E - (S + W) / 2 + 1e-9)
+    if way is not None:
+        fwd, out, bend, inn, pro, wr = (*way, *(0,) * (6 - len(way)))
+        F = R @ turn_m((1, 0, 0), -fwd) @ turn_m((0, 1, 0), -out * x)
+        i, b = math.radians(inn), math.radians(np.clip(bend, 2, 148))
+        up, b0, pn = F @ A([0, 0, -1.]), F @ A([-x * math.sin(i), -math.cos(i), 0]), F @ A([-x * math.cos(i), math.sin(i), 0])
+        fore = up * math.cos(b) + b0 * math.sin(b)
+        pn = turn_m(fore, pro * x) @ pn
+        fd = unit(fore * math.cos(math.radians(wr)) + pn * math.sin(math.radians(wr)))
+        S = S0 + blade(R.T @ up)
+        E = S + up * UPPER
+        return S, E, E + fore * FORE, fd, unit(pn - fd * np.dot(pn, fd)), -b0
+    W = A((q.get('hands') or {}).get(side, (x * (.226 + .03 * me['belly']), -.050, .662)), float)
+    S = S0 + blade(R.T @ unit(W - S0))
+    d = W - S
+    D = min(max(np.linalg.norm(d), .150), UPPER + FORE - .002)
+    u = unit(d)
+    W = S + u * D
+    hint = (q.get('elbows') or {}).get(side)
+    hint = natural(u, x) if hint is None else A(hint, float)
+    k = (UPPER ** 2 - FORE ** 2 + D * D) / (2 * D)
+    o = unit(hint - u * np.dot(hint, u))
+    E = S + u * k + o * math.sqrt(max(UPPER ** 2 - k * k, 0))
+    fore = unit(W - E)
+    fd = limit((q.get('points') or {}).get(side, fore + A([0, -.10, -.08])), fore, 58)
+    pn = A((q.get('palms') or {}).get(side, (-x, 0, 0)), float)
+    pn = pn - fd * np.dot(pn, fd)
+    return S, E, W, fd, unit(pn) if np.linalg.norm(pn) > 1e-4 else unit(np.cross(fd, (0, 1, .1))), o
+
+
 class Person:
     def __init__(self, name='you', skin='warm', hair=pal('1c1018', '33191d', '552a22', '7e4128', 'b26a3a'), iris=('3a2116', 'a3672f'), locks=None,
                  top='coat', coat=pal('6b3410', 'a8590f', 'd9860f', 'f2ad1f', 'ffd35a'), shirt=pal('10222e', '1b3a4b', '28566a', '3f8090'), trousers=pal('141b33', '22305a', '35498a', '5470b4', '89a3d6'),
@@ -514,11 +605,13 @@ class Person:
         image(f'{self.name}_head_color', s.c)
 
     # ---- pose ----
-    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69, toes=None, cloth=(0, 0)):
-        B = {}
+    def rest(self, top='coat', lower=True, at=(0, 0, 0), yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hands=None, elbows=None, points=None, palms=None, curl=None, feet=None, hips=.69, toes=None, cloth=(0, 0),
+             arms=None, sway=(0., 0.), tip=0., slope=0., side=0., shrug=0., hipturn=0., splay=7.):
+        """sway: the hips go sideways (+ left) and forward, in metres. tip: the left hip sinks. slope: the left shoulder sinks. side: the back leans to the left. shrug: shoulders up, in metres.
+        hipturn: the hips turn while the feet stay. splay: how far the toes point outwards. arms: arm(...) for each side."""
+        B, self.grip = {}, {}                                  # grip: where each hand holds things
         yawm = turn_m((0, 0, 1), yaw)
         hands = hands or {}
-        drop = hips - .74 + bob
         me, coat = self.body, top in OPEN
         limb = me['limb']
 
@@ -530,15 +623,10 @@ class Person:
                 out.append((z, w * (me['wide'] + .30 * b + .16 * c), d * (.5 + .5 * me['wide'] + .55 * b + .10 * c), y - .050 * b))
             return out
 
+        Q = dict(lean=lean, twist=twist, bob=bob, hips=hips, sway=sway, tip=tip, slope=slope, side=side, shrug=shrug, hipturn=hipturn, hands=hands, elbows=elbows, points=points, palms=palms, arms=arms)
+
         def bend(p, f=None):
-            p = np.asarray(p, float)
-            z = p[..., 2]
-            f = np.clip((z - .74) / .42, 0, 1) if f is None else np.full_like(z, f)
-            a, t = np.radians(lean) * f + np.radians(me['hunch']) * f * f, np.radians(twist) * f
-            x, y = p[..., 0] * np.cos(t) - p[..., 1] * np.sin(t), p[..., 0] * np.sin(t) + p[..., 1] * np.cos(t)
-            dz = z - .74
-            y2, z2 = y * np.cos(a) - dz * np.sin(a), y * np.sin(a) + dz * np.cos(a) + .74
-            return np.stack([x, y2, z2 + drop], -1)
+            return spine(p, Q, me, f)
         n = 12
         fat = 0 if coat else .012
         body = [(1.168, .070, .066, .010), (1.150, .110, .080, .008), (1.115, .160, .096, .004), (1.03, .166, .112, 0), (.93, .160, .110, 0), (.82, .158, .108, 0), (.72, .166, .114, 0)]
@@ -568,20 +656,9 @@ class Person:
         chin = base + A([0, 0, .038])
         B['neck'] = tube([chin + A([0, .012, .035]), (chin + base) / 2 + A([0, .010, -.005]), base + A([0, .006, -.03])], [.054, .050, .056], 8)
         for side, x in (('L', 1), ('R', -1)):
-            S = bend(A([x * .150 * me['wide'], .004, 1.098]), .95)
-            W = A(hands.get(side, (x * (.226 + .03 * me['belly']), -.050, .662)), float)
-            hint = A((elbows or {}).get(side, (x * .38, .92, -.15)), float)
-            l1, l2 = .235, .225
-            d = W - S
-            D = min(np.linalg.norm(d), l1 + l2 - .002)
-            u = unit(d)
-            W = S + u * D
-            k = (l1 ** 2 - l2 ** 2 + D * D) / (2 * D)
-            o = unit(hint - u * np.dot(hint, u))
-            E = S + u * k + o * math.sqrt(max(l1 ** 2 - k * k, 0))
-            fd = unit((points or {}).get(side, unit(W - E) + A([0, -.12, -.1])))
-            pn = A((palms or {}).get(side, (-x, 0, 0)), float)
-            pn = unit(pn - fd * np.dot(pn, fd))
+            S, E, W, fd, pn, o = arm_of(Q, side, me)
+            u = unit(W - S)
+            self.grip[side] = yawm @ ((W + fd * .070 + pn * .022) * me['tall']) + A(at)
             th = np.cross(fd, pn) * (1 if side == 'R' else -1)        # towards the thumb
             j = .010 if top == 'coat' else .004
             inn = S + A([-x * .030, 0, .012])
@@ -617,7 +694,8 @@ class Person:
                     B[k] = (B[k] - W) * 1.24 + W
             if lower:
                 f = A((feet or {}).get(side, (x * .095, 0, 0)), float)
-                h = A([x * .078, .004, .735 + drop])
+                h = spine(A([x * .078, .004, .735]), Q, me, 0.)
+                knee = turn_m((0, 0, 1), hipturn * .5 + splay * x) @ A([x * .06, -1, 0])
                 up = (toes or {}).get(side, 0.)                       # toes up (+) on the heel, heel up (-) on the ball of the foot
                 spot, tip = f + A([0, .075 if up > 0 else -.085, 0]), turn_m((1, 0, 0), -up)
                 lift = A([0, 0, (.030 if up > 0 else .096) * abs(math.sin(math.radians(up)))])      # the tip stays on the ground, not in it
@@ -626,7 +704,7 @@ class Person:
                 d = an - h
                 D = min(np.linalg.norm(d), 2 * l - .001)
                 u = unit(d)
-                kn = h + u * D / 2 + unit(A([x * .10, -1, 0]) - u * np.dot(A([x * .10, -1, 0]), u)) * math.sqrt(max(l * l - D * D / 4, 0))
+                kn = h + u * D / 2 + unit(knee - u * np.dot(knee, u)) * math.sqrt(max(l * l - D * D / 4, 0))
                 B[f'leg{side}'] = tube([h + A([0, 0, .02]), h * .72 + kn * .28, h * .30 + kn * .70, kn, kn * .72 + an * .28, kn * .35 + an * .65, an + A([0, 0, .012])],
                                        [(a * limb, b * limb) for a, b in ((.082, .092), (.081, .088), (.067, .074), (.061, .068), (.064, .070), (.058, .061), (.055, .056))], 8, side=(1, 0, 0))
                 B[f'roll{side}'] = tube([an + A([0, 0, .040]), an + A([0, 0, .034]), an + A([0, 0, .000]), an + A([0, 0, -.004])], [.054, .063, .064, .055], 8, side=(1, 0, 0))
@@ -638,9 +716,9 @@ class Person:
                                         [(a * big, b * big) for a, b in [(.024, .014), (.042, .016), (.047, .016), (.052, .016), (.055, .016), (.044, .015), (.022, .011)]], 9, side=(1, 0, 0))
                 B[f'tongue{side}'] = tube(y((-.052, .088), (-.030, .108), (-.012, .130), (-.010, .134)), [(.020, .006), (.024, .008), (.025, .008), (.018, .003)], 5, side=(1, 0, 0))
                 for k in ('shoe', 'sole', 'tongue'):
-                    B[k + side] = (B[k + side] - spot) @ tip.T + spot + lift
+                    B[k + side] = ((B[k + side] - spot) @ tip.T + spot + lift - an) @ turn_m((0, 0, 1), splay * x).T + an
         if lower:
-            B['seat'] = loft([(z + drop, w, d, y) for z, w, d, y in shape([(.80, .150, .100, 0), (.75, .160, .108, .002), (.69, .158, .106, .004), (.655, .095, .066, .004)])], n)
+            B['seat'] = bend(loft(shape([(.80, .150, .100, 0), (.75, .160, .108, .002), (.69, .158, .106, .004), (.655, .095, .066, .004)]), n), 0.)
             if self.skirt:                                     # hangs around both legs
                 rows, L, R = [], *(A([B[f'leg{q}'][i].mean(0) for i in range(7)]) for q in 'LR')
                 a = math.pi / 2 + np.arange(16) / 16 * 2 * math.pi
@@ -800,44 +878,69 @@ def swing(poses, **how):
     return {k: (dict(p, cloth=at(k)[:2], hair=(at(k)[2], at(k)[1] * .3)) if at(k) else p, f) for k, (p, f) in poses.items()}
 
 
-def walk(ph, stride=.21, lean=9, arms=.17):
-    """One moment of a walk. ph: 0 to 1 is two steps."""
-    feet, toes = {}, {}
-    for side, x, q in (('L', .07, ph % 1), ('R', -.07, (ph + .5) % 1)):
-        if q < .5:
-            y, z = -stride * (1 - 4 * q), 0
-            up = 24 * max(0, 1 - q / .10) if q < .10 else -38 * max(0, (q - .34) / .16) ** 1.4
-        else:
-            u = (q - .5) * 2
-            e = u * u * (3 - 2 * u)
-            y, z = stride * (1 - 2 * e), .115 * math.sin(math.pi * u ** .8)
-            up = -38 * (1 - u) ** 1.5 + 24 * max(0, (u - .6) / .4)
-        feet[side], toes[side] = (x, y, z), up
-    c = math.cos(2 * math.pi * ph)
-    return dict(feet=feet, toes=toes, hips=.688 + .014 * math.sin(4 * math.pi * ph - .9), lean=lean, twist=9 * c, nod=5, look=-7 * c,
-                cloth=(.024 + .022 * math.sin(4 * math.pi * ph - 1.2), .016 * math.sin(2 * math.pi * ph - .8)), hair=(.012 + .011 * math.sin(4 * math.pi * ph - 1.7), 0),
-                hands={'L': (.218, -.05 + arms * c, .690 + .050 * abs(c)), 'R': (-.218, -.05 - arms * c, .690 + .050 * abs(c))}, curl={'L': 'grip', 'R': 'grip'})
+def around(ph, keys):
+    """A soft curve through a cycle. keys: (when, how much), when from 0 to 1."""
+    k, v = A(keys, float).T
+    p = (np.arange(-120, 240) + .5) / 120
+    y = np.interp(p, np.concatenate([k - 1, k, k + 1]), np.concatenate([v, v, v]))
+    w = np.exp(-.5 * (np.arange(-9, 10) / 3.4) ** 2)
+    y = np.convolve(y, w / w.sum(), 'same')
+    return float(np.interp(ph % 1, p, y))
 
 
-def run(ph, stride=.34, lean=24):
-    """One moment of a run. ph: 0 to 1 is two steps. Both feet leave the ground twice."""
-    feet, toes = {}, {}
-    for side, x, q in (('L', .06, ph % 1), ('R', -.06, (ph + .5) % 1)):
-        if q < .36:                                          # pushing
-            u = q / .36
-            y, z, up = -stride * .55 * (1 - u) + stride * .95 * u, 0, -48 * max(0, u - .4) / .6
-        else:                                                # flying: heel up to the seat, knee forward, reach
-            u = (q - .36) / .64
-            y = stride * .95 * math.cos(math.pi * min(1, u * 1.15)) - stride * .25 * math.sin(math.pi * u)
-            z = .34 * math.sin(math.pi * min(1, u * 1.05)) ** 1.1 * (1 - .35 * u)
-            up = -62 * (1 - u) ** .8 + 16 * u
-        feet[side], toes[side] = (x, y, max(0, z)), up
-    c, air = math.cos(2 * math.pi * ph + .5), math.sin(4 * math.pi * ph - 1.0)
-    arm = lambda k: (-.07 - .27 * max(0, -k) + .24 * max(0, k), .86 + .20 * max(0, -k) + .02 * max(0, k))
-    (yl, zl), (yr, zr) = arm(c), arm(-c)
-    return dict(feet=feet, toes=toes, hips=.665 + .035 * air, lean=lean, twist=15 * c, nod=-14, look=-10 * c,
-                cloth=(.095 + .035 * math.sin(4 * math.pi * ph - 1.4), .02 * math.sin(2 * math.pi * ph)), hair=(.034 + .016 * math.sin(4 * math.pi * ph - 2), 0),
-                hands={'L': (.21, yl, zl), 'R': (-.21, yr, zr)}, elbows={'L': (.5, 1., -.35), 'R': (-.5, 1., -.35)}, curl={'L': .95, 'R': .95})
+# One leg through one cycle, from the moment its foot lands: how far the thigh swings forward, how far the knee is bent, how far the toes point up. In degrees.
+WALK = dict(thigh=((0, 24), (.12, 19), (.30, 3), (.48, -15), (.58, -13), (.70, 9), (.82, 26), (.92, 29)), knee=((0, 6), (.12, 20), (.30, 9), (.46, 9), (.58, 38), (.70, 64), (.82, 44), (.93, 8)),
+            toes=((0, 20), (.08, 3), (.30, 0), (.44, -12), (.56, -40), (.66, -46), (.80, -10), (.92, 18)))
+RUN = dict(thigh=((0, 34), (.10, 26), (.22, 4), (.35, -24), (.46, -26), (.58, 6), (.70, 44), (.80, 62), (.90, 54)), knee=((0, 22), (.10, 42), (.22, 34), (.35, 16), (.46, 46), (.58, 104), (.70, 116), (.80, 92), (.90, 48)),
+           toes=((0, 8), (.09, 0), (.20, -4), (.34, -46), (.46, -70), (.60, -62), (.74, -30), (.88, 4)))
+LEG = .312
+
+
+def foot_of(thigh, knee, up, x, hip):
+    """Where the foot is for these angles. hip: height of the hip joint."""
+    a, b = math.radians(thigh), math.radians(thigh - knee)
+    an = A([x, .004 - LEG * (math.sin(a) + math.sin(b)), hip - LEG * (math.cos(a) + math.cos(b))])
+    s = A([0, .075 if up > 0 else -.085, 0])
+    off = (A([0, .018, .085]) - s) @ turn_m((1, 0, 0), -up).T + s + A([0, 0, (.030 if up > 0 else .096) * abs(math.sin(math.radians(up)))])
+    return an - off
+
+
+def steps(curves, ph, k=1., wide=.07):
+    """Both feet, and how high the hips have to be so that the lower foot stands on the ground."""
+    feet, toes, low = {}, {}, []
+    for s, x, q in (('L', wide, ph), ('R', -wide, ph + .5)):
+        up = around(q, curves['toes']) * min(1, .4 + .6 * k)
+        th, kn = around(q, curves['thigh']) * k, around(q, curves['knee']) * (.35 + .65 * k)
+        feet[s], toes[s] = foot_of(th, kn, up, x, 0.), up
+        low.append(-feet[s][2])
+    return feet, toes, max(low) - .004
+
+
+def walk(ph, stride=.21, lean=6, arms=1., wide=.062):
+    """One moment of a walk. ph: 0 to 1 is two steps. The hips sway over the foot that carries, shoulders and arms go the other way, the head stays calm."""
+    k = stride / .21
+    feet, toes, high = steps(WALK, ph, k, wide)
+    c, s2 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph)
+    feet = {s: (p[0], p[1], max(p[2] + high, 0)) for s, p in feet.items()}
+    a = 26 * k * (arms if arms > .3 else 1)
+    late = math.cos(2 * math.pi * (ph - .04))
+    return dict(feet=feet, toes=toes, hips=high + .004, lean=lean, twist=11 * c * k, hipturn=-9 * c * k, sway=(.022 * s2, 0), tip=-4.5 * s2, slope=3.5 * s2, nod=4 + 1.5 * math.cos(4 * math.pi * ph), look=-9 * c * k, tilt=-1.5 * s2, splay=6,
+                cloth=(.022 + .022 * math.sin(4 * math.pi * ph - 1.2), .018 * math.sin(2 * math.pi * ph - .8)), hair=(.012 + .011 * math.sin(4 * math.pi * ph - 1.7), 0),
+                arms={'L': arm(-4 - a * c, 7, 20 - 12 * late, 14, 10, 8 * late), 'R': arm(-4 + a * c, 7, 20 + 12 * late, 14, 10, -8 * late)}, curl={'L': 'rest', 'R': 'rest'})
+
+
+def run(ph, stride=.34, lean=17, wide=.05):
+    """One moment of a run. ph: 0 to 1 is two steps. The back leg pushes all the way out, the front knee comes up, and both feet leave the ground twice."""
+    k = stride / .34
+    feet, toes, high = steps(RUN, ph, k, wide)
+    h = np.mean([steps(RUN, ph + d, k, wide)[2] for d in np.linspace(-.12, .12, 9)])         # the body flies in a soft line
+    fly = .034 * max(0, math.cos(4 * math.pi * (ph - .455)))
+    feet = {s: (p[0], p[1], max(p[2] + max(high, h) + fly, 0)) for s, p in feet.items()}
+    c, s2 = math.cos(2 * math.pi * ph + .35), math.sin(2 * math.pi * ph)
+    pump = lambda c: arm(-14 - 46 * c, 12, 96 - 16 * c, 16 + 12 * max(-c, 0), 4, 0)
+    return dict(feet=feet, toes=toes, hips=max(high, h) + fly, lean=lean, twist=16 * c, hipturn=-12 * c, sway=(.012 * s2, .0), tip=-5 * s2, slope=5 * s2, nod=-8, look=-13 * c, splay=2,
+                cloth=(.085 + .035 * math.sin(4 * math.pi * ph - 1.4), .02 * math.sin(2 * math.pi * ph)), hair=(.034 + .016 * math.sin(4 * math.pi * ph - 2), 0),
+                arms={'L': pump(c), 'R': pump(-c)}, curl={'L': .9, 'R': .9})
 
 
 # ---------- feelings and moves ----------
@@ -855,13 +958,15 @@ def feel(name, mouth=None, *more):
 
 
 REST = dict(yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hips=.69, hands={'L': (.226, -.05, .662), 'R': (-.226, -.05, .662)}, elbows={'L': (.38, .92, -.15), 'R': (-.38, .92, -.15)},
-            points={'L': (0, -.2, -1), 'R': (0, -.2, -1)}, palms={'L': (-1, 0, 0), 'R': (1, 0, 0)}, curl={'L': HAND['rest'], 'R': HAND['rest']}, feet={'L': (.095, 0, 0), 'R': (-.095, 0, 0)}, toes={'L': 0., 'R': 0.}, cloth=(0., 0.), hair=(0., 0.))
-LATE = {'hips': 0, 'bob': 0, 'feet': 0, 'toes': 0, 'look': 0, 'yaw': .03, 'lean': .05, 'twist': .06, 'nod': .10, 'tilt': .10, 'elbows': .10, 'hands': .12, 'points': .20, 'palms': .20, 'curl': .20}
+            points={'L': (0, -.2, -1), 'R': (0, -.2, -1)}, palms={'L': (-1, 0, 0), 'R': (1, 0, 0)}, curl={'L': HAND['rest'], 'R': HAND['rest']}, feet={'L': (.095, 0, 0), 'R': (-.095, 0, 0)}, toes={'L': 0., 'R': 0.}, cloth=(0., 0.), hair=(0., 0.),
+            sway=(0., 0.), tip=0., slope=0., side=0., shrug=0., hipturn=0., splay=7.)
+LATE = {'hips': 0, 'bob': 0, 'feet': 0, 'toes': 0, 'look': 0, 'sway': 0, 'tip': 0, 'hipturn': 0, 'side': .04, 'slope': .06, 'shrug': .08, 'arms': .12, 'yaw': .03, 'lean': .05, 'twist': .06, 'nod': .10, 'tilt': .10, 'elbows': .10, 'hands': .12, 'points': .20, 'palms': .20, 'curl': .20}
 
 
 def full(pose):
     """A pose with everything in it that it left out."""
     q = {}
+    pose = {k: v for k, v in pose.items() if v is not None}
     for k, v in REST.items():
         w = pose.get(k, v)
         if isinstance(v, dict):
@@ -877,6 +982,8 @@ def between(a, b, u):
     mix = lambda x, y, k: tuple(np.asarray(x, float) * (1 - k) + np.asarray(y, float) * k) if not np.isscalar(x) else x * (1 - k) + y * k
     for k in REST:
         w = u(k)
+        if k in ('hands', 'elbows', 'points', 'palms'):        # arms are mixed as directions, so a hand travels in a curve around its shoulder
+            continue
         if k == 'feet':                                        # a foot that goes somewhere is lifted
             q[k] = {}
             for i in 'LR':
@@ -887,7 +994,38 @@ def between(a, b, u):
             q[k] = {i: (list if k == 'curl' else lambda v: v)(mix(a[k][i], b[k][i], min(max(w, 0), 1) if k in ('curl', 'toes') else w)) for i in 'LR'}
         else:
             q[k] = mix(a[k], b[k], w)
-    return {**{k: v for k, v in b.items() if k not in q}, **q}
+    q['arms'] = {}
+    for i in 'LR':
+        x, y = (p.get('arms', {}).get(i) for p in (a, b))
+        w = u('arms')
+        if x is not None and y is not None and len(x) == len(y) == 6:
+            q['arms'][i] = tuple(p * (1 - w) + r * w for p, r in zip(x, y))
+        else:
+            x, y = ways(a, i), ways(b, i)
+            q['arms'][i] = tuple(tuple(swing_to(p, r, u(j))) for p, r, j in zip(x, y, ('arms', 'elbows', 'points', 'palms')))
+    return {**{k: v for k, v in b.items() if k not in q and k not in ('hands', 'elbows', 'points', 'palms')}, **q}
+
+
+PLAIN = {'tall': 1., 'wide': 1., 'belly': 0., 'chest': 0., 'limb': 1., 'hunch': 0.}
+
+
+def ways(q, side):
+    """An arm as four directions in the measures of the chest: upper arm, forearm, hand, palm."""
+    S, E, W, fd, pn, _ = arm_of(q, side, PLAIN)
+    R = chest(q, PLAIN).T
+    return R @ unit(E - S), R @ unit(W - E), R @ fd, R @ pn
+
+
+def swing_to(a, b, w):
+    """From one direction to another along a curve. w may be a little under 0 or over 1."""
+    a, b = unit(A(a, float)), unit(A(b, float))
+    c = float(np.clip(np.dot(a, b), -1, 1))
+    n = np.cross(a, b)
+    if np.linalg.norm(n) < 1e-4:
+        if c > 0:
+            return b
+        n = np.cross(a, (1., .05, 0))                           # straight up from straight down: past the front
+    return turn_m(n, math.degrees(math.acos(c)) * w) @ a
 
 
 def move(name, a, b, n=8, wind=.10, over=.10, faces=None, hold=0):
@@ -916,5 +1054,8 @@ def talk(name, pose, face, mouths=('press', 'ah', 'ee', 'oo'), much=1.):
     out, p = {}, full(pose)
     for m, (nod, tilt, up) in zip(mouths, ((0, 0, 0), (-4, 2, .022), (2, -3, .010), (3, 1, -.008))):
         h = {k: (v[0], v[1], v[2] + up * much * (v[2] > .75)) for k, v in p['hands'].items()}
-        out[f'{name}_{m}'] = {**p, 'nod': p['nod'] + nod * much, 'tilt': p['tilt'] + tilt * much, 'hands': h}, {**face, 'mouth': m if m != 'press' else face['mouth'] if face['mouth'] not in ('laugh', 'scream', 'gasp', 'oh') else 'calm'}
+        more = {}
+        if p.get('arms'):                                      # the whole arm talks, from the elbow
+            more['arms'] = {k: (v[0] + 140 * up * much, v[1], v[2] + 300 * up * much * (v[2] > 40), *v[3:]) if len(v) == 6 else v for k, v in p['arms'].items()}
+        out[f'{name}_{m}'] = {**p, 'nod': p['nod'] + nod * much, 'tilt': p['tilt'] + tilt * much, 'slope': p['slope'] + tilt * .6 * much, 'shrug': p['shrug'] + max(up, 0) * .4 * much, 'hands': h, **more}, {**face, 'mouth': m if m != 'press' else face['mouth'] if face['mouth'] not in ('laugh', 'scream', 'gasp', 'oh') else 'calm'}
     return out

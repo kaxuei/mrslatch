@@ -85,6 +85,14 @@ def stones(w, h, colors, size, seed, gap=.16):
     return s
 
 
+def wet(o):
+    """A film of water on top: it mirrors the lamps and whoever stands there."""
+    b = next(n for n in o.active_material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    for k, v in (('Coat Weight', 1.), ('Coat IOR', 2.2), ('Coat Roughness', .06)):
+        b.inputs[k].default_value = v
+    return o
+
+
 def fence(w, h):
     s = Skin(w, h, 41)
     r = np.random.default_rng(4)

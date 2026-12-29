@@ -21,6 +21,7 @@ from robbing_the_bank import BRASS, CROWD, GRAN, GREEN, KID, BOSS, MARBLE, WOOD,
 from home import Home
 from stage import GREY, N, P, WHITE, Actor, Bits, planks, shine
 import street
+from town import board, column, pediment
 from street import Street, facade, shingles, stones
 from already_home import HOWL
 from wrong_suitcase import STEEL, apron, case, pane
@@ -84,35 +85,6 @@ class Rack(Zipped):
         self.look((.12, -4.6, 1.16), (.12, 0, 1.075), 112, 9)
 
 
-def column(h):
-    w = 38
-    s = Skin(w, h, 4)
-    x = abs(s.x - w / 2 + .5)
-    flute = (s.x % 6 == 2)
-    s.tone(np.clip(.86 - (s.x / w) ** 1.5 * .55 - .22 * flute + (s.blotch(9, 3) - .5) * .22, 0, 1), MARBLE, .4)
-    cap = (s.y < 13) | (s.y > h - 13)
-    s.tone(np.clip(.8 - .10 * (s.y % 5) + (s.blotch(6, 2) - .5) * .2, 0, 1), MARBLE, .3, cap)
-    s.a = cap | (x < 14.5)
-    s.a &= ~((s.y < 13) & (x > 19 - s.y * .35)) | (s.y < 5)
-    return s
-
-
-def pediment(w, h):
-    """The triangle on top of the bank. The face in it is the mask."""
-    s = Skin(w, h, 6)
-    x = abs(s.x - w / 2 + .5)
-    slope = h - x * h / (w / 2)
-    s.a = (h - s.y) < np.maximum(slope, 9)
-    s.tone(np.clip(.26 + (s.blotch(16, 3) - .5) * .4, 0, 1), MARBLE, .4)
-    rim = s.a & (((slope - (h - s.y)) < 7) | (s.y > h - 9))
-    s.tone(np.clip(.6 - .10 * (s.y % 3), 0, 1), MARBLE, .3, rim)
-    m = mask_skin(30, 34, far=True)
-    m.a = (((m.x - 14.5) / 15.2) ** 2 + ((m.y - 15.5) / 18.5) ** 2) < 1
-    j, i = np.nonzero(m.a)
-    s.c[j + h - 60, i + w // 2 - 15] = m.c[j, i] * .8
-    return s
-
-
 def tail(w=104, h=130):
     """The fin of a plane standing behind the hall, with a red light on top."""
     s = Skin(w, h, 7)
@@ -124,26 +96,6 @@ def tail(w=104, h=130):
     s.glow[s.a] = .16
     top = s.y < 6
     s.c[top], s.glow[top] = pal('ff4a3a')[0], 12
-    return s
-
-
-def board(rows, ink, ground, edge, w=184, size=30):
-    """A shop sign with fat letters, so that it can be read on a phone."""
-    from PIL import Image, ImageDraw, ImageFont
-    f, gap = ImageFont.truetype(f'{HERE}/fonts/Lilita.ttf', size), size - 2
-    h = gap * len(rows) + 14
-    im = Image.new('1', (w, h))
-    d = ImageDraw.Draw(im)
-    d.fontmode = '1'
-    for i, r in enumerate(rows):
-        d.text(((w - f.getlength(r)) // 2, 6 + i * gap - size * .10), r, 1, f)
-    s = plate(w, h, ground, 3, (0, 0), .4, .42, .5)
-    q = A(im)
-    low = np.roll(q, 2, 0) & ~q                                  # a dark edge under each letter
-    s.c[low], s.up[low] = ground[0] * .5, 0
-    s.c[q], s.up[q], s.glow[q] = ink, .6, .30
-    rim = (s.x < 3) | (s.x > w - 4) | (s.y < 3) | (s.y > h - 4)
-    s.c[rim], s.glow[rim] = edge * .6, 0
     return s
 
 

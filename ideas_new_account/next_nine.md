@@ -1,6 +1,6 @@
 # The next nine films
 
-Written December 29, 2026. **Not approved yet.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
+Written December 29, 2026. **Approved on December 29, 2026: all nine stories and the voices (Gemini for everybody). The lines are recorded in `engine/voice/`.** Same town as the first three films. Every line is also on screen. About 11 PM Manila, one a day. With the first three that makes twelve, which is four full rows of three on the profile.
 
 ## 4. Getaway driving test
 

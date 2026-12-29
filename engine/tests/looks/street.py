@@ -14,7 +14,7 @@ import pace
 from home import SEAT, Home, kin, lamp, planks
 from props import Holder, tiny_phone
 from pixel import BAYER, Skin, pal, slab
-from stage import Bits, cloud, drops, low, power, shine
+from stage import Bits, cloud, drops, low, power, shine, wet
 
 A = np.array
 P = .012                                                       # one pixel outside: 12 mm
@@ -154,14 +154,6 @@ def shingles(w, h, seed):
     return s
 
 
-def wet(o):
-    """A film of water on top: it mirrors the lamps and whoever stands there."""
-    b = next(n for n in o.active_material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    for k, v in (('Coat Weight', 1.), ('Coat IOR', 2.2), ('Coat Roughness', .06)):
-        b.inputs[k].default_value = v
-    return o
-
-
 def ground(w, h):
     s = stones(w, h, pal('151a28', '262d3e', '3b4356', '566073', '7e8896'), 17, 9, .13)
     grass = s.blotch(34, 5) * .7 + s.blotch(8, 6) * .3 + .35 * np.exp(-((s.y - h * .06) / (h * .05)) ** 2) + .25 * (s.y > h * .82) > .66
@@ -248,7 +240,7 @@ def tree(w, h, seed, bark, leaves, lean=0., leafy=1.):
     return s
 
 
-def town(w, h, seed, tone, lit, step=70):
+def town(w, h, seed, tone, lit, step=70, haze=0.):
     """Roofs far away, a few windows still lit."""
     s = Skin(w, h, seed)
     r = np.random.default_rng(seed)
@@ -269,6 +261,7 @@ def town(w, h, seed, tone, lit, step=70):
         x += n + int(r.random() * 14)
     s.tone(np.clip(.5 + (s.blotch(12, seed) - .5) * .5 + .25 * (s.y / h), 0, 1), tone, .4)
     s.c[s.glow > 0] = lit
+    s.glow = np.maximum(s.glow, haze)                         # far away the air itself is bright
     return s
 
 
