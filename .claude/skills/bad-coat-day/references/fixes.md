@@ -25,6 +25,9 @@
 | Voices too loud against the place | Two places in one shot | `ROOMS`, one name for each place |
 | The computer kills a program | Four film programs take 11 GB of 16 | `film.py` gives its pictures to the others and goes on. `look.py`, `people.py` and `test_moments.py` refuse to start beside a film (`spare.py`): write the next film's file meanwhile. Never read the whole chat log into memory |
 | Somebody has grey hands or a grey shirt on small pictures | The first pose of a person picks the colors for all of them, and it showed the back | Put the pose that faces the camera first in the list of poses (`late_funeral.py` sorts them) |
+| The street goes dark when a car drives off | `view(x)` moves the sun and the sky with the car | Give `view()` the place of whoever stays: `min(X, 3.0)` |
+| Somebody carried on a back seems to stand behind it | Their legs are hidden behind the carrier | Show the near leg a second time in front: `near_leg` in `driving_test.py`, for the poses in between too |
+| `'float' object is not iterable` in a move between two poses | `lc='flat'` is a number, the other hand shapes are lists | `lc=0.` in place of `'flat'` |
 | A pale, empty wall between two shops | A gap in a copied row of houses, with the sky behind | Look down the road from inside: every row needs a house in every place (`BAD LAWYERS` in `town.py`) |
 | `No space left on device` | Old pictures in `out/` | Delete the folders of films you have handed over. Keep the mp4 files |
 | A check says BAD but the program ends with 0 | It printed without failing | A test has to end with `sys.exit(1)` |

@@ -9,7 +9,7 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 1 | You're already home | Tue, December 29 | yes | yes | sent | |
 | 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
 | 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
-| 4 | Getaway driving test | Sat, January 2 | yes, recorded | being filmed | | |
+| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent December 29, waits for a yes | | |
 | 5 | Late for your funeral | Sun, January 3 | yes, recorded | people, places and sounds built, no pictures yet | | |
 | 6 | The pilot's on his break | Mon, January 4 | yes, recorded | people, places and sounds built, no pictures yet | | |
 | 7 | Open wide | Tue, January 5 | yes, recorded | | | |
@@ -21,7 +21,7 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 
 ## 4. Getaway driving test
 
-Saturday, January 2, 11 PM. Comedy. The bank film goes on. About 44 seconds.
+Saturday, January 2, 11 PM. Comedy. The bank film goes on. 57 seconds.
 
 **Rule of the picture:** Everybody follows the traffic rules, even in a police chase.
 
