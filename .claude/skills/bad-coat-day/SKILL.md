@@ -43,6 +43,7 @@ Say in one or two short sentences what you will do before you start, and a line 
 4. **Places, props, light, camera:** `references/scenes.md`. Start from `assets/film.py.txt`. `episodes/driving_test.py` is the fullest example.
 5. **Look often:** `$B look.py <film> <sheet.png> crawl:1.6 zebra:2.1`. Open the sheet and zoom in.
 6. **Hands:** `$B tests/held.py <film>` lists every moment where a thing enters or leaves a hand. Each one needs a reason you can see: taken from somewhere, handed over, or dropped.
+   **Nobody pops:** `$B tests/pops.py <film>` lists everybody and everything that appears, vanishes or jumps inside the picture. Look at each moment with `look.py`.
    **Every moment runs:** `$B tests/test_moments.py <film>` (1 minute). Do it before every filming. A film that stops halfway costs half an hour.
 7. **Sound:** `cues()` in the film file, then `$B soundtrack.py episodes/<film>.py`. `references/sound.md`, part 2.
 8. **Tests:** `$B tests/run_all.py`. It ends with ALL GOOD.

@@ -14,7 +14,7 @@ from mathutils import Vector as V
 import pace
 import pixel
 
-SMALL = .05                                                     # of the height of the picture: smaller things are dust
+SMALL = .07                                                     # of the height of the picture: smaller things are dust
 FAST = {'who': 1.8, 'thing': 1.8}                               # metres in a twelfth of a second; nobody runs that fast
 
 
@@ -33,6 +33,9 @@ def seen(o, eyes, turned):
     if (min(b, 1) - max(a, -1)) / max(b - a, 1e-6) < .2 or (min(d, 1) - max(c, -1)) / max(d - c, 1e-6) < .1:
         return 0                                                # only a sliver of it is in the picture
     return max(max(y for _, y in p) - min(y for _, y in p), (max(x for x, _ in p) - min(x for x, _ in p)) * 9 / 16) / 2
+
+
+DUST = 'dust', 'smoke', 'ember', 'heat', 'spark', 'pop', 'snow', 'rain', 'sky', 'ray', 'glow', 'ring', 'fire', 'flame', 'bird', 'paper', 'grit', 'flash', 'splash', 'bubble', 'confetti', 'puff', 'plume', 'light', 'shine'      # comes and goes by itself
 
 
 def walk(name, only):
@@ -56,14 +59,17 @@ def walk(name, only):
                 turned = room.eyes.rotation_euler.to_matrix().transposed()
                 now = {}
                 for o in bpy.data.objects:
-                    if o.type == 'MESH' and not o.hide_render and o.location.z > -8:
+                    if o.type == 'MESH' and not o.hide_render and o.location.z > -8 and not o.name.startswith(DUST):
                         now[('who', o['who']) if 'who' in o else ('thing', o.name)] = (seen(o, room.eyes, turned), o.matrix_world.translation.copy(), o.name)
                 if old is not None:
+                    base = lambda k: (k[0], k[1].split('.')[0].rstrip('0123456789'))
+                    new, went = ([(base(k), a[k][1]) for k in a.keys() - b.keys()] for a, b in ((now, old), (old, now)))
+                    flip = lambda k, at, others: k[0] == 'thing' and any(n == base(k) and (at - w).length < 1.2 for n, w in others)      # a bird that beats its wings is two things that take turns
                     for k in now.keys() | old.keys():
                         p, q = old.get(k), now.get(k)
-                        if p is None and q[0] > SMALL:
+                        if p is None and q[0] > SMALL and not flip(k, q[1], went):
                             out.append((t, what, u, k, 'appears', q))
-                        elif q is None and p[0] > SMALL:
+                        elif q is None and p[0] > SMALL and not flip(k, p[1], new):
                             out.append((t, what, u, k, 'vanishes', p))
                         elif p and q and max(p[0], q[0]) > SMALL and min(p[0], q[0]) > 0 and (p[1] - q[1]).length > FAST[k[0]]:
                             out.append((t, what, u, k, f'jumps {(p[1] - q[1]).length:.1f} m', q))

@@ -124,7 +124,7 @@ or on GitHub: choose the branch, Code, Download ZIP (it has no history, so nobod
 4. **Acting:** `DO = {shot: {who: Act((second, pose, pictures the way takes), ...)}}`. People change pose 12 times a second, the camera moves 24 times.
 5. `SHOTS`, `PACE` (which moments are slow), `LINES` (who says what, when, from where), `cues()` (one real sound for each thing you see), `ROOMS` (the echo of each place).
 6. Look early and often: `$B look.py <film> out/look.png zebra:1.6 passed:4.2` or `0 end 24`. Zoom in on hands, feet, faces, lettering and the edges.
-7. `$B tests/test_moments.py <film>` before every filming. It takes one to two minutes and saves an hour.
+7. `$B tests/test_moments.py <film>` before every filming. It takes one to two minutes and saves an hour. Then `tests/held.py <film>` and `tests/pops.py <film>`: they list every thing that enters or leaves a hand, and everybody who appears or vanishes inside the picture. Look at each moment they name.
 8. `$B soundtrack.py episodes/<film>.py`, then `$B film.py <film> sharp`.
 9. Go through `BETTER.md` line by line, next to the film before. Fix what is missing.
 10. **Stop 2:** show the owner the small version and one picture that compares it with the film before. After the yes: `$B film.py <film> best`.

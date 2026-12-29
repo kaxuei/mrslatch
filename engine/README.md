@@ -87,6 +87,9 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `tests/test_sound.py` | Checks the echo of each place (`voice.ROOMS`) and that a phone can play the low blows |
 | `tests/test_crew.py` | The film programs: one place each, and nobody's pictures get lost |
 | `tests/test_moments.py` | Sets up every moment of a film, so that no program stops halfway |
+| `tests/held.py` | Every moment where a thing enters or leaves a hand. Each needs a reason you can see |
+| `tests/pops.py` | Who or what appears, vanishes or jumps in the middle of a shot, inside the picture. Run it before every filming, about 4 minutes |
+| `tests/cuts.py` | The last picture before and the first picture after every cut, on one sheet |
 | `tests/test_body.py` | Checks every pose: how far elbows and wrists bend, and whether hands reach what they hold |
 | `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |
 
