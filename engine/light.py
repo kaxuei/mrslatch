@@ -13,7 +13,7 @@ import numpy as np
 from numba import njit
 
 import surface
-from surface import FAST
+from surface import FAST, share
 
 F = np.float32
 TIMES = 3                                                      # the light is drawn this many times smaller than the picture
@@ -118,12 +118,10 @@ class Lamp:
 
 # ---------- laying it on ----------
 @njit(**FAST)
-def small(C, N, B, K, n):
+def small_(C, N, B, K, n, c, d, m, b, k, p, top, end):
     """What the light sees in each of its own, larger pixels: color, direction, distance, thing, and how much of the pixel is that thing."""
-    h, w = K.shape[0] // n, K.shape[1] // n
-    c, d, m = np.zeros((h, w, 3), np.float32), np.zeros((h, w, 3), np.float32), np.zeros((h, w, 3), np.float32)
-    b, k, p = np.zeros((h, w), np.float32), np.zeros((h, w), np.int32), np.zeros((h, w), np.float32)
-    for y in range(h):
+    h, w = k.shape
+    for y in range(top, end):
         for x in range(w):
             Y, X, j = y * n + n // 2, x * n + n // 2, 0
             i = k[y, x] = K[Y, X]
@@ -141,6 +139,13 @@ def small(C, N, B, K, n):
                 m[y, x, q] /= n * n
                 d[y, x, q] /= max(j, 1)
             b[y, x], p[y, x] = B[Y, X], j / (n * n)
+
+
+def small(C, N, B, K, n):
+    h, w = K.shape[0] // n, K.shape[1] // n
+    c, d, m = (np.zeros((h, w, 3), F) for _ in range(3))
+    b, k, p = np.zeros((h, w), F), np.zeros((h, w), np.int32), np.zeros((h, w), F)
+    share(small_, h, C, N, B, K, n, c, d, m, b, k, p)
     return c, d, b, k, p, m
 
 
@@ -188,11 +193,10 @@ TURNS = np.array([(np.cos(i * 2.39996), np.sin(i * 2.39996), np.sqrt((i + .5) / 
 
 
 @njit(**FAST)
-def touch(d, b, k, flat, f):
+def touch_(d, b, k, flat, f, out, top, end):
     """How much light still gets in where things touch: under shoes, in corners, between boards. 1: all of it."""
     h, w = k.shape
-    out = np.ones((h, w), np.float32)
-    for y in range(h):
+    for y in range(top, end):
         for x in range(w):
             i = k[y, x]
             if i == 0 or b[y, x] <= 0 or flat[i]:
@@ -210,19 +214,23 @@ def touch(d, b, k, flat, f):
                 g = np.sqrt(vx * vx + vy * vy + vz * vz) + 1e-6
                 t += max((vx * d[y, x, 0] + vy * d[y, x, 1] + vz * d[y, x, 2]) / g - .15, 0.) * max(1 - g / (REACH * 1.6), 0.)
             out[y, x] = 1 - TOUCH * min(t / len(TURNS) * 3.2, 1.)
+
+
+def touch(d, b, k, flat, f):
+    out = np.ones(k.shape, F)
+    share(touch_, len(k), d, b, k, flat, f, out)
     return out
 
 
 @njit(**FAST)
-def lay(L, d, b, k, p, C, E, N, A, B, K, T, n, m):
+def lay_(L, d, b, k, p, C, E, N, A, B, K, T, n, m, out, top, end):
     """The picture: light times color plus glow, for every pixel, with each of its spots lit by the light that fell on that same thing. n: spots across one pixel, m: spots across one of the light's pixels.
     A whole square of a surface gets one light, the light in its middle, as if it had been painted by hand."""
     H, W = K.shape
     h, w = H // n, W // n
-    out = np.zeros((h, w, 3), np.float32)
     lh, lw = k.shape
     l = np.zeros(4, np.float32)
-    for y in range(h):
+    for y in range(top, end):
         old, last, ox, oy, oz = -1, -2, 0., 0., 0.
         for x in range(w):
             for v in range(y * n, y * n + n):
@@ -258,6 +266,11 @@ def lay(L, d, b, k, p, C, E, N, A, B, K, T, n, m):
                         out[y, x, q] += (l[q] * (C[v, u, q] * (1 - l[3]) + l[3]) if i else 0.) + E[v, u, q]
             for q in range(3):
                 out[y, x, q] /= n * n
+
+
+def lay(L, d, b, k, p, C, E, N, A, B, K, T, n, m):
+    out = np.zeros((K.shape[0] // n, K.shape[1] // n, 3), F)
+    share(lay_, len(out), L, d, b, k, p, C, E, N, A, B, K, T, n, m, out)
     return out
 
 
@@ -360,33 +373,80 @@ class Eye:
         Z = B[n // 2::n, n // 2::n]
         Z = np.where(Z > 0, 1 / np.maximum(Z, 1e-9), 1e4).astype(F)
         self.painter.done(seen[0])
-        return develop(focus(a + air, Z, view), self.table), Z
+        a += air
+        return develop(focus(a, Z, view), self.table), Z
 
 
 # ---------- the lens and the film ----------
+@njit(**FAST)
+def depth_(z, soft, far, q, near, top, end):
+    """How wide a point gets behind (q) and in front of (near) what the eye looks at, in pixels, at most 60."""
+    for y in range(top, end):
+        for x in range(z.shape[1]):
+            c = soft * (z[y, x] - far) / z[y, x]
+            q[y, x], near[y, x] = min(max(c, 0.), 60.), min(max(-c, 0.), 60.)
+
+
+@njit(**FAST)
+def cover_(q, r, keep, m, k, top, end):
+    """m: how much of this round a pixel gets. 0: too sharp for it, 1: at least this soft. k: how much a pixel may spill onto the others."""
+    for y in range(top, end):
+        for x in range(q.shape[1]):
+            m[y, x] = min(max(q[y, x] / r * 2.2 - 1, 0.), 1.)
+            k[y, x] = m[y, x] if keep else min(max(q[y, x] / r * 3, 0.), 1.)
+
+
+@njit(**FAST)
+def spill_(a, k, s, top, end):
+    for y in range(top, end):
+        for x in range(k.shape[1]):
+            for i in range(3):
+                s[y, x, i] = a[y, x, i] * k[y, x]
+
+
+@njit(**FAST)
+def even_(b, t, top, end):
+    for y in range(top, end):
+        for x in range(t.shape[1]):
+            for i in range(3):
+                b[y, x, i] /= max(t[y, x], 1e-4)
+
+
+@njit(**FAST)
+def blend_(a, b, m, t, near, top, end):
+    for y in range(top, end):
+        for x in range(m.shape[1]):
+            k = min(max(t[y, x] * 1.4, 0.), 1.) if near else m[y, x]      # something near spills over what is behind it
+            for i in range(3):
+                a[y, x, i] += (b[y, x, i] - a[y, x, i]) * k
+
+
 def focus(a, z, view):
-    """What is nearer or further than the eye looks gets soft. a: light, z: distance."""
-    c = view.soft * (z - view.far) / z                              # how wide a point gets, in pixels. Below 0: nearer
-    if np.abs(c).max() < 1:
-        return a
+    """What is nearer or further than the eye looks gets soft. a: light (it is painted over), z: distance."""
     h, w = z.shape
-    for side in (1, -1):
-        q = np.clip(c * side, 0, 60)
+    if not view.soft:
+        return a
+    q = np.empty((2, h, w), F)
+    share(depth_, h, z, view.soft, view.far, *q)
+    if q.max() < 1:
+        return a
+    m, k = np.empty((h, w), F), np.empty((h, w), F)
+    for near, q in enumerate(q):
         top = float(np.quantile(q[::8, ::8], .995))
         if top < 1:
             continue
         for r in [v for v in (1.6, 4., 9., 20., 44.) if v / 2.2 < top]:      # each round is softer than the one before
             n = 1 if r < 6 else 2 if r < 15 else 4
-            m = np.clip(q / r * 2.2 - 1, 0, 1)                      # 0: too sharp for this round, 1: at least this soft
+            share(cover_, h, q, r, bool(near), m, k)
             if m.max() <= 0:
                 break
-            small, k = (cv2.resize(v, (w // n, h // n), interpolation=cv2.INTER_AREA) for v in (a, m if side < 0 else np.clip(q / r * 3, 0, 1)))
-            s = r / 4 / n * 1.15
-            b, t = cv2.GaussianBlur(small * k[..., None], (0, 0), s), cv2.GaussianBlur(k, (0, 0), s)
-            b = b / np.maximum(t, 1e-4)[..., None]
-            b, t = (cv2.resize(v, (w, h), interpolation=cv2.INTER_LINEAR) if n > 1 else v for v in (b, t))
-            m = m if side > 0 else np.clip(np.maximum(t * 1.4, 0), 0, 1)      # something near spills over what is behind it
-            a = a + (b - a) * m[..., None]
+            u, v = (cv2.resize(x, (w // n, h // n), interpolation=cv2.INTER_AREA) for x in (a, k)) if n > 1 else (a, k)
+            s, p = r / 4 / n * 1.15, np.empty(u.shape, F)
+            share(spill_, len(v), u, v, p)
+            b, t = cv2.GaussianBlur(p, (0, 0), s), cv2.GaussianBlur(v, (0, 0), s)
+            share(even_, len(t), b, t)
+            b, t = (cv2.resize(x, (w, h), interpolation=cv2.INTER_LINEAR) if n > 1 else x for x in (b, t))
+            share(blend_, h, a, b, m, t, bool(near))
     return a
 
 
@@ -411,10 +471,10 @@ def film(s):
 
 
 @njit(**FAST)
-def develop(a, t):
+def develop_(a, t, out, top, end):
     """Light to what a screen shows: 0 to 255, blue green red."""
-    out, v, n = np.empty(a.shape, np.float32), np.zeros(3, np.float32), t.shape[0]
-    for y in range(a.shape[0]):
+    v, n = np.zeros(3, np.float32), t.shape[0]
+    for y in range(top, end):
         for x in range(a.shape[1]):
             for q in range(3):
                 v[q] = min(max((np.log2(max(a[y, x, q], 1e-7) / .18) - LOW) / (HIGH - LOW), 0.), .99999) * (n - 1)
@@ -424,4 +484,9 @@ def develop(a, t):
             for q in range(3):
                 out[y, x, q] = (((t[k, j, i, q] * (1 - r) + t[k, j, i + 1, q] * r) * (1 - g) + (t[k, j + 1, i, q] * (1 - r) + t[k, j + 1, i + 1, q] * r) * g) * (1 - b)
                                 + ((t[k + 1, j, i, q] * (1 - r) + t[k + 1, j, i + 1, q] * r) * (1 - g) + (t[k + 1, j + 1, i, q] * (1 - r) + t[k + 1, j + 1, i + 1, q] * r) * g) * b)
+
+
+def develop(a, t):
+    out = np.empty(a.shape, F)
+    share(develop_, len(a), a, t, out)
     return out

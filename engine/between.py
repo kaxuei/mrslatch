@@ -8,6 +8,9 @@ import numpy as np
 import pixel
 
 
+SMALL = .5                                                     # metres. What is smaller may come and go without new light
+
+
 class View:
     """Where the camera and everything you can see are at one moment."""
     def __init__(self, s):
@@ -17,8 +20,11 @@ class View:
         self.f, self.w, self.h = h * d.lens / d.sensor_height, w, h
         seen = [(i, o) for i, o in pixel.numbered(s) if not o.hide_render]
         self.at = {i: np.array(o.matrix_world) for i, o in seen if o.type == 'MESH' and not o.get('air')}
-        self.who = frozenset(o.name for _, o in seen)
-        self.shape = {k: v for k, v in pixel.STAMP.items() if k in self.who or k not in s.objects}
+        names = {o.name for _, o in seen}
+        little = lambda o: o.type == 'MESH' and max(o.dimensions) < SMALL
+        self.who = frozenset(o.get('who') or o.name for _, o in seen if not little(o))      # a person who changes pose is still the same person, and a bird that flaps changes no light
+        self.own = {i for i, o in seen if o.type == 'MESH' and (little(o) or o.data.materials and o.data.materials[0] and o.data.materials[0].get('fire'))}      # a flame that flickers changes none either
+        self.shape = {k: v for k, v in pixel.STAMP.items() if k in names or k not in s.objects}
         looks = {}
         for k, v in pixel.STAMP.items():
             looks.setdefault(k if k in s.objects else k.rsplit('_', 1)[0], []).append((k, v))
@@ -39,8 +45,10 @@ def must_draw(old, new, steps):
     """steps: how many pictures ago the last one was drawn."""
     if new.who != old.who or steps > 3:
         return True
-    still = True
+    still = new.at.keys() == old.at.keys()                       # somebody took a new pose: light for every second picture is enough
     for i, m in new.at.items():
+        if i not in old.at or i in new.own:
+            continue
         d = m @ np.linalg.inv(old.at[i]) - np.eye(4) if abs(np.linalg.det(old.at[i])) > 1e-9 else np.zeros((4, 4))
         if np.abs(d[:3, :3]).max() > .06:                          # it turns or grows a lot
             return True

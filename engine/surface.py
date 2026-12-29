@@ -1,5 +1,8 @@
 """Paints the surfaces of the pixel world itself, the way a game does: which thing is behind each pixel, its color, its glow and which way it faces.
 Always full size, with smooth edges, in a fraction of a second. Blender only has to work out the light (light.py), and light is soft, so half size is enough for it."""
+import os
+from concurrent.futures import ThreadPoolExecutor
+
 import bpy
 import numpy as np
 from numba import njit
@@ -11,9 +14,25 @@ NEAR = .02
 RELIEF = .55                                                   # how strongly raised edges catch the light
 
 
+THREADS = int(os.environ.get('THREADS') or os.cpu_count() or 1)
+POOL = ThreadPoolExecutor(THREADS)
+
+
+def share(job, rows, *a, pieces=4):
+    """The threads of this program share the rows of a picture. job(..., first row, last row) only writes into its own rows, so the picture is the same with any number of threads."""
+    n = 1 if THREADS < 2 else THREADS * pieces
+    cut = [rows * i // n for i in range(n + 1)]
+    if n == 1:
+        return job(*a, 0, rows)
+    for q in [POOL.submit(job, *a, x, y) for x, y in zip(cut, cut[1:]) if y > x]:
+        q.result()
+
+
 @njit(**FAST)
-def fill(P, f, w, h, B, W):
+def fill(P, f, w, h, B, W, top, end):
     """P: corners of all triangles seen from the camera. Writes the nearest triangle (W, from 1) and 1 / distance (B) for each spot."""
+    B[top:end] = 0
+    W[top:end] = 0
     q = np.empty((5, 3), np.float32)
     for t in range(len(P)):
         a, b, c = P[t, 0], P[t, 1], P[t, 2]
@@ -41,7 +60,7 @@ def fill(P, f, w, h, B, W):
             y0, y1 = min(y0, q[i, 1]), max(y1, q[i, 1])
         # 1 / distance is a flat ramp over the picture
         ax, ay, a0 = nx / f / d, -ny / f / d, (nx * (.5 - w * .5) / f - ny * (.5 - h * .5) / f - nz) / d
-        for y in range(max(0, int(np.ceil(y0))), min(h - 1, int(np.floor(y1))) + 1):
+        for y in range(max(top, int(np.ceil(y0))), min(end - 1, int(np.floor(y1))) + 1):
             x0, x1 = 1e9, -1e9
             for i in range(m):
                 j = (i + 1) % m
@@ -59,15 +78,18 @@ def fill(P, f, w, h, B, W):
 
 
 @njit(**FAST)
-def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K, A, T):
+def shade(P, UV, O, M, spec, tex, air, f, w, h, B, W, C, E, N, K, A, T, top, end):
     """Color, glow and direction for each spot; and the middle of the square it belongs to (A: right, down, 1 / distance; T: which square).
     spec: for each material where its picture starts, its width and height, if it has directions, and flat values."""
     old, m, i0, tw, th, turn = -1, 0, 0, 0, 0, False
     nx = ny = nz = ux = uy = uz = vx = vy = vz = u0 = v0 = ax = ay = az = bx = by = bz = uu = uv = vv = 0.
-    for y in range(h):
+    for y in range(top, end):
         for x in range(w):
             t = W[y, x] - 1
-            if t < 0:
+            if t < 0:                                           # nothing there: the air of the place
+                K[y, x] = 0
+                for i in range(3):
+                    C[y, x, i], E[y, x, i], N[y, x, i], A[y, x, i] = 0, air[i], 0, 0
                 continue
             z = 1 / B[y, x]
             px, py, pz = (x + .5 - w * .5) / f * z, -(y + .5 - h * .5) / f * z, -z
@@ -136,10 +158,10 @@ def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K, A, T):
 
 
 @njit(**FAST)
-def glow(M, a, b, k, tex, f, w, h, step, B, E):
+def glow(M, a, b, k, tex, f, w, h, step, B, E, top, end):
     """A sheet that only adds light. M: from the camera to the sheet, a and b: half its width and height."""
     th, tw = tex.shape[:2]
-    for y in range(h):
+    for y in range(top, end):
         for x in range(w):
             dx, dy = (x + .5 - w * .5) / f, -(y + .5 - h * .5) / f
             q = M[1, 0] * dx + M[1, 1] * dy - M[1, 2]
@@ -196,12 +218,10 @@ class Painter:
                 self.things[i], self.people[i] = self.first.setdefault(o.get('who', o.name), i), 'who' in o
 
     def room(self, h, w):
-        """Empty sheets to paint on. Give them back with done()."""
-        q = self.free[h, w].pop() if self.free.get((h, w)) else tuple(np.zeros((h, w, 3), np.float32) for _ in range(4)) + (np.zeros((h, w), np.float32),) + tuple(np.zeros((h, w), np.int32) for _ in range(3))
-        for a in q[:7]:
-            a[:] = 0
-        q[1][:] = self.s.world.color
-        return q
+        """Sheets to paint on, with old paint on them. Give them back with done()."""
+        if self.free.get((h, w)):
+            return self.free[h, w].pop()
+        return tuple(np.zeros((h, w, 3), np.float32) for _ in range(4)) + (np.zeros((h, w), np.float32),) + tuple(np.zeros((h, w), np.int32) for _ in range(3))
 
     def done(self, q):
         self.free.setdefault(q[4].shape, []).append(q)
@@ -285,8 +305,8 @@ class Painter:
             M.append(np.full(len(uv), self.names[o.data.materials[0].name], np.int32))
         P, UV, O, M = (np.concatenate(q) for q in (P, UV, O, M))
         q = C, E, N, A, B, K, W, T = self.room(h, w)
-        fill(P, f, w, h, B, W)
-        shade(P, UV, O, M, self.flat(), self.tex, f, w, h, B, W, C, E, N, K, A, T)
+        share(fill, h, P, f, w, h, B, W, pieces=1)
+        share(shade, h, P, UV, O, M, self.flat(), self.tex, np.array(self.s.world.color, np.float32), f, w, h, B, W, C, E, N, K, A, T)
         G = np.zeros((view.h, view.w, 3), np.float32)
         for o, m in air:
             n = o.active_material.node_tree.nodes
@@ -297,5 +317,5 @@ class Painter:
             t, a, b = self.air[o.name]
             k = n['Emission'].inputs[1].default_value
             if k > 0 and abs(np.linalg.det(m)) > 1e-12:
-                glow(np.linalg.inv(m), a, b, k, t, view.f, view.w, view.h, self.times, B, G)
+                share(glow, view.h, np.linalg.inv(m), a, b, k, t, view.f, view.w, view.h, self.times, B, G)
         return q, G

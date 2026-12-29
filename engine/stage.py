@@ -217,10 +217,11 @@ class Actor:
     def __init__(self, stage, tag, pics, size=1., fast={}, pixel=cutouts.FINE):
         """fast: {pose: (right, up)}, the poses that are hit so fast that they leave streaks. They are shown as pose~"""
         self.stage, self.size, self.beat = stage, size, sum(map(ord, tag)) * .37 % 3
-        for s in pics.values():
-            s.small()
-        pics = {**pics, **{f'{k}~': lambda k=k, d=d: cutouts.smear(pics[k], *d) for k, d in fast.items()}, **{k + '+': lambda v=v: breath(v) for k, v in pics.items() if not k[-1].isdigit() and k[-1] != '!'}}      # streaks and breathing out are made when they are needed
-        self.tag, self.pixel, self.drawn, self.made = tag, pixel, pics, {}      # a picture becomes a thing in the room the first time it is needed
+        pose = lambda k: pics[k].small()                       # read when it is needed, then it lives in the room and nowhere else
+        pics_ = {k: lambda k=k: pose(k) for k in pics}
+        pics_ |= {f'{k}~': lambda k=k, d=d: cutouts.smear(pose(k), *d) for k, d in fast.items()}      # streaks, and breathing out
+        pics_ |= {k + '+': lambda k=k: breath(pose(k)) for k in pics if not k[-1].isdigit() and k[-1] != '!'}
+        self.tag, self.pixel, self.drawn, self.made = tag, pixel, pics_, {}      # a picture becomes a thing in the room the first time it is needed
         self.out = None
 
     def __contains__(self, pose):

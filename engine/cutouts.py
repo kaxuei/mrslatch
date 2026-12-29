@@ -1,9 +1,13 @@
 """Turns real free objects (Poly Haven, CC0) and our own people into flat pixel pictures."""
+import functools
 import hashlib
+import inspect
 import json
 import math
 import os
 import urllib.request
+from collections.abc import MutableMapping
+
 import bpy
 import numpy as np
 from mathutils import Vector as V
@@ -257,6 +261,13 @@ FINE = .012                                                  # one pixel of a pe
 BOX = (1.84, 1.94)                                           # how wide and how high the picture of a person is, in metres
 
 
+@functools.cache
+def drawing():
+    """Everything that decides how a person looks. When it changes, all people are drawn again; a change anywhere else keeps their pictures."""
+    with open(f'{HERE}/folk.py', encoding='utf-8') as f:
+        return f.read() + ''.join(map(inspect.getsource, (palette, blocks, calm, game_sprite, faces_pass, sprites))) + repr((ROUND, CRISP, DOTS, FLAT, BOX, OPEN))
+
+
 def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), faces=True, far=True):
     """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}.
     Whoever stands still also gets a picture with closed eyes, called name!
@@ -264,7 +275,8 @@ def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), f
     colors: how many for the clothes, and how many for the head. For a shot from close by: a smaller pixel, and the same one for Actor."""
     poses = {**poses, **{k + '!': (p, {**f, 'eye': 'shut'}) for k, (p, f) in poses.items() if not k[-1].isdigit() and f.get('eye') in OPEN}}
     os.makedirs(CACHE, exist_ok=True)
-    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, far, open(HERE + "/folk.py").read(), open(__file__).read())).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
+    code = drawing()
+    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, far, code)).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
     if not all(os.path.exists(f) for f in key.values()):
         from PIL import Image
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -320,10 +332,31 @@ def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), f
                 n = (n - .5) * (FLAT, FLAT, 1) + .5
                 n = (n - .5) / np.maximum(np.linalg.norm(n - .5, axis=2, keepdims=True), 1e-6) * .5 + .5
             keep(key[name], c=game_sprite(q, m, h, body_k, head_k), a=m, n=n)
-    out = {}
-    for name, f in key.items():
+    return Poses(key, faces)
+
+
+class Poses(MutableMapping):
+    """{pose: picture}. A picture is read when somebody asks for it, and nobody keeps it: a place has up to a thousand poses and shows a hundred, and all of them together took 1.7 GB."""
+    def __init__(self, files, faces=True):
+        self.files, self.faces = files, faces
+
+    def __getitem__(self, name):
+        f = self.files[name]
+        if not isinstance(f, str):
+            return f
         s = skin_of(os.path.basename(f)[:-4])
-        if not faces:
+        if not self.faces:
             s.n = None
-        out[name] = edged(s)
-    return out
+        return edged(s)
+
+    def __setitem__(self, name, s):
+        self.files[name] = s
+
+    def __delitem__(self, name):
+        del self.files[name]
+
+    def __iter__(self):
+        return iter(self.files)
+
+    def __len__(self):
+        return len(self.files)
