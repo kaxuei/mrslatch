@@ -11,6 +11,7 @@ from mathutils import Matrix
 from mathutils import Vector as V
 
 import cutouts
+import fire
 import folk
 import pace
 import props
@@ -305,7 +306,7 @@ class Road(Town):
         self.lost = slab('lostL', learner(), (0, 0, 0), .02, pixel=P)
         self.dust = self.scraps('dust', 60, (.62, .46, .42), (0, 0, .1), (.7, .3, .05), ((.7, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3)
         self.dust2 = self.scraps('dust2', 60, (.62, .46, .42), (0, 0, .1), (.9, .3, .05), ((.8, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3, seed=4)
-        self.sparks = self.scraps('sparks', 26, (1, .62, .22), (0, 0, .1), (.10, .3, .02), ((1.2, .4, .8), (1.2, -.2, 1.0)), glow=9, big=1, g=5, drag=1.2, seed=6)
+        self.sparks = [fire.Sparks(f'sparks{k}', n, seed=6 + k, speed=v, up=up, life=.9) for k, (n, v, up) in enumerate(((70, 4.2, .9), (60, 3.6, .8), (60, 3.6, .8), (50, 3.2, .8)))]        # iron on the road
         self.paper = self.scraps('paper', 14, (.92, .88, .78), (0, 0, 1.0), (.3, .2, .1), ((.6, .3, .5), (.3, -.1, 1.1)), big=4, g=.8, drag=2, seed=7)
         self.rims(warm=(1, .66, .36), cold=(.60, .62, 1), face=34, tone=(1, .84, .74))
         self.lamp('red', (0, -1, 1.7), None, .2, 0, (1, .10, .08))
@@ -323,8 +324,10 @@ class Road(Town):
             c.show(False)
         for o in (*self.scarf, self.lost):
             o.hide_render = True
-        for f in (self.dust, self.dust2, self.sparks, self.paper):
+        for f in (self.dust, self.dust2, self.paper):
             f(0)
+        for f in self.sparks:
+            f.put(-1)
         for n in ('red', 'blue', 'bankdoor', 'cabin', 'cabin2'):
             self.lamps[n][0].data.energy = 0
         self.row.swing(0)
@@ -517,7 +520,9 @@ class Road(Town):
                     self.inside('cabin2', x0 + (x1 - x0) * e)
                     self.lamps['cabin2'][0].location.z = 1.2 + z
         T0 = .16 + 1.75
-        self.sparks(t - .02, (X + .95, -.5, 0))
+        self.sparks[0].put(t - .02, (X + .95, -.5, .06))
+        for i, s in enumerate(self.sparks[1:]):                    # and where each one comes down
+            s.put(t - T0 - .78 * i, (X + self.gap + self.back[i] - .4, -.5, .06))
         self.dust(t - T0, (X + 3.4, -.5, 0))
         self.dust2(t - T0 - .78, (X + 6.2, -.5, 0))
         self.who['kid'].show(DO['fly']['kid'].at(t), 1.72, 0, 1.36)
@@ -1285,3 +1290,61 @@ LINES = PACE.lines([
     say('mask', .95, 'mirror2', 'MIRROR.|SIGNAL.', .20, 'near', words=(.05, 1.95)),
     say('again', 4.10, 'drive2', 'DRIVE!', .20, 'near', db=4)])
 NAMES = {q['name']: i for i, q in enumerate(LINES)}
+
+
+ROOMS = {'Road': 'street', 'Cabin': 'car'}                     # where it sounds like what
+
+
+def cues():
+    """Every sound and the moment it belongs to. One clear sound for one thing you see, and nearly silence between them. The voices (LINES) go on top."""
+    from soundtrack import bed, cue
+    at = lambda shot, t, name, *a, **k: cue(AT[shot] + t, name, *a, **k)
+    wet = lambda shot, t, i, db=0., **k: at(shot, t, f'e_wet_{i % 9 + 1}', 'foley', db, cut=.30, label='step', **k)
+    click = lambda shot, t, db=-6., **k: [at(shot, t, 'blink_on', 'foley', db, label='turn signal', **k)]
+    clicks = lambda shot, t, n, db=-6.: [q for i in range(n) for q in (*click(shot, t + .70 * i, db), *click(shot, t + .70 * i + .39, db - 5, pitch=-4))]
+    write = lambda shot, t, long, db=-8., n=1: at(shot, t, f'pencil_{n}', 'paper', db, anchor='start', cut=long, fade_in=.03, fade_out=.08, label='pencil', pan=.3)
+    out = []
+    for a, b, place, what in SHOTS:                                # the town far away, or the little engine around you
+        if place is Road:
+            out.append(bed(a, b, 'town', -50))
+        if what in ('mirror', 'whisper', 'brake'):
+            out.append(bed(a, b, 'idle_in', -43))
+        if what in ('crawl', 'signal', 'zebra'):
+            out.append(bed(a, b, 'idle_out', -46))
+    # the doors, four steps, and into a car
+    out += [cue(.05, 'slam_2', 'hit', 1.5, with_=[cue(0, 'e_door', 'hit', -3)], label='bank doors'), wet('out', .36, 0, -1), wet('out', .65, 3, 0, pitch=-2), wet('out', .93, 5, 1),
+            at('out', 1.50, 'body_1', 'hit', 0, with_=[cue(.02, 'creak_2', 'foley', -5, cut=.5), cue(.05, 'crumple_1', 'foley', -4)], label='into the car')]
+    # mirror, signal
+    out += [write('mirror', .30, .85), at('mirror', 1.42, 'rubber_1', 'foley', -9, cut=.35, label='mirror turns'), write('mirror', 1.98, .60, n=2), *clicks('mirror', 3.02, 4)]
+    # the fastest getaway in the world
+    out += [at('crawl', .36, 'slam_4', 'hit', -1, with_=[cue(.03, 'e_door', 'hit', -7)], label='car door falls shut'), at('crawl', .80, 'drive_1', 'vehicle', -9, anchor='start', cut=2.65, fade_in=.25, fade_out=.40, label='pulls away'),
+            write('crawl', 2.95, .50, -10)]
+    # his seventh
+    out += [at('whisper', .06, 'cloth_1', 'foley', -5, label='you lean over'), at('whisper', 3.42, 'crumple_2', 'paper', -5, cut=.5, label='six slips'), write('whisper', 3.72, .45, -9)]
+    # ten of them, at twenty
+    out += [at('chase', .30, 'siren', 'hit', -11, anchor='start', cut=2.05, fade_in=.15, fade_out=.25, label='sirens'), at('chase', 2.42, 'latch_2', 'foley', -4, label='megaphone on'), at('chase', 3.55, 'latch_1', 'foley', -6, label='megaphone off'),
+            at('chase', 3.80, 'siren_1', 'hit', -15, anchor='start', cut=1.75, fade_in=.2, fade_out=.3, label='sirens')]
+    # so everybody signals
+    wave = lambda t, db: [at('signal', t + .5 * j, 'blink_on', 'foley', db, with_=[cue(.10 * i, 'blink_on', 'foley', db - i * .4, pitch=(-3, 2, -1, 4)[i - 1]) for i in range(1, 5)], label='turn signals', pan=.3 - .6 * j) for j in (0, 1)]
+    out += [*click('signal', 1.95, -5), *wave(2.13, -4), *wave(3.23, -8)]
+    # nobody has ever crossed a road more slowly
+    out += [at('zebra', .05, 'brake_1', 'foley', -8, cut=.6, label='brakes'), *(wet('zebra', t, i, -4, pitch=2) for i, t in enumerate((.72, 1.25, 1.78))), at('zebra', 1.98, 'sigh_2', 'foley', -9, cut=.45, fade_out=.1, label='a policeman sighs'),
+            *(wet('zebra', t, i + 4, -4, pitch=2) for i, t in enumerate((4.32, 4.85, 5.36)))]
+    # emergency stop, please
+    out += [at('brake', 1.62, 'e_slap', 'hit', 0, label='hand on the dashboard'), at('brake', 1.80, 'skid_1', 'hit', -1, anchor='start', cut=.80, fade_out=.02, label='tyres'), at('brake', 1.96, 'body_2', 'hit', -4, with_=[cue(.05, 'crumple_3', 'foley', -4)], label='everything flies')]
+    # they were too close
+    out += [at('fly', .01, 'skid_2', 'hit', -3, anchor='start', cut=.95, fade_out=.30, label='tyres'), at('fly', .55, 'whoosh_4', 'whoosh', 0, label='the first one flies'),
+            at('fly', 1.33, 'whoosh_1', 'whoosh', -2, label='the second'), at('fly', 1.92, 'crash_2', 'hit', 1, cut=1.0, fade_out=.3, label='lands'), at('fly', 2.12, 'whoosh_3', 'whoosh', -4, label='the third'),
+            at('fly', 2.70, 'crash_1', 'hit', -1, cut=.9, fade_out=.3, label='lands'), at('fly', 3.48, 'crash_2', 'hit', -3, cut=.8, fade_out=.3, pitch=-2, label='lands'), at('fly', 3.62, 'body_1', 'hit', -4, with_=[cue(.03, 'creak_1', 'foley', -8, cut=.4)], label='back on four wheels')]
+    # everything you stole
+    out += [at('coin_', .08, 'crumple_1', 'foley', -8, cut=.35, label='the bag'), at('coin_', .42, 'spin_2', 'coin', -1, anchor='start', cut=1.16, fade_out=.04, label='one coin rolls'), at('coin_', 1.70, 'coin_2', 'coin', 1, label='and falls over')]
+    # seven tries
+    out += [at('passed', .60, 'card_1', 'hit', -2, with_=[cue(0, 'body_3', 'hit', -3)], label='stamp'), at('passed', 2.42, 'sniff_1', 'foley', -3, label='sniff'), wet('passed', 3.32, 2, 1), wet('passed', 3.56, 6, -2), wet('passed', 3.80, 1, -2),
+            at('passed', 4.02, 'cloth_1', 'foley', 0, with_=[cue(.02, 'body_3', 'hit', -7)], label='hug'), at('passed', 4.10, 'claps_1', 'foley', -4, anchor='start', cut=1.20, fade_in=.05, fade_out=.10, label='the police clap'), at('passed', 4.78, 'sniff_2', 'foley', -6, label='the chief too')]
+    # mirror, signal
+    out += [at('mask', .66, 'e_mask_1', 'foley', 1, with_=[cue(0, 'cloth_1', 'foley', -6, cut=.35)], label='mask'), *clicks('mask', 2.88, 1), at('mask', 3.64, 'skid_1', 'hit', -4, anchor='start', cut=.55, fade_out=.20, label='tyres'),
+            at('mask', 3.70, 'drive_2', 'vehicle', -2, anchor='start', cut=1.0, fade_out=.5, label='and gone'), at('mask', 4.10, 'card_1', 'foley', 1, label='the L in your hands')]
+    # five metres
+    out += [wet('again', .26, 4, -4), wet('again', .79, 7, -4), wet('again', 1.24, 0, -5), at('again', 2.27, 'slam_2', 'hit', 1, with_=[cue(0, 'e_door', 'hit', -3)], label='bank doors'), wet('again', 2.56, 2, -2), wet('again', 2.80, 5, -1),
+            at('again', 3.18, 'body_1', 'hit', 0, with_=[cue(.02, 'cloth_1', 'foley', -3)], label='on your back'), at('again', 3.63, 'e_plate_1', 'foley', -1, label='the L falls'), at('again', 5.22, 'sigh_2', 'foley', -4, cut=.55, fade_out=.1, label='sigh')]
+    return PACE.cues(out)
