@@ -6,7 +6,7 @@ import sys
 import psutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GROWS, KEEP = 3.0, 2.0 if os.name == 'nt' else 1.0             # GB one film program takes in the end, and what always stays free
+GROWS, KEEP = 3.4, 2.0 if os.name == 'nt' else 1.0             # GB one film program takes in the end, and what always stays free
 CHOICE = f'{HERE}/work/computer.json'                          # what tune.py found out about this computer
 
 
