@@ -23,11 +23,11 @@ cycle = lambda name, n, make, face: {f'{name}{i}': (make(i / n), face) for i in 
 hold = lambda thing, yaw, side='R', at=(0, -.04, .0), tilt=0: S(held={thing: (side, at, tilt - yaw, 0)})
 
 
-def maker(people, things):
-    """person(k): how to make somebody. people: {who: what folk.Person needs}. things: {who: ((name, picture), ...)} what they may hold."""
+def maker(people, things, cls={}):
+    """person(k): how to make somebody. people: {who: what folk.Person needs}. things: {who: ((name, picture), ...)} what they may hold. cls: {who: a class of their own}."""
     def person(k):
         def make():
-            return Robber(name=k, **people[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in things.get(k, ())})
+            return cls.get(k, Robber)(name=k, **people[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in things.get(k, ())})
         return cutouts.known(make, people[k], things.get(k, ()))
     return person
 
@@ -42,6 +42,15 @@ def breathe(casting):
         alive(poses, *[k for k in poses if '@' not in k and '_' not in k and not k[-1].isdigit()])
         q = sorted(poses.items(), key=lambda q: abs(q[1][0].get('yaw', 0)))
         poses.clear(), poses.update(q)
+
+
+def hand(p, side='R', tall=1.):
+    """Where a hand holds things in this pose: how far to the right of the feet, how high. From the pose itself, so nothing can float. Times size, and mirrored, if the person is."""
+    me = {**folk.PLAIN, 'tall': tall}
+    _, E_, W_, way, palm, _ = folk.arm_of(folk.full(p), side, me)
+    g, a = (W_ + way * .070 + palm * .022) * tall, math.radians(p.get('yaw', 0.))
+    x, _, z = p.get('at', (0, 0, 0))
+    return float(x + g[0] * math.cos(a) - g[1] * math.sin(a)), float(z + g[2])
 
 
 def load(film, casting, pixel=P, **more):

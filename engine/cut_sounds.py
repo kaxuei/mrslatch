@@ -30,10 +30,14 @@ HITS = dict(
 BEDS = dict(
     rain=(392980, .1, 9.6, 200), rain_dull=(243774, 3.8, 15.8, 200), room=(413566, 4.5, 14.5, 40), belt=(243654, 5.5, 15.5, 50), suck=(378308, .8, 5.8, 80), wind=(425044, 0, 5.5, 60), thunder=(414064, .5, 7.5, 25), jet=(251967, .2, 10.2, 40),
     purr=(155651, 1.2, 7.2, 30), clock=(417593, 8.2, 16.2, 200), siren=(159743, .3, 3.8, 250), wheels=(406883, 2.2, 10.2, 60), car=(332641, 1.0, 6.0, 40), breath=(202271, 0, 8, 150), scared=(386573, 0, 7.5, 150))
+LATER = dict(                                                  # films 8 to 12: python cut_sounds.py <folder> later   adds only these
+    splash_1=(212143, 0, 1.8, 60), splash_2=(391943, .15, 1.7, 60), plop_1=(174796, .10, 1.0, 100), winch_1=(108849, .9, 1.9, 150), winch_2=(108849, 3.4, 4.5, 150),
+    squeak_1=(148949, 1.0, 3.3, 150), squeak_2=(148948, .3, 1.9, 150), nails_1=(431535, .5, 1.5, 200), knock_1=(265003, .33, .8, 80), giggle_1=(203230, .2, 1.1, 150), till_1=(233286, 0, 2.6, 200), accordion_1=(255223, .3, 7.9, 120))
+LATER_BEDS = dict(lake=(55041, 0, 12, 80), night=(248103, 0, 12, 200), lava=(139769, 0, 7.6, 60), crackle=(394754, 0, 12, 150))
 STEPS = dict(wet=(215990, 0, 10, 220), tile=(138060, .8, 10.8, 60), run=(420441, 0, 8, 60))
 
 
-def main(raw):
+def main(raw, later=False):
     info = {}
     for k in ('dev', 'eval'):
         p = f'{raw}/../fsd/{k}_clips_info_FSD50K.json'
@@ -74,6 +78,14 @@ def main(raw):
         c = (f * np.fft.rfftfreq(len(x), 1 / SR)).sum() / f.sum()
         print(f"{name:10} {len(x) / SR:4.1f} s  loudest at {env(x).argmax() / 100:4.2f}  bright {c:5.0f} Hz  over the hiss {20 * np.log10(env(x).max() / np.percentile(env(x), 10)):3.0f} dB  {v['title'][:40]}")
 
+    if later:
+        for name, (i, a, b, lo) in {**LATER, **LATER_BEDS}.items():
+            save(name, load(i, lo)[int(a * SR):int(b * SR)], i, a, b, name in LATER_BEDS)
+        with open(f'{HERE}/sounds/CREDITS.csv', newline='', encoding='utf-8') as f:
+            old = [r for r in csv.reader(f) if r and r[0] not in {q[0] for q in rows}]
+        with open(f'{HERE}/sounds/CREDITS.csv', 'w', newline='', encoding='utf-8') as f:
+            csv.writer(f).writerows(old + rows)
+        return
     for name, (i, a, b, lo) in {**HITS, **BEDS}.items():
         x = load(i, lo)
         if name == 'breaker_1':                                    # the loudest second of a longer recording
@@ -98,4 +110,4 @@ def main(raw):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], 'later' in sys.argv[2:])

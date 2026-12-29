@@ -739,6 +739,29 @@ def signpost(rows, ground='2a5aa8', ink='ffffff', w=78, size=16, post=120, big=N
     return s
 
 
+def fade(objs, off=.5, grey=0., tone=(.84, .96, 1.10), dark=1.):
+    """Before anybody is up. off: how much of a lit window is still lit, 0 to 1. grey: how much color is gone. tone: the color of that grey. dark: how bright the paint is.
+    This changes the paint itself, because the light of a room cannot switch off a window."""
+    done = set()
+    for o in objs:
+        for m in o.data.materials:
+            n = m.node_tree.nodes
+            if m.name in done or 'color' not in n or 'more' not in n:
+                continue
+            done.add(m.name)
+            a, b = n['color'].image, n['more'].image
+            c, g = np.empty(len(a.pixels), np.float32), np.empty(len(b.pixels), np.float32)
+            a.pixels.foreach_get(c), b.pixels.foreach_get(g)
+            c, g = c.reshape(-1, 4), g.reshape(-1, 4)
+            k = 1 - (1 - off) * np.clip(g[:, 2] / .5, 0, 1)
+            v = (c[:, :3] @ np.array((.3, .55, .15), np.float32))[:, None]
+            c[:, :3] = (c[:, :3] + (v * np.array(tone, np.float32) - c[:, :3]) * grey) * (k * dark)[:, None]
+            g[:, 2] *= off
+            a.pixels.foreach_set(np.minimum(c, 1).ravel()), b.pixels.foreach_set(g.ravel())
+            a.update(), b.update()
+            a.pack(), b.pack()
+
+
 def lay(name, s, x, y, z=.004, turn=0., pixel=P):
     o = slab(name, s, (0, 0, 0), .004, pixel=pixel)
     o.rotation_euler, o.location = (math.radians(-90), 0, math.radians(turn)), (x, y, z)
