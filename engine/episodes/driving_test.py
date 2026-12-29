@@ -1319,9 +1319,9 @@ class Cabin(Town):
         self.you.show(beat, 2.62, 0, .95)
         if t > GO + .06:                                           # the L stays behind
             T = t - GO - .06
-            u = min(T / .42, 1)
-            self.flying.hide_render = u >= 1
-            self.flying.location, self.flying.rotation_euler = (2.60 + .06 * u, -.17 + .95 * u, 1.42 + 1.0 * u * (1 - u) - .74 * u), (0, math.radians(-200 * u), 0)
+            u = min(T / .57, 1)                                    # it turns over once and lands in your hands: `lost` holds it from the same picture on
+            self.flying.hide_render = beat == 'lost'
+            self.flying.location, self.flying.rotation_euler = (2.60 - .105 * u, -.17 + 1.05 * u, 1.42 + 1.5 * u * (1 - u) - .76 * u), (0, math.radians(-360 * u), 0)
         self.dust(g, (2.2, -.5, 0))
         p = SM(t / 3.6)
         self.lamps['side'][0].data.energy = 11

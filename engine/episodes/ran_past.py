@@ -546,17 +546,17 @@ class Street(town.Town):
             p = DO['thief']['you'].at(t)
             self.carry(p, ROPE + .22 + .75 * u, 0, 1.45 - 1.30 * u, lean=26 - 6 * u)
         self.dust[0](t - 1.02, (ROPE + .2, 1.4, 0))
-        xs = [-14.6 - .40 * i - .25 * (i % 3) + 3.1 * max(t - 1.25, 0) for i in range(50)]
-        xs = [x if x < -11.4 - .3 * (i % 4) else None for i, x in enumerate(xs)]
-        self.mob(t, xs)
-        x = -14.1 + 3.1 * max(t - 1.25, 0)
-        if t > 1.2:
+        away = 2.6 * max(AT['past'] - AT['thief'] - t, 0)               # they come running, and reach you just when the next shot begins
+        xs = [-11.3 - .20 * i - .30 * (i % 3) - away for i in range(50)]
+        self.mob(t, [x if x > -19 else None for x in xs])
+        if -11.6 - away * .72 > -19:
             talk = said('stop') in ('ah', 'oo')
-            self.who['chief'].show(f"shout{'A' if talk else ''}{int(h * 17.5) % 10}", min(x, -11.4), 0, .45)
+            self.who['chief'].show(f"shout{'A' if talk else ''}{int(h * 17.5) % 10}", -11.6 - away * .72, 0, .45)
         self.follow(ROPE + .5, .3)
         k, m = SM((t - .25) / 1.0), SM((t - 1.6) / .8)
-        c = -10.35 - .30 * m
-        self.look((c, -11.5 + 4.0 * k, 3.6 - 2.25 * k), (c, 1.4 - 1.2 * k, 4.2 - 3.0 * k), 34 + 12 * k, 5.6, focus=12.4 - 4.6 * k, shake=.004 + .03 * math.exp(-max(t - 1.02, 0) * 8) * (t > 1.0) + .006 * m, roll=.8 * math.sin(t * .9), t=t)
+        w = SM((t - 1.70) / 1.0)                                   # the camera turns wider, and you see who is shouting
+        c = -10.35 - .30 * m - 1.02 * w
+        self.look((c, -11.5 + 4.0 * k - .75 * w, 3.6 - 2.25 * k), (c, 1.4 - 1.2 * k, 4.2 - 3.0 * k + 1.85 * w), 34 + 12 * k - 14 * w, 5.6, focus=12.4 - 4.6 * k + .75 * w, shake=.004 + .03 * math.exp(-max(t - 1.02, 0) * 8) * (t > 1.0) + .006 * m, roll=.8 * math.sin(t * .9), t=t)
 
     # ---- 2 ----
     def past(self, t):
@@ -740,10 +740,17 @@ class Street(town.Town):
              hands=((self.X0 - 7.9 + 3.95 * up, .55 + (pal_[1] - .55) * up), (self.X0 + 2.4, 2.6)), elbows=(1, 1), palms=((74, 93, up), 0))
         w = q.arms[0]['foot'].location
         dx, dz = q.world(0, DIAL)
-        if t < .75:
-            self.who['you'].show('push', dx - .28, dz - 1.55 - .1 * t, 1.18)
+        off, on = .62, 1.04                                        # he lets go, and lands on its palm
+        from_, to_ = (dx - .28, dz - 1.55 - .1 * min(t, off), 1.18), (w.x - .50, w.z + .03, .80)
+        if t < off:
+            self.who['you'].show('push', *from_)
+        elif t < on:
+            u = (step(t) - off) / (on - off)
+            u = min(max(u, 0), 1)
+            x, z, y = (a + (b - a) * u for a, b in zip(from_, to_))
+            self.who['you'].show('jump', x, z + 1.5 * u * (1 - u), y, left=True, roll=8 * u)
         else:
-            self.who['you'].show(DO['thanks']['you'].at(t), w.x - .50, w.z + .03, .80)
+            self.who['you'].show(DO['thanks']['you'].at(t), *to_)
         self.lamps['spot'][0].location, self.lamps['spot'][0].data.energy = (dx - 2.4, -5.5, dz + .6), 170
         aim(self.lamps['spot'][0], (dx, 1.5, dz - .4))
         self.follow(w.x, .8, w.z - .2)
@@ -824,7 +831,7 @@ SHOTS = PACE.shots(SHOTS)
 
 say = lambda shot, t, *a, **k: voice.say(AT[shot] + t, *a, **k)
 LINES = PACE.lines([
-    say('thief', 1.55, 'stop', 'STOP!', .20, 'near', db=1),
+    say('thief', 1.80, 'stop', 'STOP!', .20, 'near', db=1),
     say('past', 1.25, 'who', 'STOP WHO?', .20, 'near'),
     say('past', 2.95, 'notyou', 'NOT YOU!|RUN!', .20, 'near', db=1),
     say('rise', 2.05, 'hand', 'MY HAND.', .20, 'near', db=2),
@@ -858,7 +865,7 @@ def cues():
     out += [bed(AT['past'], AT['rise'], 'town', -46), bed(AT['bench_'], AT['thanks'], 'town', -50), bed(AT['dear'], AT['undo'], 'e_wind', -50), at('thief', .55, 'coin_1', 'hit', -7, pitch=-5, label='gold on stone'), at('thief', 2.0, 'breaker_1', 'foley', -13, label='an alarm'), at('past', .05, 'siren_1', 'vehicle', -16, cut=1.4, fade_out=.4, pan=-.5, label='one of them has a siren'),
             at('past', 3.0, 'whoosh_4', 'whoosh', -6, label='the last one'), at('past', 3.9, 'sigh_1', 'voice', -10, label='you breathe out'), at('rise', 1.1, 'gravel_3', 'foley', -9, label='it trickles'), at('rise', 3.2, 'gulp_1', 'voice', -13, cut=.5, label='you do not turn round'), at('rise', 4.3, 'e_creak', 'foley', -8, pitch=-7, cut=.9, fade_out=.2, label='it bends down'),
             at('hours', 2.45, 'screams_1', 'voice', -13, pan=-.4, label='people at the windows'), at('hours', 4.2, 'dog_1', 'voice', -14, pan=.5, label='a dog'), at('bench_', .85, 'body_3', 'foley', -8, label='under the bench'), at('climb', .25, 'pant_1', 'voice', -12, cut=1.2, fade_out=.3, label='you'), at('climb', 2.3, 'e_wind', 'foley', -15, cut=1.6, fade_in=.3, fade_out=.5, label='high up'),
-            at('thanks', .85, 'latch_2', 'foley', -5, label='the hand is back'), at('thanks', 2.6, 'flap_2', 'foley', -9, pan=.4, label='pigeons'), at('dear', 1.2, 'laugh_1', 'voice', -16, cut=1., fade_out=.3, label='people in the square'), at('dear', 2.6, 'cloth_1', 'foley', -10, label='she looks'), at('undo', 2.2, 'run_3', 'foley', -9, label='backwards'), at('undo', 3.2, 'run_6', 'foley', -9, label='backwards'), at('undo', 4.9, 'run_2', 'foley', -8, label='he runs')]
+            at('thanks', .85, 'latch_2', 'foley', -5, label='the hand is back'), at('thanks', 1.04, 'cloth_1', 'foley', -4, label='you land on its palm'), at('thanks', 2.6, 'flap_2', 'foley', -9, pan=.4, label='pigeons'), at('dear', 1.2, 'laugh_1', 'voice', -16, cut=1., fade_out=.3, label='people in the square'), at('dear', 2.6, 'cloth_1', 'foley', -10, label='she looks'), at('undo', 2.2, 'run_3', 'foley', -9, label='backwards'), at('undo', 3.2, 'run_6', 'foley', -9, label='backwards'), at('undo', 4.9, 'run_2', 'foley', -8, label='he runs')]
     return PACE.cues(out)
 
 
