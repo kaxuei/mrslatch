@@ -93,8 +93,8 @@ class Masked(Robber):
 
 
 # ---------- what they hold ----------
-def small_mirror(k=1):
-    """The little mirror. Look closely: there is a light on in there."""
+def small_mirror(k=1, teeth=True):
+    """The little mirror. Look closely: there is a light on in there. teeth=False: it is not in your mouth yet, so it shows the ceiling."""
     s = Skin(40 * k, 76 * k, 3)
     x, y = s.x / k, s.y / k
     stick = (abs(x - 14 - (y - 26) * .34) < 1.5) & (y > 25)
@@ -103,7 +103,10 @@ def small_mirror(k=1):
     s.tone(np.clip(.78 - (x - 8) / 60 - .4 * (y % 5 < 1) * (y > 44), 0, 1), METAL[:4], .3)
     glass_ = R < 11.4
     s.tone(np.clip(.25 + (s.blotch(3 * k, 3) - .5) * .3 + .3 * (y > 19), 0, 1), pal('24080e', '5a1a26', '943a44'), .3, glass_)
-    for cx, w in ((4.6, 3.4), (12.4, 4.0), (21.2, 3.8)):       # three of your teeth, and the windows are lit
+    if not teeth:
+        s.tone(np.clip(.92 - (x + y) / 52 + (s.blotch(3 * k, 3) - .5) * .16, 0, 1), pal('2c4a48', '4c7670', '86aea4', 'c4dcd2'), .3, glass_)
+        s.c[glass_ & (abs(x + y - 21) < 2.0)] = pal('e8f4ee')[0]
+    for cx, w in ((4.6, 3.4), (12.4, 4.0), (21.2, 3.8)) if teeth else ():       # three of your teeth, and the windows are lit
         u = (x - cx) / w
         tooth_ = glass_ & (abs(u) < .90) & (y > 8.0 + 1.0 * np.cos(u * 6)) & (y < 21)
         s.tone(np.clip(.95 - .35 * abs(u) ** 2 - .35 * (y - 8) / 12 + (s.blotch(2 * k, 6) - .5) * .25, 0, 1), pal('3a2c2a', '6a564a', '94806a', 'b8a488'), .3, tooth_)
@@ -210,7 +213,7 @@ def person(k):
     def make():
         q = {a: b for a, b in PEOPLE[k].items() if not (a == 'hat' and b is None)}
         return (Masked if k == 'doc' else Robber)(name=k, **q, far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in THINGS.get(k, ())})
-    return make
+    return cutouts.known(make, {**PEOPLE[k], 'is': Masked if k == 'doc' else Robber}, THINGS.get(k, ()))
 
 
 # ---------- how they stand, look up, run and swing ----------
@@ -339,7 +342,7 @@ def pane(w=36, h=48, lit=True, seed=1, frame='8a4a2a', life=None):
     return s
 
 
-def front_door(color, number, w=72, h=132, seed=3):
+def front_door(color, number, w=72, h=132, seed=3, lit=True):
     s = Skin(w, h, seed)
     x, y, R = abs(s.x - w / 2 + .5), s.y, w / 2
     s.a = (y > R) | (np.hypot(x, y - R) < R)
@@ -347,8 +350,8 @@ def front_door(color, number, w=72, h=132, seed=3):
     d = (y > R) & (x < R - 5) | (np.hypot(x, y - R) < R - 5)
     s.tone(np.clip(.78 - .4 * (s.x % 11 < 1) - y / h * .25 + (s.blotch(4, 5) - .5) * .35, 0, 1), np.stack([pal(color)[0] * k for k in (.4, .7, 1., 1.35)]).clip(0, 1), .4, d)
     q = d & (np.hypot(x, y - R) < R * .52)
-    s.tone(np.clip(1 - np.hypot(x, y - R) / R, 0, 1), WARM, .3, q)
-    s.glow[q] = .6
+    s.tone(np.clip(1 - np.hypot(x, y - R) / R, 0, 1), WARM if lit else pal('0c0e16', '161a26', '262c3c'), .3, q)
+    s.glow[q] = .6 * lit
     s.c[q & (x < 1)] = WOOD[1]
     s.c[np.hypot(s.x - 14, y - h * .60) < 2.8] = GOLD[3]
     m = letters(s, number, w / 2, h * .48, 19)
@@ -465,14 +468,14 @@ def bit(i=0, part='all'):
     return s
 
 
-def pick():
+def pick(lit=True):
     """A street lamp. It used to be a toothpick."""
     s = Skin(30, N(2.3), 3)
     x, y = s.x - 14.5, s.y
     s.a = (abs(x) < 2.6) & (y > 24) | (np.hypot(x, y - 13) < 12) | (abs(x) < 6) & (y > s.h - 7)
     s.tone(np.clip(.8 - x / 8 + (s.blotch(5, 3) - .5) * .4, 0, 1), pal('8a6438', 'c49a5c', 'ecc88c', 'fff0c4'), .3)
     q = np.hypot(x, y - 13) < 10
-    s.c[q], s.glow[q] = pal('fff0c8')[0], 2.2
+    s.c[q], s.glow[q] = pal('fff0c8' if lit else '3c4048')[0], 2.2 * lit
     s.c[(np.hypot(x, y - 13) >= 10) & (np.hypot(x, y - 13) < 12)] = WOOD[2]
     s.c[(abs(y - 25) < 1.6) & (abs(x) < 5)] = WOOD[1]
     return s
@@ -551,7 +554,7 @@ def tool(name, s, grip, pixel):
     return o
 
 
-def sky_(w=600, h=730, px=.06):
+def sky_(w=600, h=880, px=.06):
     """The whole night as one painting: clouds, stars, a moon. It is about to be opened."""
     s = Skin(w, h, 3)
     k = s.y / s.h
@@ -656,7 +659,7 @@ class Lips(Stage):
         g = self.big.grip['L']
         self.cup.matrix_world = Matrix.Translation(self.SHIFT) @ Matrix.Scale(self.BIG, 4) @ Matrix.Translation(V(g)) @ Matrix.Rotation(math.radians(-9 * come + 2 * math.sin(T_ * 2.6)), 4, 'Y')
         self.lamps['blue'][0].data.energy = 420 * come * (1 + .18 * math.sin(T_ * 5.1) + .10 * math.sin(T_ * 8.7))
-        power(self.ripple, .26 * come)
+        power(self.ripple, .11 * come)
         self.ripple.location = (.35 * math.sin(T_ * .9), 1.2, 2.2 + .22 * math.sin(T_ * 1.3))
         for who, x, y in (('boss', -1.18, .22), ('gran', -.56, .02), ('me', .12, -.10), ('kid', .66, -.22), ('red', 1.22, .16)):
             name = (a['me'] if who == 'me' else a['all'][who]).at(t)
@@ -730,10 +733,10 @@ class Mouth(Stage):
                 windows(x - w * .2, 1.27, .62, seed + 2, frame=f, order=3)
         for x, color, n, seed in DOORS:
             if n != '9':
-                put('door', front_door(color, n, seed=seed), x, 1.24, .02, .06)
+                self.panes.append((*(put('door', front_door(color, n, seed=seed, lit=k), x, 1.24, .02, .06) for k in (True, False)), 9, True))
         # your door: it opens, and there is a room behind it
         self.hall = put('hall', hallway(), .70, 1.285, .02, .01)
-        self.leaf = slab('leaf', front_door('c23a2c', '9'), (.70 + 36 * P, 1.19, .02), .04, pixel=P, left=72)
+        self.leaf, self.leaf0 = (slab(f'leaf{k:d}', front_door('c23a2c', '9', lit=k), (.70 + 36 * P, 1.19, .02), .04, pixel=P, left=72) for k in (True, False))
         put('step', planks(N(.98), 8, GUM[1:], 50, 4), .70, 1.00, 0, .22)
         windows(-.10, 1.25, .52, 8, 40, 50, '9a3a2a', order=1.2)
         windows(3.15, 1.25, .52, 11, 40, 50, '3a6a5a', True, 2.2)
@@ -762,7 +765,7 @@ class Mouth(Stage):
             put('foot', planks(8, 28, METAL, 9, 5), 2.50 + dx, .74, 0, .2)
         # --- lamps, pots, a letterbox, a mat
         for i, x in enumerate((-3.95, -.52, 2.95, 6.1)):
-            put('pick', pick(), x, .98, 0, .06)
+            self.panes.append((*(put('pick', pick(k), x, .98, 0, .06) for k in (True, False)), 9, True))
             self.shines.append((self.halo(x, .92, 2.3 - .16, 1.1, .30), 9))
             self.lamp(f'pick{i}', (x, .78, 2.14), None, .06, 7, (1, .74, .42))
         for x, w in ((-2.6, .9), (-.10, .55), (3.15, .55), (5.0, .9)):
@@ -868,7 +871,8 @@ class Mouth(Stage):
         for o in (self.gate, self.red, self.roof, self.rest, *self.broken, *self.ripple):
             o.hide_render = True
         self.jaw.location = (0, -1.10 * SM(down * 1.6), -1.9 * down)      # they come down in front of the lower ones, like teeth do
-        self.leaf.rotation_euler = (0, 0, math.radians(104 * door))
+        for o, there in ((self.leaf, on is None or on > 2), (self.leaf0, not (on is None or on > 2))):
+            o.rotation_euler, o.hide_render = (0, 0, math.radians(104 * door)), not there
         self.waits.hide_render = not umbrella
         self.rope.rotation_euler = (0, math.radians(-(1.6 * math.sin(T_ * 1.5) if swing is None else swing)), 0)
         i = int(spin) % 4
@@ -887,7 +891,7 @@ class Mouth(Stage):
             a.hide_render, b.hide_render = not lit, lit
         for o, order in self.shines:
             o.hide_render = not (on is None or order <= on)
-        for n, k in (('sun', light), ('sky', light), ('deep', .15 + .85 * light), *((f'pick{i}', on is None) for i in range(4))):
+        for n, k in (('sun', light), ('sky', light), ('deep', (.15 + .85 * light) if on is None or on > 0 else .03), *((f'pick{i}', on is None) for i in range(4))):
             self.level(n, max(float(k), .0001))
         self.lamps['water'][0].data.energy = 0
         self.lamps['home'][0].location, self.lamps['home'][0].data.energy = (.70, .75, 1.3), 7 * door * (on is None)
@@ -1058,7 +1062,7 @@ class Mouth(Stage):
         L = self.lamps['home'][0]
         if t > BITE:
             L.location, L.data.energy = (.30, .62, 1.15), 0 if flick or t < LIGHT else 11 * SM((t - LIGHT) / .3)
-        self.lamps['face'][0].data.energy = self.face_ * (.7 if t < BITE else .30)
+        self.lamps['face'][0].data.energy = self.face_ * (.7 if t < BITE else .018 if t < LIGHT or flick else .018 + .282 * SM((t - LIGHT) / .3))       # really dark: the engine lifts a picture without any lamp in it
         p = SM((t - LIGHT + .3) / 1.9)
         hit = math.exp(-max(t - BITE, 0) * 5) * (t > BITE)
         fall = SM((t - LET) / .5)
@@ -1075,7 +1079,7 @@ class Mouth(Stage):
         self.lamps['water'][0].data.energy = 110 * k * (1 + .18 * math.sin(T_ * 5.1) + .10 * math.sin(T_ * 8.7))
         for i, o in enumerate(self.ripple):
             o.hide_render = False
-            power(o, (.36, .22)[i] * k)
+            power(o, (.13, .08)[i] * k)
             o.location = (.35 * math.sin(T_ * .9 + i * 2), (.86, .40)[i], 2.2 + .22 * math.sin(T_ * 1.3 + i))
         for who, x, y, left in (('boss', -1.32, .30, False), ('gran', -.66, .10, False), ('me', .14, .04, False), ('kid', .72, -.12, True), ('red', 1.30, .26, True), ('learner', -1.95, .55, False)):
             name = (a['me'] if who == 'me' else a['all'][who]).at(t)
@@ -1315,7 +1319,7 @@ class Room(Eyes):
         self.halo = shine('halo', g[..., None] * np.array((1, .94, .78)), (0, -.10, -1.11), (1.3, 1.3), .75, steps=0)
         self.halo.parent = self.top
         k = 3
-        things = {'mirror': tool('d_mirror', small_mirror(k), (26 * k, 61 * k), .0050 / k), 'bent': tool('d_bent', bent(k), (22 * k, 46 * k), .0050 / k), 'glass': tool('d_glass', glass(k), (10 * k, 19 * k), .0062 / k),
+        things = {'mirror': tool('d_mirror', small_mirror(k), (26 * k, 61 * k), .0050 / k), 'plain': tool('d_plain', small_mirror(k, False), (26 * k, 61 * k), .0050 / k), 'bent': tool('d_bent', bent(k), (22 * k, 46 * k), .0050 / k), 'glass': tool('d_glass', glass(k), (10 * k, 19 * k), .0062 / k),
                   **{f'drill{i}': tool(f'd_drill{i}', drill(k, i), (22 * k, 46 * k), .0050 / k) for i in range(3)}}
         self.big = Masked(name='doc3d', **PEOPLE['doc'], lower=False, things=things)
         self.me = self.hand()
@@ -1372,7 +1376,7 @@ class Room(Eyes):
         come, bring = grow(h, .60, 1.25), grow(h, 2.35, 3.05)
         face = F('strict' if h < 2.3 else 'calm')
         self.doctor(t, face, x=.75 - .69 * come, lean=10 + 16 * come + 2 * bring, nod=6 + 10 * come + 3 * math.sin(h * 9) * (1.45 < h < 2.35), tilt=-9 + 9 * come + 5 * grow(h, 1.45, 1.65) * (1 - bring), yaw=26 - 24 * come,
-                    R=(.45 - .69 * come + .06 * bring, .46 - .06 * bring, -.20 + .20 * bring), held={'mirror': 'R'})
+                    R=(.45 - .69 * come + .06 * bring, .46 - .06 * bring, -.20 + .20 * bring), held={'plain': 'R'})
         self.follow(.1, .7)
         p = SM(t / 3.2)
         self.look((-.02, -.62 + .10 * p, .20), (.03 - .02 * p, 1.0, .46 + .03 * p), 27 + 3 * p, 5.0, roll=1.4 * math.sin(t * .9), focus=lerp(t, (0, .6, 1.2), (1.9, 1.5, 1.26)), shake=.004, t=t)
@@ -1389,7 +1393,7 @@ class Room(Eyes):
         jit = .007 * near * (1 - low) * (h > .95)               # the mirror starts to shake
         self.doctor(t, F(f), x=.06, lean=26 + 3 * near - 8 * back + 13 * low, nod=16 + 8 * near - 12 * back + 9 * low, tilt=-6 * near + 6 * back, look=side,
                     R=(-.18 + .125 * near - .15 * back + jit * math.sin(h * 77), .40 - .32 * near + .28 * back, .0 - .075 * near + .03 * back - .04 * low + jit * math.cos(h * 61)),
-                    L=arm(10 + 40 * low, 10, 50 + 70 * low, 14 + 14 * low), held={'mirror': 'R'})
+                    L=arm(10 + 40 * low, 10, 50 + 70 * low, 14 + 14 * low), held={'mirror' if near > .55 and back < .55 else 'plain': 'R'})
         self.follow(.1, .7)
         q = SM((t - .15) / .5) * (1 - SM((t - 1.30) / .40))
         self.look((-.02, -.50 + .03 * q, .20), (.01 - .05 * q, 1.0, .47 - .08 * q), 30 + 5 * q + 3 * low, 4.5, roll=1.2 * math.sin(t * .9 + 2), focus=lerp(t, (0, .3, .85, 1.1, 1.4, 1.75), (1.0, .57, .57, 1.06, 1.08, 1.2)), t=t)
@@ -1555,6 +1559,8 @@ class Night(Street):
         self.woods = [first, trees.Tree('homeB', None, 5.6, 2.3, 'olive', like=first, flip=True, ground=False)]
         g = wet(slab('ground2', street.ground(N(7), N(5.2)), (7.2, -3.2, -.024), .02, pixel=P, tile=.004))
         g.rotation_euler = (math.radians(-90), 0, 0)
+        g = wet(slab('ground3', street.ground(N(15), N(5.4)), (1.5, -8.0, -.030), .02, pixel=P, tile=.004))
+        g.rotation_euler = (math.radians(-90), 0, 0)
         put('fence2', street.fence(N(4.2), N(.92)), 5.8, 1.55, 0, .03)
         for i, (x, y, w_) in enumerate(((5.2, .84, 4.0), (6.2, -1.35, 7.))):
             put(f'grassR{i}', street.tufts(N(w_), N(.28), 40 + i, pal('0a1716', '10251f', '1a3a2c', '2f5c3f'), 1.2), x, y, -.02, .015)
@@ -1564,13 +1570,14 @@ class Night(Street):
         put('nine', plate_(['9'], '1c2c48', 'ffe2a0', w=26, size=22), 1.06, .95, 1.52, .04)
         # --- the sky. A piece of it can open
         px, night = .06, sky_()
-        box = (100, 170, 400, 290)                                 # left, top, wide, high, in pixels
+        box = (100, 320, 400, 290)                                 # left, top, wide, high, in pixels
         x0, y0, w_, h_ = box
         z = -2.
         left = -.8 - night.w * px / 2
-        moon = np.hypot(night.x - 505, night.y - 235)
-        night.c[moon < 20] = np.where((night.blotch(9, 8) > .55)[moon < 20][:, None], pal('e6d9b8')[0], pal('fff6dc')[0])
-        night.glow[moon < 20] = .95
+        moon = np.hypot(night.x - 452, night.y - 322)
+        disc = moon < 17
+        night.tone(np.clip(.95 - .30 * (night.blotch(7, 8) > .52) - .22 * (night.blotch(4, 5) > .62) - moon / 60, 0, 1), pal('5c6684', '98a0b0', 'd0ccb8', 'f4ead0'), .2, disc)
+        night.glow[disc] = .62
         self.lids = [put(f'open{i}', sky_mouth(night, box, k), left + (x0 + w_ / 2) * px, 20, z + (night.h - y0 - h_) * px, .3, pixel=px) for i, k in enumerate(self.STEPS)]
         night.a[y0:y0 + h_, x0:x0 + w_] = False
         put('night', night, left + night.w * px / 2, 20, z, .02, pixel=px)
@@ -1633,7 +1640,7 @@ class Night(Street):
         come = SM((t - COME) / 2.0)
         near = SM((t - COME + .6) / 2.6)
         eye = 'confused' if h < 3.7 else 'suspicious' if h < 5.35 else 'shock'
-        hand_ = V((-.108, .055 + .02 * (1 - come), .235 + .34 * (1 - come) + .002 * math.sin(T_ * 1.3)))
+        hand_ = V((-.080, .055 + .02 * (1 - come), .235 + .34 * (1 - come) + .002 * math.sin(T_ * 1.3)))
         Room.doctor(self, t, F(eye), x=.125, y=.86 + .10 * (1 - near), z=-.96, lean=30 + 4 * near, nod=40 + 6 * near, tilt=-6 * near, look=-14 * come, R=tuple(hand_), points=(.05, -.8, -.6), palm=(.2, -.5, -1))
         up = Matrix.Translation(self.SHIFT) @ Matrix.Scale(self.BIG, 4)
         g = self.big.grip['R']

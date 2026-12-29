@@ -84,13 +84,14 @@ def knitted(s, along, across, i=0):
 
 def needles():
     """Two needles, and the scarf hangs down from them to the ground. There it goes on: Knit."""
-    s = Skin(24, 101, 3)
-    x, y = s.x, s.y
-    bend = 1.6 * np.sin(y / 17.) * np.clip((y - 14) / 30, 0, 1)
-    wool = (abs(x - 11.5 - bend) < 6.6) & (y > 9)
+    s = Skin(56, 101, 3)
+    x, y = s.x - 16, s.y
+    bend = 2.6 * np.sin(y / 15.) * np.clip((y - 14) / 30, 0, 1) + 15 * np.clip((y - 62) / 38, 0, 1) ** 2.2      # soft wool: it sways, and at the bottom it turns to where it is pulled from
+    wide = 6.6 + 1.6 * np.clip((y - 80) / 20, 0, 1)
+    wool = (abs(x - 11.5 - bend) < wide) & (y > 9) & (y < 96)
     s.a = wool | (abs(x - 3 - y * .7) < .9) & (y < 14) | (abs(x - 20 + y * .7) < .9) & (y < 14)
-    k = Skin(24, 101, 3)
-    knitted(k, y, (x - 11.5 - bend) / 6.6)
+    k = Skin(56, 101, 3)
+    knitted(k, y, (x - 11.5 - bend) / wide)
     s.c[:] = pal('fff0cf')[0]
     s.c[wool] = k.c[wool]
     return s
@@ -116,7 +117,7 @@ class Knit:
         X = x + .17 * np.sin(np.clip(d / 1.0, 0, 1) * math.pi) + .07 * np.sin(Y * 5.2) * np.clip(d - .7, 0, 1) - .34 * (1 - np.cos(a)) - np.clip(turn - .34 * math.pi / 2, 0, None)
         Y = np.where(turn > 0, 1.34 + .34 * np.sin(a) + .05 * np.sin(np.clip(turn - .53, 0, None) * 5), Y)
         Z = np.interp(Y, (1.07, 1.17), (.018, .160))
-        Z = Z + np.interp(d, (0, .05, .10, .16), (.13, .06, .015, 0))      # it comes down from her hands and bends round, in one piece
+        Z = Z + np.interp(d, (0, .05, .10, .16), (.07, .035, .010, 0))     # it comes down from her hands and bends round, in one piece
         q = np.stack([X, Y, Z], 1)
         run = np.append(0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1)))
         at = lambda s: np.array([np.interp(s, run, q[:, k]) for k in range(3)])
@@ -172,7 +173,7 @@ def person(k, cls=Robber, **q):
     def make():
         things = {n: slab(f'{k}_{n}', f(), (0, 0, 0), .014, pixel=P if n in ('sign', 'bag') else .0165 if n == 'lunch' else .0105) for n, f in THINGS.get(k, ())}
         return cls(name=k, **{**WHO.get(k, {}), **q}, far=True, things=things)
-    return make
+    return cutouts.known(make, {**WHO.get(k, {}), **q, 'is': cls}, THINGS.get(k, ()))
 
 
 def near_leg(s):
@@ -519,7 +520,7 @@ class Road(Town):
         y = 1.02 - .60 * step(walked)
         g = self.who['gran']
         g.show(DO['zebra']['gran'].at(t, said('thanks')), ZEBRA - .05, 0, y, turn=90)
-        self.scarf.put(ZEBRA - .03, y - .47)                       # it hangs from her needles and trails behind her
+        self.scarf.put(ZEBRA - .07, y - .31 - .12 * (SM((t - 2.10) / .2) - SM((t - 4.0) / .2)))                       # it hangs from her needles and trails behind her
         p = SM(t / 5.4)
         self.follow(ZEBRA, y)
         for n, d in (('warm', .46), ('cold', -.5)):                # the camera looks along the road, so left and right are y here

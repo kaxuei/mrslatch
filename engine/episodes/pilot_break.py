@@ -128,7 +128,7 @@ BUSY = ('gran', 'kid', 'boss', 'learner', 'examiner', 'chief')
 def person(k):
     def make():
         return Robber(name=k, **PEOPLE[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in THINGS.get(k, ())})
-    return make
+    return cutouts.known(make, PEOPLE[k], THINGS.get(k, ()))
 
 
 # ---------- how they sit, point, chew ----------
@@ -158,7 +158,7 @@ YOU = {
 HOST = {
     **each('fly', stand(1, yaw=-24, tilt=8, nod=-2, L=arm(16, 34, 86, -20, -70), R=arm(26, 40, 88, -50, -60), lc=.2, rc=.05, **hold('tray', -24, 'L', (0, -.07, .035))), F('happy', 'smile')),
     'wait': (stand(1, yaw=-24, tilt=4, L=arm(16, 34, 86, -20, -70), R=arm(6, 14, 30, 16), lc=.2, **hold('tray', -24, 'L', (0, -.07, .035))), F('kind')),
-    'point': (stand(-1, yaw=-66, tilt=6, lean=6, R=arm(84, 4, 6, 4, 20), L=arm(16, 34, 86, -20, -70), rc='point', lc=.2, **hold('tray', -66, 'L', (0, -.07, .035))), F('happy', 'smile')),
+    'point': (stand(-1, yaw=-66, tilt=6, lean=3, R=arm(74, 6, 32, 4, 20), L=arm(16, 34, 86, -20, -70), rc='point', lc=.2, **hold('tray', -66, 'L', (0, -.07, .035))), F('happy', 'smile')),
     'clap0': (stand(1, yaw=-20, tilt=5, L=arm(44, 14, 82, 10, 0), R=arm(44, 14, 82, 10, 0), lc=0., rc=0.), F('happy', 'smile')),
     'clap1': (stand(1, yaw=-20, tilt=-3, L=arm(44, 4, 82, 40, 0), R=arm(44, 4, 82, 40, 0), lc=0., rc=0.), F('happy', 'laugh'))}
 
@@ -173,8 +173,8 @@ PILOT = {
     'time': (sit(yaw=20, lean=8, nod=20, L=arm(52, 12, 104, 50, 40), R=arm(18, 12, 70, 26, 20), lc='fist', rc='pinch', **PERCH, **bread(1, 20)), F('strict')),
     **each('four', sit(yaw=26, look=20, lean=3, nod=-2, tilt=-7, L=arm(54, 30, 110, -10, -20), R=arm(18, 12, 70, 26, 20), lc='spread', rc='pinch', **PERCH, **bread(1, 26)), F('kind')),
     'last': (sit(yaw=20, lean=5, nod=-10, L=arm(8, 26, 14, 0, 70), R=arm(60, 8, 132, 34, 20), lc=0., rc='pinch', **PERCH, **bread(2, 20, (0, -.03, .0))), F('happy', 'ah')),
-    'in0': (S(yaw=-84, lean=34, nod=-20, hips=.62, arms={'L': arm(64, 14, 40, 6, 40), 'R': arm(70, 14, 34, 6, 40)}, curl={'L': 'grip', 'R': 'grip'}, feet={'L': (.10, .20, .24), 'R': (-.10, -.34, .30)}, toes={'L': -40}), F('kind')),
-    'in1': (S(yaw=-76, lean=18, nod=-8, hips=.64, arms={'L': arm(40, 18, 50, 6, 40), 'R': arm(76, 14, 24, 6, 40)}, curl={'L': 'rest', 'R': 'grip'}, feet={'L': (.10, -.18, .0), 'R': (-.10, .24, .16)}, toes={'R': -36}), F('kind')),
+    'in0': (S(yaw=-84, lean=34, nod=-20, hips=.62, arms={'L': arm(50, 14, 66, 6, 40), 'R': arm(56, 14, 62, 6, 40)}, curl={'L': 'grip', 'R': 'grip'}, feet={'L': (.10, .20, .24), 'R': (-.10, -.34, .30)}, toes={'L': -40}), F('kind')),
+    'in1': (S(yaw=-76, lean=18, nod=-8, hips=.64, arms={'L': arm(34, 18, 60, 6, 40), 'R': arm(60, 14, 56, 6, 40)}, curl={'L': 'rest', 'R': 'grip'}, feet={'L': (.10, -.18, .0), 'R': (-.10, .24, .16)}, toes={'R': -36}), F('kind')),
     **{f'dust{i}': (stand(1, yaw=-24, nod=7, lean=4, L=arm(24 + 8 * i, 8, 96 - 10 * i, 48, 20), R=arm(30 - 8 * i, 8, 86 + 10 * i, 48, 20), lc=0., rc=0.), F('calm')) for i in (0, 1)},
     **each('hello', sit(yaw=-40, look=26, lean=2, nod=-4, tilt=7, L=arm(48, 62, 92, -34, -40), R=arm(20, 12, 50, 16, 40), lc='spread'), F('happy', 'smile')),
     'tick0': (sit(yaw=66, lean=8, nod=6, L=arm(20, 8, 50, 14, 40), R=arm(70, 6, 30, 6, 10), rc='pinch'), F('kind')),
@@ -188,7 +188,7 @@ def rider(busy, face, **own):
         **{f'busy{i}': (sit(**{'yaw': 40, 'tilt': 2 - 4 * i, **q}), face) for i, q in enumerate(busy)},
         'look': (sit(yaw=36, look=14, lean=4, nod=-10, **LAP), F('calm')),
         'ahead': (sit(yaw=50, look=-14, lean=9, nod=-4, tilt=4, R=arm(86, 6, 6, 4, 20), L=arm(22, 8, 50, 16, 40), rc='point'), F('happy', 'smile')),                # you, there in front
-        'back': (S(yaw=-50, look=16, lean=9, nod=0, hips=.60, arms={'L': arm(86, 4, 6, 4, 20), 'R': arm(46, 12, 60, 6, 30)}, curl={'L': 'point', 'R': 'grip'}, feet={'L': (.10, .10, .10), 'R': (-.10, .10, .10)}), F('happy', 'smile')),   # you, there behind
+        'back': (S(yaw=-50, look=16, lean=9, nod=0, hips=.60, arms={'L': arm(80, 4, 22, 4, 20), 'R': arm(46, 12, 60, 6, 30)}, curl={'L': 'point', 'R': 'grip'}, feet={'L': (.10, .10, .10), 'R': (-.10, .10, .10)}), F('happy', 'smile')),   # you, there behind
         'clap0': (sit(yaw=30, lean=4, nod=-4, tilt=4, L=arm(44, 14, 82, 10, 0), R=arm(44, 14, 82, 10, 0), lc=0., rc=0.), F('happy', 'smile')),
         'clap1': (sit(yaw=30, lean=4, nod=-2, tilt=-2, L=arm(44, 4, 82, 40, 0), R=arm(44, 4, 82, 40, 0), lc=0., rc=0.), F('happy', 'laugh')), **own}
 
@@ -320,6 +320,7 @@ def lockers(w=N(6.9)):
 
 
 def lit_sign(rows, ink='ffd27a', ground='1a2026', w=None, size=9):
+    rows = [q.replace(' ', '  ') for q in rows]                 # the small letters need a wide gap between two words
     s = Skin(w or 14 + 7 * max(map(len, rows)), 10 + 12 * len(rows), 2)
     s.tone(np.clip(.7 - s.y / s.h * .5, 0, 1), pal(ground), .2)
     s.c[(np.minimum(s.x, s.w - 1 - s.x) < 1) | (np.minimum(s.y, s.h - 1 - s.y) < 1)] = METAL[3]
@@ -469,6 +470,7 @@ class Plane(Air):
 
     def build(self):
         self.outside(1.9)
+        self.puffs.pop()[0].hide_render = True                     # the one in front would fly through the cabin
         put = lambda n, s, x, y, z=0., thick=.05, turn=0., pixel=P: slab(n, s, (x, y, z), thick, turn, pixel=pixel)
         mid = X0 + WL * P / 2
         put('ring', ring(), mid, -1.02, Z0, .12)
@@ -476,6 +478,20 @@ class Plane(Air):
         deck = Skin(N(9.3), N(.06), 3)
         deck.tone(np.clip(.7 + (deck.blotch(3, 3) - .5) * .5, 0, 1), RUST_, .5)
         put('deck', deck, X0 + 4.65, -.90, -.06, 2.02)
+        rug = Skin(N(9.3), N(2.02), 5)
+        X, Y = rug.x, rug.y                                        # Y: 0 at the wall, down towards us
+        rug.tone(np.clip(.48 + (rug.blotch(7, 4) - .5) * .5 - .22 * (Y % 28 < 1), 0, 1), METAL, .4)
+        run = abs(Y - rug.h * .52) < 34                            # the way between the seats
+        rug.tone(np.clip(.50 + .30 * (((X // 7) + (Y // 7)) % 2) * (abs(Y - rug.h * .52) < 27) + (rug.blotch(6, 5) - .5) * .4, 0, 1), pal('3a1614', '62241c', '8c3a26', 'b45c38'), .4, run)
+        rug.c[run & (abs(abs(Y - rug.h * .52) - 30) < 1.2)] = RUST_[3]
+        for q in np.random.default_rng(6).uniform(0, 1, (26, 3)):  # somebody walked here with their coffee
+            k = np.hypot((X - q[0] * rug.w) / 1.6, Y - q[1] * rug.h) < 2 + 5 * q[2]
+            rug.c[k] *= .84
+        for i in range(60):                                        # small lamps along the carpet
+            k = (abs(X - 6 - i * 13) < 1.2) & (abs(Y - rug.h * .52 - 36) < 1.2)
+            rug.c[k], rug.glow[k] = pal('ffe2a0')[0], .9
+        o = put('rug', rug, X0 + 4.65, -1.91, .004, .006)
+        o.rotation_euler = (math.radians(-90), 0, 0)
         keel = Skin(N(8.6), 8, 3)
         keel.tone(np.clip(.4 + (keel.blotch(5, 3) - .5) * .5, 0, 1), METAL, .3)
         put('keel', keel, X0 + 4.3, -.90, -1.20, 2.02)
@@ -485,10 +501,10 @@ class Plane(Air):
         # --- light panels in the ceiling
         for x in (-2.6, -.7, 1.2):
             q = Skin(N(.95), 4, 2)
-            q.c[:], q.glow[:] = pal('ffe6b0')[0], 2.2
+            q.c[:], q.glow[:] = pal('ffe6b0')[0], 1.3
             put('tube', q, x, -.2, 2.17, .5)
-            self.halo(x, 1.02, 2.08, 1.3, .34)
-        self.lamp('cab', (-.7, .1, 2.12), (-.7, .1, 0), 2.6, 74, (1, .80, .54))
+            self.halo(x, 1.02, 2.08, 1.3, .16)
+        self.lamp('cab', (-.7, .1, 2.12), (-.7, .1, 0), 2.6, 40, (1, .80, .54))
         # --- lockers, signs, masks
         put('lockers', lockers(), -1.46, .70, 1.74, .42)
         door = Skin(N(1.1), 38, 5)
@@ -500,7 +516,7 @@ class Plane(Air):
             q = lit_sign(rows)
             put('sign', q, x, .66, 1.78 - q.h * P * .0, .03)
         self.masks = []
-        for i, (x, y) in enumerate(((-2.75, .52), (-1.84, .50), (-1.30, -.56), (-.80, .50), (-.20, -.58), (.33, .52), (.92, -.56), (1.45, .48))):
+        for i, (x, y) in enumerate(((-2.46, .52), (-1.52, .50), (-1.02, -.56), (-.52, .50), (.10, -.58), (.62, .52), (1.20, -.56), (1.74, .48))):
             q = air_mask(34 + 7 * (i % 4))
             o = slab('mask', q, (0, 0, -q.h * P), .05, pixel=P)
             pin = bpy.data.objects.new('pin', None)
@@ -517,7 +533,7 @@ class Plane(Air):
         q.tone(np.clip(.7 - q.x / 14, 0, 1), CREAM, .2)
         put('bulk', q, 2.06, .62, 0, .5)
         put('bulk', q, 2.06, -.95, 1.86, 1.6)
-        for x, y in ((2.98, -.52), (2.62, .48)):
+        for x, y in ((3.12, -.52), (2.50, .48)):
             put('pilotseat', seat_side('P', pal('3a1810', '642a18', '944426', 'c06a3c', 'e4a070')), x - .06, y, 0, .40)
         put('desk', dials(), 4.02, -.60, .44, 1.5)
         foot = Skin(N(.56), N(.46), 3)
@@ -527,7 +543,7 @@ class Plane(Air):
             q = Skin(20, 58, 2)
             q.a = (abs(q.x - 9 - (q.y - 20) * .10) < 2) & (q.y > 6) | (np.hypot((q.x - 8) / 1.0, (q.y - 8) / 1.2) < 7) & (np.hypot((q.x - 8) / 1.0, (q.y - 8) / 1.2) > 4)
             q.tone(np.clip(.6 - q.x / 30, 0, 1), pal('14161c', '2a2e38', '4a5060', '8a92a0'), .2)
-            put('stick', q, 3.52, y, 0, .04, pixel=P)
+            put('stick', q, 3.62 if y < 0 else 3.06, y, 0, .04, pixel=P)
         self.lever = put('lever', self.knob(), 3.74, -.72, .98, .05)
         for i, (x, w) in enumerate(((2.30, 'HATS'), )):
             put('hook', lit_sign([w], 'f0e2c4', '3a2a1e'), x, 1.06, 1.60, .03)
@@ -556,10 +572,10 @@ class Plane(Air):
         # --- people
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in self.cast.items()}
         self.rims(warm=(1, .80, .50), cold=(.60, .76, 1), face=30)
-        self.lamp('room', (-.6, -5.4, 2.6), (0, .2, .6), 2.6, 300, (1, .86, .70))
+        self.lamp('room', (-.6, -5.4, 2.6), (0, .2, .6), 2.6, 175, (1, .86, .70))
         self.lamp('sun', (7, 9, 7), (0, 0, .6), .8, 900, (1, .82, .52))
         for i in range(5):                                         # the evening through the windows
-            self.lamp(f'pane{i}', (-3.76 + .96 * i, 1.05, 1.22), (-3.5 + .96 * i, -.6, .2), .30, 7, (1, .84, .58))
+            self.lamp(f'pane{i}', (-3.76 + .96 * i, 1.05, 1.22), (-3.5 + .96 * i, -.6, .2), .30, 4, (1, .84, .58))
 
     @staticmethod
     def knob():
@@ -625,7 +641,7 @@ class Plane(Air):
         c_, s_ = np.cos(w + T_ * 3 * fall) * s, np.sin(w + T_ * 3 * fall) * s
         self.nuts.set(q, np.stack([c_ * 1.5, 0 * c_, s_ * 1.5], 1), np.stack([-s_, 0 * c_, c_], 1))
         for i, o in enumerate(self.mags):
-            o.location = (-2.1 + 1.5 * i + .25 * math.sin(T_ * .9 + i), (.30, -.70, .26)[i], 1.05 + .30 * math.sin(T_ * 1.1 + i * 2) if fall > .3 else .02)
+            o.location = ((-2.34, -.92, .56)[i] + (.20, .10, .06)[i] * math.sin(T_ * .9 + i), (.30, -.84, .30)[i], (1.05, .26, 1.44)[i] + (.26, .10, .07)[i] * math.sin(T_ * 1.1 + i * 2) if fall > .3 else .02)
             o.rotation_euler = (0, T_ * .9 + i * 2 if fall > .3 else 1.5, 0)
         look = 0 if (T_ % 3.1) < 1.6 else 1 if (T_ % 3.1) < 2.9 else 2
         for i, o in enumerate(self.red):
@@ -688,9 +704,9 @@ class Plane(Air):
         self.ride(t, t + 21, tip, 1 - k, low=1, cups=2)
         self.lever.rotation_euler = (0, math.radians(-34 + 64 * SM((t - FIX + .12) / .2)), 0)
         a = DO['hello']
-        x, z, y = (float(np.interp(h, q0, q1)) for q0, q1 in (((0, .45, .95, 1.35, 2.25, 2.6), (3.06, 3.06, 3.02, 2.86, 2.86, 2.98)), ((0, .45, .95, 1.35), (.72, .72, .60, 0)), ((0, .45, .95, 1.35, 2.25, 2.6), (1.10, 1.06, .72, -.20, -.20, -.54))))
+        x, z, y = (float(np.interp(h, q0, q1)) for q0, q1 in (((0, .45, .95, 1.35, 2.25, 2.6), (3.10, 3.10, 3.10, 3.06, 3.06, 3.12)), ((0, .45, .95, 1.35), (.72, .72, .60, 0)), ((0, .45, .95, 1.35, 2.25, 2.6), (1.10, 1.06, .72, -.20, -.20, -.54))))
         self.who['pilot'].show(a['pilot'].at(t, said('afternoon')), x, z, y, roll=-tip * .45 if h < 2.4 else 0)
-        self.who['you'].show(a['you'].at(t), 2.62, 0, .46)
+        self.who['you'].show(a['you'].at(t), 2.50, 0, .46)
         self.full(t, lambda q, X: f'clap{int(h * 5 + X * 2) % 2}' if h > FIX + .55 + .04 * X else f'busy{int(h * 1.3 + X * 3) % 2}', skip=('you',))
         self.who['host'].show(f'clap{int(h * 5) % 2}' if h > FIX + .5 else 'wait', 1.50, 0, .22, roll=-tip * .5)
         g = SM((t - FIX - .55) / 1.3)
@@ -891,7 +907,7 @@ class Front(Air):
             y_ = y_ - .7
             s.tone(np.clip(.52 + .1 * z_ + (s.blotch(10, 3) - .5) * .24, 0, 1), CREAM, .35)
             s.tone(np.clip(.45 + (s.blotch(6, 4) - .5) * .4, 0, 1), SEAT, .35, z_ < .8)
-            w0, w1, z0, z1 = (-.30, .56, 1.02, 1.72)
+            w0, w1, z0, z1 = (-.74 if open_ else -.30, .50, .98, 1.74)
             q = (y_ > w0 - .07) & (y_ < w1 + .07) & (z_ > z0 - .07) & (z_ < z1 + .07)
             s.tone(np.clip(.8 - z_ * .2, 0, 1), METAL, .2, q)
             s.a = ~((y_ > w0) & (y_ < w1) & (z_ > z0) & (z_ < z1))
@@ -899,15 +915,16 @@ class Front(Air):
         pane = Skin(74, 60, 2)
         pane.a = (np.minimum(pane.x, 73 - pane.x) < 4) | (np.minimum(pane.y, 59 - pane.y) < 4)
         pane.tone(np.clip(.8 - pane.y / 90, 0, 1), METAL, .2)
-        slab('pane', pane, (-1.10, -.62, 1.02), .02, 90, pixel=P)
+        slab('pane', pane, (-1.10, -1.36, 1.02), .02, 90, pixel=P)
         # --- two seats, two sticks, one card
+        self.chairs = []
         for i, X in enumerate((-.46, .46)):
             s = Skin(58, 86, 3 + i)
             x, y = s.x - 28.5, s.y
             s.a = (abs(x) < 27 - 5 * np.clip((20 - y) / 20, 0, 1) ** 2) & (y > 16) | (abs(x) < 13) & (y < 15) | (abs(abs(x) - 7) < 1.6) & (y < 20)
             s.tone(np.clip(.6 - y / 150 + (s.blotch(8, 4) - .5) * .3 - .25 * (abs(abs(x) - 17) < 1), 0, 1), pal('3a1810', '642a18', '944426', 'c06a3c', 'e4a070'), .35)
             s.tone(np.clip(.9 - y / 30, 0, 1), PAINT, .2, (y < 13) & (abs(x) < 13))
-            B('seat', s, X, -.16, .40, .12, tilt=-5)
+            self.chairs.append(B('seat', s, X, -.16, .40, .12, tilt=-5))
         hat = Skin(34, 18, 3)
         hat.a = (np.hypot((hat.x - 16) / 15, (hat.y - 9) / 9) < 1) & (hat.y < 13) | (abs(hat.x - 16) < 16) & (abs(hat.y - 14) < 2)
         hat.tone(np.clip(.8 - hat.y / 22, 0, 1), NAVY, .3)
@@ -915,8 +932,12 @@ class Front(Air):
         B('hat', hat, .46, -.20, 1.13, .16)
         self.yokes = [B('yoke', yoke(), X, .40, .52, .05) for X in (-.46, .46)]
         self.card = B('card', card_break(), 0, 0, -30 * Q, .004)
-        self.string = self.pin((-.46, .37, .99))
+        self.string = self.pin((-.46, -.262, 1.075))               # round the head of the seat, for everybody who comes in
         self.card.parent = self.string
+        for e in (-1, 1):
+            q = Skin(1, 14, 2)
+            q.c[:] = pal('b8242a')[0]
+            B('cord', q, .07 * e, .0, -.02, .003, turn=0).parent = self.string
         self.flyer = B('flyer', card_break(), 0, 0, 0, .004)
         # --- the machine
         B('slot', slot(), 0, .57, .60, .05)
@@ -989,13 +1010,16 @@ class Front(Air):
         for i, o in enumerate(self.blade):
             o.hide_render = False
             o.location, o.rotation_euler = (-3.9, -.56, .77), (0, T_ * 31 + i * 2.094, 0)
-        self.string.rotation_euler = (math.radians(20 + 6 * math.sin(T_ * 5)), math.radians(9 * math.sin(T_ * 3.7)), 0)
-        self.card.hide_render = False
+        self.string.rotation_euler = (math.radians(3 * math.sin(T_ * 5)), math.radians(8 * math.sin(T_ * 3.7)), 0)
+        self.card.hide_render = self.chairs[0].hide_render = False
+        self.string.scale = (1, 1, 1)
         for i, o in enumerate(self.yokes):
             o.rotation_euler = (0, math.radians(3 * math.sin(T_ * 6 + i)), 0)
 
     def hold(self, k, turn=0., pull=0.):
-        """Your hands on the stick. k: how far they are there."""
+        """Your hands on the stick. k: how far they are there. You sit in the seat, so you do not see it."""
+        self.chairs[0].hide_render = self.card.hide_render = True
+        self.string.scale = (.001,) * 3
         c = (-.46, .33 - .12 * pull, 1.02 - .02 * pull)
         for me, e in ((self.hands[0], 1), (self.hands[1], -1)):
             for o in me.objects():
@@ -1015,9 +1039,9 @@ class Front(Air):
         a = DO['empty']
         self.him.show(a.at(t, said('break')), -2.36, .30, .28, turn=-62)
         p, w = SM(t / 1.7), SM((t - 2.45) / .75)
-        at = (-.10 - .26 * p - .10 * w, -2.05 + 1.35 * p + .12 * w, 1.42 - .10 * p - .02 * w)
-        aim = V((-.12 - .30 * p, .60, 1.02 - .04 * p)).lerp(V((-2.40, .34, 1.12)), w)
-        self.look(at, tuple(aim), 34 + 12 * p + 2 * w, 4.0, roll=11 + 3 * math.sin(t * 2.2), focus=float(np.interp(t, (0, 1.7, 2.45, 3.2), (2.4, 1.10, 1.10, 2.2))), shake=.006, t=t)
+        at = (-.10 - .20 * p + .06 * w, -2.15 + .78 * p + .92 * w, 1.44 - .06 * p - .02 * w)
+        aim = V((-.12 - .22 * p, .60, 1.04 - .10 * p)).lerp(V((-2.40, .30, 1.14)), w)
+        self.look(at, tuple(aim), 34 + 12 * p + 2 * w, 4.0, roll=11 + 3 * math.sin(t * 2.2), focus=float(np.interp(t, (0, 1.7, 2.45, 3.2), (2.2, 1.15, 1.15, 2.2))), shake=.006, t=t)
 
     # ---- 5 ----
     def grab(self, t):
@@ -1032,7 +1056,7 @@ class Front(Air):
         off = t - .72                                          # the card goes its own way
         if off > 0:
             self.card.hide_render, self.flyer.hide_render = True, False
-            self.flyer.location = (-.46 + .5 * off, .28 - .85 * off, .80 + .9 * off - .3 * off ** 2)
+            self.flyer.location = (-.40 + .5 * off, .10 - .60 * off, 1.02 + .9 * off - .3 * off ** 2)
             self.flyer.rotation_euler = (off * 7, off * 4, off * 5)
         self.look((-.44, -.62 - .10 * pull, 1.36), (-.42, .7, 1.12 + .22 * pull), 33, 5.6, roll=14 + roll, focus=1.2, shake=.010 + .012 * pull, t=t)
 
@@ -1192,8 +1216,8 @@ class Wing(Air):
         # --- people
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in self.cast.items()}
         self.rims(warm=(1, .82, .52), cold=(.62, .78, 1), face=36)
-        self.lamp('sun', (6, -7, 7), (0, 0, .3), 1.0, 1500, (1, .82, .52))
-        self.lamp('sky', (-5, -6, 4), (0, 1, .5), 3.2, 420, (.66, .80, 1))
+        self.lamp('sun', (6, -7, 7), (0, 0, .3), 1.0, 800, (1, .78, .48))
+        self.lamp('sky', (-5, -6, 4), (0, 1, .5), 3.2, 210, (.66, .80, 1))
         self.lamp('glass', (0, 2.2, 2.3), (0, 1.8, 1.4), .8, 26, (1, .80, .52))
         self.crumbs = self.scraps('crumbs', 40, (.92, .70, .38), (0, 0, 0), (.05, .05, .05), ((.3, .2, .3), (-.7, -.1, 1.4)), big=1, g=-2.2, drag=1.2, seed=4)
         self.bits_ = self.scraps('peel', 24, (.42, .70, .30), (0, 0, 0), (.05, .05, .05), ((.3, .2, .3), (-.9, -.1, 1.5)), big=2, g=-2.2, drag=1.2, seed=6)
@@ -1245,7 +1269,7 @@ class Wing(Air):
         h = step(t)
         for i, k in enumerate(('gran', 'boss', 'kid', 'learner', 'examiner')):
             x = (-3.11, -2.07, 1.05 - .0, 2.09, 3.13)[i]
-            self.who[k].show('clap%d' % (int(h * 5 + i) % 2) if fall < .3 else f'busy{int(h * 1.3 + i) % 2}', x, .86, 1.95)
+            self.who[k].show('clap%d' % (int(h * 5 + i) % 2) if fall < .3 else f'busy{int(h * 1.3 + i) % 2}', x, .86 if k == 'kid' else .60, 1.95)      # so high that the face is in the window
 
     # ---- 4 ----
     def break_(self, t):
@@ -1255,7 +1279,7 @@ class Wing(Air):
         self.engines(t, 1)
         a = DO['break_']
         jolt = .02 * math.sin(h * 17)
-        self.who['you'].show(a['you'].at(t, said('falling')), .01, .56 + jolt, 1.72)
+        self.who['you'].show(a['you'].at(t, said('falling')), .01, .20 + jolt, 1.72)
         self.who['pilot'].show(a['pilot'].at(t, said('four')), -.62, -.47, -1.60)
         c = t - 4.18
         self.crumbs(c, (-.70, -1.66, .72)), self.bits_(c, (-.70, -1.66, .72))

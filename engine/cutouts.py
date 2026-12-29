@@ -270,6 +270,21 @@ def drawing():
         return f.read() + ''.join(map(inspect.getsource, (palette, blocks, calm, game_sprite, faces_pass, sprites))) + repr((ROUND, CRISP, DOTS, FLAT, BOX, OPEN))
 
 
+def told(v):
+    """What a piece of clothing is, in words that are the same in every program."""
+    if isinstance(v, np.ndarray):
+        return repr(np.round(v, 4).tolist())
+    if isinstance(v, dict):
+        return repr(sorted((str(k), told(q)) for k, q in v.items()))
+    return inspect.getsource(v) if callable(v) else repr(v)
+
+
+def known(make, wears, things):
+    """Tells sprites what this person wears and holds. When you change one of them, the person is drawn again; without this an old picture stays in the film."""
+    make.wears, make.things = wears, dict(things)
+    return make
+
+
 def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), faces=True, far=True):
     """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}.
     Whoever stands still also gets a picture with closed eyes, called name!
@@ -277,8 +292,9 @@ def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), f
     colors: how many for the clothes, and how many for the head. For a shot from close by: a smaller pixel, and the same one for Actor."""
     poses = {**poses, **{k + '!': (p, {**f, 'eye': 'shut'}) for k, (p, f) in poses.items() if not k[-1].isdigit() and f.get('eye') in OPEN}}
     os.makedirs(CACHE, exist_ok=True)
-    code = drawing()
-    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, far, code)).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
+    code = drawing() + told(getattr(make, 'wears', ''))
+    held = {n: hashlib.md5(b''.join(np.ascontiguousarray(v).tobytes() for v in (s.c.round(4), s.a, s.glow))).hexdigest() for n, f in getattr(make, 'things', {}).items() for s in (f(),)}
+    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, far, code, *(held.get(n) for n in q[0].get("held", ())))).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
     if not all(os.path.exists(f) for f in key.values()):
         from PIL import Image
         bpy.ops.wm.read_factory_settings(use_empty=True)

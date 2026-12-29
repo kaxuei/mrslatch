@@ -138,7 +138,7 @@ PEOPLE = {
 def person(k):
     def make():
         return Robber(name=k, **PEOPLE[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in THINGS.get(k, ())})
-    return make
+    return cutouts.known(make, PEOPLE[k], THINGS.get(k, ()))
 
 
 # ---------- how they stand, turn, walk in step ----------
