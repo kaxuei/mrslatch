@@ -18,9 +18,9 @@ import town
 import voice
 from acting import Act, alive, arm, drive, pose, sit, stand
 from pixel import Skin, pal, slab
-from robbing_the_bank import CAST, Clerk, Robber, lolly, sandwich
+from robbing_the_bank import CAST, Clerk, Eyes, Robber, lolly, mask_skin, sandwich
 from stage import N, P, SM, Actor, power, shine
-from town import AMBER, BRASS, CHROME, KERB, ZEBRA, Car, Town, again, learner, letters
+from town import AMBER, BRASS, CHROME, KERB, ZEBRA, Car, Town, about, again, body, learner, letters, poly
 
 A = np.array
 S, F = lambda **q: q, folk.feel
@@ -145,16 +145,17 @@ YOU = {
     **{f'kick{i}': (S(yaw=80, lean=2, nod=-30, hips=.71, arms={'L': arm(164, 8, 12), 'R': arm(172, 6, 8)}, feet={'L': (.06, y, z), 'R': (-.06, .30 - y, .36 - z)}, toes={'L': -40, 'R': -40}, cloth=(.04, .01 * i)), ON) for i, (y, z) in enumerate(((-.14, .26), (.10, .20), (.36, .12), (.12, .20)))},
     'peek': (sit(yaw=66, lean=17, nod=-6, L=(.17, -.36, .84), R=(-.19, -.34, .84), lc=.75, rc=.75, tilt=2), ON),
     'peek2': (sit(yaw=60, lean=20, look=-26, nod=-4, tilt=7, side=-4, slope=4, L=(.17, -.36, .84), R=(-.19, -.34, .84), lc=.75, rc=.75), ON),
-    'back': (sit(yaw=46, look=112, twist=16, lean=4, nod=-4, L=arm(-16, 30, 44, -10, 60), R=(-.16, -.34, .80), rc=.8), UPHAIR(F('panic'))),       # looks behind
+    'back': (sit(yaw=6, look=-86, twist=-14, lean=4, nod=-4, L=arm(-16, 30, 44, -10, 60), R=(-.16, -.34, .80), rc=.8), UPHAIR(F('panic'))),       # looks behind
     'sink': (sit(yaw=54, look=8, lean=-10, hips=.41, shrug=.035, nod=12, L=arm(34, 4, 112, 36, 40), R=arm(30, 4, 118, 40, 40), lc=.9, rc=.9), UPHAIR(F('nervous'))),
     'howl': (sit(yaw=70, lean=34, nod=-26, L=arm(96, 20, 30, 0, 70), R=arm(82, 24, 40, 0, 70), lc='spread', rc='spread', hair=(.05, 0), cloth=(.03, 0)), UPHAIR(F('terror'))),
-    'clap0': (sit(yaw=24, lean=4, L=arm(42, 10, 92, 14), R=arm(42, 10, 92, 14), lc=.12, rc=.12), UPHAIR(F('confused'))),
-    'clap1': (sit(yaw=24, lean=5, nod=5, L=arm(44, 6, 92, 38), R=arm(44, 6, 92, 38), lc=.12, rc=.12), UPHAIR(F('confused', 'smile'))),
+    'clap0': (stand(1, yaw=30, lean=3, L=arm(42, 12, 90, 10), R=arm(42, 12, 90, 10), lc=.12, rc=.12), UPHAIR(F('confused', 'smile'))),
+    'clap1': (stand(1, yaw=30, lean=4, nod=5, tilt=-3, L=arm(44, 6, 92, 36), R=arm(44, 6, 92, 36), lc=.12, rc=.12), UPHAIR(F('confused', 'smile'))),
+    **cycle('trudge', 10, lambda ph: pose(folk.walk(ph, .17, 7, .3), yaw=-74, look=0, nod=20, shrug=-.02, held=hold(-74), **BOARD), UPHAIR(F('sad', 'press'))),
     'front': (sit(yaw=4, lean=14, nod=-6, L=(.18, -.33, .86), R=(-.18, -.33, .86), lc=.75, rc=.75), UPHAIR(F('nervous'))),
     'spin': (S(yaw=74, lean=-14, hips=.60, nod=8, twist=-12, slope=-8, side=-5, held=hold(74), arms={'L': arm(40, 12, 70, 10, -30), 'R': arm(40, 12, 70, 10, -30)}, curl={'L': .7, 'R': .7}, feet={'L': (.16, -.30, .06), 'R': (-.14, .16, 0)}, toes={'L': 24, 'R': 0}, cloth=(-.09, .05), hair=(-.05, .02)), UPHAIR(F('shock'))),
-    'lost': (stand(1, yaw=24, look=26, nod=0, held=hold(24), **BOARD), UPHAIR(F('shock', 'press'))),
-    'lost2': (stand(1, yaw=24, look=0, nod=22, lean=6, shrug=-.015, held=hold(24), **BOARD), UPHAIR(F('sad', 'press'))),                               # reads the board
-    'hear': (stand(-1, yaw=14, look=-34, nod=-2, shrug=.02, held=hold(14), **BOARD), UPHAIR(F('shock', 'press'))),
+    'lost': (stand(1, yaw=-24, look=-8, nod=0, held=hold(-24), **BOARD), UPHAIR(F('shock', 'press'))),
+    'lost2': (stand(1, yaw=-24, look=0, nod=22, lean=6, shrug=-.015, held=hold(-24), **BOARD), UPHAIR(F('sad', 'press'))),                               # reads the board
+    'hear': (stand(1, yaw=-24, look=-30, nod=-2, shrug=.02, held=hold(-24), **BOARD), UPHAIR(F('shock', 'press'))),
     'see': (S(yaw=-22, look=-44, lean=-10, twist=10, nod=-2, hips=.66, sway=(.03, -.02), held=hold(-22), arms={'L': arm(4, 9, 92, 12, -40), 'R': arm(4, 9, 92, 12, -40)}, curl={'L': .8, 'R': .8}, feet={'L': (.14, -.06, 0), 'R': (-.10, .10, 0)}, toes={'R': -14}, cloth=(-.03, .02)), UPHAIR(F('shock'))),
     'oof': (pose(MULE, yaw=68, lean=40, hips=.555, nod=-28, l=(.12, -.32, 0), cloth=(.05, 0), hair=(.04, 0)), UPHAIR(F('shock'))),
     'mule': (pose(MULE, yaw=62), UPHAIR(F('tired'))),
@@ -211,7 +212,9 @@ CHIEF2 = {'stand': (stand(1, yaw=-62, look=0, **HIPS), OFF(F('confused'))),
           'pat': (stand(-1, yaw=-74, lean=8, nod=8, tilt=-14, L=arm(66, 22, 50, 46), R=arm(54, 10, 72, 56), lc=.1, rc=.3), OFF(F('joy', 'smile'))),
           'fly': (sit(yaw=60, lean=-8, nod=-12, shrug=.03, L=arm(120, 34, 50, -30), R=arm(112, 42, 62, -40), lc='spread', rc='spread'), OFF(F('terror'))),
           **cycle('march', 8, lambda ph: pose(folk.walk(ph, .25, -4, 1.25), yaw=76, nod=-8, lc='fist', rc='fist'), OFF(F('joy', 'laugh')))}
-COP = {'drive': (drive(yaw=78, lean=2, nod=0), OFF(F('strict'))), 'yes': (drive(yaw=78, lean=4, nod=20), OFF(F('proud'))), 'f_drive': (drive(yaw=4, lean=2, nod=0), OFF(F('strict'))), 'f_bored': (drive(yaw=4, lean=4, nod=10, tilt=10, side=5), OFF(F('tired'))),
+COP = {'stand': (stand(-1, yaw=-66, nod=2, L=arm(-16, 16, 40, 30), R=arm(-16, 16, 40, 30), lc='fist', rc='fist'), OFF(F('kind', 'smile'))),
+       **{f'clap{i}': (stand(-1, yaw=-66, nod=4 * i, tilt=5 - 3 * i, side=3, L=arm(48, 12 - 7 * i, 88, 12 + 22 * i), R=arm(48, 12 - 7 * i, 88, 12 + 22 * i), lc=.12, rc=.12), OFF(F('happy', 'smile'))) for i in (0, 1)},
+       'drive': (drive(yaw=78, lean=2, nod=0), OFF(F('strict'))), 'yes': (drive(yaw=78, lean=4, nod=20), OFF(F('proud'))), 'f_drive': (drive(yaw=4, lean=2, nod=0), OFF(F('strict'))), 'f_bored': (drive(yaw=4, lean=4, nod=10, tilt=10, side=5), OFF(F('tired'))),
        'fly': (sit(yaw=72, lean=-12, nod=-14, shrug=.03, L=arm(128, 26, 44, -20), R=arm(116, 36, 58, -30), lc='spread', rc='spread', hair=(-.06, 0)), OFF(F('terror'))),
        **cycle('lift', 8, lambda ph: pose(folk.walk(ph, .17, 1), yaw=76, look=0, nod=-10, L=arm(164, 14, 26), R=arm(156, 16, 34), lc=.3, rc=.3), OFF(F('happy')))}
 
@@ -240,3 +243,846 @@ RED = {**cycle('run', 8, lambda ph: pose(folk.run(ph), yaw=70, R=arm(-30 - 10 * 
 CASTING = {'you': (person('you'), YOU), 'learner': (person('learner'), DRIVER), 'examiner': (person('examiner'), EXAM), 'chief': (person('chief', lower=False), CHIEF), 'chief2': (person('chief'), CHIEF2), 'cop': (person('cop'), COP), 'cop2': (person('cop2'), COP),
            'gran': (person('gran'), GRAN), 'kid': (person('kid'), KID), 'red': (person('red'), RED), 'guard': (person('guard', **{**WHO['chief'], 'moustache': False, 'coat': pal('1c2414', '303c20', '4a5a30', '6c7e46', '9aac6a'), 'skin': 'warm', 'hair': town.BLACK_, 'seed': 18}), GUARD),
            'boss': (person('boss'), QUEUE), 'teal': (person('teal', **{k: v for k, v in CAST['teal'][1].items() if k != 'name'}), QUEUE)}
+for _poses in (YOU, DRIVER, EXAM, CHIEF, CHIEF2, GUARD, QUEUE):
+    alive(_poses, *[k for k in _poses if '@' not in k and '_' not in k and not k[-1].isdigit()])
+
+# ---------- who does what, second by second ----------
+_act = lambda who, *beats: Act(CASTING[who][1], *beats)
+_busy = lambda a, b, name='write', every=.55: [(round(a + every * i, 2), f'{name}{i % 2}', 4) for i in range(int((b - a) / every) + 1)]
+DO = {
+    'out': dict(you=_act('you', (0, 'run*8', 1.7), (.98, 'leap', 3), (1.32, 'dive', 0), (1.62, 'kick*4', 2.2)), learner=_act('learner', (0, 'wait'), (1.50, 'jump', 3), (2.35, 'jump2', 6)), examiner=_act('examiner', *_busy(0, 3.6))),
+    'crawl': dict(you=_act('you', (0, 'peek'), (1.0, 'back', 6), (2.5, 'sink', 7)), learner=_act('learner', (0, 'go0'), (.8, 'go1', 6), (2.2, 'check', 5)), examiner=_act('examiner', (0, 'write0'), (1.35, 'very_', 6), (3.0, 'write1', 6))),
+    'chase': dict(you=_act('you', (0, 'front')), learner=_act('learner', (0, 'f_go'), (1.3, 'f_look', 5), (3.9, 'f_sorry', 5)), examiner=_act('examiner', (0, 'f_write'), (4.2, 'f_up', 6)), chief=_act('chief', (0, 'f_look'), (2.3, 'f_mega_', 7), (4.6, 'f_wait', 7))),
+    'signal': dict(you=_act('you', (0, 'sink')), learner=_act('learner', (0, 'go0'), (1.4, 'check', 5)), examiner=_act('examiner', (0, 'write0'), (.10, 'safe_', 5), (2.0, 'write1', 6)), chief=_act('chief', (0, 'mega_'), (.45, 'low', 6), (1.55, 'nod1', 5), (1.95, 'nod0', 4))),
+    'zebra': dict(you=_act('you', (0, 'front')), learner=_act('learner', (0, 'f_go'), (1.6, 'f_look', 6), (3.0, 'f_sorry', 6)), examiner=_act('examiner', (0, 'f_write'), (3.6, 'f_up', 6)), chief=_act('chief', (0, 'f_wait'), (2.6, 'f_look', 6), (4.0, 'f_wait', 6)),
+                  gran=_act('gran', (0, 'go*10', .95), (2.10, 'thank_', 6), (4.05, 'go*10', .95))),
+    'fly': dict(you=_act('you', (0, 'peek2'), (.06, 'howl', 3)), learner=_act('learner', (0, 'brake')), examiner=_act('examiner', (0, 'float')), kid=_act('kid', (0, 'lick'), (.45, 'up', 5))),
+    'passed': dict(examiner=_act('examiner', (0, 'stamp0'), (.42, 'stamp1', 3), (.85, 'passed_', 6)), learner=_act('learner', (0, 'hope'), (2.05, 'cry', 6), (2.80, 'yay', 5), (3.35, 'dash*8', 1.9), (3.95, 'hug', 4)), chief2=_act('chief2', (0, 'stand'), (3.40, 'huh', 4), (4.15, 'aww', 6), (4.75, 'pat', 5)), you=_act('you', *_busy(0, 5, 'clap', .25))),
+    'again': dict(you=_act('you', (0, 'spin'), (.40, 'lost', 6), (1.10, 'lost2', 6), (2.05, 'hear', 4), (2.45, 'see', 4), (2.95, 'oof', 3), (3.30, 'mule', 5), (4.25, 'mule2', 6), (4.95, 'signal', 6)), red=_act('red', (0, 'run*8', 2.3), (2.72, 'leap', 3), (2.98, 'ride0', 3), (4.0, 'point', 5)))}
+
+FRONT = -.06, -.30, .04                                         # where they sit: the driver, the examiner, you
+BESIDE = .29, .28, .04
+BEHIND = -.80, -.02, .05
+
+
+class Road(Town):
+    """The street in front of the bank, with everybody who has a problem today."""
+    def more(self):
+        super().more()
+        self.cast = {k: cutouts.sprites(f'drive_{k}', make, poses, P) for k, (make, poses) in CASTING.items()}
+
+    def build(self):
+        self.street()
+        self.who = {k: Actor(self, k, q, pixel=P) for k, q in self.cast.items()}
+        self.cops = [Actor(self, f'cop_{i}', self.cast[('cop', 'cop2')[i % 2]], pixel=P) for i in range(10)]
+        self.car = Car('mini', 'mini', open=True)
+        self.police = [Car(f'p{i}', 'police') for i in range(10)]
+        self.scarf = [slab(f'scarf{k}', scarf(k), (0, 0, 0), .02, 90, pixel=P) for k in range(3)]
+        self.lost = slab('lostL', learner(), (0, 0, 0), .02, pixel=P)
+        self.dust = self.scraps('dust', 60, (.62, .46, .42), (0, 0, .1), (.7, .3, .05), ((.7, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3)
+        self.dust2 = self.scraps('dust2', 60, (.62, .46, .42), (0, 0, .1), (.9, .3, .05), ((.8, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3, seed=4)
+        self.sparks = self.scraps('sparks', 26, (1, .62, .22), (0, 0, .1), (.10, .3, .02), ((1.2, .4, .8), (1.2, -.2, 1.0)), glow=9, big=1, g=5, drag=1.2, seed=6)
+        self.paper = self.scraps('paper', 14, (.92, .88, .78), (0, 0, 1.0), (.3, .2, .1), ((.6, .3, .5), (.3, -.1, 1.1)), big=4, g=.8, drag=2, seed=7)
+        self.rims(warm=(1, .66, .36), cold=(.60, .62, 1), face=34, tone=(1, .84, .74))
+        self.lamp('red', (0, -1, 1.7), None, .2, 0, (1, .10, .08))
+        for k in ('cabin', 'cabin2'):                              # so that you see who sits in a car
+            self.lamp(k, (0, -1.5, 1.15), None, .25, 0, (1, .80, .62), True)
+        self.lamp('blue', (0, -1, 1.7), None, .2, 0, (.12, .30, 1))
+
+    # ---- everybody goes home before each picture ----
+    def clear(self, t, x, along=False, scare=None):
+        for o in self.beacons[1::2]:                               # the one on our side stands in front of everybody
+            o.hide_render = not along
+        for a in (*self.who.values(), *self.cops):
+            a.hide()
+        for c in (self.car, *self.police):
+            c.show(False)
+        for o in (*self.scarf, self.lost):
+            o.hide_render = True
+        for f in (self.dust, self.dust2, self.sparks, self.paper):
+            f(0)
+        for n in ('red', 'blue', 'bankdoor', 'cabin', 'cabin2'):
+            self.lamps[n][0].data.energy = 0
+        self.row.swing(0)
+        self.view(x, along)
+        self.life(t, scare)
+
+    def ride(self, shot, t, x, tip=0., sig=False, open=None, squat=0., front=False, talk={}, who=('you', 'learner', 'examiner')):
+        """The little car with the three of them in it."""
+        c = self.car
+        c.show(True, sign=sig, open=open)
+        c.put(x, tip=tip, squat=squat)
+        turn = 90 if front else 0
+        self.inside('cabin', x, front)
+        for k, (a, b, z) in (('examiner', BESIDE if not front else (.02, .28, .04)), ('learner', FRONT), ('you', BEHIND)):
+            if k in who and k in DO[shot]:
+                c.seat(self.who[k], DO[shot][k].at(t, talk.get(k, 'press')), a, b, z, turn=turn)
+
+    def inside(self, lamp, x, front=False, k=60):
+        o = self.lamps[lamp][0]
+        o.location, o.data.energy = (x + 1.75, -.05, 1.18) if front else (x - .15, -1.7, 1.14), k
+
+    def lights(self, t, x, k=1.):
+        """What the lights on the police roofs do to the street."""
+        a = math.sin(t * 13) > 0
+        for n, on in (('red', a), ('blue', not a)):
+            self.lamps[n][0].location = (x + (.4 if n == 'red' else -.4), -.9, 1.75)
+            self.lamps[n][0].data.energy = 60 * k * on
+
+    def line(self, t, x, n=10, sig=None, front=False, pose='drive', chief=None, talk='press'):
+        """The police, one behind the other, all at twenty."""
+        for i, c in enumerate(self.police[:n]):
+            X = x - 3.35 * (i + 1)
+            on = sig is not None and t > sig + .10 * i and (t - sig - .10 * i) % .70 < .40
+            c.show(True, bar=int(t * 4.2 + i) % 2, sign=on)
+            c.put(X)
+            p = pose if isinstance(pose, str) else pose(i)
+            c.seat(self.cops[i], p, *FRONT, turn=90 if front else 0)
+            if i == 0 and chief:
+                c.seat(self.who['chief'], chief, *((-.20, -.74, .08) if front else (-.52, -.72, .10)), turn=90 if front else 0)
+
+    # ---- 1 ----
+    def out(self, t):
+        """The doors burst open. You run. You dive into a car. Somebody in it is doing something important."""
+        self.clear(t, -2, scare=.12)
+        a = DO['out']
+        d = SM((t - .02) / .10) * (1 + .10 * math.exp(-max(t - .12, 0) * 7) * math.sin(max(t - .12, 0) * 30))
+        self.row.swing(d)
+        self.lamps['bankdoor'][0].data.energy = 130 * d
+        h = step(t)
+        HIT = 1.50
+        k = max(t - HIT, 0)
+        jolt = (t > HIT) * math.exp(-k * 6) * math.cos(k * 22)
+        x0 = -.6 + .07 * (t > HIT) * (1 - math.exp(-k * 9))
+        self.ride('out', t, x0, open=1., squat=.055 * jolt + .035 * (t > HIT), who=('learner', 'examiner'))
+        you, p = self.who['you'], a['you'].at(t)
+        if h < .98:
+            u = (h - .04) / .94
+            x, y = -3.62 + 1.02 * u ** 1.15, 2.05 - 1.98 * u
+            you.show(p, x, .28 if y > 1.69 else .14 if y > 1.45 else 0, y)
+        elif h < 1.32:
+            u = (h - .98) / .34
+            you.show(p, -2.60 + .30 * u, .08 + .52 * math.sin(min(u, 1) * 1.7), .06 - .06 * u, roll=6 + 34 * u)
+        else:
+            u = SM((h - 1.32) / .20)
+            slide = SM((h - 1.40) / .16)
+            you.show(p, -2.42 - .22 * (1 - u) + .16 * slide, .66 + .26 * u - .02 * jolt, -.01, roll=52 + 37 * u + 2 * jolt)
+        self.dust(t - HIT, (-2.0, -.5, 0))
+        self.paper(t - 1.02, (-2.3, .2, -.2))
+        c = float(np.interp(t, (0, .25, 1.35, 2.2, 3.6), (-3.05, -2.95, -1.85, -1.42, -1.30)))
+        self.follow(float(np.interp(t, (0, 1, 1.5), (-3.4, -2.6, -1.4))), 0)
+        z = float(np.interp(t, (0, .9, 1.6, 3.6), (1.9, 1.75, 1.55, 1.50)))
+        self.look((c, -7.4, 1.35), (c + .05, .6, z), float(np.interp(t, (0, 1.4, 3.6), (43, 46, 50))), 5.6, roll=-1.0 * math.exp(-k * 5) * (t > HIT), focus=7.4, shake=.020 * math.exp(-k * 6) * (t > HIT) + .012 * math.exp(-t * 9), t=t)
+
+    # ---- 3 ----
+    def crawl(self, t):
+        """The fastest getaway in the world. A pigeon overtakes."""
+        self.clear(t, -.6)
+        go = max(t - .85, 0)
+        x = -.6 + .26 * go * min(1, go / .6) if go else -.6
+        fall = min(1, max(0, (t - .12) / .24)) ** 2
+        flap = .16 * abs(math.sin((t - .36) * 11)) * math.exp(-max(t - .36, 0) * 6) if t > .36 else 0
+        shut = 1 - fall + flap
+        self.ride('crawl', t, x, open=shut if t < 1.0 else None, sig=(t % .7) < .4, squat=.02 + .02 * math.exp(-max(t - .36, 0) * 6) * math.cos((t - .36) * 24) * (t > .36), talk={'examiner': said('good')})
+        for k, X, y, p in (('boss', -3.02, 1.36, f'bye{frame(t, 4) % 2}'), ('guard', -2.42, 1.30, f'wave{frame(t, 3.4) % 2}'), ('teal', -3.62, 1.52, 'tilt')):
+            self.who[k].show(p, X, 0, y)
+        X = .55 + .84 * t
+        self.who['kid'].show(f'go{frame(t, 12) % 10}', X, 0, 1.28)
+        for j, o in enumerate(self.birds[0]):                      # it walks, and it wins
+            o.hide_render = j != (1 if t % .5 < .12 else 0)
+            o.location, o.scale = (-2.10 + .86 * step(t) + .03 * math.sin(t * 25), -1.85, .004 + .008 * (frame(t, 8) % 2)), (-1.5, 1, 1.5)
+        c = float(np.interp(t, (0, .7, 3.6), (-1.35, -1.10, .35)))
+        self.follow(x + .1, 0)
+        self.look((c, -7.4, 1.25), (c + .05, .6, 1.52), 41 + 2 * SM(t / 3.6), 5.6, focus=7.3, shake=.010 * math.exp(-max(t - .36, 0) * 8) * (t > .36), t=t)
+
+    # ---- 5 ----
+    def chase(self, t):
+        """Slowly the camera goes up. There are ten of them. Nobody drives faster than twenty."""
+        x = .35 + .22 * t
+        self.clear(t, x + .6, True)
+        self.ride('chase', t, x, front=True)
+        self.line(t, x, front=True, pose='f_drive', chief=DO['chase']['chief'].at(t, said('pull')))
+        self.lights(t, x - 2.4, SM((t - .3) / .6))
+        self.inside('cabin2', x - 3.35, True)
+        u = SM((t - 1.0) / 2.6)
+        at = V((x + 4.1, -.42, 1.42)).lerp(V((x + 4.15, -2.05, 2.55)), u)
+        to = V((x + .3, -.02, 1.05)).lerp(V((x - 2.4, -.28, .92)), u)
+        v = SM((t - 2.5) / 1.2) * (1 - .0 * t)
+        at, to = at.lerp(V((x + 1.55, -2.10, 1.72)), v * .55), to.lerp(V((x - 3.3, -.62, 1.16)), v * .55)
+        self.follow(x - 1.8 * v, -.4)
+        self.look(at, to, 38 + 6 * v, 5.6, roll=.5 * math.sin(t * .9), shake=.0012, t=t)
+
+    # ---- 6 ----
+    def signal(self, t):
+        """When it's safe. He thinks about it. She is right. So everybody signals."""
+        x = 1.35 + .10 * t
+        WAVE = 2.05
+        self.clear(t, x - 1.2 - 5 * SM((t - WAVE) / 1.8))
+        on = t > WAVE - .10 and (t - WAVE + .10) % .70 < .40
+        self.ride('signal', t, x, sig=on, talk={'examiner': said('safe')})
+        self.line(t, x, sig=WAVE + .08, pose=lambda i: 'yes' if 0 < t - WAVE - .10 * i - .1 < .34 else 'drive', chief=DO['signal']['chief'].at(t))
+        go = float(np.interp(t, (0, WAVE - .1, WAVE + .25, 3.5, 4.1), (0, 0, .5, 8.6, 9.2)))
+        c = x - 1.42 - go
+        self.lights(t, x - 3.2 - go, .8)
+        self.inside('cabin2', x - 3.35 - go)
+        self.follow(x - 1.9 - go, -.4)
+        self.look((c, -7.4, 1.35), (c - .05 - .5 * math.sin(math.pi * min(go / 9, 1)), .5, 1.45), 39 + 2 * SM(t / 1.8), 5.6, focus=7.2, t=t)
+
+    # ---- 7 ----
+    def zebra(self, t):
+        """Nobody has ever crossed a road more slowly. Everybody waits."""
+        x = 2.30
+        self.clear(t, x + 1.5, True)
+        self.ride('zebra', t, x, front=True, squat=.012 * math.exp(-t * 4) * math.cos(t * 16))
+        self.line(t, x, front=True, pose='f_bored', chief=DO['zebra']['chief'].at(t))
+        self.lights(t, x - 2.4, .8)
+        self.inside('cabin2', x - 3.35, True)
+        walked = min(t, 2.10) + max(t - 4.05, 0)
+        y = 1.02 - .60 * step(walked)
+        g = self.who['gran']
+        g.show(DO['zebra']['gran'].at(t, said('thanks')), ZEBRA - .05, 0, y, turn=90)
+        k = frame(walked, 5) % 3
+        o = self.scarf[k]
+        o.hide_render, o.location = False, (ZEBRA - .10, y + 1.98, .012)
+        p = SM(t / 5.4)
+        self.follow(ZEBRA, y)
+        for n, d in (('warm', .46), ('cold', -.5)):                # the camera looks along the road, so left and right are y here
+            self.lamps[n][0].location = (ZEBRA + .10, y + d, 1.35)
+        self.lamps['face'][0].location = (ZEBRA + 2.6, y - .8, 2.0)
+        self.look((8.6 - .5 * p, -.62 + .35 * p, 1.02 + .10 * p), (2.4, .12 - .20 * p, 1.02), 40 + 3 * p, 4.5, focus=float(np.interp(t, (0, 4.6, 5.2), (3.6, 3.4, 4.4))), t=t)
+
+    # ---- 9 ----
+    def fly(self, t):
+        """She only wanted to see how fast you can stop."""
+        X = 3.0
+        self.clear(t, X)
+        up = SM(t / .14)
+        back = SM((t - 3.35) / .22)
+        nose = 33 * up * (1 + .10 * math.sin(t * 9) * math.exp(-t * 2)) * (1 - back)
+        land = max(t - 3.57, 0)
+        self.ride('fly', t, X - .25 * math.exp(-t * 14), tip=nose, squat=.05 * (land > 0) * math.exp(-land * 7) * math.cos(land * 26))
+        for i, c in enumerate(self.police[:5]):
+            a, long = .16 + .62 * i, 1.75
+            u = (t - a) / long
+            x0, x1 = X - 3.35, X + 3.42 + 3.35 * i
+            c.show(True, bar=int(t * 4.2 + i) % 2)
+            if u <= 0:
+                c.put(x0 + (t - a) * 6.0)                          # still coming from the left
+                c.seat(self.cops[i], 'drive', *FRONT)
+            else:
+                e = min(u, 1)
+                T = max(t - a - long, 0)
+                hop = .16 * abs(math.sin(T * 9)) * math.exp(-T * 4)
+                z = (2.72 + .28 * i) * 4 * e * (1 - e)
+                c.put(x0 + (x1 - x0) * e, z=z + hop, spin=(-360 * SM((e - .08) / .84) if i == 0 else 0), tip=0 if i == 0 else float(np.interp(e, (0, .15, .5, .85, 1), (0, -26, -4, 20, 0))), squat=.05 * (T > 0) * math.exp(-T * 7) * math.cos(T * 26))
+                c.seat(self.cops[i], 'fly' if e < 1 else 'drive', *FRONT)
+                if i == 0:
+                    c.seat(self.who['chief2'], 'fly', *BEHIND)
+        T0 = .16 + 1.75
+        self.sparks(t - .02, (X + .95, -.5, 0))
+        self.dust(t - T0, (X + 3.4, -.5, 0))
+        self.dust2(t - T0 - .62, (X + 6.8, -.5, 0))
+        self.who['kid'].show(DO['fly']['kid'].at(t), 1.72, 0, 1.36)
+        self.who['boss'].show('tilt', 4.62, 0, 1.42)
+        self.lights(t, X + 1.5, .9)
+        self.inside('cabin2', X + 3.4)
+        c = float(np.interp(t, (0, .5, 1.5, 2.2, 3.4, 4.3), (2.35, 2.6, 3.5, 5.0, 5.2, 3.9)))
+        z = float(np.interp(t, (0, .4, 1.1, 1.9, 2.6, 4.3), (1.35, 1.6, 2.35, 1.70, 1.60, 1.35)))
+        hit = max(math.exp(-max(t - T0, 0) * 7) * (t > T0), .6 * math.exp(-max(t - T0 - .62, 0) * 7) * (t > T0 + .62), .7 * math.exp(-t * 8))
+        self.follow(X, 0)
+        self.look((c, -7.9, 1.15), (c, .5, z), 37, 5.6, roll=-1.6 * SM(t / .5) * (1 - SM((t - 1.6) / .8)), focus=7.8, shake=.026 * hit, t=t)
+
+    # ---- 11 ----
+    def passed(self, t):
+        """Seven tries. Everybody is very moved."""
+        X = 3.0
+        self.clear(t, X + 1.2)
+        self.ride('passed', t, X, who=('you',))
+        for i, c in enumerate(self.police[:3]):
+            c.show(True, bar=int(t * 4.2 + i) % 2)
+            c.put(X + 3.42 + 3.35 * i)
+            self.cops[i].hide() if i == 0 else c.seat(self.cops[i], 'drive', *FRONT)
+        a, h = DO['passed'], step(t)
+        y = -1.20
+        self.who['examiner'].show(a['examiner'].at(t, said('passed')), 3.05, 0, y)
+        jump = max(0, math.sin(min(max((h - 2.95) / .36, 0), 1) * math.pi)) * .22
+        x = float(np.interp(h, (0, 3.35, 3.95), (3.88, 3.88, 4.68)))
+        self.who['learner'].show(a['learner'].at(t), x, jump, y - .03)
+        self.who['chief2'].show(a['chief2'].at(t), 5.12 + .10 * SM((h - 3.9) / .1) * math.exp(-max(h - 3.95, 0) * 4), 0, y + .04)
+        for k, X2, y2, beat in (('cop', 5.74, -.94, 0), ('cop2', 6.22, -1.06, .13)):
+            self.who[k].show(f'clap{frame(t + beat, 5) % 2}' if t > 4.0 + beat else 'stand', X2, 0, y2)
+        self.lights(t, X + 3.4, .6)
+        self.follow(float(np.interp(t, (0, 2, 3.4, 4.2), (3.3, 3.6, 4.0, 4.9))), y)
+        c = float(np.interp(t, (0, 1.9, 3.2, 4.1, 5.2), (3.44, 3.54, 3.90, 4.66, 4.78)))
+        self.look((c, -7.2, 1.22), (c, y, float(np.interp(t, (0, 5.2), (1.10, 1.04)))), float(np.interp(t, (0, 2, 3.2, 5.2), (56, 64, 58, 70))), 4.5, focus=6.0, t=t)
+
+    # ---- 13 ----
+    def again(self, t):
+        """You turn around. It was five metres."""
+        self.clear(t, -.9, scare=2.08)
+        a, h = DO['again'], step(t)
+        BANG, JUMP = 2.02, 2.95
+        d = SM((t - BANG) / .10) * (1 + .10 * math.exp(-max(t - BANG - .1, 0) * 7) * math.sin(max(t - BANG - .1, 0) * 30))
+        self.row.swing(d)
+        self.lamps['bankdoor'][0].data.energy = 160 * d
+        x, y = .30, -.55
+        k = max(h - JUMP, 0)
+        push = .22 * (1 - math.exp(-k * 7)) * (h >= JUMP)
+        self.who['you'].show(a['you'].at(t), x + .22 * math.exp(-h * 6) + push, 0, y)
+        r = self.who['red']
+        if h >= BANG:
+            u = (h - BANG - .02) / .74
+            if h < 2.72:
+                X, Y = -3.62 + 3.10 * u, 2.05 - 2.55 * min(1, u * 1.15)
+                r.show(a['red'].at(t), X, .28 if Y > 1.69 else .14 if Y > 1.45 else 0, Y + .02)
+            elif h < 2.98:
+                v = (h - 2.72) / .26
+                r.show(a['red'].at(t), -.56 + .66 * v, .20 + .50 * math.sin(v * 1.9), y + .06, roll=4 + 8 * v)
+            else:
+                bob = -.05 * math.exp(-k * 6) * math.cos(k * 18)
+                r.show(a['red'].at(t), x + push - .20, .34 + bob - .03 * (h < 3.3), y + .03)
+        if h >= JUMP:                                             # the board falls down
+            T = h - JUMP
+            o = self.lost
+            z = max(.80 + .5 * T - 4.5 * T * T, 0)
+            o.hide_render, o.location = False, (x + .62 + .30 * min(T, .45), y - .22, z if z > 0 else .012)
+            o.rotation_euler = (math.radians(-88 * SM((T - .30) / .15)), math.radians(26 * min(T, .4)), 0)
+        self.dust(t - JUMP, (x, y, 0))
+        self.follow(x, y)
+        w = SM((t - 1.50) / .55) * (1 - SM((t - 2.62) / .60))       # a step back, so that you see how far you got
+        p = SM(t / 5.6)
+        c, zoom, z = .34 + .14 * p - 1.95 * w, 70 + 8 * p - 36 * w, 1.12 + .02 * p + .34 * w
+        self.look((c, -7.4, 1.15), (c, .2, z), zoom, 5.6, focus=6.9, shake=.016 * math.exp(-k * 7) * (h >= JUMP) + .010 * math.exp(-max(t - BANG, 0) * 8) * (t > BANG), t=t)
+
+
+# ---------- inside the car ----------
+Q = .0062                                                       # close to the camera everything has finer pixels
+VINYL, FELT, TEAL = pal('1a0c08', '3a1c10', '5e3018', '86482a', 'b06c42'), pal('4a3a34', '6e5a4c', '94806a', 'b8a488', 'd8c6a6'), town.KINDS['mini']['low']
+PAPER, REDINK = pal('b8a88c', 'dccdb0', 'f4ead2', 'fffaec'), pal('c0201c')[0]
+
+
+def dashboard():
+    """Two dials, a radio, a drawer that never shut, and warm air that never came."""
+    w, h = 200, 58
+    s = Skin(w, h, 7)
+    x, y = s.x, s.y
+    s.tone(np.clip(.62 - y / 120 + (s.blotch(30, 3) - .5) * .2 + (s.blotch(3, 4) - .5) * .22, 0, 1), pal('0e2422', '183a37', '24534d', '357068', '54938a'), .4)
+    s.tone(np.clip(.7 - .3 * (y > 5), 0, 1), CHROME, .3, (abs(y - 5) < 1.6) | (abs(y - 40) < .9))
+    for cx, n in ((134, 5), (164, 8)):
+        r = np.hypot(x - cx, y - 23)
+        s.tone(np.clip(.8 - (y - 10) / 40, 0, 1), CHROME, .3, r < 14.5)
+        face = r < 12
+        s.c[face], s.glow[face], s.up[face] = pal('140c0a')[0], .1, 0
+        a = np.degrees(np.arctan2(23 - y, x - cx))
+        mark = face & (r > 8.5) & (r < 11) & (np.abs((a + 360) % 27 - 13) < 4) & ~((a < -50) & (a > -130))
+        s.c[mark], s.glow[mark] = pal('ffc46a')[0], 1.1
+    for i in range(5):                                         # air
+        q = (abs(x - 100) < 15) & (abs(y - 12 - i * 3) < .9)
+        s.c[q] *= .3
+    knob = [(88, 34), (112, 34), (184, 34)]
+    for a, b in knob:
+        r = np.hypot(x - a, y - b)
+        s.tone(np.clip(.8 - (y - b + 4) / 12, 0, 1), CHROME, .3, r < 4)
+    box = (x > 12) & (x < 76) & (y > 11) & (y < 37)
+    s.c[box & ((x < 14) | (x > 74) | (y < 13) | (y > 35))] *= .5
+    s.tone(np.clip(.7 - (y - 17) / 10, 0, 1), CHROME, .3, (abs(x - 44) < 6) & (abs(y - 18) < 2))
+    wood = y > 41
+    s.tone(np.clip(.55 + (s.blotch(12, 5) - .5) * .3 - .3 * (y > 54) + .12 * np.sin(x * .35 + s.blotch(20, 6) * 9), 0, 1), VINYL, .4, wood)
+    s.rough[:] = .42
+    return s
+
+
+def needle():
+    s = Skin(3, 13, 1)
+    s.c[:], s.glow[:] = pal('ff4a2a')[0], 1.8
+    s.a = (s.x == 1) | (s.y > 8)
+    return s
+
+
+def arrow():
+    s = Skin(15, 11, 1)
+    s.a = (abs(s.y - 5) < (s.x + 1) * .75) & (s.x < 8) | (abs(s.y - 5) < 2.4) & (s.x > 6)
+    s.c[:], s.glow[:] = pal('46ff7a')[0], 3.6
+    return s
+
+
+def clock(word='4:52'):
+    s = Skin(44, 20, 2)
+    s.tone(np.clip(.4 - s.y / 50, 0, 1), TYRE_, .3)
+    s.a = ~((np.minimum(s.x, 43 - s.x) + np.minimum(s.y, 19 - s.y)) < 2)
+    q = letters(s, word, 22, 10, 15)
+    s.c[q], s.glow[q] = pal('ff8a3a')[0], 1.5
+    return s
+
+
+TYRE_ = pal('0c0d12', '191b24', '2a2e3a', '464c5c')
+
+
+def failed(n):
+    """There are six of these."""
+    s = Skin(46, 30, 40 + n)
+    s.tone(np.clip(.8 - s.y / 90 + (s.blotch(6, n + 1) - .5) * .3, 0, 1), PAPER, .3)
+    s.glow[:] = .06
+    s.c[letters(s, f'TEST {n}', 14, 5, 9)] = pal('3a3440')[0]
+    s.c[(s.y > 10) & (s.y % 4 == 0) & (s.x > 3) & (s.x < 42) & (s.r.random((30, 46)) < .8)] *= .72
+    q = letters(s, 'FAILED', 23, 19, 14)
+    s.c[q] = REDINK
+    s.c[(((s.y == 11) | (s.y == 27)) & (s.x > 1) & (s.x < 44) | ((s.x == 1) | (s.x == 44)) & (s.y > 10) & (s.y < 28))] = REDINK
+    tape = (abs(s.x - 23) < 8) & (s.y < 3)
+    s.c[tape] = pal('e8d48a')[0]
+    s.up[:], s.rough[:] = 0, .8
+    return s
+
+
+def seat_back(who):
+    """The back of a front seat. Many people have sat behind it with nothing to do."""
+    w, h = 72, 104
+    s = Skin(w, h, 9 + len(who))
+    x, y = abs(s.x - w / 2 + .5), s.y
+    s.a = (x < 34 - 7 * np.clip(1 - y / 26, 0, 1) ** 2) & ~((y < 4) & (x > 24))
+    s.tone(np.clip(.60 - .010 * x + .10 * (y < 8) - .16 * (x % 11 < 1) * (y > 10) * (y < 46) + (s.blotch(9, 3) - .5) * .3 + (s.blotch(3, 4) - .5) * .16, 0, 1), VINYL, .4)
+    s.c[(abs(x - 29 + 7 * np.clip(1 - y / 26, 0, 1) ** 2) < 1)] *= .55
+    pocket = (x < 26) & (y > 50) & (y < 92)
+    s.c[pocket & ((y < 53) | (x > 24.6))] *= .5
+    s.tone(np.clip(.42 + (s.blotch(5, 8) - .5) * .4, 0, 1), VINYL, .4, pocket & (y > 53))
+    q = (abs(s.x - 24) < 9) & (y > 36) & (y < 54) if who == 'learner' else (abs(s.x - 44) < 8) & (y > 40) & (y < 54)
+    s.c[q] = pal('f2c14e' if who == 'learner' else '8fb8c8')[0] * .9
+    word = letters(s, 'HOW TO' if who == 'learner' else 'MAP', *((24, 41, 6) if who == 'learner' else (44, 46, 7)))
+    s.c[word & q] = pal('2a1c10')[0]
+    if who == 'learner':
+        s.c[letters(s, 'STOP', 24, 48, 7) & q] = REDINK
+    patch = (abs(s.x - 54) < 6) & (abs(y - 24) < 5)
+    if who == 'learner':
+        s.tone(np.clip(.6 + (s.blotch(3, 5) - .5) * .5, 0, 1), pal('3a4a6a', '5a6e94', '8a9ec0'), .4, patch)
+        s.c[patch & ((abs(s.x - 54) == 5) | (abs(y - 24) == 4)) & ((s.x + s.y) % 2 == 0)] = pal('e8dcc0')[0]
+    s.rough[:] = .45
+    return s
+
+
+def headrest():
+    s = Skin(40, 30, 4)
+    x, y = abs(s.x - 19.5), s.y
+    s.a = (x < 18) & (y < 20) & ~((x > 14) & ((y < 4) | (y > 16))) | (abs(x - 9) < 1.5) & (y > 15)
+    s.tone(np.clip(.68 - y / 34 + (s.blotch(5, 3) - .5) * .3, 0, 1), VINYL, .4)
+    s.tone(np.clip(.8 - x / 14, 0, 1), CHROME, .3, (y > 19))
+    return s
+
+
+def windscreen():
+    """The frame, and everything that sticks to the glass."""
+    w, h = 212, 120
+    s = Skin(w, h, 5)
+    x, y = s.x, s.y
+    hole = poly(s, [(20, 12), (w - 20, 12), (w - 10, h - 12), (10, h - 12)], 6)
+    import cv2
+    out = cv2.distanceTransform((~hole).astype(np.uint8), cv2.DIST_L2, 5)
+    s.tone(np.clip(.62 - .012 * out + (s.blotch(9, 3) - .5) * .2, 0, 1), TEAL, .4)
+    s.c[out < 3.5] = pal('0c0e14')[0]
+    k = (x + y * .8) % 96
+    s.a = ~hole | hole & (k < 6) & (x % 3 == 0) & (y % 3 == 0)
+    g = hole & s.a
+    s.c[g], s.glow[g] = pal('e0b8a8')[0], .14
+    disc = (np.hypot(x - 34, y - 94) < 9) & hole
+    s.a |= disc
+    s.c[disc], s.glow[disc] = pal('e8dcc0')[0], .1
+    s.c[letters(s, '42', 34, 94, 11) & disc] = pal('2a5aa8')[0]
+    bill = (abs(x - 172) < 11) & (abs(y - 92) < 13) & hole          # you know what that is
+    s.a |= bill
+    s.c[bill], s.glow[bill] = pal('f0d46a')[0], .1
+    s.c[letters(s, 'FINE', 172, 86, 8) & bill] = pal('2a1c10')[0]
+    s.c[bill & (y > 91) & (y % 3 == 0) & (abs(x - 172) < 8)] *= .5
+    return s
+
+
+def lining():
+    """The roof from below. Number 93 was bored."""
+    w, h = 206, 320
+    s = Skin(w, h, 6)
+    s.tone(np.clip(.52 + (s.blotch(40, 3) - .5) * .3 - .25 * ((s.x % 5 == 2) & (s.y % 5 == 2)) - .3 * (abs(s.y % 104 - 3) < 1), 0, 1), FELT, .4)
+    stain = s.blotch(26, 9) > .74
+    s.c[stain] *= .86
+    s.rough[:] = .95
+    q = letters(s, '93 WAS', 62, 96, 17) | letters(s, 'HERE', 62, 112, 17)
+    s.c[q] = s.c[q] * .35
+    return s
+
+
+def visor(word=None):
+    s = Skin(66, 24, 8)
+    s.tone(np.clip(.66 - s.y / 60 + (s.blotch(8, 3) - .5) * .25, 0, 1), FELT, .4)
+    s.a = ~((np.minimum(s.x, 65 - s.x) + np.minimum(s.y, 23 - s.y)) < 3)
+    s.c[(np.minimum(s.x, 65 - s.x) == 2) | (np.minimum(s.y, 23 - s.y) == 2)] *= .7
+    if word:
+        note = (abs(s.x - 24) < 14) & (abs(s.y - 12) < 9)
+        s.c[note], s.glow[note] = pal('f8e06a')[0], .1
+        s.c[letters(s, word, 24, 12, 8) & note] = pal('2a1c10')[0]
+    else:
+        glass = (abs(s.x - 33) < 22) & (abs(s.y - 12) < 7)
+        s.tone(np.clip(.7 - (s.x + s.y) / 90, 0, 1), GLASS_, .3, glass)
+    return s
+
+
+GLASS_ = town.GLASS
+
+
+def mirror_frame():
+    s = Skin(58, 24, 3)
+    s.a = ~((np.minimum(s.x, 57 - s.x) + np.minimum(s.y, 23 - s.y)) < 5)
+    s.tone(np.clip(.7 - s.y / 40, 0, 1), CHROME, .3)
+    s.c[(s.x > 2) & (s.x < 55) & (s.y > 2) & (s.y < 21)] = pal('0a0c12')[0]
+    return s
+
+
+def in_mirror(face):
+    """The eyes of whoever drives, cut out of a picture of the whole face. A mirror turns it around."""
+    n = 104, 36                                                 # how much of it fits in there
+    yy, xx = np.nonzero(face.a)
+    top = yy.min()
+    cx = int(np.median(xx[yy < top + 90]))
+    y0 = top + 58
+    s = Skin(*n, 2)
+    s.c[:] = pal('241812')[0]
+    s.tone(np.clip(.5 + (s.blotch(20, 3) - .5) * .4, 0, 1), pal('1c1210', '3a241c', '5a3a2a'), .4)
+    a, c = face.a[y0:y0 + n[1], cx - n[0] // 2:cx + n[0] // 2], face.c[y0:y0 + n[1], cx - n[0] // 2:cx + n[0] // 2]
+    s.c[a] = c[a]
+    s.c = s.c[:, ::-1].copy()
+    s.glow[:] = .20
+    k = (s.x + s.y) % 74
+    s.c[(k < 3) & ((s.x + s.y) % 2 == 0)] += .10
+    s.c = np.clip(s.c, 0, 1)
+    s.a = ~((np.minimum(s.x, n[0] - 1 - s.x) + np.minimum(s.y, n[1] - 1 - s.y)) < 5)
+    s.up[:], s.rough[:] = 0, .3
+    return s
+
+
+def coin():
+    s = Skin(20, 20, 3)
+    R = np.hypot(s.x - 9.5, s.y - 9.5)
+    s.a = R < 10
+    s.tone(np.clip(.75 - (s.x + s.y - 18) / 40, 0, 1), BRASS, .3)
+    s.c[abs(R - 7.6) < .8] = BRASS[1]
+    s.c[letters(s, '1', 10, 10, 13)] = BRASS[0]
+    s.glow[:], s.rough[:] = .5, .15
+    return s
+
+
+LOOKS = {'road': F('nervous', 'press'), 'road2': F('panic', 'press'), 'you': F('shock', 'press'), 'shut': {**F('calm'), 'eye': 'shut', 'brow': 'calm'}, 'ready': F('strict', 'press'), 'sad': F('sad', 'press'), 'aside': F('confused', 'press'), 'pin': F('terror', 'press')}
+BELOW = Matrix.Rotation(math.radians(-90), 4, 'Z')              # inside the car x is right, y is forward, z is up
+
+
+class Cabin(Town):
+    """In the car. You sit in the back. Everything belongs to one empty thing (self.home) that drives along the street."""
+    hand, reach = Eyes.hand, Eyes.reach
+
+    def more(self):
+        super().more()
+        make = lambda: Robber(name='seen', **WHO['learner'])
+        self.eyes_ = cutouts.sprites('drive_mirror', make, {k: (S(yaw=0), OFF(f)) for k, f in LOOKS.items()}, .0024, colors=(26, 40), far=False)
+        self.you_ = cutouts.sprites('drive_you', *CASTING['you'], P)
+
+    def bit(self, name, skin, at, thick=.02, turn=0., tilt=0., pixel=Q):
+        """Something that belongs to the car."""
+        o = slab(name, skin, at, thick, turn, pixel=pixel)
+        o.parent = self.home
+        o.rotation_euler.x = math.radians(tilt)
+        self.all_.append(o)
+        return o
+
+    def person(self, p):
+        for o in p.objects():
+            self.only.objects.link(o)
+            if not any(o in q for q in getattr(p, 'things', {}).values()):
+                o.parent = self.home
+        return p
+
+    def build(self):
+        self.street()
+        self.home, self.all_ = bpy.data.objects.new('home', None), []
+        bpy.context.scene.collection.objects.link(self.home)
+        B = self.bit
+        # --- in front
+        B('wall', Skin(212, 120, 3).tone(A(.2), TYRE_, .3), (0, .84, .10), .05)
+        B('dash', dashboard(), (0, .60, .46), .20)
+        pad = Skin(212, 44, 4).tone(np.clip(.45 + (Skin(212, 44, 4).blotch(4, 3) - .5) * .4, 0, 1), pal('0e2422', '183a37', '24534d', '357068'), .4)
+        B('pad', pad, (0, .57, .826), .02, tilt=-90)
+        self.dials = [B(f'needle{i}', needle(), (.21 + .186 * i, .588, .672), .004) for i in (0, 1)]
+        self.arrow = B('arrow', arrow(), (.303, .588, .745), .006, pixel=Q * .8)
+        self.clock = B('clock', clock(), (-.03, .66, .835), .10)
+        self.slips = []
+        for n in range(6):
+            o = B(f'slip{n}', failed(n + 1), (-.245 + .225 * (n % 2) + .02 * (n // 2 % 2), .592 - .002 * n, .70 - .125 * (n // 2)), .002, pixel=.0044)
+            o.rotation_euler.y = math.radians((-5, 4, 3, -6, -3, 5)[n])
+            self.slips.append(o)
+        B('screen', windscreen(), (0, .80, .80), .03, tilt=37)
+        B('visor0', visor('BREATHE'), (.30, .38, 1.215), .015, tilt=16), B('visor1', visor(), (-.30, .38, 1.215), .015, tilt=16)
+        B('lining', lining(), (0, .40, 1.375), .02, tilt=90)
+        lit = Skin(26, 16, 2).tone(np.clip(.8 - Skin(26, 16, 2).y / 30, 0, 1), CHROME, .3)
+        q = (lit.x > 3) & (lit.x < 22) & (lit.y > 3) & (lit.y < 12)
+        lit.c[q], lit.glow[q] = pal('ffe0a0')[0], 4
+        B('dome', lit, (0, .02, 1.352), .01, tilt=90)
+        # --- the mirror, and what hangs from it
+        stem = Skin(5, 20, 2).tone(A(.5), CHROME, .3)
+        B('stem', stem, (0, .345, 1.28), .02)
+        self.glass = B('mirror', mirror_frame(), (0, .32, 1.155), .035)
+        self.seen = {k: B(f'seen_{k}', in_mirror(f), (0, .3175, 1.170), .002, pixel=.0031) for k, f in self.eyes_.items() if '!' not in k}
+        m = mask_skin(22, 26, far=True)
+        m.a = (((m.x - 10.5) / 11.2) ** 2 + ((m.y - 11.5) / 14.2) ** 2) < 1
+        tag = Skin(22, 58, 2)
+        tag.a[:] = False
+        tag.a[32:58], tag.c[32:58], tag.glow[32:58] = m.a, m.c, m.glow * .4
+        tag.a[:33, 10:12], tag.c[:33, 10:12] = True, pal('c8281e')[0]
+        self.charm = B('charm', tag, (0, .30, 1.165), .006, pixel=.0046)
+        about(self.charm, 0, 58 * .0046)
+        # --- the seats
+        ring = Skin(56, 56, 2)
+        R = np.hypot(ring.x - 27.5, ring.y - 27.5)
+        ring.tone(np.clip(.75 - ring.y / 80, 0, 1), TYRE_, .3)
+        ring.a = (abs(R - 25) < 2.6) | (abs(ring.y - 27.5) < 2.4) & (R < 25) | (abs(ring.x - 27.5) < 2.4) & (R < 25) & (ring.y > 27) | (R < 8)
+        ring.tone(np.clip(.8 - ring.y / 90, 0, 1), CHROME, .3, (R < 5) | (abs(ring.y - 27.5) < 1) & (R < 23))
+        self.wheel = B('wheel', ring, (.30, .40, .655), .025, tilt=-20)
+        for k, x in (('learner', .31), ('examiner', -.31)):
+            B(f'back_{k}', seat_back(k), (x, -.24, .26), .10, tilt=-4)
+            B(f'rest_{k}', headrest(), (x, -.25, .905), .08)
+        # --- the sides
+        for k, x in (('R', .60), ('L', -.62)):
+            B(f'side{k}', body(fine=2), (x, 0, 0), .025, 90, pixel=P / 2)
+        for i, wx in enumerate(town.WHEELS):
+            B(f'tyre{i}', town.wheel(), (.62, (wx - town.W / 2) * P, 0), .02, 90, pixel=P)
+        self.roof = B('roof', Skin(100, 200, 4).tone(np.clip(.66 + (Skin(100, 200, 4).blotch(20, 3) - .5) * .2, 0, 1), town.KINDS['mini']['high'], .3), (0, .36, 1.42), .012, tilt=90, pixel=.0125)
+        self.box = B('box', learner(), (.17, -.36, 1.40), .34, 90, pixel=P)
+        self.ear = B('ear', Skin(24, 18, 2).tone(np.clip(.7 - Skin(24, 18, 2).y / 40, 0, 1), TEAL, .3), (.70, .60, .86), .10, 90)
+        self.blink = [B(f'blink{i}', Skin(12, 9, 1).tone(A(1.), pal('ff9a1e', 'ff9a1e'), 0), (.615, y, .50), .01, 90) for i, y in enumerate((-1.30, 1.18))]
+        # --- the people
+        self.driver = self.person(Robber(name='learnerB', **WHO['learner'], lower=False))
+        board_ = slab('list', clipboard(), (0, 0, 0), .012, pixel=.0088)
+        self.judge = self.person(Robber(name='examinerB', **{**WHO['examiner'], 'skirt': 0}, lower=False, things={'list': board_}))
+        self.hands = [self.hand(), self.hand(left=True)]
+        for h in self.hands:
+            for o in h.objects():
+                self.only.objects.link(o)
+                o.parent = self.home
+        self.bag = B('bag', swag(), (0, 0, 0), .16, pixel=.0105)
+        about(self.bag, 0, .18)
+        self.coin = B('coin', coin(), (0, 0, 0), .008, pixel=.0036)
+        about(self.coin, 0, .036)
+        self.you = Actor(self, 'you', self.you_, pixel=P)
+        self.flying = slab('lostL', learner(), (0, 0, 0), .02, pixel=P)
+        self.bits = self.scraps('bits', 26, (.95, .90, .78), (0, 0, 0), (.4, .4, .1), ((1.6, .3, .3), (1.4, 0, .9)), big=2, g=2.2, drag=1.6, seed=9)
+        self.dust = self.scraps('dust', 60, (.62, .46, .42), (0, 0, .1), (.9, .3, .05), ((.8, .3, .4), (0, -.1, .7)), big=2, g=1.4, drag=3)
+        # --- light
+        self.lamp('dome', (0, 0, 1.30), None, .05, 3.2, (1, .74, .44))
+        self.lamp('dials', (.30, .50, .74), None, .05, .35, (1, .60, .30))
+        self.lamp('front', (0, 1.3, 1.5), (0, 0, 1.0), .5, 16, (1, .68, .44))
+        self.lamp('face', (0, -.9, 1.25), (0, .1, 1.05), .3, 2.4, (1, .82, .66), True)
+        self.lamp('side', (1.7, .5, 1.5), (0, .1, 1.05), .4, 0, (1, .84, .70), True)
+        for k in ('dome', 'dials', 'front', 'face', 'side'):
+            self.lamps[k][0].parent = self.home
+
+    # ---- the car and the camera ----
+    def there(self, t, X, outside=False, wide=0.):
+        self.M = Matrix.Translation((X, 0, 0)) @ BELOW
+        self.home.matrix_world = self.M
+        self.view(X + (0 if outside else 2.2), not outside)
+        self.life(t)
+        for o in self.beacons[1::2]:
+            o.hide_render = outside
+        for o in self.front:
+            o.hide_render = True
+        for o in (self.coin, self.arrow, *self.blink, self.flying):
+            o.hide_render = True
+        for h in self.hands:
+            for o in h.objects():
+                o.hide_render = outside
+        self.you.hide()
+        self.bits(0), self.dust(0)
+        self.level('side', 0), self.level('face', 0 if outside else 1), self.level('front', .4 if outside else 1)
+        self.lamps['side'][0].data.energy = 16 if outside else 0
+        self.swing(0)
+        T = pace.now(t)
+        for o, a in zip(self.dials, (112 + 3 * math.sin(T * 7), 70 + 2 * math.sin(T * 11))):
+            o.rotation_euler.y = math.radians(-a)
+
+    def swing(self, a, side=0.):
+        self.charm.rotation_euler = (math.radians(a), math.radians(side), 0)
+
+    def reflect(self, k):
+        for n, o in self.seen.items():
+            o.hide_render = n != k
+
+    def act(self, who, p, face, at):
+        """p: a pose from acting.py. at: which seat."""
+        who.look_like(**{'mask': None, **face})
+        q = dict(p)
+        q['at'] = (at[0], at[1], at[2])
+        who.pose(**q)
+        for things in who.things.values():
+            for o in things:
+                o.matrix_world = self.M @ o.matrix_world
+
+    def grip(self, h, lift=0., right=True, left=True):
+        """Your hands on the front seats."""
+        j = .004 * math.sin(h * 9)
+        for me, k, on in ((self.hands[0], 1, right), (self.hands[1], -1, left)):
+            for o in me.objects():
+                o.hide_render = not on
+            if on:
+                self.reach(me, (.165 * k, -.27 + .02 * lift, .925 + j + .03 * lift), (.10 * k, -.34, -.12), (-.10 * k, .9, .45), (0, .3, -1), [.55, .62, .66, .62, .55], 'R' if k == 1 else 'L')
+
+    def eye(self, at, to, *a, **k):
+        self.look(self.M @ V(at), self.M @ V(to), *a, **k)
+
+    def loot(self, at, turn=0., tip=0., roll=0.):
+        self.bag.hide_render = False
+        self.bag.location, self.bag.rotation_euler = at, (math.radians(tip), math.radians(roll), math.radians(turn))
+
+    # ---- 2 ----
+    def mirror(self, t):
+        """The driver looks at you. You look at the driver. Nobody planned this."""
+        self.there(t, .05 + .22 * t)
+        h = step(t)
+        MIR, SIG = 1.35, 2.90
+        breath = math.sin(h * 11) * math.exp(-h * .5)
+        flick = grow(h, SIG - .15, SIG + .02) * (1 - grow(h, SIG + .22, SIG + .45))
+        self.act(self.driver, drive(yaw=180, lean=12 + 1.5 * breath, nod=-4 - 5 * grow(h, 1.15, 1.3) + 5 * grow(h, 2.4, 2.6), shrug=.030 - .014 * grow(h, 2.4, 2.8), tilt=3 * grow(h, 1.2, 1.35) * (1 - grow(h, 2.4, 2.6)),
+                                    L=(.13 + .05 * flick, -.335 + .03 * flick, .79 - .05 * flick)), F('panic', said('mirror')), FRONT_)
+        nod = grow(h, 3.95, 4.12) * (1 - grow(h, 4.3, 4.5))
+        k = frame(t, 3.5) % 2 * (h < 3.8)
+        self.act(self.judge, sit(yaw=172, look=-52, nod=18 + 8 * nod - 10 * grow(h, 4.5, 4.7), tilt=-3, L=arm(34, 5, 86, 26, -50), R=arm(36 - 4 * k, 7 + k, 84 - 8 * k, 24, 40), lc='grip', rc='pinch', held={'list': ('L', (.02, .03, -.04), 0, -14)}), F('strict') if h < 4.4 else F('kind'), SIDE_)
+        self.reflect('road2' if h < 1.22 else 'you' if h < 2.35 else 'shut' if h < 2.62 else 'ready' if h < 3.7 else 'road')
+        self.arrow.hide_render = not (h > SIG + .12 and (h - SIG - .12) % .70 < .38)
+        self.grip(h)
+        self.loot((.02, -.60, .60), 6, -8)
+        self.swing(3 * math.sin(t * 2.6), 4 * math.sin(t * 1.9))
+        a, b = SM((t - .55) / 1.0), SM((t - 2.62) / .62)
+        at = V((0, -1.00, 1.10)).lerp(V((-.01, -.46, 1.165)), a).lerp(V((.12, -.50, 1.075)), b)
+        to = V((0, .8, 1.03)).lerp(V((0, .32, 1.215)), a).lerp(V((.27, .59, .735)), b)
+        self.eye(at, to, 23 + 19 * a - 8 * b + 2.5 * SM((t - 3.2) / 2.2), 4.5, focus=float(np.interp(t, (0, .55, 1.4, 2.6, 3.2), (1.25, 1.25, .78, .78, 1.12))), roll=.7 * math.sin(t * 1.3), t=t)
+
+    # ---- 4 ----
+    def whisper(self, t):
+        """Is this your test?"""
+        self.there(t, 1.02 + .22 * t)
+        h = step(t)
+        turn = grow(h, 1.55, 1.75) * (1 - .55 * grow(h, 3.2, 3.5))
+        down = grow(h, 2.95, 3.2)
+        self.act(self.driver, drive(yaw=180, look=84 * turn, twist=12 * turn, lean=11 - 3 * turn, nod=-3 + 10 * down, tilt=-6 * turn, shrug=.012 + .02 * grow(h, 2.4, 2.55) * (1 - down)), {**F('sad' if h > 2.3 else 'nervous', said('seventh')), **({'eye': 'aside'} if h < 1.5 else {})}, FRONT_)
+        k = frame(t, 3.1) % 2
+        self.act(self.judge, sit(yaw=172, look=-20, nod=20, tilt=2, L=arm(34, 5, 86, 26, -50), R=arm(36 - 4 * k, 7 + k, 84 - 8 * k, 24, 40), lc='grip', rc='pinch', held={'list': ('L', (.02, .03, -.04), 0, -14)}), F('strict'), SIDE_)
+        self.reflect('you' if h < 1.5 else 'aside' if h < 2.3 else 'sad')
+        self.grip(h, lift=grow(h, .0, .3))
+        self.loot((.02, -.66, .56), 6, -8)
+        self.swing(2 * math.sin(t * 2.2), 4 * math.sin(t * 1.7))
+        a, b = SM(t / 1.5), SM((t - 2.72) / .75)
+        at = V((-.02, -.86, 1.12)).lerp(V((-.05, -.74, 1.13)), a).lerp(V((-.08, -.34, 1.02)), b)
+        to = V((.12, .5, 1.03)).lerp(V((.20, .3, 1.06)), a).lerp(V((-.13, .60, .665)), b)
+        self.eye(at, to, 27 + 6 * a + 4 * b + 2 * SM((t - 3.2) / 1.0), 4.5, focus=float(np.interp(t, (0, 2.7, 3.35), (.98, .86, 1.0))), roll=.6 * math.sin(t * 1.4), t=t)
+
+    # ---- 8 ----
+    def brake(self, t):
+        """She has waited all afternoon for this."""
+        SLAP, STOP = 1.62, 1.78
+        go = max(t - STOP, 0)
+        self.there(t, 2.30 + .24 * min(t, STOP) + .05 * (1 - math.exp(-go * 12)))
+        h = step(t)
+        up, hit = grow(h, SLAP - .28, SLAP - .10), grow(h, SLAP - .08, SLAP)
+        f = 1 - math.exp(-max(h - STOP, 0) * 9)
+        self.act(self.driver, drive(yaw=180, lean=8 + 26 * f, nod=-4 - 24 * f, look=30 * grow(h, .2, .4) * (1 - grow(h, 1.3, 1.5)), shrug=.01 + .03 * f, hair=(.05 * f, 0)), F('nervous' if h < SLAP else 'terror'), FRONT_)
+        talk = said('emergency', 'smile')
+        self.act(self.judge, sit(yaw=172, look=-66 + 40 * up, nod=2 - 6 * f, tilt=-7 * (1 - up), lean=6 + 8 * hit + 6 * f, twist=-6 * up,
+                                 L=arm(34 + 60 * up - 24 * hit, 5, 86 - 60 * up + 8 * hit, 26 - 20 * up, -50 + 130 * hit), R=arm(36, 7, 84, 24, 40), lc='grip', rc='pinch', hair=(.02 * f, 0), held={'list': ('L', (.02, .03, -.04), 0, -14 - 60 * hit)}), F('kind', talk) if h < SLAP - .2 else F('calm'), SIDE_)
+        self.reflect('road' if h < .5 else 'aside' if h < SLAP else 'pin')
+        self.grip(h, lift=1.5 * f)
+        z = .62 + 1.6 * go - 1.9 * go * go
+        self.loot((.04 + .10 * go, -.62 + 1.9 * go * (go < .5) + .95 * (go >= .5), z), 6 + 40 * go, -8 + 160 * go, 60 * go)
+        self.swing(-70 * f + 4 * math.sin(t * 3) * (go == 0), 3 * math.sin(t * 2))
+        self.bits(go, self.M @ V((-.1, .1, .95)))
+        a = SM(t / 1.5)
+        j = f * (1 - .35 * SM(go / .8))
+        at = V((.03, -.92, 1.11)).lerp(V((.04, -.80, 1.11)), a) + V((0, .34, -.03)) * j
+        to = V((-.10, .5, 1.04)).lerp(V((-.14, .4, 1.05)), a) + V((.12, .1, -.16)) * j
+        self.eye(at, to, 27 + 5 * a - 5 * j, 4.5, focus=.95, roll=.5 * math.sin(t * 1.4) - 5 * j, shake=.014 * math.exp(-go * 7) * (go > 0), t=t)
+
+    # ---- 10 ----
+    def coin_(self, t):
+        """Everything you stole."""
+        self.there(t, 3.0)
+        h = step(t)
+        IN, END = .42, 1.60
+        u = min(max((t - IN) / (END - IN), 0), 1)
+        fall = min(max((t - END) / .16, 0), 1)
+        x = .12 - .20 * (1 - (1 - u) ** 1.7)
+        j = math.exp(-t * 6) * math.cos(t * 24)
+        self.loot((.20, .64, .985 + .015 * j), 20, 0, -98 + 3 * j)
+        c = self.coin
+        c.hide_render = t < IN - .12
+        c.location = (x, .60 - .03 * u, .828 + .036 - .031 * fall)
+        spin = 20 - 9 * u
+        c.rotation_euler = (math.radians(-86 * fall + 6 * math.sin(t * 9) * (1 - fall)), math.radians(-(x - .12) / .036 * 57.3), math.radians(spin))
+        lookat = grow(h, IN, IN + .25)
+        self.act(self.driver, drive(yaw=180, look=30 * lookat, lean=14, nod=-2 + 16 * lookat, shrug=.02), F('shock', 'press'), FRONT_)
+        self.act(self.judge, sit(yaw=172, look=-58 * lookat, nod=4 + 12 * lookat, lean=8, tilt=-5 * lookat, L=arm(34, 5, 86, 26, -50), R=arm(36, 7, 84, 24, 40), lc='grip', rc='pinch', held={'list': ('L', (.02, .03, -.04), 0, -14)}), F('strict') if h < 1.7 else F('confused', 'press'), SIDE_)
+        self.reflect('pin' if h < .5 else 'aside')
+        self.grip(h)
+        self.swing(18 * math.exp(-t * 1.6) * math.cos(t * 7), 5 * math.sin(t * 2))
+        p = SM(t / 2.2)
+        self.eye((-.01, -.70 + .16 * p, 1.13), (.01, .6, .93 - .02 * p), 34 + 6 * p, 4, focus=1.30 - .14 * p, roll=.5 * math.sin(t * 1.4), shake=.010 * math.exp(-t * 8), t=t)
+
+    # ---- 12 ----
+    def mask(self, t):
+        """Mirror. Signal. Somebody has been waiting for you to get out."""
+        MASK, SIG, GO = .55, 2.88, 3.62
+        g = max(t - GO, 0)
+        X = 3.0 + (-.05 * SM(g / .12) + 9.5 * max(g - .10, 0) ** 1.6 if g else 0)
+        self.there(t, X, True)
+        h = step(t)
+        down, up = grow(h, MASK, MASK + .20), grow(h, MASK - .28, MASK - .04) * (1 - grow(h, MASK + .24, MASK + .46))
+        glance = grow(h, 1.02, 1.16) * (1 - grow(h, 2.3, 2.5))
+        flick = grow(h, SIG - .2, SIG - .05) * (1 - grow(h, SIG + .1, SIG + .3))
+        hand = V((-.13, -.335, .76)).lerp(V((-.09, -.20, 1.13 + .16 * (1 - down))), up)
+        self.act(self.judge, drive(yaw=180, look=-38 - 26 * glance, nod=-2, lean=4 + 4 * (h > SIG), tilt=-5 * glance, shrug=.012 * up, R=tuple(hand), L=(.13 + .05 * flick, -.335, .79 - .04 * flick)), {**F('strict', said('mirror2', 'smile')), 'mask': down}, FRONT_)
+        self.reflect('road')
+        for o in self.driver.objects():
+            o.hide_render = True
+        self.loot((-.30, .02, .84), 90, -4)
+        on = h > SIG and (h - SIG) % .70 < .40
+        for o in self.blink:
+            o.hide_render = not on
+        self.box.hide_render = t > GO + .06
+        self.swing(3 * math.sin(t * 2.2), 0)
+        # you, on the pavement behind it
+        beat = 'lost' if h > GO + .55 else f'clap{frame(t, 4) % 2}' if h < GO + .1 else 'clap0'
+        self.you.show(beat, 2.62, 0, .95)
+        if t > GO + .06:                                           # the L stays behind
+            T = t - GO - .06
+            u = min(T / .42, 1)
+            self.flying.hide_render = u >= 1
+            self.flying.location, self.flying.rotation_euler = (2.60 + .06 * u, -.17 + .95 * u, 1.42 + 1.0 * u * (1 - u) - .74 * u), (0, math.radians(-200 * u), 0)
+        self.dust(g, (2.2, -.5, 0))
+        p = SM(t / 3.6)
+        self.lamps['side'][0].data.energy = 16
+        self.look((3.16 - .10 * p, -2.55 + .20 * p, 1.20), (3.0 - .02 * p, 0, 1.10 + .02 * p), 50 + 7 * p, 4.5, focus=float(np.interp(t, (GO, GO + .4), (2.10, 3.3))), shake=.012 * math.exp(-g * 5) * (g > 0), t=t)
+
+
+FRONT_, SIDE_ = (.30, .02, .04), (-.30, .02, .04)
+
+
+FILM = 'driving_test'
+T = [0]                                                        # each shot and how long it lasts
+SHOTS = []
+for _long, _place, _what in ((3.4, Road, 'out'), (3.5, Road, 'crawl'), (5.6, Road, 'chase'), (4.1, Road, 'signal'), (5.5, Road, 'zebra'), (4.3, Road, 'fly'), (5.3, Road, 'passed'), (5.6, Road, 'again')):
+    SHOTS.append((T[-1], round(T[-1] + _long, 3), _place, _what))
+    T.append(SHOTS[-1][1])
+AT = {what: a for a, _, _, what in SHOTS}
+PACE = pace.Pace([(0, 0), (T[-1], T[-1])])                     # picture second, film second: put more pairs in between to slow a moment down
+SHOTS = PACE.shots(SHOTS)
+
+say = lambda shot, t, *a, **k: voice.say(AT[shot] + t, *a, **k)
+LINES = PACE.lines([
+    say('out', 1.95, 'drive', 'DRIVE!', .20, 'near', db=4),
+    say('crawl', 1.35, 'good', 'VERY GOOD.', .20, 'near'),
+    say('chase', 2.45, 'pull', 'PULL OVER!', .20, 'phone'),
+    say('signal', .10, 'safe', "WHEN IT'S SAFE.", .20, 'near'),
+    say('zebra', 2.20, 'thanks', 'THANK YOU, DEAR.', .20, 'near'),
+    say('passed', .95, 'passed', 'YOU PASSED!', .20, 'near'),
+    say('again', 3.90, 'drive2', 'DRIVE!', .20, 'near', db=4)])
+NAMES = {q['name']: i for i, q in enumerate(LINES)}

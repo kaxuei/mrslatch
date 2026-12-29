@@ -307,12 +307,12 @@ def fill_in(L, sure):
 
 class Light:
     """The light of one moment: L (three colors and how shiny), and what it fell on."""
-    def __init__(self, L, low, view, names):
-        self.L, self.low, self.view, self.names = L, low, view, names
+    def __init__(self, L, low, view, painter):
+        self.L, self.low, self.view, self.painter = L, low, view, painter
 
     def on(self, low, view):
         """This light on the things of another moment, and how sure it is."""
-        (_, do, bo, ko, po, _), (_, d, b, k, _, _), n = self.low, low, self.names
+        (_, do, bo, ko, po, _), (_, d, b, k, _, _), n = self.low, low, self.painter.things      # the table of now: things that came later are in it too
         return follow(self.L, do, bo, n[ko], po, self.view.f / TIMES, d, b, n[k], view.f / TIMES, ways(self.view, view, n), .03)
 
 
@@ -340,7 +340,6 @@ class Eye:
         self.mood = mood
         self.painter, self.table = surface.Painter(s), film(s)
         self.lamp = Lamp(s)
-        self.flat = np.array([False] + ['who' in o for o in s.objects])      # people are flat pictures
 
     def see(self, view):
         q, air = self.painter.paint(view)
@@ -350,12 +349,13 @@ class Eye:
         L, shine = self.lamp.draw(more)
         c, *_, n = seen[2]
         L = np.dstack([clean(L, np.clip(c, 0, 1), n), shine])
-        return Light(calm(L, seen[2], view, last) if last else L, seen[2], view, self.painter.things)
+        return Light(calm(L, seen[2], view, last) if last else L, seen[2], view, self.painter)
 
     def picture(self, view, seen, L):
         """0 to 255, blue green red, and the distance of each pixel."""
         (C, E, N, A, B, K, _, T), air, (_, d, b, k, p, _) = seen
-        L = mood(L.astype(F), touch(d, b, k, self.flat, view.f / TIMES), self.flat[k], *self.mood)
+        flat = self.painter.people
+        L = mood(L.astype(F), touch(d, b, k, flat, view.f / TIMES), flat[k], *self.mood)
         a, n = lay(L, d, b, k, p, C, E, N, A, B, K, T, self.painter.times, TIMES * self.painter.times), self.painter.times
         Z = B[n // 2::n, n // 2::n]
         Z = np.where(Z > 0, 1 / np.maximum(Z, 1e-9), 1e4).astype(F)

@@ -211,33 +211,47 @@ class Actor:
     def __init__(self, stage, tag, pics, size=1., fast={}, pixel=cutouts.FINE):
         """fast: {pose: (right, up)}, the poses that are hit so fast that they leave streaks. They are shown as pose~"""
         self.stage, self.size, self.beat = stage, size, sum(map(ord, tag)) * .37 % 3
-        pics = {**pics, **{f'{k}~': cutouts.smear(pics[k], *d) for k, d in fast.items()}, **{k + '+': breath(v) for k, v in pics.items() if not k[-1].isdigit() and k[-1] != '!'}}
-        self.pics = {k: slab(f'{tag}_{k}', v, (0, 0, 0), .024, pixel=pixel, tile=.0009) for k, v in pics.items()}
-        for o in self.pics.values():
-            stage.only.objects.link(o)
-            o['who'] = tag
-        self.hide()
+        for s in pics.values():
+            s.small()
+        pics = {**pics, **{f'{k}~': lambda k=k, d=d: cutouts.smear(pics[k], *d) for k, d in fast.items()}, **{k + '+': lambda v=v: breath(v) for k, v in pics.items() if not k[-1].isdigit() and k[-1] != '!'}}      # streaks and breathing out are made when they are needed
+        self.tag, self.pixel, self.drawn, self.made = tag, pixel, pics, {}      # a picture becomes a thing in the room the first time it is needed
+        self.out = None
+
+    def __contains__(self, pose):
+        return pose in self.drawn
+
+    def thing(self, pose):
+        if pose not in self.made:
+            s = self.drawn[pose]
+            o = self.made[pose] = slab(f'{self.tag}_{pose}', s() if callable(s) else s, (0, 0, 0), .024, pixel=self.pixel, tile=.0009)
+            self.stage.only.objects.link(o)
+            o['who'] = self.tag
+        return self.made[pose]
 
     def hide(self):
-        for o in self.pics.values():
-            o.hide_render = True
+        if self.out:
+            self.out.hide_render = True
+        self.out = None
 
     def show(self, pose, x, z=0., y=0., left=False, roll=0., turn=0.):
         self.hide()
         t = pace.now(0.) + self.beat
         alive = pose + '!' if t % 3.4 < .13 else pose + '+' if t % 2.9 < 1.25 else pose          # blink, breathe out
-        o = self.pics[alive if alive in self.pics else pose]
+        o = self.out = self.thing(alive if alive in self.drawn else pose)
         o.hide_render, o.location = False, (x, y, z)
         o.scale = (-self.size if left else self.size, 1, self.size)
         o.rotation_euler = (0, math.radians(roll), math.radians(turn))
         return o
 
 
-def save(a, path, Z=None, view=None, sky=None, place=None, glare=0.):
+def save(a, path, Z=None, view=None, sky=None, place=None, glare=0., bent=()):
     """a: 0 to 255. Rain, the glow around bright things, and into the folder. It gets its real name only when it is finished, so a stopped film never keeps half a picture."""
     import cv2
     if sky:
         a = between.rain(a, Z, view, sky)
+    if bent:
+        import fire
+        a = fire.bend(a, Z, view, bent)
     a = pixel.bloom(a / 255., .45, .70)
     if place is not None and place.colors:
         a = pixel.grade(a, *place.colors)
@@ -276,6 +290,7 @@ class Stage:
     air = (.022, .034, .068)
     sky = None                                                 # the rain of this moment
     burst = 0.                                                 # how much a blow lights everything up right now
+    bent = ()                                                  # hot air and pressure waves right now (fire.bend)
     mood = 1.45, 1.2, .8                                       # deep shadows, strong lamp colors, how bright the middle is (light.mood)
     colors = None                                              # shadows, middle, light, how strong (pixel.grade)
 
@@ -411,9 +426,9 @@ def main():
             pace.NOW[0] = None
             now[:2] = place, place(*size)
             now[2] = light.Eye(now[1].s, now[1].mood)
-        pace.NOW[0], now[1].burst = t, 0.
+        pace.NOW[0], now[1].burst, now[1].bent = t, 0., []
         getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
-        return between.View(now[1].s), dict(sky=now[1].sky, place=now[1], glare=now[1].burst)
+        return between.View(now[1].s), dict(sky=now[1].sky, place=now[1], glare=now[1].burst, bent=now[1].bent)
 
     def take(frames):
         last, wait, drawn = None, [], 0

@@ -12,6 +12,13 @@ BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 
 
 
+NUMBER = {}                                                 # every thing keeps its number, also when new things come into the room
+
+
+def numbered(s):
+    return [(NUMBER.setdefault(o.name, len(NUMBER) + 1), o) for o in s.objects]
+
+
 def stamp(name, q):
     STAMP[name] = q if np.isscalar(q) else zlib.crc32(np.ascontiguousarray(q).tobytes())
 
@@ -30,13 +37,28 @@ class Skin:
     """A picture for one part: color, height of each tile, roughness and glow."""
     def __init__(self, w, h, seed=0):
         self.w, self.h, self.r = max(int(w), 1), max(int(h), 1), np.random.default_rng(seed)
-        self.y, self.x = np.mgrid[0:self.h, 0:self.w]        # y counts down from the top
         self.c = np.zeros((self.h, self.w, 3))
         self.up = self.r.random((self.h, self.w)) * .5
         self.rough = np.full((self.h, self.w), .7) + (self.r.random((self.h, self.w)) - .5) * .25
         self.glow = np.zeros((self.h, self.w))
         self.a = np.ones((self.h, self.w), bool)
         self.n = None                                          # which way each pixel faces, for flat pictures of round things
+
+    def __getattr__(self, k):
+        if k not in ('x', 'y') or 'h' not in self.__dict__:
+            raise AttributeError(k)
+        self.y, self.x = np.mgrid[0:self.h, 0:self.w]        # y counts down from the top. Made when somebody asks for it: a finished picture does not need it
+        return self.__dict__[k]
+
+    def small(self):
+        """A finished picture, a third as big in memory."""
+        for k in ('x', 'y'):
+            self.__dict__.pop(k, None)
+        for k in ('c', 'up', 'rough', 'glow', 'n'):
+            v = getattr(self, k)
+            if v is not None and v.dtype != np.float32:
+                setattr(self, k, v.astype(np.float32))
+        return self
 
     def tone(self, v, colors, dither=.75, where=None):
         n = len(colors)
@@ -109,13 +131,22 @@ def material(name, s, sss=0., tile=.0011, metal=0.):
     if hot.any():
         s.c[hot] = deep(s.c[hot])
     c = tex(s.c, 'color', False)
-    x = tex(np.dstack([s.up, np.clip(s.rough, 0, 1), np.where(hot, np.minimum(1 + (s.glow - 1) * .55, 3.4), s.glow)]), 'more', True)
+    fire = s.glow < 0                                          # below 0: it makes its own light and no lamp changes it. Kept as .3 to 1 for 0 to 3, everything else in this picture glows less than .28
+    if fire.any():
+        m['fire'] = True
+    x = tex(np.dstack([s.up, np.clip(s.rough, 0, 1), np.where(fire, .3 + .7 * np.minimum(-s.glow / 3, 1), np.minimum(s.glow, .27) if fire.any() else np.where(hot, np.minimum(1 + (s.glow - 1) * .55, 3.4), s.glow))]), 'more', True)
     sp = t.nodes.new('ShaderNodeSeparateColor')
     L.new(x.outputs[0], sp.inputs[0])
     L.new(c.outputs[0], b.inputs['Base Color'])
     L.new(sp.outputs[1], b.inputs['Roughness'])
     L.new(c.outputs[0], b.inputs['Emission Color'])
-    L.new(sp.outputs[2], b.inputs['Emission Strength'])
+    if fire.any():
+        a = t.nodes.new('ShaderNodeMath')
+        a.operation, a.inputs[1].default_value = 'MULTIPLY', 2.4
+        L.new(sp.outputs[2], a.inputs[0])
+        L.new(a.outputs[0], b.inputs['Emission Strength'])
+    else:
+        L.new(sp.outputs[2], b.inputs['Emission Strength'])
     u = t.nodes.new('ShaderNodeBump')
     u.inputs['Distance'].default_value, u.inputs['Strength'].default_value = tile, .55
     L.new(sp.outputs[0], u.inputs['Height'])

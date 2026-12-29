@@ -15,7 +15,7 @@ class View:
         c, d, (w, h) = s.camera, s.camera.data, (s.render.resolution_x, s.render.resolution_y)
         self.eye = np.linalg.inv(np.array(c.matrix_world))
         self.f, self.w, self.h = h * d.lens / d.sensor_height, w, h
-        seen = [(i + 1, o) for i, o in enumerate(s.objects) if not o.hide_render]
+        seen = [(i, o) for i, o in pixel.numbered(s) if not o.hide_render]
         self.at = {i: np.array(o.matrix_world) for i, o in seen if o.type == 'MESH' and not o.get('air')}
         self.who = frozenset(o.name for _, o in seen)
         self.shape = {k: v for k, v in pixel.STAMP.items() if k in self.who or k not in s.objects}

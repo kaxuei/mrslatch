@@ -119,8 +119,13 @@ def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K, A, T):
                     T[y, x] = -1
                 elif cz < -NEAR:
                     A[y, x, 0], A[y, x, 1], A[y, x, 2] = w * .5 - f * (px + g * ux + s * vx) / cz - .5, h * .5 + f * (py + g * uy + s * vy) / cz - .5, -1 / cz
-                for i in range(3):
-                    C[y, x, i], E[y, x, i] = q[i], q[i] * q[3]
+                if q[3] < 0:                                    # fire makes its own light: no lamp changes it
+                    K[y, x] = 0
+                    for i in range(3):
+                        C[y, x, i], E[y, x, i] = 0., -q[i] * q[3]
+                else:
+                    for i in range(3):
+                        C[y, x, i], E[y, x, i] = q[i], q[i] * q[3]
                 if turn:                                        # which way this pixel of a person faces
                     qx, qy, qz = ax * q[4] + bx * q[5] + nx * q[6], ay * q[4] + by * q[5] + ny * q[6], az * q[4] + bz * q[5] + nz * q[6]
                     k = 1 / max(np.sqrt(qx * qx + qy * qy + qz * qz), 1e-9)
@@ -160,20 +165,35 @@ class Painter:
     def __init__(self, s, times=2):
         self.s, self.times, self.seen, self.shape, self.skin, self.air = s, times, {}, {}, {}, {}
         self.of = {}                                            # which picture belongs to which material
-        self.start, size = {}, 0
-        for m in bpy.data.materials:
-            t = {n.name: n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'}
-            if 'color' in t:
-                w, h = t['color'].size
-                self.start[m.name], self.skin[m.name], size = size, t, size + w * h
-                self.of.update({i.name: m.name for i in t.values()})
-        self.tex = np.zeros((size, 8), np.float32)
-        for m in self.skin:
-            self.read(m)
-        self.names = {m.name: i for i, m in enumerate(bpy.data.materials)}
-        first = {}                                              # all the poses of one person count as one thing
-        self.things = np.array([0] + [first.setdefault(o.get('who', o.name), i + 1) for i, o in enumerate(s.objects)], np.int32)
+        self.start, self.size, self.names, self.count = {}, 0, {}, 0
+        self.tex = np.zeros((0, 8), np.float32)
+        self.first = {}                                         # all the poses of one person count as one thing
         self.free = {}
+        self.notice()
+
+    def notice(self):
+        """Things that came into the room since the last look: people get a new picture when they need it."""
+        if len(bpy.data.materials) != len(self.names):
+            self.names, new = {m.name: i for i, m in enumerate(bpy.data.materials)}, []
+            for m in bpy.data.materials:
+                t = {n.name: n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'}
+                if 'color' in t and m.name not in self.skin:
+                    w, h = t['color'].size
+                    self.start[m.name], self.skin[m.name], self.size = self.size, t, self.size + w * h
+                    self.of.update({i.name: m.name for i in t.values()})
+                    new.append(m.name)
+            if self.size > len(self.tex):
+                old, self.tex = self.tex, np.zeros((int(self.size * 1.25), 8), np.float32)
+                self.tex[:len(old)] = old
+            for m in new:
+                self.read(m)
+        if len(self.s.objects) != self.count:
+            self.count, q = len(self.s.objects), pixel.numbered(self.s)
+            old = getattr(self, 'things', ()), getattr(self, 'people', ())
+            self.things, self.people = np.zeros(len(pixel.NUMBER) + 1, np.int32), np.zeros(len(pixel.NUMBER) + 1, bool)      # people are flat pictures
+            self.things[:len(old[0])], self.people[:len(old[1])] = old      # a number, once given, stays
+            for i, o in q:
+                self.things[i], self.people[i] = self.first.setdefault(o.get('who', o.name), i), 'who' in o
 
     def room(self, h, w):
         """Empty sheets to paint on. Give them back with done()."""
@@ -198,7 +218,9 @@ class Painter:
         c, more = self.pixels(t['color']), self.pixels(t['more'])
         q = self.tex[a:a + len(c)]
         q[:, :3], q[:, 3], q[:, 7] = LIN[np.rint(c * 255).astype(int)], more[:, 2], more[:, 1] < .3
-        if 'faces' in t:
+        if bpy.data.materials[m].get('fire'):
+            q[:, 3] = np.where(more[:, 2] > .29, (.3 - more[:, 2]) / .7 * 3, more[:, 2])
+        elif 'faces' in t:
             q[:, 4:7] = self.pixels(t['faces']) * 2 - 1
         else:                                                   # relief: the upper edge of a brick or a board catches the light, the lower edge is dark
             w, h = t['color'].size
@@ -234,6 +256,7 @@ class Painter:
 
     def paint(self, view):
         """(color, glow, direction, middle of its square, 1 / distance, thing, triangle, square) for `times` x `times` spots in each pixel; and the glow of the air for each pixel."""
+        self.notice()
         for k, v in pixel.STAMP.items():
             if self.seen.get(k) != v:
                 self.seen[k] = v
@@ -242,7 +265,7 @@ class Painter:
                     self.read(self.of[k])
         w, h, f = view.w * self.times, view.h * self.times, view.f * self.times
         P, UV, O, M, air = [], [], [], [], []
-        for i, o in enumerate(self.s.objects):
+        for i, o in pixel.numbered(self.s):
             if o.type != 'MESH' or o.hide_render or not o.visible_camera or not o.data.materials:
                 continue
             m = view.eye @ np.array(o.matrix_world)
@@ -258,7 +281,7 @@ class Painter:
                 continue                                        # nowhere in the picture
             P.append(c[t].reshape(-1, 3, 3))
             UV.append(uv)
-            O.append(np.full(len(uv), i + 1, np.int32))
+            O.append(np.full(len(uv), i, np.int32))
             M.append(np.full(len(uv), self.names[o.data.materials[0].name], np.int32))
         P, UV, O, M = (np.concatenate(q) for q in (P, UV, O, M))
         q = C, E, N, A, B, K, W, T = self.room(h, w)

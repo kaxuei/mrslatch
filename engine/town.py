@@ -23,9 +23,26 @@ TYRE = pal('0a0b10', '14161e', '22252f', '343844')
 AMBER = pal('ff9a1e')[0]
 
 
+class Fine(Skin):
+    """The same drawing with k times as many pixels, for a shot from close by. x and y still count in the big pixels."""
+    def __init__(self, w, h, seed=0, k=2):
+        super().__init__(w * k, h * k, seed)
+        self.k, self.X, self.Y = k, self.x, self.y
+        self.x, self.y = self.x / k, self.y / k
+
+    def tone(self, *a, **q):
+        x, y = self.x, self.y
+        self.x, self.y = self.X, self.Y
+        super().tone(*a, **q)
+        self.x, self.y = x, y
+        return self
+
+
 def letters(s, word, x, y, size):
     """Where the fat letters of a word are, with their middle at x, y."""
     from PIL import Image, ImageDraw, ImageFont
+    k = getattr(s, 'k', 1)
+    x, y, size = x * k, y * k, size * k
     f = ImageFont.truetype(f'{HERE}/fonts/Lilita.ttf', size)
     im = Image.new('1', (s.w, s.h))
     d = ImageDraw.Draw(im)
@@ -38,6 +55,8 @@ def letters(s, word, x, y, size):
 def poly(s, pts, soft=2.5):
     """Where a shape with these corners is. Its corners get rounded."""
     import cv2
+    k = getattr(s, 'k', 1)
+    pts, soft = A(pts, float) * k, soft * k
     m = np.zeros((s.h * 4, s.w * 4), np.uint8)
     cv2.fillPoly(m, [np.round(A(pts, float) * 4).astype(np.int32)], 255)
     if soft:
@@ -48,6 +67,7 @@ def poly(s, pts, soft=2.5):
 def swell(s, inside, deep=11, much=1.):
     """The metal bends away towards its edges, so lamps slide over it."""
     import cv2
+    deep = deep * getattr(s, 'k', 1)
     d = np.minimum(cv2.distanceTransform(np.pad(inside, 1).astype(np.uint8), cv2.DIST_L2, 5)[1:-1, 1:-1] / deep, 1)
     z = cv2.GaussianBlur((np.sqrt(1 - (1 - d) ** 2) * deep * .8 * much).astype(np.float32), (0, 0), 1.6)
     gy, gx = np.gradient(z)
@@ -64,9 +84,9 @@ KINDS = {'mini': dict(low=pal('1c4a48', '2c6c66', '4a968a', '7cbeaa', 'b4e0cc'),
          'police': dict(low=pal('0a1024', '132044', '1f3468', '35539a', '6c8cc8'), high=pal('5b6478', '8f99a8', 'c3cbd0', 'eceee8', 'ffffff'))}
 
 
-def body(kind='mini', hatch=True, seed=1):
+def body(kind='mini', hatch=True, seed=1, fine=1):
     """A car from the side, driving to the right. The holes in it are the windows: whoever sits inside shows. hatch=False: the back is open."""
-    s, c = Skin(W, H, seed), KINDS[kind]
+    s, c = Fine(W, H, seed, fine) if fine > 1 else Skin(W, H, seed), KINDS[kind]
     x, y = s.x, s.y
     shell = poly(s, [(3, 66), (5, 52), (14, 47), (40, 9), (56, 4), (146, 4), (160, 8), (194, 46), (238, 53), (249, 62), (252, 96), (246, 103), (8, 103), (3, 96)], 3)
     back, front = poly(s, [(27, 48), (49, 13), (100, 12), (100, 48)], 2) & (y < 48), poly(s, [(109, 48), (109, 12), (147, 12), (181, 48)], 2) & (y < 48)
@@ -120,7 +140,7 @@ def body(kind='mini', hatch=True, seed=1):
         s.c[q], s.glow[q], s.rough[q] = pal(cols)[0], 1.6 if cols[0] == 'f' else .8, .2
     s.a = shell & ~back & ~front
     k = (x + y * .9) % 64                                          # the sky slides over the side windows
-    streak = (back | front) & ((k < 7) | (k > 11) & (k < 13)) & ((x + y) % 2 == 0)
+    streak = (back | front) & (k < 5) & (x % 2 == 0) & (y % 2 == 0)
     s.a |= streak
     s.c[streak], s.rough[streak], s.glow[streak] = pal('b8a0b0')[0], .1, .10
     s.a |= (abs(x - 150 - (24 - y) * .0) < 1.6) & (y > 38) & (y < 50) & (x > 200)
@@ -288,7 +308,7 @@ class Car:
             s.tone(np.clip(.8 - s.y / 40, 0, 1), TYRE, .3)
             s.a = (abs(R - 13) < 1.9) | (abs(s.y - 14.5) < 1.6) & (R < 13) | (R < 4)
             return s
-        self.add('steer', ring, (m(160), -.30, .76), .035, 90, tilt=-24)
+        self.add('steer', ring, (.27, -.30, .72), .035, 90, tilt=-24)
         for k, x, yy in (('sigF', 247, 1), ('sigB', 6, -1)):       # the orange lights: side, front and back
             def lampy():
                 s = Skin(8, 7, 2)
@@ -312,7 +332,7 @@ class Car:
         """The glass in front: a few bright strokes, and a strip against the sun."""
         s = Skin(N(1.12), 50, 3)
         k = (s.x + s.y * .8) % 70
-        s.a = ((k < 9) | (k > 14) & (k < 17)) & ((s.x + s.y) % 2 == 0) & (s.y > 7) | (s.x < 2) | (s.x > s.w - 3) | (s.y > 48)
+        s.a = (k < 5) & (s.x % 2 == 0) & (s.y % 2 == 0) & (s.y > 7) | (s.x < 2) | (s.x > s.w - 3) | (s.y > 48)
         s.c[:], s.glow[:], s.rough[:] = pal('c8b0bc')[0], .10, .1
         strip = s.y < 7
         s.a |= strip
@@ -345,12 +365,14 @@ class Car:
             o.hide_render = not on or k in self.sig and not sign or k[:3] == 'bar' and k != f'bar{bar or 0}' or k in ('openn', 'openf', 'hatch') and open is None or k in ('bodyn', 'bodyf') and 'openn' in self.parts and open is not None or k in hide
         self.open = open
 
-    def put(self, x, y=0., z=0., turn=0., tip=0., roll=None, squat=0.):
-        """roll: how far it has driven, for the wheels (metres). squat: the body sinks on its springs."""
+    def put(self, x, y=0., z=0., turn=0., tip=0., roll=None, squat=0., spin=0.):
+        """roll: how far it has driven, for the wheels (metres). squat: the body sinks on its springs. spin: degrees of a somersault."""
         self.roll = x if roll is None else roll
         fx = (WHEELS[1] - W / 2) * P
         base = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, 'Z')
         tip = base @ Matrix.Translation((fx, 0, .05)) @ Matrix.Rotation(math.radians(tip), 4, 'Y') @ Matrix.Translation((-fx, 0, -.05))
+        if spin:                                                   # a somersault around its own middle
+            tip = tip @ Matrix.Translation((0, 0, .70)) @ Matrix.Rotation(math.radians(spin), 4, 'Y') @ Matrix.Translation((0, 0, -.70))
         self.at = tip @ Matrix.Translation((0, 0, -squat))
         spin = Matrix.Rotation(self.roll / (ROUND * P), 4, 'Y')
         for k, (o, m) in self.parts.items():
@@ -564,6 +586,18 @@ def beacon(h=176):
     return s
 
 
+def burning(s):
+    """The street lamp, switched on: warm glass, a hot middle, the iron frame stays dark."""
+    y, x = s.y, s.x - 25
+    half = np.interp(y, (26, 50), (11, 5.5))
+    glass = s.a & (y >= 27) & (y <= 49) & (abs(x) < half) & (abs(abs(x) - half * .36) > .55)
+    d = np.hypot(x / 6., (y - 40) / 9.)
+    v = np.clip(1.05 - d * .55, .25, 1)
+    s.tone(v, pal('a8561c', 'd88434', 'f2b45c', 'ffd890', 'fff0c4'), .5, glass)
+    s.glow = np.where(glass, .55 + .45 * v, s.glow)
+    return s
+
+
 def dusk(w=900, h=900, line=.60):
     """The sky after the sun has gone: warm at the bottom, dark blue at the top, long thin clouds."""
     s = Skin(w, h, 3)
@@ -619,7 +653,7 @@ def dish():
     x, y = s.x - 15, s.y - 15
     R = np.hypot(x, y * 1.05)
     s.a = (R < 14) | (abs(x - y) < 1.6) & (x > 0) & (x < 17)
-    s.tone(np.clip(.75 - (x + y) / 50 - .3 * (abs(R - 13) < 1), 0, 1), CHROME, .3)
+    s.tone(np.clip(.42 - (x + y) / 60 - .2 * (abs(R - 13) < 1), 0, 1), CHROME, .3)
     arm = (abs(x + y * .2) < 1) & (y > -10) & (y < 2) | (np.hypot(x - 1, y + 9) < 2.4)
     s.c[arm] = pal('1a1e28')[0]
     return s
@@ -815,7 +849,7 @@ def pigeon(i=0):
     k = np.array([list(r) for r in BIRD[i]])
     k = np.kron(k, np.ones((2, 2), int).astype(object)) if False else np.repeat(np.repeat(k, 2, 0), 2, 1)
     s = Skin(16, 16, 4)
-    s.tone(np.clip(.85 - s.y / 20 + (s.blotch(3, 4) - .5) * .4, 0, 1), pal('2a2c3a', '4c5064', '7c8296', 'aeb4c2'), .4)
+    s.tone(np.clip(.85 - s.y / 20 + (s.blotch(3, 4) - .5) * .4, 0, 1), pal('4a4e62', '767c94', 'a8aec0', 'dde0ea'), .4)
     s.a = k != '.'
     s.c[k == 'o'] = pal('e8903a')[0]
     neck_ = s.a & (s.y > 5) & (s.y < 9) & (s.x < 6)
@@ -1185,23 +1219,23 @@ class Town(Stage):
         slab('bloom', flowers(N(.9), N(.30), 5), (-1.36, 2.10, .34), .02, pixel=P)
         slab('bloom', flowers(N(.86), N(.22), 9), (-1.34, 2.00, .32), .02, pixel=P)
         again([self.stuff[-1]], (-4.3, 0, 0))
-        BARK, LEAF = pal('1a1218', '32222a', '503840', '74545a'), pal('6a2a14', 'a8501c', 'd8842c', 'f2b450', 'ffd888')
-        self.tree = slab('tree', tree(N(3.6), N(3.6), 7, BARK, LEAF, .03), (7.15, 1.70, 0), .05, pixel=P)
-        again([self.tree], (-13.2, .05, 0)), again([self.tree], (6.1, .1, 0))
+        BARK, LEAF = pal('1a1218', '32222a', '503840', '74545a'), pal('1e1a14', '3a2a18', '5e3e1c', '865a26', 'a87c3c')
+        crown = [slab('tree', tree(N(3.6 - .5 * i), N(3.6 - .2 * i), 7 + 5 * i, BARK, LEAF, .03 - .03 * i, 1.4), (7.15, 1.70, 0), .05, a, pixel=P) for i, a in enumerate((0, 62, 118))]      # three pictures through each other: round from every side
+        self.trees = [(crown, 7.15), (again(crown, (-13.2, .05, 0)), -6.05), (again(crown, (6.1, .1, 0)), 13.25)]
         slab('twenty', round_sign('20'), (2.0, 1.32, 0), .03, pixel=P)
-        lights = [T('beacon', beacon(), ZEBRA - 1.15, y, thick=.06) for y in (1.32, -3.72)]
+        self.beacons = [T('beacon', beacon(), ZEBRA - 1.15, y, thick=.06) for y in (1.32, -3.72)]
         # --- lamps you can see
-        first = slab('post', K['post'], (-6.95, 1.42, 0), .05, pixel=P)
+        first = slab('post', burning(K['post']), (-6.95, 1.42, 0), .05, pixel=P)
         posts = [-6.95, .78, 8.45, 15.2]
         again([first], (posts[1] - posts[0], 0, 0)), again([first], (posts[2] - posts[0], 0, 0)), again([first], (posts[3] - posts[0], 0, 0)), again([first], (-9, 0, 0)), again([first], (-18, 0, 0))
         for i, X in enumerate(posts):
-            self.halo(X + .06, 1.34, 2.94, 2.0, .26)
+            self.halo(X + .06, 1.34, 2.90, 2.3, .42), self.halo(X + .06, 1.33, 2.90, .75, .55)
         for X in (-15.95, -24.95):
             self.halo(X + .06, 1.34, 2.94, 2.0, .26)
         for X, y, z, big in r.glow:
             self.halo(X + .06, y - .04, z - .02, big, .32)
         for X, y in ((ZEBRA - 1.15, 1.30), (ZEBRA - 1.15, -3.74)):
-            self.halo(X, y, 2.0, .8, .38, (1, .52, .12))
+            self.beacons.append(self.halo(X, y, 2.0, .8, .38, (1, .52, .12)))
         # --- across the street
         for i, (X, w, y, z) in enumerate(((-2.4, 9.4, 1.0, 3.05), (5.6, 7.4, .9, 3.2), (12.6, 7.0, 1.0, 3.1))):
             slab('bunting', bunting(N(w), 34, 3 + i), (X, y, z), .008, pixel=P)
@@ -1215,7 +1249,7 @@ class Town(Stage):
         for X, a in ((-52, 90), (56, -90)):
             for o in again([s], (X * 1.1 - 4, -27 + MID, 0), a, (4, 27)):
                 o.matrix_world = o.matrix_world @ Matrix.Diagonal((2.4, 1, 2.0, 1))
-                o.location.z = -20
+                o.location.z = -29
                 self.ends.append(o)
             self.ends += again([haze], (X * .82 - 4, -14 + MID, -.2), a, (4, 14))
         for o in self.ends:
@@ -1303,6 +1337,9 @@ class Town(Stage):
             m.location.z, m.location.x = (7.1, 7.0)[i] + .12 * math.sin(T * .7 + i), (1.2, 8.6)[i] + .08 * math.sin(T * .9 + i * 2)
         for i, m in enumerate(self.mist):
             m.location.x = 2 + math.sin(T * .2 + i) * .6 + .08 * T
+        for i, (c, X) in enumerate(self.trees):                    # the wind
+            for k, o in enumerate(c):
+                o.rotation_euler.y = math.radians(.55 * math.sin(T * 1.1 + i * 2 + k * .8) + .25 * math.sin(T * 2.7 + k))
         self.swarm.location.x, self.swarm.location.z = -6 + T * .22, 12.2 + .1 * math.sin(T)
         h = math.floor(T * 12 + 1e-6)
         for i, (b, (dx, dy)) in enumerate(zip(self.birds, ((0, 0), (.34, .16), (-.30, .10), (.62, .02), (.16, .30)))):
