@@ -787,3 +787,325 @@ def tube_():
     s.c[s.a & (x > 14) & (x < 50) & (abs(y - 24 - 3 * np.sin(x * .12)) < 3)] = pal('2a8a9a')[0]
     s.c[s.a & (x >= 56)] = pal('c83432')[0]
     return s
+
+
+# ---------- the dentist's room ----------
+def tiles(w, h, seed=3):
+    """White tiles below, mint above, and somebody has stopped cleaning at the height they can reach."""
+    s = Skin(w, h, seed)
+    x, y, line = s.x, s.y, int(h * .56)
+    s.tone(np.clip(.58 + (s.blotch(40, 4) - .5) * .30 + (s.blotch(6, 5) - .5) * .12 - .10 * (y / h), 0, 1), pal('33564f', '4f7a70', '76a294', 'a2c8b6'), .5)
+    row = (y - line) // 21
+    gap = ((y - line) % 21 < 1) | ((x + 10 * (row % 2)) % 21 < 1)
+    one = (s.blotch(21, 3) - .5) * .20
+    s.tone(np.clip(.80 + one - .5 * gap + .16 * ((y - line) % 21 == 1) - .22 * (y - line) / h + (s.blotch(5, 6) - .5) * .10, 0, 1), pal('5c6e6c', '92a8a2', 'c4d4cc', 'ecf4ea'), .4, y > line)
+    s.tone(np.clip(.8 - (y - line + 8) / 14, 0, 1), TEAL, .3, (y > line - 8) & (y <= line))
+    s.rough[y > line] = .25
+    return s
+
+
+def blinds(w=110, h=120):
+    """The street outside, in stripes."""
+    s = Skin(w, h, 4)
+    x, y = s.x, s.y
+    fr = (x < 6) | (x > w - 7) | (y < 7) | (y > h - 7)
+    slat = (y % 9 < 6)
+    s.tone(np.clip(.95 - (y % 9) / 8 + (s.blotch(20, 3) - .5) * .2, 0, 1), pal('6a7a70', 'a8b8a8', 'dce8d4', 'ffffee'), .3, slat)
+    s.tone(np.clip(.4 + (s.blotch(16, 3) - .5) * .8, 0, 1), pal('e8a65e', 'ffd08a', 'fff0c4'), .3, ~slat)
+    s.glow[~slat] = 1.0
+    s.glow[slat] = .10
+    s.tone(np.clip(.7 - y / h * .3, 0, 1), WOOD[1:], .3, fr)
+    s.glow[fr] = 0
+    s.c[abs(x - w * .8) < .8] = pal('f8f4e4')[0]
+    return s
+
+
+def xray(w=112, h=66):
+    """Look at the third one from the left."""
+    s = Skin(w, h, 5)
+    x, y = s.x, s.y
+    fr = (x < 4) | (x > w - 5) | (y < 4) | (y > h - 5)
+    s.tone(np.clip(.30 + (s.blotch(12, 3) - .5) * .4, 0, 1), pal('08141c', '10283a', '1c4458'), .4)
+    for up in (0, 1):
+        for i in range(8):
+            X, Y = 14 + i * 12, (22 if up else 45) + (-1 if up else 1) * 3 * math.cos((i - 3.5) * .5)
+            d = np.hypot((x - X) / 4.6, (y - Y) / 9.5)
+            root = (abs(abs(x - X) - 2.2) < 1.2) & ((y < Y) if up else (y > Y)) & (abs(y - Y) < 15)
+            s.tone(np.clip(1.2 - d + (s.blotch(3, 7) - .5) * .3, 0, 1), pal('5c98a8', '9cd0d8', 'e8fcff'), .3, (d < 1) | root)
+            if (i * 3 + up * 5) % 4 != 1:                      # windows. In a tooth
+                q = (abs(x - X) < 1.6) & (abs(y - Y) < 2.1)
+                s.c[q] = pal('ffb84a')[0]
+    s.glow[:] = .75
+    s.c[fr], s.glow[fr] = METAL[2], 0
+    return s
+
+
+def lamp_head(k=1):
+    """The big round lamp over the chair: five bulbs and two handles."""
+    s = Skin(112, 96, 3)
+    x, y = s.x - 55.5, s.y - 48
+    R = np.hypot(x, y * 1.06)
+    grip = (abs(abs(x) - 50) < 4) & (abs(y) < 13) | (abs(y) < 3) & (abs(x) > 40) & (abs(x) < 52)
+    s.a = (R < 44) | grip
+    s.tone(np.clip(.9 - (x + y + 60) / 170 - .3 * (R > 41), 0, 1), pal('4a5c5c', '8aa09c', 'c8d8d0', 'f4faf2'), .3)
+    s.c[grip & (R > 44)] = TEAL[1]
+    inner = R < 37
+    s.tone(np.clip(.55 + .3 * np.cos(R * .8), 0, 1), METAL[1:], .3, inner)
+    for i in range(5):
+        a = i * 2 * math.pi / 5 - math.pi / 2
+        q = np.hypot(x - 22 * math.cos(a), y - 21 * math.sin(a)) < 9.4
+        s.c[q], s.glow[q] = pal('fffbe8')[0], 4.5
+    q = R < 6
+    s.c[q], s.glow[q] = pal('fff0c8')[0], 2.5
+    return s
+
+
+def tank(w=96, h=70):
+    """One fish. It has seen many people in this chair."""
+    s = Skin(w, h, 5)
+    x, y = s.x, s.y
+    fr = (y < 5) | (y > h - 7) | (x < 2) | (x > w - 3)
+    s.tone(np.clip(.75 - y / h * .5 + .18 * np.sin(x / 5 + 2 * np.sin(y / 9)) * (y < 34), 0, 1), pal('0e3a5a', '1a6284', '3494b0', '7ad0d8'), .4)
+    s.tone(np.clip(.4 + s.blotch(3, 3) * .8, 0, 1), pal('7a5a34', 'b8905a', 'e8cc94'), .3, y > h - 15 - 2 * np.sin(x / 7))
+    for X in (14, 22, 78):
+        s.c[(abs(x - X - 3 * np.sin(y / 6 + X)) < 1.6) & (y > 24 + X % 9) & (y < h - 10)] = pal('3a8a4a')[0]
+    f = np.hypot((x - 52) / 9, (y - 34) / 5.4) < 1
+    tail_ = (x > 59) & (x < 68) & (abs(y - 34) < (x - 57) * .7)
+    s.tone(np.clip(.9 - (y - 28) / 14, 0, 1), pal('a8401a', 'e87a2a', 'ffc25a'), .3, f | tail_)
+    s.c[np.hypot(x - 47, y - 32.5) < 1.8] = pal('ffffff')[0]
+    s.c[np.hypot(x - 46.6, y - 32.5) < .8] = INK
+    house = (abs(x - 78) < 8) & (y > 46) & (y < 62) | (y > 46 - (8 - abs(x - 78))) & (y <= 46) & (abs(x - 78) < 8)
+    s.tone(np.clip(.8 - (y - 40) / 30, 0, 1), pal('6a4a5a', 'a87a8a', 'd8b0b8'), .3, house)
+    s.c[(abs(x - 78) < 2.4) & (y > 53) & (y < 62)] = INK
+    s.glow[:] = .55
+    s.c[fr], s.glow[fr] = METAL[1], 0
+    return s
+
+
+def tray_things(w=120, h=20):
+    s = Skin(w, h, 3)
+    x, y = s.x, s.y
+    s.a = y > 14
+    s.tone(np.clip(.9 - (y - 14) / 8, 0, 1), METAL, .3)
+    for X, top, c in ((10, 3, METAL[3]), (18, 1, METAL[3]), (26, 5, METAL[2]), (88, 6, METAL[3])):
+        q = (abs(x - X) < 1.3) & (y > top) & (y <= 14)
+        s.a |= q
+        s.c[q] = c
+    cup = (abs(x - 48) < 8 - (y - 3) * .12) & (y > 2) & (y <= 14)
+    s.a |= cup
+    s.tone(np.clip(.9 - (x - 40) / 18, 0, 1), pal('2a6a7a', '4aa0a8', 'a0dcd8'), .3, cup)
+    duck = (np.hypot((x - 68) / 7, (y - 11) / 4) < 1) | (np.hypot(x - 63, y - 6) < 3.8)
+    s.a |= duck
+    s.tone(np.clip(.9 - (y - 3) / 14, 0, 1), GOLD[1:], .3, duck)
+    roll = np.hypot((x - 105) / 7, (y - 9) / 5.5) < 1
+    s.a |= roll
+    s.tone(np.clip(.9 - (y - 4) / 14, 0, 1), pal('a8b0b0', 'dfe6e2', 'ffffff'), .3, roll)
+    return s
+
+
+def chair(w=176, h=150):
+    """The chair, from the side. It goes up, it goes down, and nobody asks you."""
+    s = Skin(w, h, 6)
+    x, y = s.x, s.y
+    A_, B_ = np.array([(20, 26), (70, 84), (128, 92), (168, 122)]), 11
+    d = np.full((h, w), 99.)
+    for p, q in zip(A_, A_[1:]):
+        u = np.clip(((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / ((q - p) ** 2).sum(), 0, 1)
+        d = np.minimum(d, np.hypot(x - p[0] - u * (q[0] - p[0]), y - p[1] - u * (q[1] - p[1])))
+    pad = d < B_
+    foot = (abs(x - 92) < 12) & (y > 92) & (y < h - 9) | (abs(x - 92) < 44 - (h - y) * .8) & (y >= h - 9)
+    head = np.hypot((x - 13) / 11, (y - 18) / 9) < 1
+    s.a = pad | foot | head
+    s.tone(np.clip(.85 - (x - 80) / 50 - .3 * (y % 14 < 1), 0, 1), METAL, .3, foot)
+    s.tone(np.clip(.80 - d / 22 - .10 * (y / h) - .25 * ((x + y) % 24 < 1.2) + (s.blotch(6, 4) - .5) * .2, 0, 1), pal('0f3a40', '1c6468', '379694', '74c8bc'), .4, pad | head)
+    s.c[(abs(d - B_ + 1.5) < 1) & pad] *= 1.18
+    return s
+
+
+class Room(Eyes):
+    """Through your own eyes, flat on your back. The person above you wears a mask, so watch the eyes."""
+    air, mood, colors = (.16, .20, .19), (1.35, 1.2, .5), ('14262c', '6a8078', 'fff0cc', .14)
+
+    def more(self):
+        self.cast = {k: cutouts.sprites(f'{FILM}_{k}', *CASTING[k], P) for k in ('you', 'doc')}
+
+    def build(self):
+        put = lambda n, s, x, y, z=0., thick=.05, turn=0., pixel=P: slab(n, s, (x, y, z), thick, turn, pixel=pixel)
+        # --- behind the dentist: the wall. z 0 is your nose, more or less
+        self.wall = [put('wall', tiles(N(6.4), N(4.2)), 0, 2.4, -1.3)]
+        W = self.wall
+        W += [put('blinds', blinds(), -1.12, 2.30, .10, .06), put('xray', xray(), .98, 2.28, .72, .08)]
+        W.append(put('poster', plate_(['BRUSH TWICE.', 'THEY', 'COMPLAIN.'], 'c8402e', 'fff0d0', w=104, size=15), .96, 2.32, 1.60, .02))
+        W.append(put('hook', plate_(['PULLED TODAY:', '0'], 'e8dcc0', '2a4a4a', w=92, size=13), -.05, 2.32, 1.86, .02))
+        W.append(put('tank', tank(), 1.34, 1.9, -.18, .30))
+        W.append(put('shelf', planks(N(1.3), 12, WOOD, 40, 5), 1.34, 1.92, -.32, .34))
+        self.tray = put('tray', tray_things(), -.62, .86, -.22, .22, pixel=.0085)
+        self.trayarm = put('trayarm', planks(9, 70, METAL, 9, 5), -.62, .90, -1.0, .05)
+        # --- your bib and your feet, at the bottom of the picture
+        # --- the lamp on its arm
+        self.top = bpy.data.objects.new('top', None)
+        bpy.context.scene.collection.objects.link(self.top)
+        self.top.location = (.42, .98, 2.05)
+        for n, s, x, y, z, th, px in (('arm', planks(9, N(1.0), pal('5c706c', '98aca4', 'd4e2da'), 60, 5), 0, .06, -1.0, .06, P), ('head', lamp_head(), 0, 0, -1.42, .14, .0065)):
+            put(n, s, x, y, z, th, pixel=px).parent = self.top
+        v, u = np.mgrid[0:120, 0:120] / 120.
+        g = np.clip(1 - np.hypot(u - .5, v - .5) * 2, 0, 1) ** 2.0
+        self.halo = shine('halo', g[..., None] * np.array((1, .94, .78)), (0, -.10, -1.11), (1.7, 1.7), .75, steps=0)
+        self.halo.parent = self.top
+        self.big = Masked(name='doc3d', **PEOPLE['doc'], lower=False, things={n: slab(f'doc3d_{n}', f(4), (0, 0, 0), .012, pixel=.0105 / 4) for n, f in (('mirror', small_mirror), ('drill', drill), ('bent', bent), ('glass', glass))})
+        self.me = self.hand()
+        for o in (*self.big.objects(), *self.me.objects()):
+            self.only.objects.link(o)
+        self.lamp('ceil', (-1.0, -.4, 2.6), (0, 1.6, .4), 1.2, 60, (.94, 1, .92))
+        self.lamp('back', (-1.1, 2.0, 1.2), (.1, .5, .3), .5, 26, (1, .80, .52))
+        self.lamp('lampe', (.3, .55, .95), None, .12, 0, (1, .94, .80))
+        self.lamp('tank', (1.34, 1.5, .1), None, .1, 5, (.4, .8, 1))
+        self.lamp('fill', (-.5, -.5, .4), (.0, .6, .35), .6, 7, (.86, .96, 1), True)
+        self.rims(warm=(1, .84, .60), cold=(.62, .90, 1), face=5, tone=(1, .96, .88))
+
+    def doctor(self, t, face, x=.04, y=.78, z=-1.02, lean=24, nod=14, tilt=0, yaw=0, look=0, R=None, L=None, held=None, curl=.6):
+        """The dentist bends over you."""
+        self.big.look_like(**{**face, 'mask': 1.})
+        breath = .004 * math.sin(pace.now(t) * 1.7)
+        p = stand(1, yaw=yaw, lean=lean, nod=nod + breath * 90, tilt=tilt, look=look, R=R or arm(20, 8, 70, 14, 0), L=L or arm(10, 12, 50, 14), rc=curl, lc='rest')
+        if held:
+            p['held'] = held
+        q = dict(p)
+        q['at'] = (x, y, z + breath)
+        self.big.pose(**q)
+        for k, o in self.big.parts.items():
+            o.o.hide_render = False
+
+    def base(self, t, on=1., swing=0.):
+        T_ = pace.now(t)
+        for o in self.me.objects():
+            o.hide_render = True
+        self.top.rotation_euler = (0, math.radians(swing + .5 * math.sin(T_ * 1.3)), 0)
+        power(self.halo, .75 * on)
+        self.lamps['lampe'][0].data.energy = 15 * on
+        return T_
+
+    # ---- 1 ----
+    def open_(self, t):
+        """A lamp, a mask, two words."""
+        on = 0 if t < .16 else .5 if t < .22 else .1 if t < .27 else 1
+        self.base(t, on, swing=lerp(t, (0, .9, 1.4), (-24, 3, 0)))
+        h = step(t)
+        come, bring = grow(h, .75, 1.45), grow(h, 2.75, 3.45)
+        face = {**F('strict' if h < 2.6 else 'calm'), 'mask': 1.}
+        self.doctor(t, face, x=.70 - .64 * come, lean=10 + 16 * come + 3 * bring, nod=6 + 10 * come + 3 * math.sin(h * 9) * (1.6 < h < 2.5), tilt=-9 + 9 * come + 5 * grow(h, 1.6, 1.8) * (1 - bring), yaw=26 - 24 * come,
+                    R=arm(18 + 52 * bring, 8, 84 - 40 * bring, 10 + 14 * bring, 0), held={'mirror': ('R', (.01, -.04, .02), 0, 0)}, curl=.7)
+        self.follow(.1, .7)
+        p = SM(t / 3.4)
+        self.look((-.02, -.62 + .10 * p, .20), (.05 - .02 * p, 1.0, .46 + .05 * p), 26 + 3 * p, 5.0, roll=1.4 * math.sin(t * .9), focus=lerp(t, (0, .8, 1.4), (1.9, 1.5, 1.32)), shake=.004, t=t)
+
+    # ---- 2 ----
+    def lives(self, t):
+        """He looks. He looks again. Then he makes sure that nobody is listening."""
+        self.base(t)
+        h = step(t)
+        near, back = grow(h, .20, .75), grow(h, 1.55, 1.95)
+        side = -34 * grow(h, 1.95, 2.10) + 62 * grow(h, 2.32, 2.50) - 28 * grow(h, 2.70, 2.85)       # left, right, you
+        low = grow(h, 2.75, 3.05)
+        f = 'confused' if h < .70 else 'shock' if h < 1.95 else 'suspicious' if h < 2.8 else 'scared'
+        self.doctor(t, {**F(f), 'mask': 1.}, x=.05, lean=27 + 5 * near - 9 * back + 13 * low, nod=16 + 5 * near - 10 * back + 9 * low, tilt=-7 * near + 7 * back, look=side,
+                    R=arm(72 - 10 * back - 20 * low, 6 - 2 * near, 40 + 8 * near + 22 * back, 24, 0), L=arm(10 + 40 * low, 10, 50 + 70 * low, 14 + 14 * low), held={'mirror': ('R', (.01, -.04, .02), 0, 0)}, curl=.7)
+        self.follow(.1, .7)
+        q = SM((t - .3) / .6) * (1 - SM((t - 1.5) / .5))
+        self.look((-.02, -.50 + .05 * q, .20), (.02 + .02 * q, 1.0, .48 - .06 * q), 29 + 13 * q + 3 * low, 4.5, roll=1.2 * math.sin(t * .9 + 2), focus=lerp(t, (0, .4, 1.5, 1.95), (1.10, .92, .92, 1.2)), t=t)
+
+    # ---- 4 ----
+    def tickle(self, t):
+        """It will not tickle."""
+        self.base(t)
+        h = step(t)
+        up, down = grow(h, .10, .55), grow(h, 1.75, 2.35)
+        buzz = .006 * math.sin(t * 150) * (t > .35)
+        self.doctor(t, {**F('calm' if h < .6 else 'kind'), 'mask': 1.}, x=.05, lean=22 + 8 * down, nod=12 + 6 * down, tilt=8 * up,
+                    R=arm(30 + 34 * up + 10 * down, 10, 100 - 44 * up - 10 * down, 18 + 6 * down, 0), held={'drill': ('R', (.01 + buzz, -.04, .02), 0, 0)}, curl=.7)
+        self.follow(.1, .7)
+        self.look((-.02, -.55, .20), (.03, 1.0, .46 - .05 * down), 28 + 5 * down, 5.0, roll=1.2 * math.sin(t * .9 + 4), focus=lerp(t, (0, 1.6, 2.3), (1.25, 1.2, .95)), shake=.003 + .004 * down, t=t)
+
+    # ---- 8 ----
+    def rinse(self, t):
+        """One eye twitches. He is a professional."""
+        self.base(t)
+        h = step(t)
+        swap = grow(h, .55, .80)
+        tic = .30 < h < .42 or .55 < h < .64
+        f = {**F('blank' if h < .8 else 'tired'), 'mask': 1.}
+        if tic:
+            f['eye'] = 'half'
+        two = {'bent': ('R', (.01, -.04, .02), 0, 0)}
+        if h > .62:
+            two['glass'] = ('L', (0, -.05, .02), 0, 0)
+        self.doctor(t, f, x=.05, lean=20 + 6 * swap, nod=10 + 4 * swap, tilt=-5 * swap, R=arm(62 - 34 * swap, 10, 56 + 34 * swap, 22, 0), L=arm(14 + 56 * swap, 6, 74 - 30 * swap, 22), held=two, curl=.7)
+        self.follow(.1, .7)
+        p = SM(t / 2.8)
+        self.look((-.02, -.55 + .06 * p, .20), (.03, 1.0, .45), 29 + 3 * p, 5.0, roll=1.2 * math.sin(t * .9 + 6), focus=lerp(t, (0, .6, .9), (1.02, 1.05, 1.02)), t=t)
+
+
+class Practice(Stage):
+    """The same room from the side. Everything is fine."""
+    air, mood, colors = (.17, .20, .19), (1.35, 1.2, .5), ('14262c', '6a8078', 'fff0cc', .14)
+    wide = 3.6
+
+    def more(self):
+        super().more()
+        self.cast = {k: cutouts.sprites(f'{FILM}_{k}', *CASTING[k], P) for k in ('you', 'doc')}
+        self.pots = cutouts.cut('potted_plant_02', size=.75, pixel=P)
+
+    def build(self):
+        put = lambda n, s, x, y, z=0., thick=.05, turn=0., pixel=P: slab(n, s, (x, y, z), thick, turn, pixel=pixel)
+        put('wall', tiles(N(7.4), N(3.6)), 0, 1.5, 0)
+        g = wet(slab('floor', stones(N(8), N(5.4), pal('3a5652', '6a8c84', 'a0beb0', 'd2e6d8'), 42, 42), (0, -4.0, -.02), .02, pixel=P, tile=.004))
+        g.rotation_euler = (math.radians(-90), 0, 0)
+        put('blinds', blinds(), -1.35, 1.42, 1.25, .06), put('xray', xray(), .55, 1.40, 1.92, .08)
+        put('poster', plate_(['BRUSH TWICE.', 'THEY', 'COMPLAIN.'], 'c8402e', 'fff0d0', w=104, size=15), 1.72, 1.44, 1.70, .02)
+        put('pulled', plate_(['PULLED TODAY:', '0'], 'e8dcc0', '2a4a4a', w=92, size=13), -.42, 1.44, 2.35, .02)
+        put('tank', tank(), 1.66, 1.12, .78, .34), put('cab', planks(N(1.3), N(.76), pal('4a6a62', '7a9e92', 'b0ccba', 'dcf0e0'), 31, 5), 1.66, 1.12, 0, .42)
+        put('chair', chair(), -.12, .18, 0, .46, pixel=.0105)
+        put('trayleg', planks(7, N(.98), METAL, 9, 5), -1.22, .30, 0, .05), put('tray', tray_things(), -1.22, .28, .92, .30, pixel=.0085)
+        put('pot', self.pots, 2.28, .72, 0, .2)
+        put('bin', plate_(['TEETH', 'ONLY'], '5a6a70', 'f0f4f0', w=40, size=11), -1.95, .72, 0, .3)
+        put('hanger', planks(6, N(1.75), WOOD, 9, 5), -2.2, 1.05, 0, .05)
+        self.hung = put('coat', cutouts.sprites, 0, 0) if False else None
+        self.top = bpy.data.objects.new('top2', None)
+        bpy.context.scene.collection.objects.link(self.top)
+        self.top.location = (-.62, .40, 3.0)
+        put('arm', planks(7, N(.62), pal('5c706c', '98aca4', 'd4e2da'), 60, 5), 0, .06, -.62, .06).parent = self.top
+        put('head', lamp_head(), 0, 0, -.98, .20, pixel=.0060).parent = self.top
+        v, u = np.mgrid[0:120, 0:120] / 120.
+        g = np.clip(1 - np.hypot(u - .5, v - .5) * 2, 0, 1) ** 2.2
+        self.halo = shine('halo', g[..., None] * np.array((1, .94, .78)), (0, -.12, -.72), (1.7, 1.7), .55, steps=0)
+        self.halo.parent = self.top
+        b = np.clip(1 - abs(u - .5) * 2 / (.22 + v * .78), 0, 1) ** .8 * (1 - v) ** 1.1
+        self.cone = shine('cone', b[..., None] * np.array((1, .94, .78)), (-.62, .10, 1.55), (1.7, 1.5), .26, steps=0)
+        self.tiny = shine('tiny', g[..., None] * np.array((1, .72, .34)), (0, 0, 0), (.30, .30), 0, steps=0)
+        self.bits = Bits('confetti', 26, (1, .8, .4), 1.2)
+        self.who = {k: Actor(self, k, q, pixel=P) for k, q in self.cast.items()}
+        self.lamp('ceil', (-1.4, -2.6, 3.0), (0, .6, .9), 1.4, 150, (.94, 1, .92))
+        self.lamp('lampe', (-.62, .05, 2.02), None, .10, 26, (1, .94, .80))
+        self.lamp('window', (-1.35, 1.0, 1.9), (-.4, -.6, .6), .6, 30, (1, .80, .52))
+        self.lamp('tank', (1.66, .8, 1.1), None, .1, 8, (.4, .8, 1))
+        self.rims(warm=(1, .84, .60), cold=(.62, .90, 1), face=34, tone=(1, .96, .88))
+
+    # ---- 10 ----
+    def nothanks(self, t):
+        """You would rather not rinse. From somewhere comes a very small cheer."""
+        T_ = pace.now(t)
+        a, h = DO['nothanks'], step(t)
+        self.top.rotation_euler = (0, math.radians(.8 * math.sin(T_ * 1.3)), 0)
+        self.who['you'].show(a['you'].at(t, said('nothanks')), -.48, .30, -.20)
+        lean = grow(h, 2.75, 3.10)
+        self.who['doc'].show(a['doc'].at(t), .72 - .26 * lean, .02, -.42)
+        k = (2.30 < t) * math.exp(-max(t - 2.30, 0) * .9)
+        self.tiny.location = (-.50, -.62, 1.42)
+        power(self.tiny, .9 * k * (.8 + .2 * math.sin(t * 40)))
+        s = np.clip(t - 2.30, 0, None)
+        r = np.random.default_rng(8).random((26, 4))
+        live = (t > 2.30) * (s < .5 + r[:, 3])
+        self.bits.put(np.stack([-.50 + (r[:, 0] - .5) * .5 * s ** .6, np.full(26, -.66), 1.42 + (.30 + .35 * r[:, 1]) * s - .30 * s * s], 1), (.0045 + .003 * r[:, 2]) * live, (.0045 + .003 * r[:, 2]) * live)
+        p, q = SM(t / 2.0), SM((t - 2.1) / 1.4)
+        self.follow(-.1, -.4)
+        self.look((.14 - .22 * q, -5.6 + .5 * p + 1.5 * q, 1.42), (.14 - .26 * q, .2, 1.34 + .06 * q), 54 + 6 * p + 10 * q, 5.0, focus=5.2 - .5 * p - 1.5 * q, t=t)
