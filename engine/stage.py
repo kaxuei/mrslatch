@@ -200,7 +200,7 @@ def breath(s):
 
 class Actor:
     """A person as game pictures. pics: {pose: picture} from cutouts.sprites."""
-    def __init__(self, stage, tag, pics, size=1., fast={}, pixel=P):
+    def __init__(self, stage, tag, pics, size=1., fast={}, pixel=cutouts.FINE):
         """fast: {pose: (right, up)}, the poses that are hit so fast that they leave streaks. They are shown as pose~"""
         self.stage, self.size, self.beat = stage, size, sum(map(ord, tag)) * .37 % 3
         pics = {**pics, **{f'{k}~': cutouts.smear(pics[k], *d) for k, d in fast.items()}, **{k + '+': breath(v) for k, v in pics.items() if not k[-1].isdigit() and k[-1] != '!'}}

@@ -70,6 +70,7 @@ HEAD = [(.292, [(0, -.045), (.035, -.042), (.060, -.028), (.072, .020), (.060, .
         (.044, [(0, -.129), (.043, -.119), (.082, -.080), (.099, -.008), (.080, .066), (.042, .088), (0, .092)]),
         (.006, [(0, -.118), (.030, -.110), (.054, -.078), (.070, -.012), (.060, .046), (.032, .062), (0, .066)])]
 UB = .36
+PIVOT = A([0, .02, .02])                                       # where the head turns
 
 
 def head_rings():
@@ -167,36 +168,54 @@ def hair_skin(colors, seed=0, shine=.34):
     return paint
 
 
+OPEN = ('coat', 'suit')                                         # tops that are open in front
+# thumb, then the four fingers: 0 straight, 1 closed
+HAND = {'rest': [.3, .28, .36, .44, .5], 'flat': 0., 'fist': [.8, 1, 1, 1, 1], 'point': [.7, 0, 1, 1, 1], 'grip': [.6, .72, .75, .78, .8], 'thumb': [-.35, 1, 1, 1, 1], 'claw': [.2, .5, .5, .5, .55],
+        'spread': [-.3, -.08, 0, -.05, .05], 'pinch': [.55, .55, .3, .2, .15], 'two': [.8, 0, 0, 1, 1], 'phone': [.3, .5, .55, .6, .65]}
+
+
+def flesh_shirt(seed):
+    return cloth(pal('8e9cb0', 'c4cfdb', 'eef3f6', 'ffffff'), seed, level=.75)
+
+
 class Person:
     def __init__(self, name='you', skin='warm', hair=pal('1c1018', '33191d', '552a22', '7e4128', 'b26a3a'), iris=('3a2116', 'a3672f'), locks=None,
                  top='coat', coat=pal('6b3410', 'a8590f', 'd9860f', 'f2ad1f', 'ffd35a'), shirt=pal('10222e', '1b3a4b', '28566a', '3f8090'), trousers=pal('141b33', '22305a', '35498a', '5470b4', '89a3d6'),
-                 shoes=pal('5c1410', '9c2318', 'd43d24', 'f2684a'), seed=1, lower=True, face='open', beard=False):
+                 shoes=pal('5c1410', '9c2318', 'd43d24', 'f2684a'), seed=1, lower=True, face='open', beard=False,
+                 body=None, head=None, age=0, glasses=False, moustache=False, made_up=False, hat=None, skirt=0.):
+        """body: {tall, wide, belly, chest, limb, hunch}, all 1 or 0 when left out. head: how big. top: coat, suit, knit or plain.
+        skirt: how far down it goes, 0 to 1 (a vicar has .95). hat: {'kind': 'peaked', 'bowler', 'beanie' or 'scarf', 'colors': ...}."""
+        self.body = {'tall': 1., 'wide': 1., 'belly': 0., 'chest': 0., 'limb': 1., 'hunch': 0., **(body or {})}
+        self.size, self.age, self.glasses, self.moustache, self.made_up, self.skirt = head, age, glasses, moustache, made_up, skirt
         self.name, self.tone, self.seed = name, skin, seed
         self.hair, self.iris, self.beard = hair, [pal(c)[0] for c in iris], beard
         self.face = dict(eye=face, brow='calm', mouth='calm')
         self.far = False                                       # cutouts.sprites sets this
+        self.big = head or 1.
         self.parts, self.build, self.shut = {}, {}, False
         p = self.rest(top, lower)
         self.top, self.lower = top, lower
         S = lambda k: seed * 17 + k
         for side in 'LR':
-            self.build[f'sleeve{side}'] = dict(paint=cloth(coat, S(1), creases=((.2, 2, .12), (.47, 3, .28), (.58, 2.5, .22), (.86, 2, .14)), level=.6) if top == 'coat'
+            self.build[f'sleeve{side}'] = dict(paint=cloth(coat, S(1), creases=((.2, 2, .12), (.47, 3, .28), (.58, 2.5, .22), (.86, 2, .14)), level=.6) if top != 'knit'
                                                else knit(coat, S(1), ((.30, .36, shirt), (.40, .43, shirt))), ends=(True, False))
-            self.build[f'cuff{side}'] = dict(paint=knit(shirt if top == 'coat' else coat, S(2)))
+            self.build[f'cuff{side}'] = dict(paint=knit(shirt if top != 'knit' else coat, S(2)) if top != 'suit' else flesh_shirt(S(2)))
             self.build[f'palm{side}'] = dict(paint=flesh(skin, S(3)), sss=.25)
             for i in range(5):
                 self.build[f'finger{side}{i}'] = dict(paint=flesh(skin, S(4 + i), nails=.37), sss=.25)
         self.build['neck'] = dict(paint=flesh(skin, S(9), .16), sss=.25)
-        self.build['shirt'] = dict(paint=self.tee(shirt) if top == 'coat' else knit(coat, S(10), ((.30, .36, shirt), (.40, .43, shirt))))
-        self.build['collar'] = dict(paint=knit(shirt if top == 'coat' else coat, S(11)))
-        if top == 'coat':
-            self.build['coat'] = dict(paint=self.coat_skin(coat), closed=False)
-            self.build['hood'] = dict(paint=cloth(coat, S(12), 1.4, .5), closed=False)
+        self.build['shirt'] = dict(paint=self.tee(shirt) if top == 'coat' else self.tie(shirt) if top == 'suit' else cloth(coat, S(10), level=.6, hem=2, creases=((.72, 3, .2), (.5, 4, .12))) if top == 'plain' else knit(coat, S(10), ((.30, .36, shirt), (.40, .43, shirt))))
+        self.build['collar'] = dict(paint=knit(shirt if top != 'knit' else coat, S(11)) if top != 'suit' else flesh_shirt(S(11)))
+        if top in OPEN:
+            self.build['coat'] = dict(paint=self.coat_skin(coat, top == 'suit'), closed=False)
+            self.build['hood' if top == 'coat' else 'lapel'] = dict(paint=cloth(coat, S(12), 1.4 if top == 'coat' else .5, .5 if top == 'coat' else .72), closed=False)
             self.build['lining'] = dict(paint=cloth(shirt, S(13), level=.35), closed=False)
         if lower:
             self.build['seat'] = dict(paint=cloth(trousers, S(14), .8, .45, weave=.12))
+            if skirt:
+                self.build['skirt'] = dict(paint=cloth(coat if top == 'plain' else trousers, S(16), 1.2, .5, 2), ends=(False, True))
             for side in 'LR':
-                self.build[f'leg{side}'] = dict(paint=self.jean(trousers, side), ends=(True, True))
+                self.build[f'leg{side}'] = dict(paint=self.jean(trousers, side) if top in ('coat', 'knit') and not skirt else cloth(trousers, S(14), .8, .5, creases=((.5, 3, .2), (.62, 3, .16), (.93, 2, .2))), ends=(True, True))
                 self.build[f'roll{side}'] = dict(paint=cloth(trousers, S(15), .5, .85, 2, .12))
                 self.build[f'shoe{side}'] = dict(paint=self.shoe(shoes))
                 self.build[f'sole{side}'] = dict(paint=self.sole())
@@ -217,12 +236,64 @@ class Person:
             self.fixed[f'ear{q}'] = tube([(x * .116, .004, .168), (x * .130, .012, .150), (x * .132, .012, .122), (x * .117, .004, .092)],
                                          [(.004, .012), (.010, .030), (.009, .024), (.004, .009)], 6, side=(1, 0, 0))
             self.parts[f'ear{q}'] = Part(f'{name}_ear{q}', self.fixed[f'ear{q}'], flesh(skin, 31, .08), sss=.5)
+        if hat:
+            self.wear(**hat)
         for i, r in enumerate(locks(seed) if locks else tousled(seed)):
             k = f'hair{i}'
             self.fixed[k] = r
             self.parts[k] = Part(f'{name}_{k}', r, hair_skin(hair, S(40 + i)))
 
+    def wear(self, kind='peaked', colors=pal('0c1430', '16224a', '243668', '3a5290'), band=pal('c89a3c')[0], badge=True):
+        """Something on the head."""
+        def paint(w, h):
+            q = cloth(colors, 5, .7, .6)(w, h)
+            if kind == 'peaked':
+                b = (q.y > h * .66) & (q.y < h * .66 + 4)
+                q.line(b, band, .6, .3)
+                q.line((q.y >= h * .66 + 4), colors[0], .2)
+                if badge:
+                    d = np.hypot(q.x - w / 2, (q.y - h * .60) * .9)
+                    q.line(d < 5.2, band * .7, .5, .3)
+                    q.line(d < 3.6, np.clip(band * 1.35, 0, 1), .9, .2)
+            elif kind == 'bowler':
+                q.line((q.y > h * .62) & (q.y < h * .84), colors[0] * .6, .3)
+            elif kind == 'beanie':
+                q.up = ((q.x % 4) < 2) * .8
+                q.c = q.c * np.where(q.x % 4 < 1, .72, 1)[..., None]
+            else:
+                dots = (q.x % 9 == 2) & (q.y % 8 == 3) | (q.x % 9 == 6) & (q.y % 8 == 7)
+                q.line(dots, band, .5)
+            return q
+        rows = {'peaked': [(.356, .050, .060, 0), (.350, .150, .162, -.002), (.326, .176, .190, -.002), (.282, .156, .176, .006), (.236, .148, .168, .010)],
+                'bowler': [(.372, .040, .045, .004), (.366, .092, .104, .006), (.338, .138, .156, .008), (.270, .152, .172, .010), (.236, .152, .172, .010)],
+                'beanie': [(.352, .030, .034, .010), (.340, .088, .100, .012), (.300, .140, .160, .012), (.240, .156, .178, .010), (.218, .162, .184, .010), (.206, .158, .180, .010)],
+                'scarf': [(.322, .040, .044, .012), (.312, .092, .104, .012), (.270, .140, .158, .012), (.210, .152, .176, .014), (.140, .150, .168, .024), (.060, .124, .130, .040), (.010, .096, .096, .036)]}[kind]
+        gap = [0, 0, 24, 40, 47, 44, 24]
+        self.fixed['hat'] = loft(rows, 16) if kind != 'scarf' else loft(rows, 16, [max(g, 1) for g in gap])
+        if kind == 'peaked':                                   # higher in front
+            self.fixed['hat'][..., 2] -= (self.fixed['hat'][..., 1]) * .16
+        self.parts['hat'] = Part(f'{self.name}_hat', self.fixed['hat'], paint, kind != 'scarf')
+        edge = lambda w, h: cloth(np.asarray(colors) * (.4 if kind == 'peaked' else 1), 3, .4, .7)(max(w, 3), max(h, 3))
+        if kind == 'peaked':
+            x = np.linspace(-.125, .125, 9)
+            bow = np.sqrt(1 - (x / .150) ** 2)
+            self.fixed['peak'] = A([[(p, -.160 * b, .252) for p, b in zip(x, bow)], [(p * 1.02, -.160 * b - .066 * b, .224) for p, b in zip(x, bow)]])
+            self.parts['peak'] = Part(f'{self.name}_peak', self.fixed['peak'], edge, False)
+        if kind == 'bowler':
+            self.fixed['brim'] = loft([(.238, .150, .170, .010), (.232, .196, .216, .010), (.244, .206, .226, .010), (.236, .196, .216, .010)], 16)
+            self.parts['brim'] = Part(f'{self.name}_brim', self.fixed['brim'], edge, True, (False, False))
+
     # ---- skins that belong to one part ----
+    def tie(self, c):
+        """A white shirt and a tie in the colors of `shirt`."""
+        def paint(w, h):
+            s = Skin(w, h, 4)
+            s.tone(np.clip(.66 + (s.blotch(9, 3) - .5) * .35, 0, 1), pal('8e9cb0', 'c4cfdb', 'eef3f6', 'ffffff'), .4)
+            x = abs(s.x - w / 2 + .5)
+            s.tone(np.clip(.5 + ((s.x + s.y) % 7 < 2) * .4, 0, 1), c, .2, (x < 2.6 + s.y / h * 3.6 - (abs(s.y - 7) < 2) * 1.2) & (s.y > 2))
+            return s
+        return paint
+
     def tee(self, c):
         def paint(w, h):
             s = Skin(w, h, 4)
@@ -235,11 +306,13 @@ class Person:
             return s
         return paint
 
-    def coat_skin(self, c):
+    def coat_skin(self, c, suit=False):
         def paint(w, h):
             s = Skin(w, h, 8)
             v = .62 + (s.blotch(14, 5) - .5) * .46 + (s.blotch(5, 9) - .5) * .10 - .15 * (s.y / h > .9)
             s.tone(np.clip(v, 0, 1), c, .38)
+            if suit:
+                return self.suit_skin(s, v, c)
             for x0 in (0, w - 5):                                 # the two front edges: a band, a zip and press studs
                 band = (s.x >= x0) & (s.x < x0 + 5)
                 s.tone(np.clip(v + .12, 0, 1), c, .5, band)
@@ -262,6 +335,20 @@ class Person:
             s.line((s.y == h - 4) & (s.x % 3 > 0), c[-1], .7)
             return s
         return paint
+
+    def suit_skin(self, s, v, c):
+        w, h = s.w, s.h
+        x = np.minimum(s.x, w - 1 - s.x)                       # from the front edge
+        wide = 15 * np.clip(1 - s.y / (h * .52), 0, 1) ** .8
+        s.tone(np.clip(v + .20, 0, 1), c, .4, x < wide)
+        s.line((x >= wide) & (x < wide + 1.2) & (s.y < h * .50), c[0] * .7, 0)
+        s.line((x < 1) & (s.y > h * .5), c[0], 0)
+        for at in (.56, .72):
+            s.line((np.hypot(x - 4, s.y - h * at) < 1.7), c[-1], .9, .3)
+        s.line((abs(x - w * .16) < 9) & (abs(s.y - h * .74) < 1), c[0] * .8, 0)
+        s.line((s.x > w * .80) & (s.x < w * .80 + 9) & (abs(s.y - h * .30) < 1), c[0] * .8, 0)
+        s.line((s.x > w * .80 + 1) & (s.x < w * .80 + 8) & (s.y < h * .30 - 1) & (s.y > h * .30 - 5 - abs(s.x - w * .80 - 4) % 3), pal('eef3f6')[0], .6)
+        return s
 
     def jean(self, c, side):
         def paint(w, h):
@@ -372,6 +459,10 @@ class Person:
         """Stares do not blink: that is how you know the wrong ones."""
         return pace.NOW[0] is not None and self.face['eye'] in ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet') and (pace.NOW[0] + self.seed * .73) % 3.6 < .14
 
+    def on_head(self, p):
+        """A spot on the head, in the head's own measures, to where it is now."""
+        return ((p - PIVOT) * self.big @ self.headm.T + self.headm @ A([0, .008, .02])) * self.body['tall'] + self.heado
+
     def paint_face(self):
         from pixel import image
         eye, self.shut = self.face['eye'], self.blinks()
@@ -387,40 +478,58 @@ class Person:
         yawm = turn_m((0, 0, 1), yaw)
         hands = hands or {}
         drop = hips - .74 + bob
+        me, coat = self.body, top in OPEN
+        limb = me['limb']
+
+        def shape(rows):
+            """Belly, chest and width, before the body bends."""
+            out = []
+            for z, w, d, y in rows:
+                b, c = me['belly'] * math.exp(-((z - .84) / .13) ** 2), me['chest'] * math.exp(-((z - 1.06) / .08) ** 2)
+                out.append((z, w * (me['wide'] + .30 * b + .16 * c), d * (.5 + .5 * me['wide'] + .55 * b + .10 * c), y - .050 * b))
+            return out
 
         def bend(p, f=None):
             p = np.asarray(p, float)
             z = p[..., 2]
             f = np.clip((z - .74) / .42, 0, 1) if f is None else np.full_like(z, f)
-            a, t = np.radians(lean) * f, np.radians(twist) * f
+            a, t = np.radians(lean) * f + np.radians(me['hunch']) * f * f, np.radians(twist) * f
             x, y = p[..., 0] * np.cos(t) - p[..., 1] * np.sin(t), p[..., 0] * np.sin(t) + p[..., 1] * np.cos(t)
             dz = z - .74
             y2, z2 = y * np.cos(a) - dz * np.sin(a), y * np.sin(a) + dz * np.cos(a) + .74
             return np.stack([x, y2, z2 + drop], -1)
         n = 12
-        fat = 0 if top == 'coat' else .012
+        fat = 0 if coat else .012
         body = [(1.168, .070, .066, .010), (1.150, .110, .080, .008), (1.115, .160, .096, .004), (1.03, .166, .112, 0), (.93, .160, .110, 0), (.82, .158, .108, 0), (.72, .166, .114, 0)]
-        B['shirt'] = bend(loft([(z, w + fat, d + fat, y) for z, w, d, y in body], n))
+        if not coat:                                           # a jumper hangs over its own tight hem
+            body = [(1.168, .070, .066, .010), (1.150, .104, .080, .008), (1.112, .150, .096, .004), (1.03, .158, .112, 0), (.93, .150, .108, 0), (.83, .156, .112, 0), (.755, .166, .120, 0), (.735, .152, .106, 0), (.700, .150, .104, 0)]
+        B['shirt'] = bend(loft([(z, w + fat, d + fat, y) for z, w, d, y in shape(body)], n))
         B['collar'] = bend(loft([(1.196, .056, .056, .008), (1.200, .068, .068, .008), (1.178, .078, .076, .008), (1.160, .076, .074, .010)], n))
-        if top == 'coat':
+        if coat:
             rows = [(1.166, .092, .086, .010), (1.140, .138, .100, .008), (1.108, .186, .116, .004), (1.02, .192, .134, 0), (.90, .188, .134, 0), (.78, .192, .138, 0), (.66, .200, .142, 0), (.645, .194, .137, 0)]
             gap = [26, 19, 15, 13, 14, 17, 21, 21]
+            if top == 'suit':                                  # closer to the body, one button closed
+                rows, gap = [(z, w * k, d * k, y) for (z, w, d, y), k in zip(rows, (1, .97, .93, .90, .88, .90, .93, .92))], [34, 32, 28, 20, 9, 7, 13, 14]
+            rows = shape(rows)
             B['coat'] = bend(loft(rows, 14, gap))
             B['lining'] = bend(loft([(z, w - .008, d - .008, y) for z, w, d, y in rows], 14, gap))[:, ::-1]
             for k in ('coat', 'lining'):                       # the hem stays behind (cloth: back, sideways), the shoulders do not
                 f = np.clip((1.02 - A([q[0] for q in rows])) / .375, 0, 1)[:, None] ** 1.6
                 B[k] = B[k] + A([cloth[1], cloth[0], abs(cloth[0]) * .30]) * (f[..., None])
-            B['hood'] = bend(loft([(1.190, .088, .084, .012), (1.206, .108, .118, .030), (1.186, .134, .162, .052), (1.140, .150, .168, .050), (1.104, .136, .134, .030)], 14, [30, 34, 40, 46, 50]))
+            if top == 'suit':
+                B['lapel'] = bend(loft([(1.186, .074, .072, .012), (1.198, .092, .090, .018), (1.178, .112, .104, .020), (1.146, .128, .106, .012)], 14, [30, 34, 36, 40]))
+            else:
+                B['hood'] = bend(loft([(1.190, .088, .084, .012), (1.206, .108, .118, .030), (1.186, .134, .162, .052), (1.140, .150, .168, .050), (1.104, .136, .134, .030)], 14, [30, 34, 40, 46, 50]))
         # head
         self.headm = yawm @ turn_m((0, 0, 1), look) @ turn_m((1, 0, 0), nod) @ turn_m((0, 1, 0), tilt)
         base = bend(A([0, .012, 1.175]), .95)
-        self.heado = yawm @ (base + A([0, 0, .038]) + (0, -math.sin(math.radians(lean)) * .03, 0)) + A(at)
+        self.heado = yawm @ (base + A([0, 0, .038]) + (0, -math.sin(math.radians(lean)) * .03, 0)) * me['tall'] + A(at)
         chin = base + A([0, 0, .038])
         B['neck'] = tube([chin + A([0, .012, .035]), (chin + base) / 2 + A([0, .010, -.005]), base + A([0, .006, -.03])], [.054, .050, .056], 8)
         for side, x in (('L', 1), ('R', -1)):
-            S = bend(A([x * .150, .004, 1.098]), .95)
-            W = A(hands.get(side, (x * .235, -.035, .70)), float)
-            hint = A((elbows or {}).get(side, (x * .6, .75, -.2)), float)
+            S = bend(A([x * .150 * me['wide'], .004, 1.098]), .95)
+            W = A(hands.get(side, (x * (.226 + .03 * me['belly']), -.050, .662)), float)
+            hint = A((elbows or {}).get(side, (x * .38, .92, -.15)), float)
             l1, l2 = .235, .225
             d = W - S
             D = min(np.linalg.norm(d), l1 + l2 - .002)
@@ -433,13 +542,14 @@ class Person:
             pn = A((palms or {}).get(side, (-x, 0, 0)), float)
             pn = unit(pn - fd * np.dot(pn, fd))
             th = np.cross(fd, pn) * (1 if side == 'R' else -1)        # towards the thumb
-            j = .010 if top == 'coat' else .003
+            j = .010 if top == 'coat' else .004
             inn = S + A([-x * .030, 0, .012])
             pts = [inn, S * .80 + E * .20, S * .45 + E * .55, S * .12 + E * .88 + o * .004, E * .86 + W * .14 + o * .004, E * .5 + W * .5, E * .15 + W * .85, W - unit(W - E) * .004]
-            B[f'sleeve{side}'] = tube(pts, [.054 + j, .062 + j, .056 + j, .053 + j, .052 + j, .050 + j, .049 + j, .046 + j], 8, side=(1, 0, 0) if abs(u[0]) < .8 else (0, 1, 0))
+            B[f'sleeve{side}'] = tube(pts, [(r + j) * limb for r in (.054, .062, .056, .052, .053, .050, .046, .042)], 8, side=(1, 0, 0) if abs(u[0]) < .8 else (0, 1, 0))
             t = unit(W - E)
             B[f'cuff{side}'] = tube([W - t * .012, W + t * .004, W + t * .020, W + t * .024], [.036, .040, .037, .030], 8)
-            c = (curl or {}).get(side, .35)
+            c = (curl or {}).get(side, 'rest')
+            c = HAND[c] if isinstance(c, str) else c
             c = [c] * 5 if np.isscalar(c) else c
             P0 = W + t * .012
             B[f'palm{side}'] = tube([P0, P0 + fd * .030, P0 + fd * .062, P0 + fd * .084, P0 + fd * .090], [(.025, .017), (.034, .018), (.039, .017), (.038, .014), (.034, .009)], 8, math.pi / 8, side=th)
@@ -451,7 +561,7 @@ class Person:
                     ang += c[i + 1] * k2
                     p = p + (g * math.cos(math.radians(ang)) + pn * math.sin(math.radians(ang))) * L * frac
                     path.append(p)
-                    rad.append((.0096, .0088, .0066)[m])
+                    rad.append((.0096, .0088, .0066)[m] * (1.25 if self.far else 1))
                 B[f'finger{side}{i + 1}'] = tube(path, rad, 5, math.pi / 4, side=th)
             p, g = P0 + fd * .018 + th * .024 + pn * .004, unit(fd * .72 + th * .70 + pn * .18)
             path = [p]
@@ -460,6 +570,10 @@ class Person:
                 p = p + g * L
                 path.append(p)
             B[f'finger{side}0'] = tube(path, [.0135, .0118, .0108, .0074], 5, math.pi / 4, side=pn)
+            if self.far:                                       # hands act too, so they are drawn a little bigger
+                for k in ('palm', *(f'finger{i}' for i in range(5))):
+                    k = k + side if k == 'palm' else f'finger{side}{k[-1]}'
+                    B[k] = (B[k] - W) * 1.24 + W
             if lower:
                 f = A((feet or {}).get(side, (x * .095, 0, 0)), float)
                 h = A([x * .078, .004, .735 + drop])
@@ -473,8 +587,8 @@ class Person:
                 u = unit(d)
                 kn = h + u * D / 2 + unit(A([x * .10, -1, 0]) - u * np.dot(A([x * .10, -1, 0]), u)) * math.sqrt(max(l * l - D * D / 4, 0))
                 B[f'leg{side}'] = tube([h + A([0, 0, .02]), h * .72 + kn * .28, h * .30 + kn * .70, kn, kn * .72 + an * .28, kn * .35 + an * .65, an + A([0, 0, .012])],
-                                       [(.084, .092), (.082, .088), (.069, .074), (.066, .072), (.066, .068), (.064, .064), (.062, .062)], 8, side=(1, 0, 0))
-                B[f'roll{side}'] = tube([an + A([0, 0, .040]), an + A([0, 0, .034]), an + A([0, 0, .000]), an + A([0, 0, -.004])], [.060, .069, .070, .060], 8, side=(1, 0, 0))
+                                       [(a * limb, b * limb) for a, b in ((.082, .092), (.081, .088), (.067, .074), (.061, .068), (.064, .070), (.058, .061), (.055, .056))], 8, side=(1, 0, 0))
+                B[f'roll{side}'] = tube([an + A([0, 0, .040]), an + A([0, 0, .034]), an + A([0, 0, .000]), an + A([0, 0, -.004])], [.054, .063, .064, .055], 8, side=(1, 0, 0))
                 big = 1.13
                 y = lambda *v: [f + A([x * .02 * (-q[0]) / .15, q[0], q[1]]) * big for q in v]
                 B[f'shoe{side}'] = tube(y((.075, .060), (.060, .062), (.005, .066), (-.060, .050), (-.115, .040), (-.150, .034), (-.160, .030)),
@@ -485,8 +599,20 @@ class Person:
                 for k in ('shoe', 'sole', 'tongue'):
                     B[k + side] = (B[k + side] - spot) @ tip.T + spot + lift
         if lower:
-            B['seat'] = loft([(.80 + drop, .150, .100, 0), (.75 + drop, .160, .108, .002), (.69 + drop, .158, .106, .004), (.655 + drop, .095, .066, .004)], n)
-        return {k: v @ yawm.T + A(at) for k, v in B.items()}
+            B['seat'] = loft([(z + drop, w, d, y) for z, w, d, y in shape([(.80, .150, .100, 0), (.75, .160, .108, .002), (.69, .158, .106, .004), (.655, .095, .066, .004)])], n)
+            if self.skirt:                                     # hangs around both legs
+                rows, L, R = [], *(A([B[f'leg{q}'][i].mean(0) for i in range(7)]) for q in 'LR')
+                a = math.pi / 2 + np.arange(16) / 16 * 2 * math.pi
+                for u in np.linspace(0, self.skirt * 6, 7):
+                    l, r = (A([np.interp(u, range(7), v[:, i]) for i in range(3)]) for v in (L, R))
+                    c, e = (l + r) / 2, (l - r) / 2
+                    k = 1 if not rows else 0
+                    w, d = np.hypot(e[0], .02) + .092 + .006 * u, abs(e[1]) + .098 + .010 * u
+                    z = np.full(16, c[2] + .05 * k)
+                    fold = 1 + .035 * u / 6 * np.cos(a * 8 + .4)
+                    rows.append(np.stack([c[0] + w * np.cos(a) * fold + e[0] * 0, c[1] + d * np.sin(a) * fold - e[1] * np.cos(a) * -.6, z], -1))
+                B['skirt'] = A(rows)
+        return {k: v * me['tall'] @ yawm.T + A(at) for k, v in B.items()}
 
     def pose(self, hair=(0, 0), **q):
         """cloth and hair: how far the hem and the ends of the hair stay behind, back and sideways, in metres."""
@@ -499,11 +625,10 @@ class Person:
                 self.parts[k].move(r)
         if 'head' in self.parts and self.blinks() != self.shut:
             self.paint_face()
-        pivot = A([0, .02, .02])
         for k, r in self.fixed.items():
             if any(hair) and k[:4] == 'hair' and k != 'hair0':
                 r = r + A([hair[1], hair[0], abs(hair[0]) * .35]) * (np.linspace(0, 1, len(r)) ** 1.4)[:, None, None]
-            self.parts[k].move((r - pivot) @ self.headm.T + self.headm @ A([0, .008, .02]) + self.heado)
+            self.parts[k].move(self.on_head(r))
 
     def objects(self):
         return [p.o for p in self.parts.values()]
@@ -593,6 +718,43 @@ def bun(seed=4):
     return out
 
 
+def bald(seed=5):
+    """Only a ring of hair around the back."""
+    out = []
+    for az in range(80, 281, 20):
+        out.append(lock(az, 78, 118, .034, .015, .02, 0, thick=.30))
+    return out
+
+
+def curly(seed=6):
+    r = np.random.default_rng(seed)
+    out = [cap(46, 96, 122, 1.10)]
+    for az, pol in [(a, p) for p in (22, 48, 74, 98) for a in range(0, 360, 60 if p < 30 else 32)]:
+        if pol < 70 or 60 < az < 300 or pol < 80:
+            q = on_head(az + r.normal(0, 7), pol, 1.12 + r.random() * .10)
+            out.append(tube([q + A([0, 0, k]) for k in (-.040, -.022, .012, .034, .042)], [.012, .040, .046, .028, .006], 6))
+    return out
+
+
+def ponytail(seed=7):
+    out = [cap(44, 94, 118, 1.05)]
+    for az in range(-180, 180, 30):
+        out.append(lock(az, 112 if abs(az) > 100 else (88 if abs(az) > 50 else 54), 40, .044, .05, 0, 0))
+    tail = [A([0, .165, .215]), A([.004, .225, .225]), A([.010, .262, .165]), A([.012, .262, .080]), A([.004, .240, .000]), A([-.006, .225, -.050])]
+    out.append(tube(tail, [.022, .040, .050, .046, .034, .008], 7))
+    out.append(tube(tail[:3], [.034, .030, .012], 6))
+    return out
+
+
+def bob(seed=8):
+    out = [cap(46, 104, 132)]
+    for az in range(70, 291, 20):
+        out.append(lock(az, 40, 116, .050, .10, .02, 0, .045))
+    for az, sw in ((-52, 10), (-32, 6), (-12, 3), (8, -2), (28, -6), (50, -10)):
+        out.append(lock(az, 8, 72, .042, .10, .02, sw))
+    return out
+
+
 def swing(poses, **how):
     """Clothes and hair for the big moves. how: name=(coat back, coat sideways, hair back). A name covers all its versions (say covers say_ah)."""
     at = lambda k: how.get(k) or how.get(k.split('_')[0].rstrip('0123456789'))
@@ -615,7 +777,7 @@ def walk(ph, stride=.21, lean=9, arms=.17):
     c = math.cos(2 * math.pi * ph)
     return dict(feet=feet, toes=toes, hips=.688 + .014 * math.sin(4 * math.pi * ph - .9), lean=lean, twist=9 * c, nod=5, look=-7 * c,
                 cloth=(.024 + .022 * math.sin(4 * math.pi * ph - 1.2), .016 * math.sin(2 * math.pi * ph - .8)), hair=(.012 + .011 * math.sin(4 * math.pi * ph - 1.7), 0),
-                hands={'L': (.225, -.05 + arms * c, .735 + .035 * abs(c)), 'R': (-.225, -.05 - arms * c, .735 + .035 * abs(c))}, curl={'L': .75, 'R': .75})
+                hands={'L': (.218, -.05 + arms * c, .690 + .050 * abs(c)), 'R': (-.218, -.05 - arms * c, .690 + .050 * abs(c))}, curl={'L': 'grip', 'R': 'grip'})
 
 
 def run(ph, stride=.34, lean=24):
@@ -637,3 +799,83 @@ def run(ph, stride=.34, lean=24):
     return dict(feet=feet, toes=toes, hips=.665 + .035 * air, lean=lean, twist=15 * c, nod=-14, look=-10 * c,
                 cloth=(.095 + .035 * math.sin(4 * math.pi * ph - 1.4), .02 * math.sin(2 * math.pi * ph)), hair=(.034 + .016 * math.sin(4 * math.pi * ph - 2), 0),
                 hands={'L': (.21, yl, zl), 'R': (-.21, yr, zr)}, elbows={'L': (.5, 1., -.35), 'R': (-.5, 1., -.35)}, curl={'L': .95, 'R': .95})
+
+
+# ---------- feelings and moves ----------
+_F = lambda eye, brow, mouth, *more: dict(eye=eye, brow=brow, mouth=mouth, more=more)
+FEEL = {'calm': _F('open', 'calm', 'calm'), 'happy': _F('happy', 'up', 'laugh', 'blush'), 'kind': _F('happy', 'calm', 'smile'), 'proud': _F('shut', 'up', 'smile'), 'hopeful': _F('up', 'worry', 'smile'),
+        'scared': _F('fear', 'worry', 'press', 'sweat'), 'terror': _F('pin', 'sad', 'scream', 'sweat'), 'shock': _F('wide', 'up', 'gasp'), 'panic': _F('fear', 'sad', 'wobble', 'sweat'), 'nervous': _F('aside', 'worry', 'wobble', 'sweat'),
+        'angry': _F('glare', 'angry', 'grit'), 'rage': _F('glare', 'angry', 'scream'), 'strict': _F('half', 'flat', 'press'), 'suspicious': _F('squint', 'one', 'press'), 'smug': _F('half', 'one', 'smirk'), 'sly': _F('aside', 'one', 'smirk'),
+        'sad': _F('wet', 'sad', 'frown'), 'crying': _F('wet', 'sad', 'wobble', 'tears'), 'joy': _F('wet', 'sad', 'laugh', 'tears'), 'tired': _F('tired', 'flat', 'calm'), 'bored': _F('half', 'flat', 'calm'), 'disgust': _F('squint', 'cross', 'tongue'),
+        'confused': _F('open', 'one', 'pout'), 'blank': _F('pin', 'calm', 'press'), 'wrong': _F('pin', 'calm', 'grin'), 'effort': _F('squint', 'cross', 'grit', 'sweat'), 'relief': _F('shut', 'sad', 'smile', 'sweat'), 'knocked': _F('dead', 'sad', 'tongue')}
+
+
+def feel(name, mouth=None, *more):
+    q = dict(FEEL[name])
+    return {**q, 'mouth': mouth or q['mouth'], 'more': tuple(q['more']) + more}
+
+
+REST = dict(yaw=0., lean=0., twist=0., bob=0., nod=0., look=0., tilt=0., hips=.69, hands={'L': (.226, -.05, .662), 'R': (-.226, -.05, .662)}, elbows={'L': (.38, .92, -.15), 'R': (-.38, .92, -.15)},
+            points={'L': (0, -.2, -1), 'R': (0, -.2, -1)}, palms={'L': (-1, 0, 0), 'R': (1, 0, 0)}, curl={'L': HAND['rest'], 'R': HAND['rest']}, feet={'L': (.095, 0, 0), 'R': (-.095, 0, 0)}, toes={'L': 0., 'R': 0.}, cloth=(0., 0.), hair=(0., 0.))
+LATE = {'hips': 0, 'bob': 0, 'feet': 0, 'toes': 0, 'look': 0, 'yaw': .03, 'lean': .05, 'twist': .06, 'nod': .10, 'tilt': .10, 'elbows': .10, 'hands': .12, 'points': .20, 'palms': .20, 'curl': .20}
+
+
+def full(pose):
+    """A pose with everything in it that it left out."""
+    q = {}
+    for k, v in REST.items():
+        w = pose.get(k, v)
+        if isinstance(v, dict):
+            w = {**v, **w}
+            w = {i: HAND[j] if isinstance(j, str) else [j] * 5 if k == 'curl' and np.isscalar(j) else j for i, j in w.items()}
+        q[k] = w
+    return {**{k: v for k, v in pose.items() if k not in q}, **q}
+
+
+def between(a, b, u):
+    """u: a function that says for each kind of joint how far it is (0: a, 1: b, and it may swing past both)."""
+    a, b, q = full(a), full(b), {}
+    mix = lambda x, y, k: tuple(np.asarray(x, float) * (1 - k) + np.asarray(y, float) * k) if not np.isscalar(x) else x * (1 - k) + y * k
+    for k in REST:
+        w = u(k)
+        if k == 'feet':                                        # a foot that goes somewhere is lifted
+            q[k] = {}
+            for i in 'LR':
+                p, r = np.asarray(a[k][i], float), np.asarray(b[k][i], float)
+                e = min(max(w, 0), 1)
+                q[k][i] = tuple(p * (1 - e) + r * e + A([0, 0, min(.09, .45 * np.linalg.norm((r - p)[:2])) * math.sin(math.pi * e)]))
+        elif isinstance(REST[k], dict):
+            q[k] = {i: (list if k == 'curl' else lambda v: v)(mix(a[k][i], b[k][i], min(max(w, 0), 1) if k in ('curl', 'toes') else w)) for i in 'LR'}
+        else:
+            q[k] = mix(a[k], b[k], w)
+    return {**{k: v for k, v in b.items() if k not in q}, **q}
+
+
+def move(name, a, b, n=8, wind=.10, over=.10, faces=None, hold=0):
+    """From pose a to pose b in n pictures (12 a second), the way a body does it: a small wind-up the other way, hips first and hands last,
+    a little too far, and back. Coat and hair stay behind. faces: (face at the start, face at the end). Gives {name0: (pose, face), ...}."""
+    def curve(t):
+        t = min(max(t, 0), 1)
+        if t < .22:
+            return -wind * math.sin(math.pi * t / .22)
+        t = (t - .22) / .78
+        return 1 - (1 - t) ** 3 * math.cos(t * math.pi * 1.35) - 0 if over else t * t * (3 - 2 * t)
+    out, last = {}, None
+    f0, f1 = faces or (FEEL['calm'],) * 2
+    for i in range(n):
+        t = (i + 1) / n
+        q = between(a, b, lambda k: curve((t - LATE.get(k, 0)) / (1 - LATE.get(k, 0))))
+        v = curve(t) - (curve((i) / n) if i else 0)
+        reach = (full(b)['lean'] - full(a)['lean']) / 30 + 3 * (full(a)['hips'] - full(b)['hips'])
+        q['cloth'], q['hair'] = (.05 * v * reach, .02 * v), (.03 * v * reach, .01 * v)
+        out[f'{name}{i}'] = q, (f0 if t < .35 else f1)
+    return out
+
+
+def talk(name, pose, face, mouths=('press', 'ah', 'ee', 'oo'), much=1.):
+    """The same pose for each mouth, but the head and the hands talk too. Gives {name_ah: ...}."""
+    out, p = {}, full(pose)
+    for m, (nod, tilt, up) in zip(mouths, ((0, 0, 0), (-4, 2, .022), (2, -3, .010), (3, 1, -.008))):
+        h = {k: (v[0], v[1], v[2] + up * much * (v[2] > .75)) for k, v in p['hands'].items()}
+        out[f'{name}_{m}'] = {**p, 'nod': p['nod'] + nod * much, 'tilt': p['tilt'] + tilt * much, 'hands': h}, {**face, 'mouth': m if m != 'press' else face['mouth'] if face['mouth'] not in ('laugh', 'scream', 'gasp', 'oh') else 'calm'}
+    return out

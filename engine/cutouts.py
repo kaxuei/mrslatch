@@ -50,6 +50,61 @@ def few_colors(c, a, n=28, dither=.05, seed=0, k=None):
     return out if not known else (out, k)
 
 
+def palette(x, n):
+    """n colors for a picture. The color that is missed most always comes next, so small things such as eyes and shoes keep theirs."""
+    r = np.random.default_rng(1)
+    x = x[r.choice(len(x), min(9000, len(x)), False)]
+    k = [x.mean(0)]
+    d = ((x - k[0]) ** 2).sum(1)
+    for _ in range(n - 1):
+        k.append(x[np.argsort(d)[int(len(d) * .997)]])
+        d = np.minimum(d, ((x - k[-1]) ** 2).sum(1))
+    k = np.array(k)
+    for _ in range(12):
+        i = ((x[:, None] - k[None]) ** 2).sum(2).argmin(1)
+        k = np.array([x[i == j].mean(0) if (i == j).any() else k[j] for j in range(n)])
+    return k
+
+
+ROUND = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+
+
+def blocks(i, m, least=2, rounds=2):
+    """i: the number of the color of each pixel. One that stands alone takes the color most of its neighbours have."""
+    for _ in range(rounds):
+        n = np.stack([np.where(np.roll(m, d, (0, 1)), np.roll(i, d, (0, 1)), -1) for d in ROUND])
+        most = np.take_along_axis(n, ((n[:, None] == n[None]).sum(1) * (n >= 0)).argmax(0)[None], 0)[0]
+        i = np.where(m & ((n == i).sum(0) < least) & (most >= 0), most, i)
+    return i
+
+
+CRISP, DOTS = .35, .05                                       # how hard the pixels are, and how strong the dots
+FLAT = .4                                                    # how round a person looks in the light of the room: 1 like a statue, 0 like paper
+
+
+def calm(c, m, below=.07, rounds=3):
+    """Speckles on the skin go. What differs more than that stays as sharp as it was: eyes, brows, mouth, the edges of the flat faces."""
+    for _ in range(rounds):
+        o, w = c.copy(), np.ones(m.shape)
+        for d in ROUND:
+            b = np.roll(c, d, (0, 1))
+            g = (abs(b - c).max(2) < below) & np.roll(m, d, (0, 1))
+            o += b * g[..., None]
+            w += g
+        c = o / w[..., None]
+    return c
+
+
+def game_sprite(c, m, head, body_k, head_k):
+    """A rendered person as a game sprite: hard pixels, few colors, and dots where one color goes over into the next, like on the walls."""
+    y, x = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    near = lambda q, k: ((q[:, :, None] - k[None, None]) ** 2).sum(3).argmin(2)
+    n = np.maximum(sum(np.roll(m, d, (0, 1)) * 1. for d in ROUND), 1)[..., None]
+    hard = lambda q: np.clip(q + (q - sum(np.roll(q * m[..., None], d, (0, 1)) for d in ROUND) / n) * CRISP * m[..., None], 0, 1)       # each pixel a little further from its neighbours
+    dots = (BAYER[y % 4, x % 4][..., None] - .5) * DOTS * (.35 + c.max(2, keepdims=True))
+    return np.where(head[..., None], head_k[near(hard(calm(c, m)), head_k)], body_k[blocks(near(hard(c) + dots, body_k), m, 1, 1)])
+
+
 def faces_pass(s, f):
     """The same picture again, but each pixel says which way the surface looks."""
     m = bpy.data.materials.get('faces') or bpy.data.materials.new('faces')
@@ -178,12 +233,12 @@ def edged(s):
     return s
 
 
-def smear(s, dx, dy=0, long=26):
-    """One picture of a very fast move: the colors stay behind as streaks. dx, dy: where the move goes (right, up)."""
+def smear(s, dx, dy=0, long=26, thick=3):
+    """One picture of a very fast move: the colors stay behind as streaks. dx, dy: where the move goes (right, up). long, thick: of one streak, in pixels."""
     H, W = s.a.shape
     t = Skin(W + 2 * long, H, 1)
     t.a[:], t.n = False, None if s.n is None else np.full((H, W + 2 * long, 3), (.5, .5, 1.))
-    r = np.repeat(np.random.default_rng(4).random(H // 3 + 1) ** .8, 3)[:H]
+    r = np.repeat(np.random.default_rng(4).random(H // thick + 1) ** .8, thick)[:H]
     for j in range(long):
         y, x = np.nonzero(s.a & (r[:, None] * long >= j))
         Y, X = y + round(dy * j), x + long - round(dx * j)
@@ -198,16 +253,18 @@ def smear(s, dx, dy=0, long=26):
 
 
 OPEN = ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet', 'squint')          # eyes that blink
+FINE = .012                                                  # one pixel of a person: 12 mm, like the things around them. Smaller pixels make people look 3D again
 BOX = (1.30, 1.72)                                           # how wide and how high the picture of a person is, in metres
 
 
-def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True, far=True):
+def sprites(tag, make, poses, pixel=FINE, colors=(22, 24), sun=(.5, .75, -.8), faces=True, far=True):
     """Many poses of one person as flat pixel pictures that still know their shape. poses: {name: (pose, face)}.
     Whoever stands still also gets a picture with closed eyes, called name!
-    far: seen from far away, so the eyes are only a dark pupil. For a shot from close by: far=False, half the pixel size, and the same pixel for Actor."""
+    far: seen from far away, so the eyes are only a dark pupil. For a shot from close by: far=False.
+    colors: how many for the clothes, and how many for the head. For a shot from close by: a smaller pixel, and the same one for Actor."""
     poses = {**poses, **{k + '!': (p, {**f, 'eye': 'shut'}) for k, (p, f) in poses.items() if not k[-1].isdigit() and f.get('eye') in OPEN}}
     os.makedirs(CACHE, exist_ok=True)
-    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, open(HERE + "/folk.py").read())).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
+    key = {k: f'{CACHE}/{tag}_{hashlib.md5(repr((k, q, pixel, colors, sun, far, open(HERE + "/folk.py").read(), open(__file__).read())).encode()).hexdigest()[:10]}.npz' for k, q in poses.items()}
     if not all(os.path.exists(f) for f in key.values()):
         from PIL import Image
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -231,8 +288,16 @@ def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True, 
         s.collection.objects.link(lo)
         lo.rotation_euler = V(sun).to_track_quat('-Z', 'Y').to_euler()
         s.render.image_settings.file_format, s.render.image_settings.color_mode = 'PNG', 'RGBA'
-        k = None
-        for name, (pose, face) in poses.items():
+        def head():
+            """Where the head is in the picture."""
+            o = p.parts['head'].o
+            q = np.array([o.matrix_world @ v.co for v in o.data.vertices])
+            q = np.stack([W / 2 + q[:, 0] / pixel, H - q[:, 2] / pixel], 1)
+            import cv2
+            return cv2.fillConvexPoly(np.zeros((H, W), np.uint8), cv2.convexHull(np.round(q).astype(np.int32)), 1) > 0
+
+        def look(name):
+            pose, face = poses[name]
             p.look_like(**face)
             p.pose(**pose)
             f = f'{CACHE}/{tag}_{os.getpid()}.png'
@@ -240,16 +305,21 @@ def sprites(tag, make, poses, pixel, colors=44, sun=(.5, .75, -.8), faces=True, 
             bpy.ops.render.render(write_still=True)
             a = np.asarray(Image.open(f)).astype(float) / 255
             n = faces_pass(s, f)
-            m = a[..., 3] > .5
-            q = np.clip(a[..., :3] / np.maximum(a[..., 3:], .01), 0, 1)
-            if k is None:
-                x, r = q[m], np.random.default_rng(1)
-                k = x[r.choice(len(x), colors, False)].copy()
-                for _ in range(16):
-                    i = ((x[:, None] - k[None]) ** 2).sum(2).argmin(1)
-                    k = np.array([x[i == j].mean(0) if (i == j).any() else k[j] for j in range(colors)])
-            c_, _ = few_colors(q, m, dither=.03, k=k)
-            keep(key[name], c=c_, a=m, n=n)
+            return np.clip(a[..., :3] / np.maximum(a[..., 3:], .01), 0, 1), a[..., 3] > .5, n, head()
+
+        first = {next(iter(poses)), *(next((n for n, (_, f) in poses.items() if f.get(a) in b), None) for a, b in (('eye', ('wide', 'fear', 'open')), ('mouth', ('scream', 'ah', 'laugh', 'oh'))))} - {None}
+        seen = [look(n) for n in sorted(first)]                # these poses pick the colors for all of them
+        body_k = palette(np.concatenate([q[m & ~h] for q, m, _, h in seen]), colors[0])
+        head_k = palette(np.concatenate([q[m & h] for q, m, _, h in seen]), colors[1])
+        names = sorted(poses, key=lambda n: hashlib.md5(f'{os.getpid()}{n}'.encode()).digest())      # several workers share the work: each one starts somewhere else
+        for name in names:
+            if os.path.exists(key[name]):
+                continue
+            q, m, n, h = look(name)
+            if far:
+                n = (n - .5) * (FLAT, FLAT, 1) + .5
+                n = (n - .5) / np.maximum(np.linalg.norm(n - .5, axis=2, keepdims=True), 1e-6) * .5 + .5
+            keep(key[name], c=game_sprite(q, m, h, body_k, head_k), a=m, n=n)
     out = {}
     for name, f in key.items():
         s = skin_of(os.path.basename(f)[:-4])

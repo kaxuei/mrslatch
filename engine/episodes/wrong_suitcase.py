@@ -250,7 +250,7 @@ class Port(Stage):
     who = tuple(POSES)
 
     def more(self):
-        self.pics = cutouts.sprites('port_you3', caller, {k: POSES[k] for k in self.who}, P)
+        self.pics = cutouts.sprites('port_you3', caller, {k: POSES[k] for k in self.who})
 
     def cases(self):
         self.a = {0: slab('money0', case(0, True), (0, 0, 0), .10, pixel=P), 1: slab('money1', case(1, True), (0, 0, 0), .10, pixel=P)}
@@ -744,7 +744,7 @@ class Hall(Port):
         super().more()
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'seat': c('modular_street_seating', wide=1.6), 'bin': c('metal_trash_can', size=.80), 'cart': c('CoffeeCart_01', size=1.9, turn=12), 'plant': c('potted_plant_04', size=1.0), 'wet': c('WetFloorSign_01', size=.62), 'case': c('cardboard_box_01', wide=.5)}
-        self.nap = cutouts.sprites('port_sleeper', lambda: folk.Person(**SLEEPER), NAP, P)
+        self.nap = cutouts.sprites('port_sleeper', lambda: folk.Person(**SLEEPER), NAP)
 
     def build(self):
         slab('glass', pane(N(20), N(4.2), 122), (7, 1.5, 0), .08, pixel=P)
@@ -827,7 +827,7 @@ class Gate(Port):
 
     def more(self):
         super().more()
-        self.mans = cutouts.sprites('port_man4', lambda: Suit(**MAN), MANS, P)
+        self.mans = cutouts.sprites('port_man4', lambda: Suit(**MAN), MANS)
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'seat': c('modular_street_seating', wide=1.6), 'bin': c('metal_trash_can', size=.80), 'plant': dead(c('potted_plant_04', size=1.0))}
 

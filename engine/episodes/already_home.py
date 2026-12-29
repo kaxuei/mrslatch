@@ -105,7 +105,7 @@ class Side(Stage):
     """The dead end, seen from the side."""
     colors = NIGHT
     def more(self):
-        self.pics = cutouts.sprites('home2', lambda: folk.Person('you'), POSES, P)
+        self.pics = cutouts.sprites('home2', lambda: folk.Person('you'), POSES)
         self.kin = CARDS(WRONG)
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
         self.things = {'bin': c('metal_trash_can', size=.82), 'bag': c('trashbag', size=.46), 'box': c('wooden_crate_01', wide=.62, turn=8), 'crate': c('plastic_crate_02', wide=.46), 'air': c('exterior_aircon_unit', wide=.80), 'power': c('power_box_01', size=.52), 'card': c('cardboard_box_01', wide=.5, turn=12),

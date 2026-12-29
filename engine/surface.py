@@ -156,18 +156,18 @@ class Painter:
         self.names = {m.name: i for i, m in enumerate(bpy.data.materials)}
         first = {}                                              # all the poses of one person count as one thing
         self.things = np.array([0] + [first.setdefault(o.get('who', o.name), i + 1) for i, o in enumerate(s.objects)], np.int32)
-        self.free = []
+        self.free = {}
 
     def room(self, h, w):
         """Empty sheets to paint on. Give them back with done()."""
-        q = self.free.pop() if self.free else tuple(np.zeros((h, w, 3), np.float32) for _ in range(3)) + (np.zeros((h, w), np.float32), np.zeros((h, w), np.int32), np.zeros((h, w), np.int32))
+        q = self.free[h, w].pop() if self.free.get((h, w)) else tuple(np.zeros((h, w, 3), np.float32) for _ in range(3)) + (np.zeros((h, w), np.float32), np.zeros((h, w), np.int32), np.zeros((h, w), np.int32))
         for a in q:
             a[:] = 0
         q[1][:] = self.s.world.color
         return q
 
     def done(self, q):
-        self.free.append(q)
+        self.free.setdefault(q[3].shape, []).append(q)
 
     @staticmethod
     def pixels(i):

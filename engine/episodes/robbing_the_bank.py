@@ -305,7 +305,7 @@ class Bank(Stage):
     who = {}
 
     def more(self):
-        self.pics = {k: cutouts.sprites(f'bank7_{k}', make(k, far=True), q, P) for k, q in self.who.items()}
+        self.pics = {k: cutouts.sprites(f'bank7_{k}', make(k, far=True), q) for k, q in self.who.items()}
 
     def beam(self, name, x, z, w=2.2, h=2.9, c=(1, .74, .42), y=.3, k=.30):
         Y, X = np.mgrid[0:160, 0:160] / 160.

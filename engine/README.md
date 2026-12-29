@@ -62,7 +62,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | --- | --- |
 | `pixel.py` | Pixel pictures (`Skin`), few-color painting, 3D parts with square pixels (`Part`), flat pieces with thickness (`slab`), glow |
 | `folk.py` | A person from numbers: face, hair, clothes, any pose, `walk(0..1)` and `run(0..1)` |
-| `cutouts.py` | Turns free CC0 objects from Poly Haven, and our own people, into flat pixel pictures (`cut`, `sprites`) |
+| `cutouts.py` | Turns free CC0 objects from Poly Haven, and our own people, into flat pixel pictures (`cut`, `sprites`). `FINE` is the size of one pixel of a person, `FLAT` how flat the light of the room falls on them: big pixels and flat light look 2D, small pixels look 3D |
 | `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
 | `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |
 | `tests/looks/street_sound.py` | Its sound |
@@ -72,7 +72,7 @@ Both looks are places of the first film. To draw one moment: `python stage.py ep
 
 ### The three films (December 28, 2026)
 
-`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card (2 rounds of light, steadied with the picture before: `between.steady`), `final` is full size with more light and wants a card. On Windows, MAKE.bat asks which one you want.
+`python film.py already_home preview` makes a whole film: pictures, words, sound. `full` is full size for a computer without a graphics card (few rounds of light, steadied with the light before: `light.calm`), `final` is full size with more light and wants a card. On Windows, MAKE.bat asks which one you want.
 
 | File | What it does |
 | --- | --- |
@@ -80,7 +80,9 @@ Both looks are places of the first film. To draw one moment: `python stage.py ep
 | `episodes/wrong_suitcase.py` | Two red bags look the same. One is full of money, the other one is yours |
 | `episodes/robbing_the_bank.py` | You pull down your mask, and so has everybody else |
 | `stage.py` | What every place needs: lamps, fog, rain, loose bits, people who move, the camera. `python stage.py episodes/x.py out.png 270 480 8 3.5 7.2` draws single moments |
-| `between.py` | Draws a picture only when somebody moves and works out the ones after it from the last one. Adds the rain. Each film leaves a `film.log` that says how many pictures were drawn |
+| `surface.py` | Paints every surface itself, the way a game does, at full size for every picture. About half a second each |
+| `light.py` | Lets Blender draw only the light, at half size and only when somebody moves, cleans it, lays it on the painted surfaces, then the blur of the lens and the film's colors. In between, the light follows the things it fell on |
+| `between.py` | Where the camera and everybody are, whether new light is needed, and the rain. Each film leaves a `film.log` that says how often light was drawn |
 | `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
 | `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. Needs the Real SFX skill once (`REAL_SFX` = its folder). The result is kept in `sfx/`, so your PC doesn't need it |
 | `sfx/` | The finished sound of each film |
@@ -104,6 +106,6 @@ A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, he
 | Every place has its own colors | `colors = (shadow, middle, light, how strong)` on a place |
 | Lamps that keep their color, light and mist in steps | `pixel.deep`, `stage.shine` |
 
-Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same. When you move the points of a thing by hand, call `pixel.stamp`, or `between.py` thinks nothing changed.
+Two things to keep: one pixel outside is 12 mm, everywhere. The light tree is off in the street, because that is almost twice as fast there and looks the same. When you move the points of a thing by hand, call `pixel.stamp`, or the engine thinks nothing changed.
 
 The pictures in `brand/` were drawn before the remaster, at commit 28c9e36.
