@@ -1,4 +1,5 @@
 """Getaway driving test: you robbed the bank, and your driver is in the middle of his driving test."""
+import copy
 import math
 import os
 import sys
@@ -147,6 +148,14 @@ def person(k, cls=Robber, **q):
     return make
 
 
+def near_leg(s):
+    """Only the leg on our side. It comes round in front of whoever carries him."""
+    y, x = np.mgrid[:s.a.shape[0], :s.a.shape[1]]
+    q = copy.copy(s)
+    q.a = s.a * ((x >= 78) & (y >= 102) & (x < np.interp(y, (102, 110, 120, 123), (96, 100, 106, 116))) & (s.c[..., 0] < 1.5 * s.c[..., 1] + .02))       # his coat is red, the leg is grey
+    return q
+
+
 # ---------- how they sit, run, wave ----------
 each = lambda name, p, face, much=1.: folk.talk(name, p, face, TALK, much)
 cycle = lambda name, n, make, face: {f'{name}{i}': (make(i / n), face) for i in range(n)}
@@ -258,8 +267,8 @@ QUEUE = {**{f'bye{i}': (stand(-1, yaw=32, look=18, tilt=4 - 3 * i, R=arm(8, 64, 
 # number 95
 RED = {**cycle('run', 8, lambda ph: pose(folk.run(ph), yaw=70, R=arm(-30 - 10 * math.cos(6.283 * ph), 14, 34, 10), rc=.95, held=hang(70)), ON),
        'leap': (S(yaw=74, lean=22, nod=-16, hips=.74, arms={'L': arm(104, 16, 20, 0, 60), 'R': arm(96, 18, 26, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.14, -.10, .42), 'R': (-.14, .36, .30)}, toes={'L': 10, 'R': -60}, cloth=(.10, 0), hair=(.04, 0)), ON),
-       **{f'ride{i}': (sit(yaw=66, hips=.56, lean=16 + 3 * i, nod=-10, L=arm(70, 6, 58, 36), R=arm(66, 6, 62, 36), lc=.8, rc=.8, l=(.19, -.33, .22), r=(-.19, -.33, .22), held={'no': ('R', (.02, -.04, -.10), -66, 0)}), ON) for i in (0, 1)},
-       'point': (sit(yaw=66, hips=.57, lean=22, nod=-8, twist=-12, L=arm(98, 4, 6, 0, 80), R=arm(66, 6, 62, 36), lc='point', rc=.8, l=(.19, -.33, .22), r=(-.19, -.33, .22)), ON)}
+       **{f'ride{i}': (sit(yaw=66, hips=.56, lean=16 + 3 * i, nod=-10, L=arm(70, 6, 58, 36), R=arm(66, 6, 62, 36), lc=.8, rc=.8, l=(.19, -.42, .36), r=(-.19, -.42, .36), held={'no': ('R', (.02, -.04, -.10), -66, 0)}), ON) for i in (0, 1)},
+       'point': (sit(yaw=66, hips=.57, lean=22, nod=-8, twist=-12, L=arm(98, 4, 6, 0, 80), R=arm(66, 6, 62, 36), lc='point', rc=.8, l=(.19, -.42, .36), r=(-.19, -.42, .36)), ON)}
 CASTING = {'you': (person('you'), YOU), 'learner': (person('learner'), DRIVER), 'examiner': (person('examiner'), EXAM), 'chief': (person('chief', lower=False), CHIEF), 'chief2': (person('chief'), CHIEF2), 'cop': (person('cop'), COP), 'cop2': (person('cop2'), COP),
            'gran': (person('gran'), GRAN), 'kid': (person('kid'), KID), 'red': (person('red'), RED), 'guard': (person('guard', **{**WHO['chief'], 'moustache': False, 'coat': pal('1c2414', '303c20', '4a5a30', '6c7e46', '9aac6a'), 'skin': 'warm', 'hair': town.BLACK_, 'seed': 18}), GUARD),
            'boss': (person('boss'), QUEUE), 'teal': (person('teal', **{k: v for k, v in CAST['teal'][1].items() if k != 'name'}), QUEUE)}
@@ -294,6 +303,7 @@ class Road(Town):
     def build(self):
         self.street()
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in self.cast.items()}
+        self.leg = Actor(self, 'leg', {k: near_leg(q) for k, q in self.cast['red'].items() if k.startswith(('ride', 'point'))}, pixel=P)
         self.cops = [Actor(self, f'cop_{i}', self.cast[('cop', 'cop2')[i % 2]], pixel=P) for i in range(10)]
         self.car = Car('mini', 'mini', open=True, front=True)
         self.police = [Car(f'p{i}', k, front=i < 4) for i, k in enumerate(('chiefs', 'beat', 'patrol', 'wagon', 'police', 'beat', 'patrol', 'police', 'wagon', 'patrol'))]
@@ -318,7 +328,7 @@ class Road(Town):
     def clear(self, t, x, along=False, scare=None):
         for o in self.beacons[1::2]:                               # the one on our side stands in front of everybody
             o.hide_render = not along
-        for a in (*self.who.values(), *self.cops):
+        for a in (*self.who.values(), self.leg, *self.cops):
             a.hide()
         for c in (self.car, *self.police, *self.others):
             c.show(False)
@@ -556,6 +566,8 @@ class Road(Town):
             self.who[k].show(f'clap{frame(t + beat, 5) % 2}' if t > 4.0 + beat else 'stand', X2, 0, y2)
         self.lights(t, X + 3.4, .6)
         self.follow(float(np.interp(t, (0, 2, 3.4, 4.2), (3.3, 3.6, 4.0, 4.9))), y)
+        o = self.lamps['cabin'][0]                                 # the zebra lamp shines on two faces
+        o.location, o.data.energy = (5.02, -2.05, 1.62), 9 * SM((h - 3.7) / .4)
         c = float(np.interp(t, (0, 1.9, 3.2, 4.1, 5.2), (3.08, 3.40, 3.90, 4.70, 4.84)))
         self.look((c, -7.2, 1.22), (c, y, float(np.interp(t, (0, 5.2), (1.10, 1.04)))), float(np.interp(t, (0, 2, 3.2, 5.2), (54, 64, 58, 70))), 4.5, focus=6.0, t=t)
 
@@ -563,7 +575,8 @@ class Road(Town):
     def again(self, t):
         """You turn around. It was five metres."""
         self.clear(t, -.9, scare=2.28)
-        self.front[2].hide_render = True                           # no flowers in front of you, not now
+        for o in self.front[2:4]:                                  # no flowers and no fence in front of you, not now
+            o.hide_render = True
         a, h = DO['again'], step(t)
         BANG, JUMP = 2.22, 3.15
         d = SM((t - BANG) / .10) * (1 + .10 * math.exp(-max(t - BANG - .1, 0) * 7) * math.sin(max(t - BANG - .1, 0) * 30))
@@ -585,6 +598,8 @@ class Road(Town):
             else:
                 bob = -.05 * math.exp(-k * 6) * math.cos(k * 18)
                 r.show(a['red'].at(t), x + push - .20, .34 + bob - .03 * (h < 3.5), y + .03)
+                if a['red'].at(t) in self.leg.drawn:
+                    self.leg.show(a['red'].at(t), x + push - .20, .34 + bob - .03 * (h < 3.5), y - .05)
         if h >= JUMP:                                             # the board falls down
             T = h - JUMP
             o = self.lost
@@ -595,7 +610,7 @@ class Road(Town):
         self.follow(x, y)
         w = SM((t - 1.62) / .55) * (1 - SM((t - 2.86) / .60))       # a step back, so that you see how far you got
         p = SM(t / 5.8)
-        c, zoom, z = .34 + .14 * p - 1.86 * w, 70 + 8 * p - 42 * w, 1.12 + .02 * p + .34 * w
+        c, zoom, z = .34 + .14 * p - 1.86 * w + .24 * SM((t - 3.0) / .8), 70 + 8 * p - 42 * w, 1.12 + .02 * p + .34 * w
         self.look((c, -7.4, 1.15), (c, .2, z), zoom, 5.6, focus=6.9, shake=.016 * math.exp(-k * 7) * (h >= JUMP) + .010 * math.exp(-max(t - BANG, 0) * 8) * (t > BANG), t=t)
 
 
@@ -1083,6 +1098,7 @@ class Cabin(Town):
         self.lamp('front', (0, 1.3, 1.5), (0, 0, 1.0), .5, 16, (1, .68, .44))
         self.lamp('face', (0, -.9, 1.25), (0, .1, 1.05), .3, 2.4, (1, .82, .66), True)
         self.lamp('side', (1.7, .5, 1.5), (0, .1, 1.05), .4, 0, (1, .84, .70), True)
+        self.lamp('you', (2.28, -.30, 1.62), None, .12, 0, (1, .84, .70), True)      # on the pavement, not in the car
         self.lamp('radio', (0, .30, .66), None, .08, 1.3, (1, .72, .44))
         self.lamp('rear', (.05, -1.15, 1.10), None, .15, 5.5, (.66, .74, 1))      # what is left of the day, through the window behind you
         for k in ('dome', 'dials', 'front', 'face', 'side', 'radio', 'rear'):
@@ -1092,7 +1108,7 @@ class Cabin(Town):
     def there(self, t, X, outside=False, wide=0.):
         self.M = Matrix.Translation((X, 0, 0)) @ BELOW
         self.home.matrix_world = self.M
-        self.view(X + (0 if outside else 2.2), not outside)
+        self.view(min(X, 3.0) if outside else X + 2.2, not outside)      # when the car drives off, the sun stays here with you
         self.life(t)
         for o in self.beacons[1::2]:
             o.hide_render = outside
@@ -1107,6 +1123,7 @@ class Cabin(Town):
         self.bits(0), self.dust(0)
         self.level('side', 0), self.level('face', 0 if outside else 1), self.level('front', .4 if outside else 1), self.level('sun', 1 if outside else .35)
         self.lamps['side'][0].data.energy = 16 if outside else 0
+        self.lamps['you'][0].data.energy = 0
         self.swing(0)
         T = pace.now(t)
         for o, a in zip(self.dials, (112 + 3 * math.sin(T * 7), 70 + 2 * math.sin(T * 11))):
@@ -1274,8 +1291,7 @@ class Cabin(Town):
         self.lamps['side'][0].data.energy = 11
         left = SM((t - GO - .30) / .6)                             # only you are left
         if left:
-            o = self.lamps['face'][0]
-            o.location, o.data.energy = self.M.inverted() @ V((1.70, .10, 1.70)), 9 * left
+            self.lamps['you'][0].data.energy = 14 * left
         self.look((3.16 - .10 * p - .30 * left, -2.55 + .20 * p, 1.20), (3.0 - .02 * p - .28 * left, 0, 1.10 + .02 * p - .10 * left), 50 + 7 * p - 7 * left, 4.5, focus=float(np.interp(t, (GO, GO + .4), (2.10, 3.3))), shake=.012 * math.exp(-g * 5) * (g > 0), t=t)
 
 
