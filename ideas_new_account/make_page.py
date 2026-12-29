@@ -42,7 +42,7 @@ parts = [(int(a), t, b, when.get(int(a))) for a, t, b in re.findall(r'^## (\d)\.
 parts += [(int(a), t, b, None) for a, t, b in re.findall(r'^## (\d+)\. (.+?)\n(.*?)(?=^## |\Z)', nine, re.M | re.S)]
 assert [p[0] for p in parts] == list(range(1, 13)), [p[0] for p in parts]
 nav = ''.join(f'<a href="#s{n}">{n}. {E(t)}</a>' for n, t, *_ in parts)
-top = f'<div class="top"><h1>Bad Coat Day, all twelve films</h1><p>One a day, 11 PM Manila, the same time on TikTok, Instagram and YouTube. Turn the AI label on in every app. YouTube: not made for kids.</p><nav>{nav}</nav></div><main>'
+top = f'<div class="top"><h1>Bad Coat Day, all twelve films</h1><p>One a day, 11 PM Manila, the same time on TikTok, Instagram and YouTube. Turn the AI label on in every app. YouTube: not made for kids. Films 4 to 12 have music inside, so add no second song in the app.</p><nav>{nav}</nav></div><main>'
 page = head + top + ''.join(film(*p) for p in parts) + tail     # first the whole page, then the file: a mistake must not empty it
 with open('next_nine.html', 'w', encoding='utf-8') as f:
     f.write(page)

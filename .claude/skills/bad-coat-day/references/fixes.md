@@ -57,6 +57,7 @@
 | "Error opening sfx/<film>.ogg" in the tests | The sound was never mixed | `$B soundtrack.py episodes/<film>.py` first |
 | Hair comes through a hat | Big curls under a cap | Another cut under the hat, or no hat |
 | People hold on to nothing | Placed by eye | `cling()` in `dont_swipe.py`: from the hand in the pose to the pole |
+| Your own hand looks like a stump, or the thumb is on the wrong side | In `reach()` the fifth value is where the palm looks, not the back of the hand | Right hand on the front of a sheet: palm `(.05, .95, -.20)`, fingers `(-.72, .15, .66)`, bends .20 to .40. `thumb` in `five_minutes.py` shows it |
 | Something appears in a hand after a cut | The next shot starts with a pose that holds nothing | Give the first poses of the next shot the same `held`, and take it out of the hand of whoever gave it |
 | A whole place is black or `Collection has been removed` | Somebody is drawn (`cutouts.sprites`) after the place was built, and drawing empties the scene | Draw everybody in `more()`, never in `build()` |
 | Sparks and lights turn white | They glow too strongly, so their color burns out | Glow 2 or less for colored light, 3 for the hottest core |
