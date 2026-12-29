@@ -15,6 +15,7 @@ import cutouts
 import light
 import pace
 import pixel
+import spare
 from pixel import BAYER, TX, Skin, pal, slab
 
 A = np.array
@@ -492,7 +493,7 @@ def main():
             sys.exit(7)                                                # the next place needs its own 2 to 3 GB: film.py starts a fresh program for it
         try:
             f = os.open(f'{folder}/{left[0][1][0]:04d}.taken', os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(f, str(os.getpid()).encode())
+            os.write(f, spare.who().encode())
             os.close(f)
         except FileExistsError:
             continue

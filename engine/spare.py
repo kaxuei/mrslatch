@@ -50,3 +50,8 @@ def plan(most=None):
     n = most or q.get('programs') or min(8, max(1, psutil.cpu_count(logical=False) or cores))
     n = programs(n, GROWS)
     return n, -(-cores // n), q.get('card')                    # card: True, False, or None when nobody has measured
+
+
+def who():
+    """Who works on a piece: this program, and the one that started it. On Windows v/Scripts/python.exe is a starter with a number of its own, and that is the one film.py knows."""
+    return f'{os.getpid()} {os.getppid()}'

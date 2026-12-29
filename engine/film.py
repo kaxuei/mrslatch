@@ -33,7 +33,7 @@ def crew(start, workers, folder):
             if p.returncode != WRONG:
                 for q in glob.glob(f'{folder}/*.taken'):           # what it was working on is free again
                     with open(q) as f:
-                        his = f.read() == str(p.pid)
+                        his = str(p.pid) in f.read().split()
                     if his:
                         os.remove(q)
             if p.returncode == OTHER:

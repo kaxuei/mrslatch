@@ -10,6 +10,8 @@ import film
 
 FAKE = '''
 import os, sys, time, signal
+sys.path.insert(0, engine_here)
+import spare
 d, mode = sys.argv[1:3]
 jobs = [("A", 0), ("A", 1), ("B", 2), ("B", 3), ("A", 4)]
 place = None
@@ -25,7 +27,7 @@ while True:
         f = os.open(f"{d}/{i:04d}.taken", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
         continue
-    os.write(f, str(os.getpid()).encode()); os.close(f)
+    os.write(f, spare.who().encode()); os.close(f)
     place = p
     open(f"{d}/log", "a").write(f"{os.getpid()} {p}\\n")
     time.sleep(.1)
@@ -34,12 +36,13 @@ while True:
     if mode == "wrong" and i == 2:
         raise SystemExit(1)
     open(f"{d}/{i:04d}.png", "w")
-'''.replace('film_other', str(film.OTHER))
+'''.replace('film_other', str(film.OTHER)).replace('engine_here', repr(HERE))
+STARTER = 'import subprocess, sys; sys.exit(subprocess.run([sys.executable, "-c", *sys.argv[1:]]).returncode)'      # what v/Scripts/python.exe is on Windows
 
 
-def crew(mode, n):
+def crew(mode, n, first=()):
     d = tempfile.mkdtemp()
-    ok = film.crew(lambda: subprocess.Popen([sys.executable, '-c', FAKE, d, mode]), n, d)
+    ok = film.crew(lambda: subprocess.Popen([sys.executable, '-c', *first, FAKE, d, mode]), n, d)
     who = {}
     for q in open(f'{d}/log'):
         pid, place = q.split()
@@ -58,6 +61,11 @@ def test_killed_program_is_replaced():
     for n in (1, 3):
         ok, done, _ = crew('killed', n)
         assert ok and len(done) == 5, done
+
+
+def test_killed_behind_a_starter():
+    ok, done, _ = crew('killed', 2, [STARTER])
+    assert ok and len(done) == 5, done
 
 
 def test_a_mistake_in_the_film_is_told():
