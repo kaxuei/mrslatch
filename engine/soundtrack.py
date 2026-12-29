@@ -95,7 +95,7 @@ def main(film):
     elif getattr(f, 'HALL', None):
         x = room(x, *f.HALL)
     if getattr(f, 'LINES', None):
-        x, v = voice.mix(name, f.LINES, x, where=where)
+        x, v = voice.mix(name, f.LINES, x, where=where, **(dict(under=-13., ease=.26) if tunes else {}))      # louder rooms have to step back further
         sf.write(f'{w}/voice_only.wav', v, SR, subtype='PCM_16')
     if tunes:
         import music

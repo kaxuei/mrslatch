@@ -1142,10 +1142,11 @@ class Lane(town.Town):
         self.beam.location = (drive_ + 2.3, -.98, .10)             # it belongs to the truck: moved on its own, it had a hard edge in the middle of the road
         L = self.lamps['head'][0]
         L.location, L.data.energy = (min(drive_ + .5, 2.6), -1.25, .95), 240 * (t < HIT + .3) * SM(t / .3)
+        self.serve(3.82, 1.68, .14)                                # the cake is where they took it
         for i in range(12):                                        # everybody watches from the pavement. They have seen this before
-            Xc = .35 + .50 * i
+            Xc = .35 + .50 * i + (0, 0, 0, 0, 0, -.06, -.14, .55, .46, .36, .26, .16)[i]
             self.many[i].show(a['crowd'].at(t), Xc, .14, 1.42 + .12 * (i % 2), Xc < 3)
-        self.who['vicar'].show('watch', 6.0, .14, 1.32)
+        self.who['vicar'].show('watch', 6.35, .14, 1.32)
         self.bear(t, 8.4, 2.0, .52)
         slow = pace.now(t)
         self.dust(s * (.35 if t < HIT + SLOW else 1), (2.6, -1.1, 0))
@@ -1164,6 +1165,7 @@ class Lane(town.Town):
         self.clear(t, 3.4, minute=5 if t < .55 else 6)
         h = step(t)
         a = DO['ohwell']
+        self.serve(3.92, 1.68, .14)
         self.who['you'].show(a['you'].at(t), 2.72, .14, 1.30, 2.02 < h < 3.5)
         self.who['vicar'].show(a['vicar'].at(t, said('ohwell')), 2.12 if h < 2.0 else 2.16, .14, 1.36, True)
         self.who['girl'].show(a['girl'].at(t), 3.36 - .12 * grow(h, 3.3, 3.6), .14, 1.18)

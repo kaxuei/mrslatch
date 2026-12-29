@@ -143,8 +143,8 @@ def level_of(y):
     return 10 * math.log10(k.mean() + 1e-12)
 
 
-def mix(film, lines, x, speech=-19., under=-8., where=lambda t: None):
-    """x: the finished effects, two ears. The voices go on top, everything else steps back a little while somebody talks. where(t): the room at that moment."""
+def mix(film, lines, x, speech=-19., under=-8., where=lambda t: None, ease=.09):
+    """x: the finished effects, two ears. The voices go on top, everything else steps back a little while somebody talks, over ease seconds. where(t): the room at that moment."""
     v, duck = np.zeros_like(x), np.zeros(len(x))
     for q in lines:
         c = clip(film, q['name'])
@@ -155,8 +155,8 @@ def mix(film, lines, x, speech=-19., under=-8., where=lambda t: None):
         i = int(q['t'] * SR)
         y = y[:len(x) - i]
         v[i:i + len(y)] += y
-        duck[max(i - int(.06 * SR), 0):i + len(c)] = 1
-    k = np.ones(int(.09 * SR)) / int(.09 * SR)                    # no hard steps
+        duck[max(i - int(max(.06, ease / 2) * SR), 0):i + len(c)] = 1
+    k = np.ones(int(ease * SR)) / int(ease * SR)                    # no hard steps
     size = 2 ** math.ceil(math.log2(len(duck) + len(k)))
     soft = np.fft.irfft(np.fft.rfft(duck, size) * np.fft.rfft(k, size), size)[len(k) // 2:][:len(x)]
     out = x * 10 ** (under * soft / 20)[:, None] + v

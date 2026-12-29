@@ -166,15 +166,17 @@ def glass(k=1, full=True):
     return s
 
 
-def brolly(open_=False):
-    """Red, and stronger than it looks. Its hook is at the foot of the picture, where the hand is."""
-    RED = pal('4a0c12', '8a1a20', 'c83432', 'f06a54')
+def brolly(open_=False, hers=False):
+    """Yours is red, and stronger than it looks. The old lady's is blue with dots. The hook is at the foot of the picture, where the hand is."""
+    RED = pal('0c2438', '1c4c6e', '3a86a8', '84c8d8') if hers else pal('4a0c12', '8a1a20', 'c83432', 'f06a54')
     if open_:
         s = Skin(74, 76, 3)
         x, y = s.x - 36.5, s.y
         R = np.hypot(x / 36, (y - 30) / 28)
         s.a = (R < 1) & (y < 30 - 3.5 * abs(np.sin(x * .13))) | (abs(x) < 1.6) & (y >= 26)
         s.tone(np.clip(.9 - R * .5 - .22 * (np.sin(x * .26) > .6), 0, 1), RED, .4)
+        if hers:
+            s.c[s.a & (y < 26) & (np.hypot((x + 6 * (np.floor(y / 9) % 2) + 60) % 12 - 6, y % 9 - 4.5) < 2.3)] = pal('f0ead8')[0]
         s.c[(y >= 28) & (abs(x) < 8)] = pal('5a3a22')[0]
         return s
     s = Skin(17, 80, 3)
@@ -259,8 +261,9 @@ ME = {
     'land': (S(yaw=24, lean=26, nod=-20, hips=.47, splay=18, arms={'L': arm(34, 30, 60, 10), 'R': arm(10, 34, 50, 10)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.17, -.10, 0), 'R': (-.15, .06, 0)}, hair=(.02, 0)), F('panic', 'press')),
     **cycle('in', 8, lambda ph: pose(folk.run(ph, .26, 14), yaw=150, nod=4), F('panic', 'ah')),
     'peek': (stand(1, yaw=-30, lean=16, nod=-10, hips=.64, L=arm(50, 14, 70, 14, 20), R=arm(16, 10, 50, 10)), F('scared', 'press')),
-    'dry': (stand(1, yaw=-8, nod=-4, L=arm(10, 10, 30, 12), R=arm(34, 6, 108, 20, 10), rc='fist'), F('blank', 'press')),
-    'dryb': (stand(1, yaw=170, nod=-18, L=arm(10, 10, 30, 12), R=arm(34, 6, 108, 20, 10), rc='fist'), F('blank', 'press')),
+    'dry': (stand(1, yaw=-8, nod=-4, L=arm(10, 10, 30, 12), R=arm(12, 8, 36, 12)), F('blank', 'press')),
+    'under': (stand(-1, yaw=-20, nod=2, lean=3, tilt=-13, L=arm(16, 14, 50, 12), R=arm(8, 6, 40, 14)), F('blank', 'press')),
+    'dryb': (stand(-1, yaw=170, nod=-22, lean=-6, shrug=.03, L=arm(14, 16, 46, 12), R=arm(12, 16, 40, 12), lc='fist', rc='fist'), F('shock', 'press')),
     'phew': (stand(-1, yaw=-20, nod=6, tilt=8, L=arm(10, 10, 30, 12), R=arm(60, 20, 128, 20, 10), rc=.2), F('relief', 'smile')),
     'step0': (stand(1, yaw=-30, nod=4, L=arm(6, 10, 26, 12), R=arm(6, 10, 30, 12)), F('calm')),
     'lit': (stand(1, yaw=-40, nod=-12, lean=-3, L=arm(6, 12, 26, 12), R=arm(8, 12, 34, 12)), F('confused')),
@@ -299,20 +302,21 @@ HANDLE, LEAN = _handle()
 def town_(k):
     """The neighbors."""
     ringed = hold_('ring', 0, 'LR', (0, .02, -.04)) if k == 'kid' else None
-    dry = {'R': arm(18, 4, 62, 42, 30), 'rc': .5} if k != 'kid' else {'R': arm(14, 20, 50, 14), 'rc': .5, 'held': ringed}
+    dry = {'kid': {'R': arm(14, 20, 50, 14), 'rc': .5, 'held': ringed}, 'gran': {'R': arm(34, 6, 108, 20, 10), 'rc': 'fist'}}.get(k, {'R': arm(18, 4, 62, 42, 30), 'rc': .5})      # she has lived here for a long time: she brings her umbrella
     return {
         'stand': (stand(1, yaw=-30, tilt=3, L=arm(10, 8, 40, 14), R=arm(14, 8, 50, 16)), F('calm')),
         'look': (stand(-1, yaw=-16, nod=-26, lean=-5, L=arm(8, 12, 30, 10), R=arm(8, 12, 30, 10)), F('shock', 'oo')),
         **cycle('run', 8, lambda ph: pose(folk.run(ph, .30, 12), yaw=-84, nod=-6), F('panic', 'ah')),
-        'backs': (stand(-1, yaw=172 if k != 'red' else 156, nod=-20, lean=-5, shrug=.03, L=arm(12, 16, 40, 12), R=arm(12, 16, 40, 12), lc='fist', rc='fist'), F('shock', 'press')),
-        'backs2': (stand(1, yaw=176 if k != 'red' else 160, nod=-26, lean=-9, shrug=.05, L=arm(22, 18, 64, 12), R=arm(22, 18, 64, 12), lc='fist', rc='fist'), F('shock', 'press')),
+        'backs': (stand(-1, yaw=172 if k != 'red' else 156, nod=-20, lean=-5, shrug=.03, L=arm(12, 16, 40, 12), R=arm(12, 16, 40, 12) if k != 'gran' else dry['R'], lc='fist', rc='fist'), F('shock', 'press')),
+        'backs2': (stand(1, yaw=176 if k != 'red' else 160, nod=-26, lean=-9, shrug=.05, L=arm(22, 18, 64, 12), R=arm(22, 18, 64, 12) if k != 'gran' else dry['R'], lc='fist', rc='fist'), F('shock', 'press')),
         'stare': (stand(1, yaw=-6, nod=-6, L=arm(20, 4, 58, 40, 30) if k != 'kid' else arm(14, 20, 50, 14), lc=.5, **dry), F('blank', 'press')),
         **{f'cheer{i}': (stand(1 if i else -1, yaw=-10, nod=-8, hips=.67 + .03 * i, L=arm(150 + 14 * i, 22, 30 - 14 * i, 4), R=arm(158 - 14 * i, 22, 16 + 14 * i, 4), lc='fist', rc='fist'), F('happy', 'ah' if i else 'laugh')) for i in (0, 1)}}
 
 
 CROWD = 'gran', 'boss', 'kid', 'red', 'learner'
+GRAN = {**folk.PLAIN, **PEOPLE['gran'].get('body', {})}
 CASTING = {'you': (person('you'), YOU), 'doc': (person('doc'), DOC), 'me': (person('me'), ME), **{k: (person(k), town_(k)) for k in CROWD}}
-alive(YOU, 'gape', 'pat', 'eye'), alive(ME, 'look', 'fear', 'dry', 'awe', 'awe2', 'turn', 'peek', 'hangup'), alive(DOC, 'offer', 'shrug')
+alive(YOU, 'gape', 'pat', 'eye'), alive(ME, 'look', 'fear', 'dry', 'under', 'awe', 'awe2', 'turn', 'peek', 'hangup'), alive(DOC, 'offer', 'shrug')
 for _k in CROWD:
     alive(CASTING[_k][1], 'stand', 'look', 'stare')
 
@@ -634,7 +638,7 @@ class Lips(Stage):
             o.parent = self.top
             crew.objects.link(o)
         crew.objects.link(self.cup)
-        self.roof = put('roof', brolly(True), 0, 0, 0, .06)
+        self.roof = put('roof', brolly(True, True), 0, 0, 0, .06)
         v, u = np.mgrid[0:120, 0:120] / 120.
         rip = np.mgrid[0:150, 0:260]
         q = np.clip(np.sin(rip[1] / 9 + 2.2 * np.sin(rip[0] / 13)) * np.sin(rip[0] / 8 + 2 * np.sin(rip[1] / 17)), 0, 1) ** 3
@@ -664,8 +668,8 @@ class Lips(Stage):
         for who, x, y in (('boss', -1.18, .22), ('gran', -.56, .02), ('me', .12, -.10), ('kid', .66, -.22), ('red', 1.22, .16)):
             name = (a['me'] if who == 'me' else a['all'][who]).at(t)
             self.who[who].show(name, x, .02, y)
-            if who == 'me':
-                g = hand(ME[name][0], 'R')
+            if who == 'gran':                                       # hers. Yours is on the drill
+                g = hand(CASTING['gran'][1][name][0], 'R', GRAN)
                 self.roof.location, self.roof.rotation_euler = (x + g[0], y + .03, .02 + g[1] - .10), (0, math.radians(3 + 1.5 * math.sin(T_ * 2.2)), 0)
         self.follow(.1, -.1)
         self.look((.02, -5.9 + .35 * come, .95), (.04, .8, 1.70 + .10 * come), 41, 6, focus=6.2, shake=.006 * come, t=t)
@@ -839,7 +843,7 @@ class Mouth(Stage):
         put('nofloss', town.aboard(['PLEASE', 'DO NOT', 'FLOSS'], '1c4a34', gold=(2,), w=62, size=13), -2.06, .94, 0, .05)
         # --- the umbrella on its own, so that it is exactly where the hand is
         self.red = put('red', brolly(), 0, 0, 0, .05)
-        self.roof = put('roof', brolly(True), 0, 0, 0, .06)
+        self.roof = put('roof', brolly(True, True), 0, 0, 0, .06)
         self.spark = [fire.Sparks(f'spark{i}', 34, seed=3 + i, speed=3.4, up=.7, life=.55, size=.7) for i in range(3)]
         self.dust = self.scraps('dust', 70, (.92, .86, .74), (0, 0, .1), (.12, .1, .05), ((.7, .2, .4), (0, -.2, .2)), big=2, g=1.8, drag=2.0)
         self.chips = self.scraps('chips', 60, (.90, .84, .70), (0, 0, .1), (.5, .2, .1), ((1.1, .3, .6), (0, -.2, .9)), big=3, g=1.4, drag=2.2, seed=4)
@@ -1084,8 +1088,8 @@ class Mouth(Stage):
         for who, x, y, left in (('boss', -1.32, .30, False), ('gran', -.66, .10, False), ('me', .14, .04, False), ('kid', .72, -.12, True), ('red', 1.30, .26, True), ('learner', -1.95, .55, False)):
             name = (a['me'] if who == 'me' else a['all'][who]).at(t)
             self.who[who].show(name, x, .02, y, left)
-            if who == 'me':
-                g = hand(ME[name][0], 'R')
+            if who == 'gran':
+                g = hand(CASTING['gran'][1][name][0], 'R', GRAN)
                 self.hold(x + g[0], .02 + g[1] - .10, y - .02, 4 + 1.5 * math.sin(T_ * 2.2), self.roof)
         p = SM(t / 1.6)
         self.follow(.2, 0)
@@ -1676,7 +1680,7 @@ DO = {
     'wait_': dict(me=_act('me', (0, 'wait_'), (.92, 'take', 3), (1.333, 'runb*8', 2.1), (2.0, 'tug*8', 1.9), (2.5, 'coil', 3), (2.75, 'fly0', 2), (3.0, 'fly1', 4), (3.417, 'thrust', 2), (3.583, 'hang0', 2), (3.833, 'hang1', 4), (4.167, 'hang0', 4), (4.5, 'hang1', 4), (4.85, 'hangup', 5))),
     'bite': dict(me=_act('me', (0, 'hangup'), (.333, 'drop', 2), (.583, 'land', 2), (.833, 'in*8', 2.2), (2.6, 'peek', 0), (3.55, 'phew', 6))),
     'loom': dict(me=_act('me', (0, 'dryb')), all=_all((0, 'backs'), (.75, 'backs2', 4))),
-    'stare': dict(me=_act('me', (0, 'dry')), all=_all((0, 'stare'))),
+    'stare': dict(me=_act('me', (0, 'dry'), (.70, 'under', 5)), all=_all((0, 'stare'))),
     'nothanks': dict(you=_act('you', (0, 'gape'), (.20, 'eye', 4), (.50, 'thanks_', 5), (1.90, 'pat', 6)), doc=_act('doc', (0, 'offer'), (.80, 'back', 5), (1.55, 'shrug', 6), (2.65, 'hear', 6))),
     'giant': dict(me=_act('me', (0, 'step0'), (.30, 'stroll*8', 1.0), (1.05, 'lit', 4), (1.45, 'back*8', 1.0), (2.35, 'awe', 5), (3.3, 'awe2', 6), (6.0, 'turn', 8)))}
 

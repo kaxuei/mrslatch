@@ -8,7 +8,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
 USUAL = -25.                                                       # dB, the music alone. Voices are at -19
-UNDER = -7.5                                                       # dB more while somebody talks
+UNDER = -13.                                                       # dB more while somebody talks
 WAYS = ('fade', 'cut', 'stop')
 
 
