@@ -103,7 +103,7 @@ def wave(seed=1, w=380, h=300):
     t = np.sin(R * 15 + a * 2.0 - seed * 2.1 + 3 * s.blotch(26, seed + 2)) * .5 + .5
     v = .30 + .45 * t * np.clip(y * 1.6 + .2, 0, 1) + .35 * np.clip((y - .72) / .2, 0, 1) + (s.blotch(9, 4) - .5) * .4
     v = v + .3 * np.clip(1 - abs(R - 1.08) / .10, 0, 1)
-    s.tone(np.clip(v * .92, 0, .96), MOLTEN[:5], .5)
+    s.tone(np.clip(v * .78, 0, .86), MOLTEN[:5], .5)
     dark = (s.blotch(22, 9) > .66) & (y < .55)
     s.tone(np.clip(.5 + (s.blotch(5, 3) - .5), 0, 1), CRUST, .4, dark)
     s.glow[:] = np.where(dark, .04, .05 + .13 * np.clip(v, 0, 1) ** 1.6)
