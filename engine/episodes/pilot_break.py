@@ -1087,10 +1087,10 @@ class Front(Air):
         roll = 82 * SM((t - 1.45) / .85)
         self.scene_(t, t + 17, 12 * math.sin(t), .45 + .35 * SM(t / 2.6))
         self.hold(k, turn, pull)
-        off = t - .72                                          # the card goes its own way
+        off = t - .72                                          # the wind tears the card off the back of your seat: it comes up from below and leaves on the right
         if off > 0:
             self.card.hide_render, self.flyer.hide_render = True, False
-            self.flyer.location = (-.40 + .5 * off, .10 - .60 * off, 1.02 + .9 * off - .3 * off ** 2)
+            self.flyer.location = (-.54 + .58 * off, .02 - .30 * off, .55 + 1.95 * off - .9 * off ** 2)
             self.flyer.rotation_euler = (off * 7, off * 4, off * 5)
         self.look((-.44, -.62 - .10 * pull, 1.36), (-.42, .7, 1.12 + .22 * pull), 33, 5.6, roll=14 + roll, focus=1.2, shake=.010 + .012 * pull, t=t)
 
@@ -1564,7 +1564,7 @@ def cues():
     # his break
     out += [at('break_', 1.62, 'cloth_1', 'foley', -9, cut=.3, label='he lifts his arm'), at('break_', 4.20, 'bite_1', 'foley', 1, label='he bites'), at('break_', 4.72, 'munch_1', 'foley', -7, cut=.45, fade_out=.1, label='he chews')]
     # you have played the game
-    out += [at('grab', .70, 'e_slap', 'hit', -7, label='your hands on the stick'), at('grab', 1.02, 'rubber_1', 'foley', -4, cut=.4, label='you pull'), at('grab', 1.45, 'e_creak', 'foley', -2, cut=.9, label='everything goes sideways')]
+    out += [at('grab', .70, 'e_slap', 'hit', -7, label='your hands on the stick'), at('grab', .80, 'flap_3', 'foley', -5, cut=.45, fade_out=.1, label='the card flies off'), at('grab', 1.02, 'rubber_1', 'foley', -4, cut=.4, label='you pull'), at('grab', 1.45, 'e_creak', 'foley', -2, cut=.9, label='everything goes sideways')]
     # between the houses
     out += [at('between', .02, 'flyby_1', 'vehicle', 2, anchor='start', cut=4.1, fade_in=.05, fade_out=.2, label='the plane goes through the street'), at('between', 1.35, 'e_flag', 'foley', -3, cut=.5, label='washing'), at('between', 3.05, 'e_flag', 'foley', -4, cut=.5, label='washing'), at('between', 2.1, 'e_leaves', 'foley', -6, cut=.7, label='leaves')]
     # take a number

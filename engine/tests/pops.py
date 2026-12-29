@@ -35,7 +35,7 @@ def seen(o, eyes, turned):
     return max(max(y for _, y in p) - min(y for _, y in p), (max(x for x, _ in p) - min(x for x, _ in p)) * 9 / 16) / 2
 
 
-DUST = 'dust', 'smoke', 'ember', 'heat', 'spark', 'pop', 'snow', 'rain', 'sky', 'ray', 'glow', 'ring', 'fire', 'flame', 'bird', 'paper', 'grit', 'flash', 'splash', 'bubble', 'confetti', 'puff', 'plume', 'light', 'shine'      # comes and goes by itself
+DUST = 'gust', 'dust', 'smoke', 'ember', 'heat', 'spark', 'pop', 'snow', 'rain', 'sky', 'ray', 'glow', 'ring', 'fire', 'flame', 'bird', 'paper', 'grit', 'flash', 'splash', 'bubble', 'confetti', 'puff', 'plume', 'light', 'shine'      # comes and goes by itself
 
 
 def walk(name, only):
