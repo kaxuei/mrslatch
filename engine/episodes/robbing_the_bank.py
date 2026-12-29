@@ -301,6 +301,7 @@ def flat_mask():
 
 class Bank(Stage):
     air = (.060, .046, .034)
+    mood = 1.4, 1.2, .55
     colors = ('1a1012', 'a9713a', 'ffe6b0', .18)
     who = {}
 

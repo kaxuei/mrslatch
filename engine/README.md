@@ -66,6 +66,7 @@ People are real 3D bodies with few faces and a drawn pixel skin. From the side t
 | `tests/looks/home.py` | The dinner seen through the window, with your own eyes |
 | `tests/looks/street.py` | The street in the rain: walk, stop, your eyes, the burst, the chase |
 | `tests/looks/street_sound.py` | Its sound |
+| `tests/looks/cast.py` | Seven people of the next films in the bank hall: bodies, hats, hands, 25 feelings (`folk.FEEL`) and moves (`folk.move`) |
 | `tests/test_pixel.py` | Checks sizes, steps and feet in a few seconds |
 
 Both looks are places of the first film. To draw one moment: `python stage.py episodes/already_home.py out.png 432 768 12 8.6`.
@@ -81,16 +82,17 @@ Both looks are places of the first film. To draw one moment: `python stage.py ep
 | `episodes/robbing_the_bank.py` | You pull down your mask, and so has everybody else |
 | `stage.py` | What every place needs: lamps, fog, rain, loose bits, people who move, the camera. `python stage.py episodes/x.py out.png 270 480 8 3.5 7.2` draws single moments |
 | `surface.py` | Paints every surface itself, the way a game does, at full size for every picture. About half a second each |
-| `light.py` | Lets Blender draw only the light, at half size and only when somebody moves, cleans it, lays it on the painted surfaces, then the blur of the lens and the film's colors. In between, the light follows the things it fell on |
+| `light.py` | Lets Blender draw only the light, at a third of the size and only when somebody moves, cleans it, adds the shadows where things touch (`touch`) and the character of the place (`mood`: how deep the shadows are and how much color the lamps have; each place can set its own), lays it on the painted surfaces with one light for each whole square, then the blur of the lens and the film's colors. In between, the light follows the things it fell on |
 | `between.py` | Where the camera and everybody are, whether new light is needed, and the rain. Each film leaves a `film.log` that says how often light was drawn |
 | `paint.py` | Painted metal, polished tiles, pixel writing on signs and screens |
-| `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. Needs the Real SFX skill once (`REAL_SFX` = its folder). The result is kept in `sfx/`, so your PC doesn't need it |
+| `soundtrack.py` | Makes a film's finished sound from its `cues()`: which sound sits on which moment. A film can give each place its own echo: `ROOMS = {'Lobby': 'stone', 'Vault': 'metal'}`. Needs the Real SFX skill once (`REAL_SFX` = its folder). The result is kept in `sfx/`, so your PC doesn't need it |
 | `sfx/` | The finished sound of each film |
 | `real_sound.py` | An older, simpler way to add recordings. The street test still uses it |
 | `sounds/` | About 100 public-domain recordings (CC0) from FSD50K, the Freesound team's dataset, and about 45 sounds computed by [Earshot](https://github.com/Leonxlnx/earshot), which learned them from public-domain recordings. `CREDITS.csv` says where each one is from |
 | `cut_sounds.py` | How the recordings were cut. Only needed to change them |
 | `finish.py` | Joins pictures, word cards and sound into a phone-ready video |
 | `film.py` | All of it in one command |
+| `tests/test_sound.py` | Checks the echo of each place (`voice.ROOMS`) and that a phone can play the low blows |
 | `tests/test_films.py` | Checks every film for gaps, words that are too long or too short on screen, and sound that cracks |
 
 A film file holds `SHOTS` (from, to, place, moment), `WORDS` (from, to, text, height) and `cues()`: one clear sound for each thing you see, at most three in any half second. The words are Lilita One and the signs are Pixelify Sans, both under the SIL Open Font License (`fonts/`). The last of two rows is gold: put the important words there.

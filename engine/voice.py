@@ -65,9 +65,44 @@ def words_of(film, lines, shots=(), hold=.45):
     return out
 
 
-def shape(x, how):
-    """The same voice on a phone, behind glass, or in the street. Gives two ears back."""
-    n = 2 ** math.ceil(math.log2(len(x) + SR))
+# how a place answers: metres to the nearest wall, how loud (dB), how long it rings (seconds), and up to which tone
+ROOMS = {'street': (7., -15, .8, 2200), 'hall': (13., -13, 1.2, 3600), 'stone': (8., -14, .9, 3000), 'room': (2.6, -16, .32, 4200), 'metal': (3.2, -11, 1.0, 6000),
+         'car': (.8, -15, .10, 2600), 'cabin': (1.6, -16, .22, 3000), 'church': (18., -11, 2.2, 2800), 'mouth': (.7, -9, .30, 1200), 'field': (30., -24, .5, 1500)}
+
+
+def echo(x, room, seed=1):
+    """Only what the walls give back, for two ears: a few clear first answers, then a tail that gets darker."""
+    size, wet, seconds, dark = ROOMS[room]
+    x = x if x.ndim == 2 else np.stack([x, x], 1)
+    n = int((seconds + size / 343 * 4) * SR)
+    t, r = np.arange(n) / SR, np.random.default_rng(seed)
+    N = 2 ** math.ceil(math.log2(len(x) + n))
+    f = np.fft.rfftfreq(N, 1 / SR)
+    band = 1 / (1 + (170 / np.maximum(f, 1)) ** 4) / (1 + (f / dark) ** 4)
+    dry, out = np.fft.rfft(x.mean(1), N), np.zeros_like(x)
+    for ear in (0, 1):
+        late = size / 343 * 2.2
+        ir = r.standard_normal(n) * 10 ** (-3 * t / seconds) * np.clip((t - late * .6) / late, 0, 1)
+        ir /= np.sqrt((ir ** 2).sum()) + 1e-9
+        for i in range(6):
+            ir[int(size / 343 * (1 + i * .62 + .25 * r.random()) * SR)] += .42 * .74 ** i * r.choice((-1, 1))
+        out[:, ear] = np.fft.irfft(dry * np.fft.rfft(ir / np.sqrt((ir ** 2).sum()), N) * band, N)[:len(x)] * 10 ** (wet / 20)
+    return out
+
+
+def small_speaker(x, much=.9):
+    """A phone cannot play the low part of a blow. It can play the overtones, and the ear then hears the low part too."""
+    N = 2 ** math.ceil(math.log2(len(x) + 1))
+    f = np.maximum(np.fft.rfftfreq(N, 1 / SR), 1)
+    m = np.fft.irfft(np.fft.rfft(x.mean(1), N) / (1 + (f / 115) ** 8) / (1 + (32 / f) ** 4), N)
+    top = np.abs(m).max() + 1e-9
+    y = np.fft.irfft(np.fft.rfft(np.tanh(np.maximum(m, 0) / top * 3) * top, N) / (1 + (150 / f) ** 8) / (1 + (f / 420) ** 6), N)[:len(x)]
+    return x + much * y[:, None]
+
+
+def shape(x, how, room=None):
+    """The same voice on a phone, behind glass, or in the street. Gives two ears back. room: the place answers in its own way."""
+    n = 2 ** math.ceil(math.log2(len(x) + (3 if room else 1) * SR))
     f, X = np.fft.rfftfreq(n, 1 / SR), np.fft.rfft(x, n)
     low = lambda hz, k: 1 / (1 + (f / hz) ** (2 * k))
     high = lambda hz, k: 1 / (1 + (hz / np.maximum(f, 1)) ** (2 * k))
@@ -85,6 +120,8 @@ def shape(x, how):
         y = y + .35 * back(X * low(260, 2) * high(90, 2))
         return np.stack([y, y], 1)
     out = np.stack([y, y], 1)
+    if room:
+        return (out + echo(out, room) * 1.25)[:n]
     wet, late, dark = {'near': (.10, .28, 2600), 'street': (.24, .75, 2200)}[how]
     r = np.random.default_rng(3)
     k = int(late * SR)
@@ -105,12 +142,12 @@ def level_of(y):
     return 10 * math.log10(k.mean() + 1e-12)
 
 
-def mix(film, lines, x, speech=-19., under=-8.):
-    """x: the finished effects, two ears. The voices go on top, everything else steps back a little while somebody talks."""
+def mix(film, lines, x, speech=-19., under=-8., where=lambda t: None):
+    """x: the finished effects, two ears. The voices go on top, everything else steps back a little while somebody talks. where(t): the room at that moment."""
     v, duck = np.zeros_like(x), np.zeros(len(x))
     for q in lines:
         c = clip(film, q['name'])
-        y = shape(c, q['how'])
+        y = shape(c, q['how'], where(q['t']))
         y *= 10 ** ((speech + q['db'] - level_of(y)) / 20)
         p = q['pan']
         y = y * np.array([math.cos((p + 1) * math.pi / 4), math.sin((p + 1) * math.pi / 4)]) * math.sqrt(2)

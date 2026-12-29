@@ -4,6 +4,7 @@ import math
 import zlib
 import bpy
 import numpy as np
+from numba import njit
 
 TX = .005                                                   # one pixel is 5 mm
 STAMP = {}                                                  # what every thing that can change looks like now (between.py)
@@ -22,7 +23,7 @@ def pal(*hexes):
 
 SKIN = {'warm': pal('5a2a2b', '8a4537', 'b56a4a', 'd8936a', 'eeb68a', 'fbd3a9'),
         'deep': pal('2f1620', '53292a', '7a4031', 'a05b3e', 'c17a50', 'dc9c6d'),
-        'fair': pal('7b3b3f', 'b0645a', 'd98f78', 'f0b496', 'fbd2b5', 'ffe8d2')}
+        'fair': pal('74383a', 'a85c4e', 'cf8468', 'e6a684', 'f1bf9d', 'f9d4b6')}
 
 
 class Skin:
@@ -265,21 +266,61 @@ def slab(name, s, at=(0, 0, 0), thick=.02, turn=0., pixel=TX, sss=0., tile=.0011
 def bloom(a, power=.35, over=.72):
     """Bright things spill a little light onto what is next to them. a: 0 to 1, height x width x 3."""
     import cv2
-    a = a.astype(np.float32)
-    hot = np.clip(a.max(2, keepdims=True) - over, 0, 1) / (1 - over) * a
-    out, k = a.copy(), a.shape[1] / 1080
-    for size, w, n in ((6, .5, 2), (20, .3, 6), (60, .2, 15)):       # a wide soft glow looks the same worked out on a small copy
-        q = cv2.resize(hot, (max(a.shape[1] // n, 1), max(a.shape[0] // n, 1)), interpolation=cv2.INTER_AREA)
-        out += cv2.resize(cv2.GaussianBlur(q, (0, 0), max(size * k / n, .5)), a.shape[1::-1], interpolation=cv2.INTER_CUBIC) * w * power * 2
-    return np.clip(out, 0, 1)
+    a = np.ascontiguousarray(a, np.float32)
+    h, w = a.shape[:2]
+    hot, k, up = _hot(a, over), w / 1080, None
+    for size, much, n in ((60, .2, 15), (20, .3, 6), (6, .5, 2)):    # a wide soft glow looks the same worked out on a small copy
+        small = (max(w // n, 1), max(h // n, 1))
+        q = cv2.GaussianBlur(hot if n == 2 else cv2.resize(hot, small, interpolation=cv2.INTER_AREA), (0, 0), max(size * k / n, .5)) * (much * power * 2)
+        up = q if up is None else q + cv2.resize(up, q.shape[1::-1], interpolation=cv2.INTER_CUBIC)
+    return _add(a, cv2.resize(up, (w, h), interpolation=cv2.INTER_LINEAR))
+
+
+@njit(cache=True, fastmath=True)
+def _hot(a, over):
+    """What is brighter than `over`, at half size."""
+    h, w = a.shape[0] // 2, a.shape[1] // 2
+    out = np.zeros((h, w, 3), np.float32)
+    for y in range(h):
+        for x in range(w):
+            for j in range(2 * y, 2 * y + 2):
+                for i in range(2 * x, 2 * x + 2):
+                    b, g, r = a[j, i, 0], a[j, i, 1], a[j, i, 2]
+                    k = min(max(max(b, g, r) - over, 0), 1) / (1 - over) / 4
+                    out[y, x, 0] += k * b
+                    out[y, x, 1] += k * g
+                    out[y, x, 2] += k * r
+    return out
+
+
+@njit(cache=True, fastmath=True)
+def _add(a, b):
+    out = np.empty(a.shape, np.float32)
+    for y in range(a.shape[0]):
+        for x in range(a.shape[1]):
+            for q in range(3):
+                out[y, x, q] = min(max(a[y, x, q] + b[y, x, q], 0), 1)
+    return out
 
 
 def grade(a, dark, middle, light, k=.2, rich=.15):
     """Every place has its own colors: shadows lean to `dark`, lamps to `light`. a: 0 to 1, blue green red. rich: more color in the middle tones."""
-    y = a @ np.array([.0722, .7152, .2126], np.float32)
     n = np.linspace(0, 1, 256)
     c = np.stack([np.interp(n, (0, .5, 1), q) for q in pal(dark, middle, light).T[::-1]], 1)
     c = np.clip(c * (n / np.maximum(c @ np.array([.0722, .7152, .2126]), 1e-3))[:, None], 0, 1.2).astype(np.float32)
-    k = k * (1 - .7 * np.clip((a[..., 2:] - a[..., :1]) * 4, 0, 1))  # skin and yellow cloth stay what they are
-    out = a * (1 - k) + c[np.clip(y * 255, 0, 255).astype(np.uint8)] * k
-    return np.clip(y[..., None] + (out - y[..., None]) * (1 + rich * 4 * y * (1 - y))[..., None], 0, 1)
+    return _grade(a.astype(np.float32), c, k, rich)
+
+
+@njit(cache=True, fastmath=True)
+def _grade(a, c, k, rich):
+    out = np.empty(a.shape, np.float32)
+    for i in range(a.shape[0]):
+        for j in range(a.shape[1]):
+            b, g, r = a[i, j]
+            y = b * .0722 + g * .7152 + r * .2126
+            t = c[int(min(max(y * 255, 0), 255))]
+            h = k * (1 - .7 * min(max((r - b) * 4, 0), 1))        # skin and yellow cloth stay what they are
+            m = 1 + rich * 4 * y * (1 - y)
+            for q in range(3):
+                out[i, j, q] = min(max(y + (a[i, j, q] * (1 - h) + t[q] * h - y) * m, 0), 1)
+    return out

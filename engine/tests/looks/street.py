@@ -312,7 +312,7 @@ NIGHT = ('0a1030', '2f5f80', 'ffcf86', .16)                      # shadows, midd
 
 
 class Street(Home):
-    sky, burst, colors = None, 0., NIGHT
+    sky, burst, colors, mood = None, 0., NIGHT, (1.35, 1.2, .4)
     def more(self):
         self.you = cutouts.sprites('you2', caller, POSES, P)
         wrong = dict(eye='pin', mouth='grin', brow='up')

@@ -16,6 +16,8 @@ import surface
 from surface import FAST
 
 F = np.float32
+TIMES = 3                                                      # the light is drawn this many times smaller than the picture
+TOUCH, REACH = .75, .16                                        # how dark it gets where things touch, and how far that reaches, in metres
 
 
 # ---------- the cleaner ----------
@@ -91,21 +93,23 @@ def layers(path):
 
 class Lamp:
     """Lets Blender work out the light, and nothing but the light."""
-    def __init__(self, s, times=2):
+    def __init__(self, s):
         self.s, self.path = s, f'{"/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir()}/light_{os.getpid()}.exr'
         v, m, c = s.view_layers[0], s.render.image_settings, s.cycles
         v.use_pass_diffuse_color = v.use_pass_glossy_color = v.use_pass_emit = True
         m.media_type, m.file_format, m.exr_codec, m.color_depth, m.use_exr_interleave = 'MULTI_LAYER_IMAGE', 'OPEN_EXR_MULTILAYER', 'NONE', '16', True
         c.use_denoising, c.pixel_filter_type, c.filter_width = False, 'BOX', 1.
-        s.render.resolution_percentage, self.rounds = 100 // times, c.samples
+        self.rounds = c.samples
 
     def draw(self, more=1):
         """The light on everything (the color of the things taken out of it), and how shiny each spot is."""
         c, d = self.s.cycles, self.s.camera.data.dof
         c.samples, c.seed, on, d.use_dof = self.rounds * more, c.seed + 1, d.use_dof, False      # blur is added at the end (focus)
-        self.s.render.filepath = self.path
+        r = self.s.render
+        size, r.filepath = (r.resolution_x, r.resolution_y), self.path
+        r.resolution_x, r.resolution_y = size[0] // TIMES, size[1] // TIMES
         bpy.ops.render.render(write_still=True)
-        d.use_dof = on
+        (r.resolution_x, r.resolution_y), d.use_dof = size, on
         q = layers(self.path)
         os.remove(self.path)
         a, e, g, k = (np.dstack([next(v for n, v in q.items() if n.endswith(f'{t}.{x}')) for x in 'RGB']) for t in ('Combined', 'Emission', 'Glossy Color', 'Diffuse Color'))
@@ -180,38 +184,69 @@ def follow(Lo, do, bo, ko, po, fo, d, b, k, f, move, near):
     return out, sure
 
 
+TURNS = np.array([(np.cos(i * 2.39996), np.sin(i * 2.39996), np.sqrt((i + .5) / 20)) for i in range(20)], F)
+
+
 @njit(**FAST)
-def lay(L, d, b, k, p, C, E, N, B, K, n):
-    """The picture: light times color plus glow, for every pixel, with each of its spots lit by the light that fell on that same thing. n: spots across one pixel, the light's pixels are twice as large as a pixel."""
+def touch(d, b, k, flat, f):
+    """How much light still gets in where things touch: under shoes, in corners, between boards. 1: all of it."""
+    h, w = k.shape
+    out = np.ones((h, w), np.float32)
+    for y in range(h):
+        for x in range(w):
+            i = k[y, x]
+            if i == 0 or b[y, x] <= 0 or flat[i]:
+                continue
+            z = 1 / b[y, x]
+            px, py, r, t = (x + .5 - w * .5) / f * z, -(y + .5 - h * .5) / f * z, min(REACH * f / z, 60.), 0.
+            if r < 1.5:
+                continue
+            for q in range(len(TURNS)):
+                X, Y = int(x + TURNS[q, 0] * TURNS[q, 2] * r + .5), int(y + TURNS[q, 1] * TURNS[q, 2] * r + .5)
+                if X < 0 or Y < 0 or X >= w or Y >= h or b[Y, X] <= 0:
+                    continue
+                Z = 1 / b[Y, X]
+                vx, vy, vz = (X + .5 - w * .5) / f * Z - px, -(Y + .5 - h * .5) / f * Z - py, z - Z
+                g = np.sqrt(vx * vx + vy * vy + vz * vz) + 1e-6
+                t += max((vx * d[y, x, 0] + vy * d[y, x, 1] + vz * d[y, x, 2]) / g - .15, 0.) * max(1 - g / (REACH * 1.6), 0.)
+            out[y, x] = 1 - TOUCH * min(t / len(TURNS) * 3.2, 1.)
+    return out
+
+
+@njit(**FAST)
+def lay(L, d, b, k, p, C, E, N, A, B, K, T, n, m):
+    """The picture: light times color plus glow, for every pixel, with each of its spots lit by the light that fell on that same thing. n: spots across one pixel, m: spots across one of the light's pixels.
+    A whole square of a surface gets one light, the light in its middle, as if it had been painted by hand."""
     H, W = K.shape
-    h, w, m = H // n, W // n, 2 * n
+    h, w = H // n, W // n
     out = np.zeros((h, w, 3), np.float32)
     lh, lw = k.shape
     l = np.zeros(4, np.float32)
     for y in range(h):
+        old, last, ox, oy, oz = -1, -2, 0., 0., 0.
         for x in range(w):
-            old, ox, oy, oz = -1, 0., 0., 0.
             for v in range(y * n, y * n + n):
                 for u in range(x * n, x * n + n):
-                    i = K[v, u]
+                    i, s0 = K[v, u], T[v, u]
                     nx, ny, nz = N[v, u, 0], N[v, u, 1], N[v, u, 2]
-                    if i != old or nx * ox + ny * oy + nz * oz < .999:
-                        old, ox, oy, oz = i, nx, ny, nz
-                        a, c = (x + .5) / 2 - .5, (y + .5) / 2 - .5
-                        x0, y0 = int(np.floor(a)), int(np.floor(c))
-                        for r in range(3):                      # look close by first, then further
-                            t = 0.
+                    if i != old or s0 != last or (s0 < 0 and (v % n == 0 and u % n == 0)) or nx * ox + ny * oy + nz * oz < .999:
+                        old, last, ox, oy, oz = i, s0, nx, ny, nz
+                        for r in range(6):                      # look close by first, then further; then the same from the spot itself
+                            if r % 3 == 0:
+                                a, c, z = ((A[v, u, 0] + .5) / m - .5, (A[v, u, 1] + .5) / m - .5, A[v, u, 2]) if r == 0 else ((u + .5) / m - .5, (v + .5) / m - .5, B[v, u])
+                                x0, y0 = int(np.floor(a)), int(np.floor(c))
+                            j, t = r % 3, 0.
                             l[:] = 0
-                            for Y in range(max(y0 - r, 0), min(y0 + 2 + r, lh)):
-                                for X in range(max(x0 - r, 0), min(x0 + 2 + r, lw)):
-                                    g = max(1 - abs(a - X) / (1 + r), 0.) * max(1 - abs(c - Y) / (1 + r), 0.) + 1e-3
+                            for Y in range(max(y0 - j, 0), min(y0 + 2 + j, lh)):
+                                for X in range(max(x0 - j, 0), min(x0 + 2 + j, lw)):
+                                    g = max(1 - abs(a - X) / (1 + j), 0.) * max(1 - abs(c - Y) / (1 + j), 0.) + 1e-3
                                     if k[Y, X] != i:
                                         g *= 1e-5
                                     else:
                                         s = max(nx * d[Y, X, 0] + ny * d[Y, X, 1] + nz * d[Y, X, 2], 0.)
                                         s *= s
                                         s *= s
-                                        g *= (s * s + 1e-3) * (p[Y, X] * p[Y, X] + .003) * (1. if abs(b[Y, X] / max(B[v, u], 1e-9) - 1) < .03 else .01)
+                                        g *= (s * s + 1e-3) * (p[Y, X] * p[Y, X] + .003) * (1. if abs(b[Y, X] / max(z, 1e-9) - 1) < .03 else .01)
                                     t += g
                                     for q in range(4):
                                         l[q] += L[Y, X, q] * g
@@ -223,6 +258,24 @@ def lay(L, d, b, k, p, C, E, N, B, K, n):
                         out[y, x, q] += (l[q] * (C[v, u, q] * (1 - l[3]) + l[3]) if i else 0.) + E[v, u, q]
             for q in range(3):
                 out[y, x, q] /= n * n
+    return out
+
+
+@njit(**FAST)
+def mood(L, dark, flat, contrast, color, middle):
+    """The light of a place gets a character: lamps make clear pools, shadows get deep, and the color of a lamp shows. dark: from touch().
+    People (flat) get half of it, so faces stay clear, and a strong lamp does not burn them out. What mirrors the room keeps what it mirrors."""
+    out = np.empty(L.shape, np.float32)
+    for y in range(L.shape[0]):
+        for x in range(L.shape[1]):
+            v = .21 * L[y, x, 0] + .72 * L[y, x, 1] + .07 * L[y, x, 2]
+            w = max(1 - 3 * L[y, x, 3], 0.)
+            k = min(max(((v + .02) / middle) ** ((contrast - 1) * w * (.5 if flat[y, x] else 1.)), .35), 1.12) * (1 - (1 - dark[y, x]) * w)
+            if flat[y, x] and v > .9:
+                k *= (.9 + (v - .9) * .3) / v
+            for q in range(3):
+                out[y, x, q] = max(v + (L[y, x, q] - v) * (1 + (color - 1) * w), 0.) * k
+            out[y, x, 3] = L[y, x, 3]
     return out
 
 
@@ -260,7 +313,7 @@ class Light:
     def on(self, low, view):
         """This light on the things of another moment, and how sure it is."""
         (_, do, bo, ko, po, _), (_, d, b, k, _, _), n = self.low, low, self.names
-        return follow(self.L, do, bo, n[ko], po, self.view.f / 2, d, b, n[k], view.f / 2, ways(self.view, view, n), .03)
+        return follow(self.L, do, bo, n[ko], po, self.view.f / TIMES, d, b, n[k], view.f / TIMES, ways(self.view, view, n), .03)
 
 
 def calm(L, low, view, last):
@@ -282,13 +335,16 @@ def mix(low, view, before, after, k):
 
 class Eye:
     """Everything needed to film one place."""
-    def __init__(self, s):
+    def __init__(self, s, mood=(1.45, 1.2, .8)):
+        """mood: how deep the shadows are (1: as they fall), how much color the light has, and how bright `middle` is."""
+        self.mood = mood
         self.painter, self.table = surface.Painter(s), film(s)
         self.lamp = Lamp(s)
+        self.flat = np.array([False] + ['who' in o for o in s.objects])      # people are flat pictures
 
     def see(self, view):
         q, air = self.painter.paint(view)
-        return q, air, small(*q[:1], *q[2:5], 2 * self.painter.times)
+        return q, air, small(*q[:1], q[2], *q[4:6], TIMES * self.painter.times)
 
     def light(self, view, seen, last=None, more=1):
         L, shine = self.lamp.draw(more)
@@ -298,8 +354,9 @@ class Eye:
 
     def picture(self, view, seen, L):
         """0 to 255, blue green red, and the distance of each pixel."""
-        (C, E, N, B, K, _), air, (_, d, b, k, p, _) = seen
-        a, n = lay(L.astype(F), d, b, k, p, C, E, N, B, K, self.painter.times), self.painter.times
+        (C, E, N, A, B, K, _, T), air, (_, d, b, k, p, _) = seen
+        L = mood(L.astype(F), touch(d, b, k, self.flat, view.f / TIMES), self.flat[k], *self.mood)
+        a, n = lay(L, d, b, k, p, C, E, N, A, B, K, T, self.painter.times, TIMES * self.painter.times), self.painter.times
         Z = B[n // 2::n, n // 2::n]
         Z = np.where(Z > 0, 1 / np.maximum(Z, 1e-9), 1e4).astype(F)
         self.painter.done(seen[0])

@@ -268,6 +268,7 @@ class Stage:
     air = (.022, .034, .068)
     sky = None                                                 # the rain of this moment
     burst = 0.                                                 # how much a blow lights everything up right now
+    mood = 1.45, 1.2, .8                                       # deep shadows, strong lamp colors, how bright the middle is (light.mood)
     colors = None                                              # shadows, middle, light, how strong (pixel.grade)
 
     def __init__(self, w, h, spp):
@@ -401,7 +402,7 @@ def main():
             pixel.STAMP.clear()
             pace.NOW[0] = None
             now[:2] = place, place(*size)
-            now[2] = light.Eye(now[1].s)
+            now[2] = light.Eye(now[1].s, now[1].mood)
         pace.NOW[0], now[1].burst = t, 0.
         getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
         return between.View(now[1].s), dict(sky=now[1].sky, place=now[1], glare=now[1].burst)

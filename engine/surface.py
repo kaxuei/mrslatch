@@ -8,6 +8,7 @@ import pixel
 
 FAST = dict(cache=True, fastmath=True, nogil=True, error_model='numpy')
 NEAR = .02
+RELIEF = .55                                                   # how strongly raised edges catch the light
 
 
 @njit(**FAST)
@@ -58,10 +59,11 @@ def fill(P, f, w, h, B, W):
 
 
 @njit(**FAST)
-def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K):
-    """Color, glow and direction for each spot. spec: for each material where its picture starts, its width and height, if it has directions, and flat values."""
+def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K, A, T):
+    """Color, glow and direction for each spot; and the middle of the square it belongs to (A: right, down, 1 / distance; T: which square).
+    spec: for each material where its picture starts, its width and height, if it has directions, and flat values."""
     old, m, i0, tw, th, turn = -1, 0, 0, 0, 0, False
-    nx = ny = nz = ux = uy = uz = vx = vy = vz = u0 = v0 = ax = ay = az = bx = by = bz = 0.
+    nx = ny = nz = ux = uy = uz = vx = vy = vz = u0 = v0 = ax = ay = az = bx = by = bz = uu = uv = vv = 0.
     for y in range(h):
         for x in range(w):
             t = W[y, x] - 1
@@ -86,7 +88,8 @@ def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K):
                 u0, v0 = UV[t, 0, 0] * tw - ux * a0 - uy * a1 - uz * a2, UV[t, 0, 1] * th - vx * a0 - vy * a1 - vz * a2
                 g = np.sqrt(g)
                 nx, ny, nz = nx * g, ny * g, nz * g
-                k = ux * ux + uy * uy + uz * uz
+                uu, uv, vv = ux * ux + uy * uy + uz * uz, ux * vx + uy * vy + uz * vz, vx * vx + vy * vy + vz * vz
+                k = uu
                 turn = spec[m, 3] > 0 and k > 0
                 if turn:                                        # along the picture, up the picture
                     k = 1 / np.sqrt(k)
@@ -95,17 +98,31 @@ def shade(P, UV, O, M, spec, tex, f, w, h, B, W, C, E, N, K):
                     k = 1. if bx * vx + by * vy + bz * vz > 0 else -1.
                     bx, by, bz = bx * k, by * k, bz * k
             K[y, x], qx, qy, qz = O[t], nx, ny, nz
+            A[y, x, 0], A[y, x, 1], A[y, x, 2], T[y, x] = x, y, B[y, x], -1
             if i0 < 0:
                 for i in range(3):
                     C[y, x, i], E[y, x, i] = spec[m, 4 + i], spec[m, 7 + i]
             else:
-                i = min(max(int(np.floor(u0 + ux * px + uy * py + uz * pz)), 0), tw - 1)
-                j = min(max(int(np.floor(v0 + vx * px + vy * py + vz * pz)), 0), th - 1)
-                T = tex[i0 + j * tw + i]
+                du, dv = u0 + ux * px + uy * py + uz * pz, v0 + vx * px + vy * py + vz * pz
+                i, j = min(max(int(np.floor(du)), 0), tw - 1), min(max(int(np.floor(dv)), 0), th - 1)
+                q = tex[i0 + j * tw + i]
+                T[y, x], du, dv, k = i0 + j * tw + i, i + .5 - du, j + .5 - dv, uu * vv - uv * uv
+                g, s = 0., 0.                                   # how far it is to the middle of this square, along the surface
+                if k > 1e-6 * uu * vv:
+                    g, s = (du * vv - dv * uv) / k, (dv * uu - du * uv) / k
+                elif uu > vv:
+                    g = du / uu
+                elif vv > 0:
+                    s = dv / vv
+                cz = pz + g * uz + s * vz
+                if q[7] > 0:                                    # wet or polished: a mirror has no squares
+                    T[y, x] = -1
+                elif cz < -NEAR:
+                    A[y, x, 0], A[y, x, 1], A[y, x, 2] = w * .5 - f * (px + g * ux + s * vx) / cz - .5, h * .5 + f * (py + g * uy + s * vy) / cz - .5, -1 / cz
                 for i in range(3):
-                    C[y, x, i], E[y, x, i] = T[i], T[i] * T[3]
+                    C[y, x, i], E[y, x, i] = q[i], q[i] * q[3]
                 if turn:                                        # which way this pixel of a person faces
-                    qx, qy, qz = ax * T[4] + bx * T[5] + nx * T[6], ay * T[4] + by * T[5] + ny * T[6], az * T[4] + bz * T[5] + nz * T[6]
+                    qx, qy, qz = ax * q[4] + bx * q[5] + nx * q[6], ay * q[4] + by * q[5] + ny * q[6], az * q[4] + bz * q[5] + nz * q[6]
                     k = 1 / max(np.sqrt(qx * qx + qy * qy + qz * qz), 1e-9)
                     qx, qy, qz = qx * k, qy * k, qz * k
             if not turn and qx * px + qy * py + qz * pz > 0:
@@ -160,14 +177,14 @@ class Painter:
 
     def room(self, h, w):
         """Empty sheets to paint on. Give them back with done()."""
-        q = self.free[h, w].pop() if self.free.get((h, w)) else tuple(np.zeros((h, w, 3), np.float32) for _ in range(3)) + (np.zeros((h, w), np.float32), np.zeros((h, w), np.int32), np.zeros((h, w), np.int32))
-        for a in q:
+        q = self.free[h, w].pop() if self.free.get((h, w)) else tuple(np.zeros((h, w, 3), np.float32) for _ in range(4)) + (np.zeros((h, w), np.float32),) + tuple(np.zeros((h, w), np.int32) for _ in range(3))
+        for a in q[:7]:
             a[:] = 0
         q[1][:] = self.s.world.color
         return q
 
     def done(self, q):
-        self.free.setdefault(q[3].shape, []).append(q)
+        self.free.setdefault(q[4].shape, []).append(q)
 
     @staticmethod
     def pixels(i):
@@ -180,9 +197,15 @@ class Painter:
         t, a = self.skin[m], self.start[m]
         c, more = self.pixels(t['color']), self.pixels(t['more'])
         q = self.tex[a:a + len(c)]
-        q[:, :3], q[:, 3] = LIN[np.rint(c * 255).astype(int)], more[:, 2]
+        q[:, :3], q[:, 3], q[:, 7] = LIN[np.rint(c * 255).astype(int)], more[:, 2], more[:, 1] < .3
         if 'faces' in t:
             q[:, 4:7] = self.pixels(t['faces']) * 2 - 1
+        else:                                                   # relief: the upper edge of a brick or a board catches the light, the lower edge is dark
+            w, h = t['color'].size
+            up = more[:, 0].reshape(h, w)
+            e = up - np.roll(up, -1, 0) * (np.arange(h) < h - 1)[:, None] - up * (np.arange(h) == h - 1)[:, None] + .5 * np.diff(up, axis=1, prepend=up[:, :1])
+            e = np.sign(e) * np.maximum(np.abs(e) - .32, 0) * RELIEF
+            q[:, :3] *= (1 + np.clip(e, -.45, .8) * (more[:, 2].reshape(h, w) < .05)).reshape(-1, 1)
 
     def mesh(self, o):
         me = o.data
@@ -210,7 +233,7 @@ class Painter:
         return q
 
     def paint(self, view):
-        """(color, glow, direction, 1 / distance, thing, triangle) for `times` x `times` spots in each pixel; and the glow of the air for each pixel."""
+        """(color, glow, direction, middle of its square, 1 / distance, thing, triangle, square) for `times` x `times` spots in each pixel; and the glow of the air for each pixel."""
         for k, v in pixel.STAMP.items():
             if self.seen.get(k) != v:
                 self.seen[k] = v
@@ -238,9 +261,9 @@ class Painter:
             O.append(np.full(len(uv), i + 1, np.int32))
             M.append(np.full(len(uv), self.names[o.data.materials[0].name], np.int32))
         P, UV, O, M = (np.concatenate(q) for q in (P, UV, O, M))
-        q = C, E, N, B, K, W = self.room(h, w)
+        q = C, E, N, A, B, K, W, T = self.room(h, w)
         fill(P, f, w, h, B, W)
-        shade(P, UV, O, M, self.flat(), self.tex, f, w, h, B, W, C, E, N, K)
+        shade(P, UV, O, M, self.flat(), self.tex, f, w, h, B, W, C, E, N, K, A, T)
         G = np.zeros((view.h, view.w, 3), np.float32)
         for o, m in air:
             n = o.active_material.node_tree.nodes

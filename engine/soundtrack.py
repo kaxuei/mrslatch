@@ -68,11 +68,19 @@ def main(film):
     x, _ = sf.read(f'{w}/{name}_sfx_track_in_mix_level.wav')
     n = round(end * SR)
     x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]
-    if getattr(f, 'HALL', None):
+    import voice
+    rooms = getattr(f, 'ROOMS', None)                            # {place: how it answers}, by the name of the place. Without it: HALL
+    where = lambda t: rooms.get(next((s[2].__name__ for s in f.SHOTS if s[0] <= t < s[1]), None)) if rooms else None
+    if rooms:
+        x = voice.small_speaker(x)
+        dry, moments = x.copy(), np.arange(n) / SR
+        for r in sorted(set(rooms.values())):                    # the echo of a place rings on over the cut
+            on = np.any([(moments >= s[0]) & (moments < s[1]) for s in f.SHOTS if rooms.get(s[2].__name__) == r], 0)
+            x += voice.echo(dry * on[:, None], r)
+    elif getattr(f, 'HALL', None):
         x = room(x, *f.HALL)
     if getattr(f, 'LINES', None):
-        import voice
-        x, v = voice.mix(name, f.LINES, x)
+        x, v = voice.mix(name, f.LINES, x, where=where)
         sf.write(f'{w}/voice_only.wav', v, SR, subtype='PCM_16')
     x[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))[:, None]
     k = min(1, .89 / np.abs(x).max())

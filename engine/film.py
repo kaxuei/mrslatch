@@ -3,7 +3,7 @@ preview: small and quick, to judge the movement (360 x 640)
 sharp:   648 x 1152, made larger at the end
 full:    full size (1080 x 1920) with few rounds of light; this is the one to post from a computer without a graphics card
 final:   full size with many rounds of light; this one wants a graphics card
-Every picture is painted anew (surface.py). The light is drawn at half size, and only when somebody moves (light.py). It picks up where it stopped. Pictures are in out/<name>_<kind>/, the video next to them."""
+Every picture is painted anew (surface.py). The light is drawn at a third of the size, and only when somebody moves (light.py). It picks up where it stopped. Pictures are in out/<name>_<kind>/, the video next to them."""
 import glob
 import os
 import subprocess

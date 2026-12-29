@@ -62,6 +62,13 @@ check('the run is a perfect circle', np.abs(a - b).max() < 1e-4)
 r = [np.array([v.co[:] for v in (p.pose(cloth=(b, 0)), p.parts['coat'].o)[1].data.vertices]) for b in (0., .1)]
 move = np.abs(r[1] - r[0]).max(1)
 check('the hem swings and the shoulders stay', move[r[0][:, 2] < .75].max() > .08 and move[r[0][:, 2] > 1.05].max() < 1e-4)
+# every feeling has a face of its own
+faces = {}
+for k, q in folk.FEEL.items():
+    p.look_like(**q)
+    faces[k] = p.face_skin(p.parts['head'].skin.w, p.parts['head'].skin.h).c.round(3).tobytes()
+check('every feeling can be drawn and looks different', len(set(faces.values())) == len(faces), f'{len(faces)} feelings')
+p.look_like(**folk.FEEL['calm'])
 # streaks: the person stays where it was, the colors only trail behind
 t = cutouts.smear(s, 1, 0, 10)
 check('streaks trail behind and cover nothing of the person', t.a[:, 10:-10][s.a].all() and t.a[:, :10].any() and not t.a[:, -10:].any())
@@ -82,9 +89,11 @@ wall = pixel.slab('wall', k, (0, .5, -.3), .02, pixel=.012)     # each strip is 
 o.hide_render, o.location, o.rotation_euler = False, (0, 0, .05), (0, .2, .5)
 o.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1
 S.view_layers[0].use_pass_diffuse_color = S.view_layers[0].use_pass_glossy_color = True
+raised, surface.RELIEF = surface.RELIEF, 0                      # plain paint first, so that it can be compared
 painter, table = surface.Painter(S), light.film(S)
 view = between.View(S)
-(C, E, N, B, K, W), air = painter.paint(view)
+seen, air = painter.paint(view)
+C, E, N, A, B, K, W, T = seen
 lamp = light.Lamp(S)
 S.render.resolution_percentage, S.cycles.filter_width = 100, .01
 S.render.filepath = lamp.path
@@ -93,28 +102,37 @@ q = light.layers(lamp.path)
 real, shine = (np.dstack([next(v for n, v in q.items() if n.endswith(f'{t}.{x}')) for x in 'RGB']) for t in ('Diffuse Color', 'Glossy Color'))
 near = np.minimum.reduce([np.abs(C[y::2, x::2] * (1 - shine) - real).max(2) for y in (0, 1) for x in (0, 1)])
 check('surfaces are painted where Blender sees them', (near < .02).mean() > .985, f'{(near < .02).mean():.1%} of the pixels')
+surface.RELIEF = raised
+bump = pixel.Skin(60, 60, 1)
+bump.c[:], bump.up[:], bump.up[20:40] = .3, 0, 1
+bump = pixel.slab('bump', bump, (0, 5, 0), .02)
+m = bump.data.materials[0].name
+again = surface.Painter(S)
+row = again.tex[again.start[m]:again.start[m] + 3600, :3].mean(1).reshape(60, 60).mean(1)      # from the bottom up
+check('a raised board has a light upper edge and a dark lower one', row[36:42].max() > 1.1 * row[30] and row[17:23].min() < .9 * row[30], f'{row[36:42].max() / row[30]:.2f} and {row[17:23].min() / row[30]:.2f} times the middle')
+bpy.data.objects.remove(bump)
 # the light
-lamp.s.render.resolution_percentage, S.cycles.filter_width = 50, 1.
+S.cycles.filter_width = 1.
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
 sun.data.energy, sun.rotation_euler = 3, (.6, .3, 0)
 S.collection.objects.link(sun)
 raw, _ = lamp.draw(64)
-low = light.small(C, N, B, K, 4)
+low = light.small(C, N, B, K, 2 * light.TIMES)
 grain = raw * np.random.default_rng(1).lognormal(-.08, .4, raw.shape[:2])[..., None].astype(np.float32)
 soft = light.clean(grain, low[0], low[5])
 left = np.abs(soft - raw).mean() / np.abs(grain - raw).mean()
 check('the cleaner takes the grain out', left < .35, f'{left:.0%} left')
 L4 = np.dstack([raw * 0 + 1, raw[..., 0] * 0 + .04])
-whole = light.lay(L4, *low[1:5], C, E * 0, N, B, K, 2)
+whole = light.lay(L4, *low[1:5], C, E * 0, N, A, B, K, T, 2, 2 * light.TIMES)
 check('white light shows every thing in its own color', np.abs(whole - cv2.resize(C * .96 + .04, (180, 320), interpolation=cv2.INTER_AREA))[view.h // 4:-view.h // 4].mean() < .004)
-yy, xx = np.mgrid[0:160, 0:90].astype(np.float32)
-first = light.Light(np.dstack([xx / 90, yy / 160, xx * 0 + .5, xx * 0]).astype(np.float32), low, view, painter.things)
-painter.done((C, E, N, B, K, W))
+yy, xx = np.mgrid[0:raw.shape[0], 0:raw.shape[1]].astype(np.float32)
+first = light.Light(np.dstack([xx / xx.max(), yy / yy.max(), xx * 0 + .5, xx * 0]).astype(np.float32), low, view, painter.things)
+painter.done(seen)
 old = view
 cam.location.x += .05
 new = between.View(S)
 q, _ = painter.paint(new)
-low2 = light.small(*q[:1], *q[2:5], 4)
+low2 = light.small(*q[:1], q[2], *q[4:6], 2 * light.TIMES)
 L2, sure = first.on(low2, new)
 known, i = sure > .5, painter.things[low2[3]] == S.objects.find('t') + 1
 gap = (first.L[..., 0][painter.things[low[3]] == S.objects.find('t') + 1].mean() - L2[..., 0][known & i].mean())
@@ -127,6 +145,18 @@ was = light.Light(flat, low, view, painter.things)
 one = light.calm(spots, low, view, was)
 check('blotches of light calm down where nobody moved', np.abs(one - 1)[20:-20, 20:-20, :3].mean() < .7 * np.abs(spots - 1)[20:-20, 20:-20, :3].mean(), f'{np.abs(one - 1)[20:-20, 20:-20, :3].mean() / np.abs(spots - 1)[20:-20, 20:-20, :3].mean():.0%} left')
 check('a lamp that goes on is seen at once', light.calm(flat * 2, low, view, was)[..., :3].min() > 1.97)
+# shadows where things touch, deep shadows, faces and mirrors left alone
+yy, xx = np.mgrid[0:120, 0:120].astype(np.float32)
+f, floor = 100., yy > 60                                       # a wall two metres away that stands on a floor
+b = np.where(floor, np.maximum(yy + .5 - 60, .5) / (.25 * f), .5).astype(np.float32)
+b = np.where(floor & (b < .5), .5, b)
+d = np.where(floor[..., None], np.float32([0, 1, 0]), np.float32([0, 0, 1])).astype(np.float32)
+dark = light.touch(d, b.astype(np.float32), np.where(floor, 2, 1).astype(np.int32), np.array([False, False, False]), f)
+check('it gets darker where the wall meets the floor, and only there', dark[5:30, 20:100].min() > .97 and dark[50:75, 20:100].min() < .9, f'{dark[50:75, 20:100].min():.2f}')
+L = np.zeros((1, 4, 4), np.float32)
+L[0, :, :3], L[0, 1, 3], L[0, 3, :3] = .1, .45, 3.
+out = light.mood(L, np.ones((1, 4), np.float32), np.array([[False, False, True, True]]), 1.45, 1.2, .8)[0, :, 0]
+check('shadows get deep, a wet floor keeps its mirror, faces stay clear and never burn out', out[0] < .06 and abs(out[1] - .1) < 1e-4 and out[0] < out[2] < .1 and out[3] < 2, str(out.round(3)))
 # the lens
 z = np.full((320, 180), 1., np.float32)
 z[:, 90:] = 6.

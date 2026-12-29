@@ -103,7 +103,7 @@ def CARDS(face=SWEET):
 
 class Side(Stage):
     """The dead end, seen from the side."""
-    colors = NIGHT
+    colors, mood = NIGHT, (1.35, 1.2, .4)
     def more(self):
         self.pics = cutouts.sprites('home2', lambda: folk.Person('you'), POSES)
         self.kin = CARDS(WRONG)
@@ -339,7 +339,7 @@ KLLLKKLLLKKKKKKLLKLLKKK.
 
 class Down(Stage):
     """The same alley through your own eyes."""
-    colors = NIGHT
+    colors, mood = NIGHT, (1.35, 1.2, .4)
 
     def more(self):
         self.kin, self.grin = CARDS(), kin('mum', 6, 0, **WRONG)

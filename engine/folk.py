@@ -17,7 +17,11 @@ EYE = {'open': ["..KKKKKKKK..", ".KKKKKKKKKKK", "KKwwIIIIwwKK", "K.wHHIIIIwK.", 
        'happy': ["............", "............", "............", "...KKKKKK...", "..KKKKKKKK..", ".KKK....KKK.", "KK........KK", "............", "............"],
        'squint': ["............", "............", ".KKKKKKKKKK.", "KKLLLLLLLLKK", "KKKKKKKKKKKK", ".WWIIJJJIWW.", "..WWIJJIWW..", "...sSSSSs...", "............"],
        'pin': ["..KKKKKKKK..", ".KKwwwwwwKKK", "KKwWWWWWWwKK", "K.WWWWWWWWK.", ".WWWWIIWWWW.", ".WWWIJJIWWW.", ".WWWWIIWWWW.", ".WWWWWWWWWW.", "..WWWWWWWW..", "...sSSSSs..."],
-       'wet': ["..KKKKKKKK..", ".KKKKKKKKKKK", "KKwwIIIIwwKK", "K.wHHIIIIwK.", ".WWHHIIIIWW.", ".WWIIIJHIWW.", ".WWIIJJJIWW.", "..HHHHHHHH..", "...sHHHHs..."]}
+       'wet': ["..KKKKKKKK..", ".KKKKKKKKKKK", "KKwwIIIIwwKK", "K.wHHIIIIwK.", ".WWHHIIIIWW.", ".WWIIIJHIWW.", ".WWIIJJJIWW.", "..HHHHHHHH..", "...sHHHHs..."],
+       'glare': ["............", "..........KK", ".......KKKKK", "...KKKKKKKKK", "KKKKKKIIwwKK", "KKKIIIIIIWK.", ".WWIIJJJIWW.", "..WWIJJIWW..", "...sSSSSs..."],
+       'tired': ["............", "............", "..LLLLLLLL..", ".LLLLLLLLLLK", "KKKKKKKKKKKK", ".wwIIJJJIww.", "..wwIJJIww..", "..SSSSSSSS..", "...sSSSSs..."],
+       'up': ["..KKKKKKKK..", ".KKHHIIIIKKK", "KKWHHIIIIWKK", "K.WIIIJJIWK.", ".WWIIJJJIWW.", ".WWWIJJIWWW.", ".WWWWWWWWWW.", "..WWWWWWWW..", "...sSSSSs..."],
+       'dead': ["............", "KK........KK", ".KKK....KKK.", "...KKKKKK...", "....KKKK....", "...KKKKKK...", ".KKK....KKK.", "KK........KK", "............"]}
 
 
 def glance(rows, d):
@@ -43,7 +47,8 @@ BROW = {'calm': ["..BBBBBBB....", "BBBBBBBBBBB..", "BB......BBBBB"], 'worry': ["
         'cross': [".........BBBB", ".....BBBBBBBB", "BBBBBBBBBB...", "BBBBB........"],
         'sad': ["BBB..........", "BBBBB........", "..BBBBB......", "....BBBBBB...", "......BBBBBB.", ".........BBBB"],
         'angry': [".........BBBB", ".......BBBBBB", ".....BBBBBB..", "..BBBBBBB....", "BBBBBBB......", "BBBB........."],
-        'up': ["...BBBBBB....", ".BBBBBBBBBB..", "BBB....BBBBB.", "..........BB."]}
+        'up': ["...BBBBBB....", ".BBBBBBBBBB..", "BBB....BBBBB.", "..........BB."],
+        'flat': ["BBBBBBBBBBBB.", "BBBBBBBBBBBBB"]}
 MOUTH = {'calm': ["..............", "D............D", ".DDDDDDDDDDDD.", "..LLLLLLLLLL..", "...lLLLLLLl..."],
          'smile': ["D............D", ".DDDDDDDDDDDD.", ".DTTTTTTTTTTD.", "..DTTTTTTTTD..", "...LLLLLLLL..."],
          'oh': ["....DDDDDD....", "...DDDDDDDD...", "...DDDDDDDD...", "...DDRRRRDD...", "....DRRRRD....", "....LLLLLL...."],
@@ -58,6 +63,10 @@ MOUTH = {'calm': ["..............", "D............D", ".DDDDDDDDDDDD.", "..LLLLL
          'laugh': ["D............D", "DDDDDDDDDDDDDD", "DTTTTTTTTTTTTD", ".DDDDDDDDDDDD.", "..DDRRRRRRDD..", "...DDRRRRDD...", "....LLLLLL...."],
          'frown': ["..............", "...DDDDDDDD...", ".DDDDDDDDDDDD.", "DD..LLLLLL..DD", "....LLLLLL...."],
          'smirk': [".............D", "...DDDDDDDDDD.", "..DLLLLLLLL...", "...LLLLLLL....", ".............."],
+         'gasp': ["....DDDDDD....", "...DDTTTTDD...", "..DDDDDDDDDD..", "..DDDDDDDDDD..", "..DDDRRRRDDD..", "...DDRRRRDD...", "....LLLLLL...."],
+         'wobble': ["..DDDD..DDDD..", ".DTTTTDDTTTTD.", "DDTTTTTTTTTTDD", "DDDDDTTTTDDDDD", "DD..DDDDDD..DD", "....LLLLLL...."],
+         'pout': ["..............", "....DDDDDD....", "...DDDDDDDD...", "..DD.LLLL.DD..", ".....LLLL....."],
+         'tongue': ["DDDDDDDDDDDDDD", ".DDDDDDDDDDDD.", "...LLLRRRRR...", "......RRRRR...", ".......RRR...."],
          # nobody alive smiles like this
          'grin': ["D..................D", "DD................DD", ".DDDDDDDDDDDDDDDDDD.", ".DTTDTTDTTTTDTTDTTD.", ".DDTTDTTDTTDTTDTTDD.", "..DDTDTTDTTDTTDTDD..", "....DDDDDDDDDDDD...."]}
 # head: half of each ring, front middle to back middle. z, then (x, y)
@@ -182,9 +191,9 @@ class Person:
     def __init__(self, name='you', skin='warm', hair=pal('1c1018', '33191d', '552a22', '7e4128', 'b26a3a'), iris=('3a2116', 'a3672f'), locks=None,
                  top='coat', coat=pal('6b3410', 'a8590f', 'd9860f', 'f2ad1f', 'ffd35a'), shirt=pal('10222e', '1b3a4b', '28566a', '3f8090'), trousers=pal('141b33', '22305a', '35498a', '5470b4', '89a3d6'),
                  shoes=pal('5c1410', '9c2318', 'd43d24', 'f2684a'), seed=1, lower=True, face='open', beard=False,
-                 body=None, head=None, age=0, glasses=False, moustache=False, made_up=False, hat=None, skirt=0.):
+                 body=None, head=None, age=0, glasses=False, moustache=False, made_up=False, hat=None, skirt=0., smart=False):
         """body: {tall, wide, belly, chest, limb, hunch}, all 1 or 0 when left out. head: how big. top: coat, suit, knit or plain.
-        skirt: how far down it goes, 0 to 1 (a vicar has .95). hat: {'kind': 'peaked', 'bowler', 'beanie' or 'scarf', 'colors': ...}."""
+        skirt: how far down it goes, 0 to 1 (a vicar has .95). smart: leather shoes in place of sneakers. hat: {'kind': 'peaked', 'bowler', 'beanie' or 'scarf', 'colors': ...}."""
         self.body = {'tall': 1., 'wide': 1., 'belly': 0., 'chest': 0., 'limb': 1., 'hunch': 0., **(body or {})}
         self.size, self.age, self.glasses, self.moustache, self.made_up, self.skirt = head, age, glasses, moustache, made_up, skirt
         self.name, self.tone, self.seed = name, skin, seed
@@ -217,8 +226,8 @@ class Person:
             for side in 'LR':
                 self.build[f'leg{side}'] = dict(paint=self.jean(trousers, side) if top in ('coat', 'knit') and not skirt else cloth(trousers, S(14), .8, .5, creases=((.5, 3, .2), (.62, 3, .16), (.93, 2, .2))), ends=(True, True))
                 self.build[f'roll{side}'] = dict(paint=cloth(trousers, S(15), .5, .85, 2, .12))
-                self.build[f'shoe{side}'] = dict(paint=self.shoe(shoes))
-                self.build[f'sole{side}'] = dict(paint=self.sole())
+                self.build[f'shoe{side}'] = dict(paint=cloth(shoes, 5, .4, .62) if smart else self.shoe(shoes))
+                self.build[f'sole{side}'] = dict(paint=cloth(pal('0c0a0e', '1a161c', '2a242c', '3c343e'), 5, .3) if smart else self.sole())
                 self.build[f'tongue{side}'] = dict(paint=cloth(shoes, 3, level=.8))
         for k, q in self.build.items():
             closed = q.get('closed', True)
@@ -394,6 +403,17 @@ class Person:
         s.line((s.y > h * .55) & (s.y < h * .78) & (side < .5), (SKIN[self.tone][3] + A([.10, -.06, -.04])).clip(0, 1), .4, .4)
         return s
 
+    def bold(self, rows):
+        """Seen from far away a thin line falls between two pixels. Lids and lips get one more row."""
+        if not self.far:
+            return rows
+        out = [list(q) for q in rows]
+        for j in range(len(rows) - 1, 0, -1):
+            for i, q in enumerate(rows[j - 1]):
+                if q in 'KD' and out[j][i] in '.sSLlwW':
+                    out[j][i] = q
+        return [''.join(q) for q in out]
+
     def face_skin(self, w, h):
         P, s = SKIN[self.tone], Skin(w, h, self.seed)
         top = HEAD[0][0]
@@ -423,16 +443,37 @@ class Person:
             K.update(W=pal('d2cec8')[0], w=pal('a9a6b2')[0], H=self.iris[0] * .22, I=self.iris[0] * .22, J=self.iris[0] * .10)
         M = {'D': pal('4a1620')[0], 'L': P[2] * A([1.12, .78, .80]), 'l': P[3], 'T': pal('f6efe2')[0], 'R': pal('c4474a')[0]}
         cx = UB / TX
-        e, b = EYE[self.face['eye']], BROW[self.face['brow']]
+        e, brows = EYE[self.face['eye']], ('up', 'cross') if self.face['brow'] == 'one' else (self.face['brow'],) * 2      # one: only one goes up
         y = (top - .152) / TX - (self.face['eye'] == 'wide')
         e, e2 = e if isinstance(e, tuple) else (e, e)
+        if self.face['eye'] in ('shut', 'happy', 'squint', 'glare', 'dead'):
+            e, e2 = self.bold(e), self.bold(e2)
+        thick = 3 if self.far else 1
+        if self.age:                                           # folds next to the mouth and under the eyes
+            fold = P[1] * .45 + P[2] * .55
+            s.line((Z < .100) & (Z > .040) & (abs(abs(X) - .046 - (.100 - Z) * .28) < thick * TX * .5), fold, 0)
+            s.line((abs(abs(X) - .056) < .026) & (abs(Z - .112 - ((abs(X) - .056) / .026) ** 2 * .008) < thick * TX * .4), fold, 0)
+        if self.made_up:
+            M.update(L=pal('c8324c')[0], l=pal('e2607a')[0], D=pal('6e1226')[0])
+            s.line((abs(abs(X) - .074) < .016) & (abs(Z - .098) < .010), P[3] * A([1., .74, .72]), .3)
         s.put(round(cx + .052 / TX - 6), y, e, K)
         s.put(round(cx - .052 / TX - 6), y, [q.replace('HHIIII', 'IIIIHH') for q in e2], K, True)   # the light sits on the same side of both eyes
-        yb = (top - .186) / TX - {'worry': 1, 'sad': 2, 'angry': -1, 'up': 4}.get(self.face['brow'], 0) - 2 * (self.face['eye'] in ('wide', 'pin', 'fear'))
-        s.put(round(cx + .046 / TX - 5), yb, b, K)
-        s.put(round(cx - .046 / TX - 8), yb, b, K, True)
+        for q, x, flip in zip(brows, (cx + .046 / TX - 5, cx - .046 / TX - 8), (False, True)):
+            yb = (top - .186) / TX - {'worry': 1, 'sad': 2, 'angry': -1, 'up': 4}.get(q, 0) - 2 * (self.face['eye'] in ('wide', 'pin', 'fear'))
+            s.put(round(x), yb, BROW[q], K, flip)
         m = MOUTH[self.face['mouth']]
+        if self.face['mouth'] in ('press', 'frown', 'smirk', 'wobble', 'pout'):
+            m = self.bold(m)
         s.put(round(cx - len(m[0]) / 2), (top - .062) / TX, m, M)
+        if self.moustache:
+            x = abs(X) / .050
+            q = (x < 1) & (abs(Z - .074 + .012 * x * x) < .0125 * (1 - x ** 3))
+            t = Skin(w, h, 4).tone(np.clip(.55 + (s.blotch(3, 7) - .5) * .6, 0, 1), H, .5)
+            s.c[q], s.up[q] = t.c[q], .8
+        if self.glasses:
+            x, z, t = abs(abs(X) - .053), abs(Z - top + (y + 4.5) * TX), thick * TX * (1.1 if self.far else 1)
+            rim = (x < .046) & (z < .041) & ((x > .046 - t) | (z > .041 - t)) | (abs(X) < .010) & (z < t / 2)
+            s.line(rim, pal('2a2230')[0], .8, .3)
         more = self.face.get('more') or ()
         drop = {'H': (.92, .97, 1., 1.3), 'h': pal('9cc4dc')[0], 'R': P[2] * A([1.05, .62, .62]), 'r': P[2] * A([1.05, .78, .74]), 'G': pal('4b3a3a')[0], 'P': pal('e9c9a0')[0], 'p': pal('c79f74')[0]}
         if 'tears' in more:
@@ -450,14 +491,14 @@ class Person:
         return s
 
     def look_like(self, **face):
-        """eye: open wide half shut happy squint pin wet aside aback fear. brow: calm worry cross sad angry up.
-        mouth: calm smile oh press ah ee oo scream grit laugh frown smirk grin. more: tears sweat scratch dirt blush."""
+        """eye: open wide half shut happy squint pin wet glare tired up dead aside aback fear. brow: calm worry cross sad angry up flat one.
+        mouth: calm smile oh press ah ee oo scream grit laugh frown smirk gasp wobble pout tongue grin. more: tears sweat scratch dirt blush."""
         self.face.update({'more': (), **face})
         self.paint_face()
 
     def blinks(self):
         """Stares do not blink: that is how you know the wrong ones."""
-        return pace.NOW[0] is not None and self.face['eye'] in ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet') and (pace.NOW[0] + self.seed * .73) % 3.6 < .14
+        return pace.NOW[0] is not None and self.face['eye'] in ('open', 'wide', 'fear', 'half', 'aside', 'aback', 'wet', 'tired', 'up') and (pace.NOW[0] + self.seed * .73) % 3.6 < .14
 
     def on_head(self, p):
         """A spot on the head, in the head's own measures, to where it is now."""
@@ -712,9 +753,7 @@ def bun(seed=4):
     out = [cap(46, 96, 124)]
     for az in range(-180, 180, 30):
         out.append(lock(az, 118 if abs(az) > 100 else (92 if abs(az) > 50 else 56), 24, .044, .05, 0, 0))
-    for az in range(0, 360, 60):
-        q = lock(az, 10, 120, .040, .04, 0, 50)
-        out.append((q - C0) * .46 + A([0, .075, .330]))
+    out.append(loft([(z, w, w * .94, .062) for z, w in ((.392, .014), (.384, .040), (.362, .060), (.330, .064), (.302, .050), (.284, .034))], 9))
     return out
 
 
