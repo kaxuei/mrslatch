@@ -53,5 +53,6 @@ def plan(most=None):
 
 
 def who():
-    """Who works on a piece: this program, and the one that started it. On Windows v/Scripts/python.exe is a starter with a number of its own, and that is the one film.py knows."""
-    return f'{os.getpid()} {os.getppid()}'
+    """Include launchers between the worker and film.py on Windows."""
+    worker = psutil.Process()
+    return ' '.join(str(p.pid) for p in [worker, *worker.parents()])
