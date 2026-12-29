@@ -24,7 +24,7 @@ def check(what, ok):
 
 
 for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
-    if 'SHOTS' not in open(path).read():
+    if 'SHOTS' not in open(path, encoding='utf-8').read():
         continue
     name = os.path.basename(path)[:-3]
     spec = importlib.util.spec_from_file_location(name, path)

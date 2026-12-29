@@ -45,14 +45,14 @@ def walk(name, part, of):
 if __name__ == '__main__':
     if len(sys.argv) > 3 and sys.argv[2] == '--part':
         sys.exit(walk(sys.argv[1], *map(int, sys.argv[3].split('/'))))
-    T, films = time.time(), sys.argv[1:] or sorted(os.path.basename(f)[:-3] for f in glob.glob(f'{HERE}/episodes/*.py'))
+    T, films = time.time(), sys.argv[1:] or sorted(os.path.basename(f)[:-3] for f in glob.glob(f'{HERE}/episodes/*.py') if '\nSHOTS = ' in open(f, encoding='utf-8').read())
     k, wrong = spare.programs(min(4, os.cpu_count() or 1)), 0
     for f in films:
-        start = lambda i: subprocess.Popen([sys.executable, __file__, f, '--part', f'{i}/{k}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        start = lambda i: subprocess.Popen([sys.executable, __file__, f, '--part', f'{i}/{k}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
         run = [start(i) for i in range(k)]
         done = [(p, p.communicate()[0]) for p in run]
         for i, (p, out) in enumerate(done):
-            if p.returncode < 0:                                   # the computer ran out of memory: once more, alone
+            if p.returncode not in (0, 1):                                   # the computer ran out of memory: once more, alone
                 print(f'part {i + 1} was stopped, no memory left. Again, alone:', flush=True)
                 p = start(i)
                 out = p.communicate()[0]

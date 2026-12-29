@@ -1,6 +1,8 @@
 """People: 3D, few flat faces, skins made of square pixels. The world: flat pixel pictures with real thickness.
 Every pixel is the same size everywhere (TX), and each one is a tiny tile that catches the light."""
 import math
+import os
+import time
 import zlib
 import bpy
 import numpy as np
@@ -89,6 +91,16 @@ class Skin:
 
     def line(self, where, color, up=0., rough=.7):
         self.c[where], self.up[where], self.rough[where] = color, up, rough
+
+
+def settle(a, b):
+    """The finished file gets its real name. On Windows a virus scanner or another program may hold it for a moment."""
+    for i in range(20):
+        try:
+            return os.replace(a, b)
+        except PermissionError:
+            time.sleep(.02 * (i + 1))
+    os.replace(a, b)
 
 
 def image(name, a, data=False):

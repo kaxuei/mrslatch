@@ -4,7 +4,6 @@ import ctypes
 import glob
 import os
 import struct
-import sysconfig
 import tempfile
 
 import bpy
@@ -22,7 +21,7 @@ TOUCH, REACH = .75, .16                                        # how dark it get
 
 # ---------- the cleaner ----------
 def _cleaner():
-    here = os.path.join(sysconfig.get_paths()['platlib'], 'bpy')
+    here = os.path.dirname(bpy.utils.resource_path('LOCAL'))      # the folder of Blender itself
     found = [q for q in glob.glob(f'{here}/**/*OpenImageDenoise*', recursive=True) if '_core' not in q and '_device' not in q]
     if not found:
         raise RuntimeError('The light cleaner that comes with Blender is missing. Run INSTALL again.')
@@ -94,7 +93,7 @@ def layers(path):
 class Lamp:
     """Lets Blender work out the light, and nothing but the light."""
     def __init__(self, s):
-        self.s, self.path = s, f'{"/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir()}/light_{os.getpid()}.exr'
+        self.s, self.path = s, f'{"/dev/shm" if os.name != "nt" and os.path.isdir("/dev/shm") else tempfile.gettempdir()}/light_{os.getpid()}.exr'
         v, m, c = s.view_layers[0], s.render.image_settings, s.cycles
         v.use_pass_diffuse_color = v.use_pass_glossy_color = v.use_pass_emit = True
         m.media_type, m.file_format, m.exr_codec, m.color_depth, m.use_exr_interleave = 'MULTI_LAYER_IMAGE', 'OPEN_EXR_MULTILAYER', 'NONE', '16', True

@@ -5,13 +5,14 @@ import inspect
 import json
 import math
 import os
+import shutil
 import urllib.request
 from collections.abc import MutableMapping
 
 import bpy
 import numpy as np
 from mathutils import Vector as V
-from pixel import BAYER, TX, Skin
+from pixel import BAYER, TX, Skin, settle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHELF, CACHE = f'{HERE}/assets/objects', f'{HERE}/work/cache/cuts'
@@ -19,16 +20,17 @@ SHELF, CACHE = f'{HERE}/assets/objects', f'{HERE}/work/cache/cuts'
 
 def fetch(name):
     d = f'{SHELF}/{name}'
+    main = f'{d}/{name}.blend'
     if os.path.exists(f'{d}/done'):
-        return open(f'{d}/done').read()
+        return main
     get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'asset-fetch/1.0'}), timeout=60).read()
     q = json.loads(get(f'https://api.polyhaven.com/files/{name}'))['blend']['1k']['blend']
     os.makedirs(d, exist_ok=True)
-    main = f'{d}/{name}.blend'
     for path, u in [(main, q['url'])] + [(f'{d}/{k}', v['url']) for k, v in q.get('include', {}).items()]:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        open(path, 'wb').write(get(u))
-    open(f'{d}/done', 'w').write(main)
+        with open(path, 'wb') as f:
+            f.write(get(u))
+    open(f'{d}/done', 'w').close()
     return main
 
 
@@ -135,7 +137,7 @@ def keep(path, **q):
     """Saved in one step, so two workers can never read half a file."""
     tmp = f'{path[:-4]}_{os.getpid()}.npz'
     np.savez_compressed(tmp, **q)
-    os.replace(tmp, path)
+    settle(tmp, path)
 
 
 def shoot(objs, turn, nod, pixel, key, zoom=1., light=1., colors=28):
@@ -197,6 +199,10 @@ def cut(name, turn=0, nod=0, size=None, wide=None, part=None, pixel=TX, light=1.
     """name: a Poly Haven object. size: its height in metres, wide: its width (neither keeps the real one). part: only pieces with this in their name."""
     key = f'{name}_{hashlib.md5(repr((turn, nod, size, wide, part, pixel, light, colors, 4)).encode()).hexdigest()[:8]}'
     os.makedirs(CACHE, exist_ok=True)
+    if not os.path.exists(f'{CACHE}/{key}.npz') and os.path.exists(f'{HERE}/ready/{key}.npz'):
+        part = f'{CACHE}/{key}_{os.getpid()}.part'                  # the things of all films so far come with the engine
+        shutil.copy(f'{HERE}/ready/{key}.npz', part)
+        settle(part, f'{CACHE}/{key}.npz')
     if not os.path.exists(f'{CACHE}/{key}.npz'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         with bpy.data.libraries.load(fetch(name)) as (a, b):
@@ -354,6 +360,9 @@ class Poses(MutableMapping):
 
     def __delitem__(self, name):
         del self.files[name]
+
+    def __contains__(self, name):
+        return name in self.files
 
     def __iter__(self):
         return iter(self.files)

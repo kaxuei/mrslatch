@@ -1,12 +1,14 @@
 """Puts pictures, words and sound together: python finish.py episodes/film.py frames_folder out.mp4 [width] [only the first seconds]
 The film file holds WORDS = [(from, to, 'line|line', height 0 to 1)], or LINES when people talk (voice.py). Its finished sound is sfx/film.ogg, made by soundtrack.py from cues().
 A test clip may have sound(s) in place of cues(): it fills a Real (real_sound.py: only recordings)."""
+import bisect
 import importlib.util
 import math
 import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import imageio_ffmpeg
@@ -94,7 +96,7 @@ def sound_of(f, name, end, out):
 
 def level(wav, target=-15.5, most=5.):
     """As loud as the other videos on a phone: everything is lifted evenly, and only the hardest blows are held back so that they don't crackle. Gives back how many dB it was lifted."""
-    run = lambda *q: subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-nostats', '-y', '-i', wav, *q], capture_output=True, text=True, check=True).stderr
+    run = lambda *q: subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-nostats', '-y', '-i', wav, *q], capture_output=True, text=True, encoding='utf-8', errors='replace', check=True).stderr
     now = float(re.findall(r'I:\s+(-?[\d.]+|-inf) LUFS', run('-af', 'ebur128', '-f', 'null', '-'))[-1])
     up = min(max(target - now, 0), most)
     run('-af', f'volume={up:.2f}dB,aresample=192000,alimiter=limit=0.84:attack=4:release=90:level=false:latency=true,aresample=48000', '-c:a', 'pcm_s16le', wav + '.wav')
@@ -117,15 +119,21 @@ def main(film, frames, out, W=1080, until=0):
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-i', out + '.wav',
            '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', os.environ.get('CRF', '17'), '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
     pipe = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    missing, last = [], None
-    for i in range(round(end * 24)):
-        p = cv2.imread(f'{frames}/{i:04d}.png')
-        if p is None:
-            missing.append(i)
-            p = last
-        last = p
-        p = cv2.resize(p, (W, H), interpolation=cv2.INTER_LANCZOS4) if p.shape[1] != W else p.copy()
-        pipe.stdin.write(write(p, i / 24, f.WORDS).tobytes())
+    n = round(end * 24)
+    missing = [i for i in range(n) if not os.path.exists(f'{frames}/{i:04d}.png')]
+    if len(missing) == n:
+        raise SystemExit(f'There are no pictures in {frames}')
+    have = [i for i in range(n) if i not in set(missing)]
+    near = lambda i: have[max(bisect.bisect_right(have, i) - 1, 0)]      # a missing picture: the one before it stays
+
+    def ready(i):
+        p = cv2.imread(f'{frames}/{near(i):04d}.png')
+        p = cv2.resize(p, (W, H), interpolation=cv2.INTER_LANCZOS4) if p.shape[1] != W else p
+        return write(p, i / 24, f.WORDS).tobytes()
+    with ThreadPoolExecutor() as pool:
+        for i in range(0, n, 48):                              # two seconds at a time, so that the memory stays free
+            for p in pool.map(ready, range(i, min(i + 48, n))):
+                pipe.stdin.write(p)
     pipe.stdin.close()
     if pipe.wait():
         raise SystemExit('ffmpeg stopped')

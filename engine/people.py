@@ -52,4 +52,4 @@ if __name__ == '__main__':
             a.append(x)
     if len(a) < 2:
         sys.exit(__doc__)
-    sheet(a[0].removesuffix('.py').split('/')[-1], os.path.abspath(a[1]), a[2:], **o)
+    sheet(os.path.basename(a[0]).removesuffix('.py'), os.path.abspath(a[1]), a[2:], **o)

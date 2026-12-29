@@ -11,7 +11,7 @@ import cutouts
 import props
 import trees
 from paint import plate, tiles, writing
-from pixel import Skin, pal, slab
+from pixel import Skin, pal, settle, slab
 from stage import SM, Actor, Bits, N, P, Stage, planks, power, shine, stones, wet
 
 A = np.array
@@ -615,7 +615,7 @@ def kept(f):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         part = f'{path[:-4]}.{os.getpid()}.npz'
         np.savez(part, **{q: getattr(s, q).astype(bool if q == 'a' else np.float32) for q in ('c', 'a', 'up', 'rough', 'glow')})
-        os.replace(part, path)
+        settle(part, path)
         return s
     return get
 

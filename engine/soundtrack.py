@@ -1,11 +1,12 @@
 """Makes the finished sound of one film: python soundtrack.py episodes/film.py
-The film's cues() says which recording sits on which moment. Real SFX (REAL_SFX = its folder) places the loudest point of
+The film's cues() says which recording sits on which moment. Real SFX (real_sfx/, or the folder named in REAL_SFX) places the loudest point of
 each sound on that moment and sets the levels by kind: a hit is loud, a step is soft, the room under it is nearly silent.
-The result is kept in sfx/, so finish.py needs neither Real SFX nor this file."""
+The result is kept in sfx/. finish.py only reads it."""
 import importlib.util
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,17 @@ def room(x, wet, seconds, seed=1):
     return out
 
 
+def tools():
+    """Real SFX calls ffmpeg by its name, and ours has a longer one."""
+    import imageio_ffmpeg
+    d = f'{HERE}/work/bin'
+    f = f'{d}/ffmpeg' + ('.exe' if os.name == 'nt' else '')
+    if not os.path.exists(f):
+        os.makedirs(d, exist_ok=True)
+        shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), f)
+    return {**os.environ, 'PATH': os.path.abspath(d) + os.pathsep + os.environ.get('PATH', ''), 'PYTHONUTF8': '1'}
+
+
 def main(film):
     import soundfile as sf
     f, name = load(film), os.path.splitext(os.path.basename(film))[0]
@@ -63,8 +75,8 @@ def main(film):
         raise SystemExit(f'missing sounds: {lost}')
     w = os.path.join(os.environ.get('SFX_WORK', tempfile.gettempdir()), f'sfx_{name}')
     os.makedirs(w, exist_ok=True)
-    json.dump(dict(duration=end, keep_audio='no', cues=sorted(cues, key=lambda c: c['t'])), open(f'{w}/cues.json', 'w'), indent=1)
-    subprocess.run([sys.executable, f"{os.environ['REAL_SFX']}/scripts/mix.py", f'{w}/cues.json', '--out', f'{w}/{name}.wav', '--target-lufs', '-15', '--no-tonal-fit'], check=True)
+    json.dump(dict(duration=end, keep_audio='no', cues=sorted(cues, key=lambda c: c['t'])), open(f'{w}/cues.json', 'w', encoding='utf-8'), indent=1)
+    subprocess.run([sys.executable, f"{os.environ.get('REAL_SFX', HERE + '/real_sfx')}/scripts/mix.py", f'{w}/cues.json', '--out', f'{w}/{name}.wav', '--target-lufs', '-15', '--no-tonal-fit'], check=True, env=tools())
     x, _ = sf.read(f'{w}/{name}_sfx_track_in_mix_level.wav')
     n = round(end * SR)
     x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]

@@ -197,7 +197,8 @@ class Pictures:
 def kept(f):
     """Pictures are made once and then read from work/cache."""
     def get(*a, **k):
-        me = open(os.path.abspath(__file__)).read()
+        with open(os.path.abspath(__file__), encoding='utf-8') as g:
+            me = g.read()
         key = hashlib.md5((me[:me.index('\n# ---------- in the scene')] + f.__name__ + repr((a, sorted(k.items())))).encode()).hexdigest()[:14]
         path = f'{HERE}/work/cache/pictures/{f.__name__}_{key}.npz'
         if not os.path.exists(path):
@@ -205,7 +206,7 @@ def kept(f):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             part = f'{path[:-4]}.{os.getpid()}.npz'
             np.savez_compressed(part, c=np.stack([(s.c * 255).astype(np.uint8) for s in q[0]]), a=np.stack([s.a for s in q[0]]), g=np.stack([s.glow for s in q[0]]).astype(np.float16), t=np.array(q[1]), b=np.array(q[2]))
-            os.replace(part, path)
+            pixel.settle(part, path)
         z = np.load(path)
         return Pictures(z['c'], z['a'], z['g']), z['t'].tolist(), z['b'].tolist()
     return get

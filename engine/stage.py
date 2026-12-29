@@ -4,6 +4,7 @@ import math
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import bpy
 import numpy as np
@@ -265,7 +266,7 @@ def save(a, path, Z=None, view=None, sky=None, place=None, glare=0., bent=()):
     if glare > .01:                                            # a blow lights up everything for a moment
         a = np.clip(a * (1 + 1.6 * glare) + np.array((.16, .24, .32)) * glare, 0, 1)
     cv2.imwrite(path + '.part.png', (a * 255).round().astype(np.uint8))
-    os.replace(path + '.part.png', path)
+    pixel.settle(path + '.part.png', path)
 
 
 def drops(d, t, rows, box, wind, fall=5.6, slow=1.):
@@ -412,7 +413,7 @@ def slash(name, color, size, a=200, b=340, wide=.30):
     return shine(name, np.clip(v * 1.4, 0, 1)[..., None] * A(color), (0, 0, 0), (size, size), 2.4, flat=True, steps=4)
 
 
-CHUNK = 36                                                     # one worker takes this many pictures in a row
+CHUNK = int(os.environ.get('CHUNK', 36))                                                     # one worker takes this many pictures in a row
 
 
 def main():
@@ -437,6 +438,14 @@ def main():
         getattr(now[1], name)(clock.picture(t) - clock.picture(a) if clock else t - a)
         return between.View(now[1].s), dict(sky=now[1].sky, place=now[1], glare=now[1].burst, bent=now[1].bent)
 
+    writer, busy = ThreadPoolExecutor(1), []
+
+    def later(*a, **k):
+        """Rain, glow and the file, while the next picture is already being painted."""
+        busy.append(writer.submit(save, *a, **k))
+        while len(busy) > 2:
+            busy.pop(0).result()
+
     def take(frames):
         last, wait, drawn = None, [], 0
         for n, i in enumerate(frames):
@@ -450,10 +459,12 @@ def main():
             drawn += 1
             for j, u, p, m in wait:
                 a, Z = eye.picture(u, p, light.mix(p[2], u, last[1], this[1], (j - last[0]) / (i - last[0])))
-                save(a, out % j, Z, u, **m)
+                later(a, out % j, Z, u, **m)
             a, Z = eye.picture(v, q, this[1].L)
-            save(a, out % i, Z, v, **more)
+            later(a, out % i, Z, v, **more)
             last, wait = this, []
+        while busy:
+            busy.pop(0).result()
         return drawn
 
     if '%' not in out:
@@ -492,4 +503,10 @@ def main():
 
 if __name__ == '__main__':
     sys.modules['stage'] = sys.modules['__main__']
-    main()
+    try:
+        main()
+    except Exception as e:
+        if isinstance(e, MemoryError) or 'nsufficient memory' in str(e) or 'ut of memory' in str(e):
+            print('no memory left:', e, flush=True)
+            sys.exit(9)                                            # film.py gives its pictures to the others
+        raise

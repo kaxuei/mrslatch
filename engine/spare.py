@@ -1,8 +1,13 @@
-"""How many programs still fit into the memory. A film that is running comes first: each of its programs grows to about 3.8 GB, and when the memory is gone the computer kills them."""
-import glob
+"""How many programs this computer can run at once. Memory is the limit: when it is gone, the computer kills them or gets very slow. A film that is running comes first."""
+import json
+import os
 import sys
 
-GROWS, KEEP = 3.8, 1.0                                         # GB one film program takes in the end, and what always stays free
+import psutil
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GROWS, KEEP = 3.0, 2.0 if os.name == 'nt' else 1.0             # GB one film program takes in the end, and what always stays free
+CHOICE = f'{HERE}/work/computer.json'                          # what tune.py found out about this computer
 
 
 def fit(free, film, most, each):
@@ -12,29 +17,36 @@ def fit(free, film, most, each):
 
 
 def now():
-    """What is free, and what the running film has. Only Linux tells us; elsewhere nothing is held back."""
-    try:
-        q = dict(r.split(':') for r in open('/proc/meminfo'))
-        free = int(q['MemAvailable'].split()[0]) / 2 ** 20
-    except (OSError, KeyError):
-        return None
+    """GB that are free, and what each program of a running film has."""
     film = []
-    for f in glob.glob('/proc/[0-9]*/cmdline'):
-        try:
-            a = open(f).read().split('\0')
-            if any(x.endswith('stage.py') for x in a) and '0' in a and 'end' in a:
-                film.append(int(next(r for r in open(f.replace('cmdline', 'status')) if r.startswith('VmRSS')).split()[1]) / 2 ** 20)
-        except (OSError, StopIteration):
-            pass
-    return free, film
+    for p in psutil.process_iter(['cmdline', 'memory_info']):
+        a, m = p.info['cmdline'] or [], p.info['memory_info']
+        if m and 'end' in a and any(x.endswith('stage.py') for x in a):
+            film.append(m.rss / 2 ** 30)
+    return psutil.virtual_memory().available / 2 ** 30, film
 
 
-def programs(most=4, each=2.8):
+def programs(most=4, each=2.4):
     """How many programs to start. Stops with a plain sentence when not even one fits."""
-    q = now()
-    k = most if q is None else fit(*q, most, each)
+    free, film = now()
+    k = fit(free, film, most, each)
+    if not k and most and not film:                            # nothing else is running: one is always worth a try
+        k = 1
     if not k:
-        sys.exit(f'Not enough memory for this now ({q[0]:.1f} GB free{", and a film is running" if q[1] else ""}). Try again when the film is done.')
+        sys.exit(f'Not enough memory for this now ({free:.1f} GB free, and a film is running). Try again when the film is done.')
     if k < most:
         print(f'{k} programs in place of {most}: that is what fits into the memory now.', flush=True)
     return k
+
+
+def plan(most=None):
+    """For a film: how many programs, how many threads each, and whether the graphics card draws the light. From tune.py if it has run, otherwise a good guess."""
+    cores, q = os.cpu_count() or 4, {}
+    if os.path.exists(CHOICE):
+        with open(CHOICE, encoding='utf-8') as f:
+            q = json.load(f)
+        if q.get('cores') != cores:                            # another computer
+            q = {}
+    n = most or q.get('programs') or min(8, max(1, psutil.cpu_count(logical=False) or cores))
+    n = programs(n, GROWS)
+    return n, -(-cores // n), q.get('card')                    # card: True, False, or None when nobody has measured

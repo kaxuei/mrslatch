@@ -2,7 +2,7 @@
 python look.py driving_test sheet.png chase:.5 zebra:2.1 ...       moments of the film on one sheet: shot:second, or a second of the film
 python look.py driving_test sheet.png 0 end 24                     24 moments spread over the whole film
 Options: --size 432x768   --cols 6   --rounds 2
-Four programs share the work. 8 moments at 432x768 take about 45 seconds on 4 cores. After a change to a pose the people are drawn again first, about 2 minutes: run tests/test_moments.py before this, it does that too."""
+Several programs share the work, as many as fit. 8 moments at 432x768 take about 45 seconds on 4 cores. After a change to a pose the people are drawn again first, about 2 minutes: run tests/test_moments.py before this, it does that too."""
 import importlib.util
 import os
 import subprocess
@@ -36,14 +36,16 @@ def sheet(path, out, moments, size, cols, rounds):
     t = [f'{second(m):.2f}' for m in moments]
     w, h = size.split('x')
     with tempfile.TemporaryDirectory() as d:
-        run, n = [], spare.programs(min(4, len(t)), 3.6)
+        cores = os.cpu_count() or 4
+        run, n = [], spare.programs(min(8, cores, len(t)))
         turn = sorted(t, key=float)                            # neighbours together: then each program builds one or two places, not all of them
         for i in range(n):
-            log = open(f'{d}/{i}.log', 'w')
-            run.append((subprocess.Popen([sys.executable, f'{HERE}/stage.py', path, f'{d}/p.png', w, h, rounds, *turn[len(t) * i // n:len(t) * (i + 1) // n]], stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, THREADS='1')), f'{d}/{i}.log'))
+            with open(f'{d}/{i}.log', 'w') as log:
+                run.append((subprocess.Popen([sys.executable, f'{HERE}/stage.py', path, f'{d}/p.png', w, h, rounds, *turn[len(t) * i // n:len(t) * (i + 1) // n]], stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, THREADS=str(-(-cores // n)), PYTHONUTF8='1')), f'{d}/{i}.log'))
         for p, log in run:
             if p.wait():
-                print('\n'.join(q for q in open(log).read().splitlines() if 'HIP' not in q and 'CUEW' not in q and 'use_nodes' not in q)[-1500:])
+                with open(log, encoding='utf-8', errors='replace') as f:
+                    print('\n'.join(q for q in f.read().splitlines() if 'HIP' not in q and 'CUEW' not in q and 'use_nodes' not in q and 'render  ' not in q)[-1500:])
         have = [f'{d}/p_{float(q):05.2f}.png' for q in t]
         q = [cv2.imread(f) for f in have if os.path.exists(f)]
         print(len(q), 'pictures of', len(t))

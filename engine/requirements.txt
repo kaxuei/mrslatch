@@ -5,3 +5,5 @@ imageio-ffmpeg
 opencv-python-headless
 soundfile
 numba
+psutil
+msvc-runtime; sys_platform == "win32"

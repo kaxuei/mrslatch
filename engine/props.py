@@ -1,6 +1,7 @@
 """Things drawn in code: windows with a life behind them, a fire escape, washing, signs, puddles, a phone. And how people hold things.
 Every function gives a Skin (a pixel picture). `slab` from pixel.py puts it into the room."""
 import math
+import os
 
 import bpy
 import numpy as np
@@ -8,7 +9,7 @@ import numpy as np
 import folk
 from pixel import Skin, pal, slab, turn_m
 
-HERE = __file__.rsplit('/', 1)[0]
+HERE = os.path.dirname(os.path.abspath(__file__))
 A = np.array
 IRON = pal('0d1017', '1b202b', '2f3744', '4b5666', '76828f')
 RUST = pal('2a1511', '4d2718', '7b3f22', 'a86234')

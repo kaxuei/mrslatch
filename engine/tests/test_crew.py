@@ -30,7 +30,7 @@ while True:
     open(f"{d}/log", "a").write(f"{os.getpid()} {p}\\n")
     time.sleep(.1)
     if mode == "killed" and i == 1 and not os.path.exists(f"{d}/was"):
-        open(f"{d}/was", "w"); os.kill(os.getpid(), signal.SIGKILL)
+        open(f"{d}/was", "w"); os.kill(os.getpid(), getattr(signal, "SIGKILL", signal.SIGTERM))
     if mode == "wrong" and i == 2:
         raise SystemExit(1)
     open(f"{d}/{i:04d}.png", "w")
