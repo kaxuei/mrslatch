@@ -167,6 +167,9 @@ YOU = {
     'round1': (stand(-1, yaw=46, look=30, twist=14, lean=4, shrug=.02, L=arm(34, 24, 78, 4, 40), R=arm(30, 24, 74, 4, 40), lc='spread', rc='spread'), F('panic')),
     'small': (stand(1, yaw=4, lean=10, nod=10, hips=.655, shrug=.05, L=arm(40, 2, 126, 40, 30), R=arm(40, 2, 126, 40, 30), lc='fist', rc='fist'), F('terror', 'press')),
     'yank': (S(yaw=-40, look=20, lean=-24, twist=12, nod=-10, hips=.63, arms={'L': arm(84, 50, 14, -10, 40), 'R': arm(96, 10, 8, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.12, -.30, .10), 'R': (-.10, -.12, 0)}, toes={'L': 30, 'R': 10}, cloth=(-.10, .02), hair=(.05, 0)), F('shock', 'scream')),
+    'fly': (S(yaw=-36, look=24, lean=-20, twist=14, nod=-8, hips=.66, arms={'L': arm(108, 44, 18, -10, 40), 'R': arm(74, 34, 26, 0, 60)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.13, -.34, .20), 'R': (-.10, .04, .13)}, toes={'L': 36, 'R': -30}, cloth=(-.13, .04), hair=(.07, .03)), F('terror', 'scream')),
+    'land': (S(yaw=-32, look=12, lean=14, twist=-4, nod=-4, hips=.56, arms={'L': arm(58, 52, 30, -10, 30), 'R': arm(44, 60, 28, -10, 40)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.15, -.25, 0), 'R': (-.13, .16, 0)}, toes={'R': -24}, cloth=(.07, -.05), hair=(-.05, 0)), F('shock', 'grit')),
+    'low': (S(yaw=-20, look=-22, lean=6, twist=8, nod=-8, tilt=4, hips=.61, arms={'L': arm(30, 40, 60, 0, 30), 'R': arm(26, 46, 56, 0, 40)}, curl={'L': 'spread', 'R': 'spread'}, feet={'L': (.14, -.14, 0), 'R': (-.14, .10, 0)}, toes={'R': -8}), F('terror', 'press')),
     'shake': (stand(-1, yaw=30, lean=6, shrug=.035, nod=4, L=arm(26, 14, 92, 34, 20), R=arm(26, 14, 96, 34, 20), lc='fist', rc='fist'), F('shock', 'press')),
     **{f'hand{i}': (stand(1, yaw=60, look=0, nod=2, lean=4, L=arm(4, 10, 30, 14, 10), R=arm(40 + 9 * i, 6, 44 + 10 * i, 14, 0), rc=.45), F('confused', 'smile')) for i in (0, 1)},
     'cake': (stand(-1, yaw=22, nod=16, tilt=5, L=arm(36, 8, 88, 26, -60), R=arm(6, 8, 26, 14), lc=.3, held={'cake': ('L', (0, -.05, .0), -22, 0)}), F('confused')),
@@ -194,6 +197,8 @@ GIRL = {
     **each('cut', S(yaw=-30, lean=10, nod=-14, hips=.68, arms={'L': arm(4, 34, 30, -20), 'R': arm(8, 34, 34, -20)}, curl={'L': 'fist', 'R': 'fist'}, feet={'L': (.11, -.05, 0), 'R': (-.11, .05, 0)}), F('angry')),
     'grab': (S(yaw=-84, lean=26, nod=-10, hips=.66, arms={'L': arm(86, 8, 6, 10, 40), 'R': arm(92, 6, 8, 10, 40)}, curl={'L': .9, 'R': .9}, feet={'L': (.10, -.28, 0), 'R': (-.08, .16, 0)}, toes={'R': -24}), F('scared', 'grit')),
     'pull': (S(yaw=70, look=-40, lean=30, nod=2, hips=.60, twist=-16, arms={'L': arm(-44, 14, 14, 10), 'R': arm(-52, 14, 10, 10)}, curl={'L': .95, 'R': .95}, feet={'L': (.10, -.34, .04), 'R': (-.08, .26, 0)}, toes={'L': 18, 'R': -34}, cloth=(.06, 0), hair=(.05, 0)), F('effort')),
+    'tug': (S(yaw=66, look=-34, lean=12, nod=4, hips=.60, twist=-14, arms={'L': arm(-40, 16, 26, 10), 'R': arm(-48, 16, 22, 10)}, curl={'L': .95, 'R': .95}, feet={'L': (.10, -.14, 0), 'R': (-.08, .24, 0)}, toes={'R': -20}, cloth=(-.05, 0), hair=(-.05, 0)), F('effort', 'grit')),
+    'phew': (S(yaw=-24, lean=20, nod=-10, hips=.65, arms={'L': arm(26, 20, 26, 10), 'R': arm(22, 20, 26, 10)}, curl={'L': 'rest', 'R': 'rest'}, feet={'L': (.11, -.05, 0), 'R': (-.11, .06, 0)}), F('shock', 'oo')),
     'eat0': (stand(1, yaw=24, look=8, nod=8, L=arm(36, 8, 96, 26, -60), R=arm(52, 10, 128, 30, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -24, 0)}), F('bored', 'oo')),
     'eat1': (stand(1, yaw=24, look=8, nod=2, tilt=3, L=arm(36, 8, 96, 26, -60), R=arm(38, 10, 100, 26, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -24, 0)}), F('happy', 'press'))}
 
@@ -1114,8 +1119,8 @@ class Lane(town.Town):
         pull = float(np.interp(t, (0, .62, HIT, HIT + 1.1), (0, 0, .62, 1)))
         pull = 1 - (1 - pull) ** 1.3
         X, y = 2.74 + .80 * pull, -.35 - 1.37 * pull
-        lift = .16 * math.sin(math.pi * min(1, max(0, (t - .72) / 1.5)))
-        self.who['you'].show(a['you'].at(t), X, lift, y, roll=-9 * math.sin(math.pi * min(1, max(0, (t - .75) / 1.6))))
+        lift = .13 * math.sin(math.pi * min(1, max(0, (t - .76) / 1.08)))      # off the ground, and down again before `land`
+        self.who['you'].show(a['you'].at(t), X, lift, y, roll=-9 * math.sin(math.pi * min(1, max(0, (t - .75) / 1.15))))
         self.who['girl'].show(a['girl'].at(t), float(np.interp(h, (0, .1, .5), (4.06, 4.02, 3.36))) + .84 * pull, 0, -.50 - 1.30 * pull)
         body, *wheels = self.lorry
         W = 6.6
@@ -1125,8 +1130,8 @@ class Lane(town.Town):
         body.location = (drive_ - W / 2, -.95, .10 + jolt)
         for o, k in zip(wheels, (.13, .24, .86)):
             o.location = (drive_ - W + k * W, -1.0, .02)
-        self.beam.hide_render = t > HIT + .6
-        self.beam.location = (drive_ + 2.3, -.98, .10)
+        self.beam.hide_render = drive_ > 6.5                       # it rolls out of the picture with the truck
+        self.beam.location = (drive_ + 2.3 + 2.2 * SM(s / 1.4), -.98, .10)
         L = self.lamps['head'][0]
         L.location, L.data.energy = (min(drive_ + .5, 2.6), -1.25, .95), 240 * (t < HIT + .3) * SM(t / .3)
         for i in range(12):                                        # everybody watches from the pavement. They have seen this before
@@ -1217,7 +1222,7 @@ class Stairs(Stage):
         # --- the wall behind, the houses on it: each one lower than the one before
         r = self.row = town.Row(2.1)
         x = -9.0
-        for i, (w, fl, wall, frame, what, sign, st, top) in enumerate(((3.4, 1, 'CLAY', 'blue', 'coats', 'OLD COATS', ('e8e0cc', '3a5a8a'), 'roof'), (3.6, 2, 'OLIVE', 'wood', 'cakes', 'CAKE', ('f4ecd8', 'a84a5a'), 'flat'), (3.4, 1, 'RED', 'plum', 'clocks', 'EARLY CLOCKS', None, 'roof'), (3.8, 2, 'SLATE', 'red', 'masks', 'SAME MASKS', ('f0e6d0', '7a3a70'), 'roof'),
+        for i, (w, fl, wall, frame, what, sign, st, top) in enumerate(((3.4, 1, 'CLAY', 'blue', 'coats', 'OLD COATS', ('e8e0cc', '3a5a8a'), 'roof'), (3.6, 2, 'OLIVE', 'wood', 'cakes', 'CAKE', ('f4ecd8', 'a84a5a'), 'flat'), (3.4, 1, 'RED', 'plum', 'clocks', 'EARLY CLOCKS', None, 'roof'), (3.8, 2, 'SLATE', 'red', 'masks', '', ('f0e6d0', '7a3a70'), 'roof'),
                                                               (3.4, 1, 'CLAY', 'green', 'cases', 'BAGS', ('e8e0cc', '2a6a4c'), 'flat'), (3.6, 2, 'RED', 'blue', 'teeth', 'TEETH', None, 'roof'), (3.4, 1, 'OLIVE', 'plum', 'cakes', 'BUNS', ('f4ecd8', 'c88a2a'), 'roof'))):
             k, m = len(r.all), len(r.glow)
             e = r.house(x, w, fl, getattr(town, wall), frame, what, sign, st, seed=4 + i * 3, top=top)
@@ -1343,7 +1348,7 @@ DO = {
     'slide': dict(you=_act('you', (0, 'run*8', 1.9), (1.5, 'flee*8', 1.9)), tall=_act('tall', (0, 'ride0'), (.6, 'ride1', 5), (1.15, 'ride0', 5), (1.55, 'comfy_', 6), (3.6, 'ride1', 5), (4.2, 'ride0', 5), (4.8, 'ride1', 5)), gran=_act('gran', (0, 'run*8', 1.7))),
     'cake_': dict(you=_act('you', (0, 'round0'), (.55, 'round1', 5), (1.15, 'round0', 5), (1.75, 'small', 5), (3.75, 'round1', 6)), girl=_act('girl', (0, 'cut_')), vicar=_act('vicar', (0, 'wait'), (3.15, 'watch', 6)),
                   crowd=(_all((0, 'ring'), (3.20, 'watch', 5)), _all((0, 'ring2'), (3.25, 'watch', 5)))),
-    'truck_': dict(you=_act('you', (0, 'round0'), (.62, 'yank', 3), (3.05, 'shake', 6)), girl=_act('girl', (0, 'cut_'), (.28, 'grab', 4), (.62, 'pull', 3), (3.10, 'turn', 6)), crowd=_all((0, 'watch'), (3.3, 'sad', 6))),
+    'truck_': dict(you=_act('you', (0, 'round0'), (.62, 'yank', 3), (1.02, 'fly', 5), (1.80, 'land', 4), (2.40, 'low', 7), (3.20, 'shake', 7)), girl=_act('girl', (0, 'cut_'), (.28, 'grab', 4), (.62, 'pull', 3), (1.35, 'tug', 6), (2.20, 'phew', 7), (3.10, 'turn', 6)), crowd=_all((0, 'watch'), (3.3, 'sad', 6))),
     'ohwell': dict(you=_act('you', (0, 'shake'), (2.05, 'hand0', 4), (2.35, 'hand1', 2), (2.6, 'hand0', 2), (2.85, 'hand1', 2), (3.1, 'hand0', 2), (3.55, 'cake', 5), (4.45, 'cake2', 5)), vicar=_act('vicar', (0, 'watch'), (.75, 'ohwell_', 6), (2.0, 'hand0', 4), (2.35, 'hand1', 2), (2.6, 'hand0', 2), (2.85, 'hand1', 2), (3.1, 'hand0', 2), (3.6, 'close', 6)),
                    girl=_act('girl', (0, 'turn'), (3.25, 'give', 5), (3.85, 'eat0', 5), (4.35, 'eat1', 4), (4.8, 'eat0', 4)), gran=_act('gran', (0, 'turn'), (.9, 'pack', 7)), tall=_act('tall', (0, 'turn')),
                    crowd=(_all((0, 'watch'), (.9, 'sad', 6), (3.4, 'eat', 6)), _all((0, 'watch'), (1.1, 'sad', 6)))),

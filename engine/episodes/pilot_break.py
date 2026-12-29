@@ -1415,7 +1415,7 @@ LINES = PACE.lines([
     say('game', 2.45, 'game', "I'VE PLAYED|THE GAME.", .20, 'near'),
     say('empty', 3.55, 'break', "I'M ON MY BREAK.", .20, 'glass'),
     say('break_', .10, 'falling', "WE'RE FALLING!", .20, 'glass', db=3),
-    say('break_', 2.85, 'four', 'FOUR MORE MINUTES.', .20, 'near'),
+    say('break_', 2.85, 'four', 'FOUR|MORE MINUTES.', .20, 'near'),
     say('ticket', .25, 'thirteen', 'LANDING|NUMBER THIRTEEN.', .20, 'near'),
     say('runway', .55, 'please', 'PLEASE!', .20, 'near', db=1),
     say('hello', 2.60, 'afternoon', 'GOOD AFTERNOON!', .20, 'near'),

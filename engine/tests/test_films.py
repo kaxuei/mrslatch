@@ -37,7 +37,8 @@ for path in sorted(glob.glob(f'{HERE}/episodes/*.py')):
     lines = getattr(f, 'LINES', [])
     if lines:
         said = [(q['t'], q['t'] + len(voice.clip(name, q['name'])) / voice.SR, q['name']) for q in lines]
-        check(f'{name}: nobody talks through somebody else', all(b[0] - a[1] > -.08 for a, b in zip(said, said[1:])))
+        chorus = {q['name'] for q in lines if not q['text']}      # two people who say the same words together: the second one has no words of its own
+        check(f'{name}: nobody talks through somebody else', all(b[0] - a[1] > -.08 or b[2] in chorus for a, b in zip(said, said[1:])))
         check(f'{name}: every line ends before the film does', said[-1][1] <= end)
     for a, b, text, high, *_ in sorted([*getattr(f, 'WORDS', []), *voice.words_of(name, lines, f.SHOTS)]):
         words = text.replace('|', ' ')

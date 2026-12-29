@@ -58,8 +58,9 @@ def words_of(film, lines, shots=(), hold=.45):
         a, b = on[0], on[-1]
         when = q['words'] or [a + (b - a) * .92 * j / n for j in range(n)]
         end = q['t'] + b + max(hold, .29 * n - (b - a))             # quick talkers: the words still stay long enough to read
-        if i + 1 < len(lines) and abs(lines[i + 1]['high'] - q['high']) < .14:
-            end = min(end, lines[i + 1]['t'] + .02)
+        after = next((w for w in lines[i + 1:] if w['text']), None)      # a second voice without words doesn't push them away
+        if after and abs(after['high'] - q['high']) < .14:
+            end = min(end, after['t'] + .02)
         end = min([end, *(s[1] for s in shots if s[0] <= q['t'] < s[1])])
         out.append((q['t'] + max(when[0] - .02, 0), end, q['text'], q['high'], [w - when[0] for w in when], q['cold']))
     return out
