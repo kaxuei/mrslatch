@@ -177,8 +177,8 @@ PILOT = {
     'in1': (S(yaw=-76, lean=18, nod=-8, hips=.64, arms={'L': arm(34, 18, 60, 6, 40), 'R': arm(60, 14, 56, 6, 40)}, curl={'L': 'rest', 'R': 'grip'}, feet={'L': (.10, -.18, .0), 'R': (-.10, .24, .16)}, toes={'R': -36}), F('kind')),
     **{f'dust{i}': (stand(1, yaw=-24, nod=7, lean=4, L=arm(24 + 8 * i, 8, 96 - 10 * i, 48, 20), R=arm(30 - 8 * i, 8, 86 + 10 * i, 48, 20), lc=0., rc=0.), F('calm')) for i in (0, 1)},
     **each('hello', sit(yaw=-40, look=26, lean=2, nod=-4, tilt=7, L=arm(48, 62, 92, -34, -40), R=arm(20, 12, 50, 16, 40), lc='spread'), F('happy', 'smile')),
-    'tick0': (sit(yaw=66, lean=8, nod=6, L=arm(20, 8, 50, 14, 40), R=arm(70, 6, 30, 6, 10), rc='pinch'), F('kind')),
-    'tick1': (sit(yaw=66, lean=10, nod=8, L=arm(20, 8, 50, 14, 40), R=arm(58, 6, 34, 6, 10), rc='pinch'), F('happy', 'smile')),
+    'tick0': (sit(yaw=66, lean=8, nod=6, L=arm(20, 8, 50, 14, 40), R=arm(124, 6, 24, 6, 10), rc='pinch'), F('kind')),
+    'tick1': (sit(yaw=66, lean=20, nod=6, L=arm(20, 8, 50, 14, 40), R=arm(136, 6, 12, 6, 10), rc='pinch'), F('happy', 'smile')),
     'fly': (sit(yaw=62, lean=-6, nod=-4, tilt=4, L=arm(24, 8, 48, 14, 40), R=arm(24, 8, 52, 14, 40)), F('happy', 'smile'))}
 
 
@@ -188,7 +188,7 @@ def rider(busy, face, **own):
         **{f'busy{i}': (sit(**{'yaw': 40, 'tilt': 2 - 4 * i, **q}), face) for i, q in enumerate(busy)},
         'look': (sit(yaw=36, look=14, lean=4, nod=-10, **LAP), F('calm')),
         'ahead': (sit(yaw=50, look=-14, lean=9, nod=-4, tilt=4, R=arm(86, 6, 6, 4, 20), L=arm(22, 8, 50, 16, 40), rc='point'), F('happy', 'smile')),                # you, there in front
-        'back': (S(yaw=-50, look=16, lean=9, nod=0, hips=.60, arms={'L': arm(80, 4, 22, 4, 20), 'R': arm(46, 12, 60, 6, 30)}, curl={'L': 'point', 'R': 'grip'}, feet={'L': (.10, .10, .10), 'R': (-.10, .10, .10)}), F('happy', 'smile')),   # you, there behind
+        'back': (S(yaw=-50, look=16, lean=9, nod=0, hips=.72, arms={'L': arm(80, 4, 22, 4, 20), 'R': arm(46, 12, 60, 6, 30)}, curl={'L': 'point', 'R': 'grip'}, feet={'L': (.10, .02, 0), 'R': (-.10, .16, 0)}, toes={'R': -14}), F('happy', 'smile')),   # you, there behind
         'clap0': (sit(yaw=30, lean=4, nod=-4, tilt=4, L=arm(44, 14, 82, 10, 0), R=arm(44, 14, 82, 10, 0), lc=0., rc=0.), F('happy', 'smile')),
         'clap1': (sit(yaw=30, lean=4, nod=-2, tilt=-2, L=arm(44, 4, 82, 40, 0), R=arm(44, 4, 82, 40, 0), lc=0., rc=0.), F('happy', 'laugh')), **own}
 
@@ -427,7 +427,7 @@ class Air(Stage):
     def more(self):
         self.pull()
 
-    def outside(self, near=2.6):
+    def outside(self, near=2.6, front=True):
         slab('sky', heaven(), (0, 60, -34), .01, pixel=.115)
         self.land = slab('land', fields(), (0, 40, -30), .01, pixel=.075)
         self.puffs = [(slab('puff', puff(3 + i % 5), (0, 0, 0), .20, pixel=P * k), y, sx, sz) for i, (y, k, sx, sz) in enumerate(((near, 1.0, .1, .2), (near + 2, 1.5, .55, .7), (near + 3.5, 1.9, .8, .1), (near + 6, 2.6, .3, .45), (near + 8, 3.2, .7, .9), (near + 11, 4.2, .05, .75), (near + 14, 5.2, .5, .3), (-3.4, .9, .35, .55)))]
@@ -435,7 +435,7 @@ class Air(Stage):
         for i in range(16):
             q = Skin(60 + 14 * (i % 4), 1, 2)
             q.c[:], q.glow[:] = pal('fff6e0')[0], .8
-            self.wind_.append((slab('gust', q, (0, 0, 0), .004, pixel=P), (near - .4) if i % 3 else -1.6, (i * .618) % 1, (i * .382) % 1))
+            self.wind_.append((slab('gust', q, (0, 0, 0), .004, pixel=P), (near - .4) if i % 3 or not front else -1.6, (i * .618) % 1, (i * .382) % 1))
 
     def drop(self, t, T, x=0., z=0., fall=1., low=0., gusts=True):
         """T: how long this has been going on. fall: 1 straight down, 0 all is well. low: how near the ground is, 0 to 1."""
@@ -453,7 +453,7 @@ class Air(Stage):
             o.location, o.rotation_euler = (x + u, y, z + v), (0, a, 0)
         k = 1 + 2.4 * low
         self.land.scale = (k, 1, k)
-        self.land.location = (x * .9 - 1.5 * T_ * .3, 40, z - 30 - 8 * low)
+        self.land.location = (x * .9 - 5 * math.sin(T_ * .09), 40, z - 30 - 8 * low)
 
     def halo(self, x, y, z, big, k=.5, rgb=(1, .72, .38)):
         v, u = np.mgrid[0:100, 0:100] / 100.
@@ -469,7 +469,7 @@ class Plane(Air):
     """The whole plane, open on one side like a doll's house: people above, suitcases below, the pilots in front."""
 
     def build(self):
-        self.outside(1.9)
+        self.outside(1.9, False)
         self.puffs.pop()[0].hide_render = True                     # the one in front would fly through the cabin
         put = lambda n, s, x, y, z=0., thick=.05, turn=0., pixel=P: slab(n, s, (x, y, z), thick, turn, pixel=pixel)
         mid = X0 + WL * P / 2
@@ -490,7 +490,7 @@ class Plane(Air):
         for i in range(60):                                        # small lamps along the carpet
             k = (abs(X - 6 - i * 13) < 1.2) & (abs(Y - rug.h * .52 - 36) < 1.2)
             rug.c[k], rug.glow[k] = pal('ffe2a0')[0], .9
-        o = put('rug', rug, X0 + 4.65, -1.91, .004, .006)
+        o = put('rug', rug, X0 + 4.65, -.90, .004, .006)
         o.rotation_euler = (math.radians(-90), 0, 0)
         keel = Skin(N(8.6), 8, 3)
         keel.tone(np.clip(.4 + (keel.blotch(5, 3) - .5) * .5, 0, 1), METAL, .3)
@@ -516,7 +516,7 @@ class Plane(Air):
             q = lit_sign(rows)
             put('sign', q, x, .66, 1.78 - q.h * P * .0, .03)
         self.masks = []
-        for i, (x, y) in enumerate(((-2.46, .52), (-1.52, .50), (-1.02, -.56), (-.52, .50), (.10, -.58), (.62, .52), (1.20, -.56), (1.74, .48))):
+        for i, (x, y) in enumerate(((-2.46, .52), (-1.52, .50), (-1.02, -.56), (-.52, .50), (.10, -.58), (.80, .52), (1.20, -.56), (1.74, .48))):
             q = air_mask(34 + 7 * (i % 4))
             o = slab('mask', q, (0, 0, -q.h * P), .05, pixel=P)
             pin = bpy.data.objects.new('pin', None)
@@ -641,7 +641,7 @@ class Plane(Air):
         c_, s_ = np.cos(w + T_ * 3 * fall) * s, np.sin(w + T_ * 3 * fall) * s
         self.nuts.set(q, np.stack([c_ * 1.5, 0 * c_, s_ * 1.5], 1), np.stack([-s_, 0 * c_, c_], 1))
         for i, o in enumerate(self.mags):
-            o.location = ((-2.34, -.92, .56)[i] + (.20, .10, .06)[i] * math.sin(T_ * .9 + i), (.30, -.84, .30)[i], (1.05, .26, 1.44)[i] + (.26, .10, .07)[i] * math.sin(T_ * 1.1 + i * 2) if fall > .3 else .02)
+            o.location = ((-2.34, -.92, .70)[i] + (.20, .10, .06)[i] * math.sin(T_ * .9 + i), (.30, -.84, .30)[i], (1.05, .26, 1.58)[i] + (.26, .10, .07)[i] * math.sin(T_ * 1.1 + i * 2) if fall > .3 else .02)
             o.rotation_euler = (0, T_ * .9 + i * 2 if fall > .3 else 1.5, 0)
         look = 0 if (T_ % 3.1) < 1.6 else 1 if (T_ % 3.1) < 2.9 else 2
         for i, o in enumerate(self.red):
@@ -651,7 +651,7 @@ class Plane(Air):
         self.lamps['red'][0].data.energy = 22 * blink
         dim = 1 - .55 * fall * (abs(math.sin(T_ * 17)) > .93)
         self.level('cab', dim), self.level('hold', dim)
-        self.lever.rotation_euler = (0, math.radians(-34 if fall > .3 else 30), 0)
+        self.lever.rotation_euler = (0, math.radians(-34 if fall > .3 else 10), 0)
 
     def full(self, t, pose_, skip=(), extra=None):
         """Everybody who sits in the cabin. pose_(who, x): what they do."""
@@ -701,10 +701,10 @@ class Plane(Air):
         FIX = 3.95
         k = SM((t - FIX) / .35)
         tip = 20 * (1 - k) - 5 * math.sin(math.pi * min(1, max(0, (t - FIX) / .9))) * (t > FIX) + 1.8 * math.sin(t * 9) * (1 - k)
-        self.ride(t, t + 21, tip, 1 - k, low=1, cups=2)
-        self.lever.rotation_euler = (0, math.radians(-34 + 64 * SM((t - FIX + .12) / .2)), 0)
+        self.ride(t, t + 21, tip, 1 - k, low=.30 * (1 - SM((t - FIX) / 1.8)), cups=2)      # and the ground goes back to where it belongs
+        self.lever.rotation_euler = (0, math.radians(-34 + 44 * SM((t - FIX + .12) / .2)), 0)
         a = DO['hello']
-        x, z, y = (float(np.interp(h, q0, q1)) for q0, q1 in (((0, .45, .95, 1.35, 2.25, 2.6), (3.10, 3.10, 3.10, 3.06, 3.06, 3.12)), ((0, .45, .95, 1.35), (.72, .72, .60, 0)), ((0, .45, .95, 1.35, 2.25, 2.6), (1.10, 1.06, .72, -.20, -.20, -.54))))
+        x, z, y = (float(np.interp(h, q0, q1)) for q0, q1 in (((0, .45, .95, 1.35, 2.25, 2.6, 3.5, 3.7, 3.83, 3.95, 4.5, 4.8), (3.06, 3.08, 3.20, 3.44, 3.44, 3.12, 3.12, 3.22, 3.22, 3.315, 3.315, 3.16)), ((0, .30, .52, .95, 1.35), (.04, .16, .46, .56, 0)), ((0, .40, .48, .95, 1.35, 2.25, 2.6), (1.36, 1.30, 1.00, .84, -.20, -.20, -.54))))
         self.who['pilot'].show(a['pilot'].at(t, said('afternoon')), x, z, y, roll=-tip * .45 if h < 2.4 else 0)
         self.who['you'].show(a['you'].at(t), 2.50, 0, .46)
         self.full(t, lambda q, X: f'clap{int(h * 5 + X * 2) % 2}' if h > FIX + .55 + .04 * X else f'busy{int(h * 1.3 + X * 3) % 2}', skip=('you',))
@@ -789,12 +789,14 @@ def slot():
 
 
 def card_break():
-    s = Skin(44, 30, 3)
-    s.c[:], s.glow[:] = pal('f6efdc')[0], .16
-    s.c[(np.minimum(s.x, 43 - s.x) == 1) | (np.minimum(s.y, 29 - s.y) == 1)] = pal('b8242a')[0]
-    s.a = ~((abs(s.x - 21.5) < 2) & (s.y < 3))
-    s.c[letters(s, 'BACK IN', 22, 9.5, 9)] = pal('14121a')[0]
-    s.c[letters(s, '5 MINUTES', 22, 20.5, 8)] = pal('b8242a')[0]
+    s = Skin(96, 62, 3)
+    s.tone(np.clip(.9 - s.y / 260 + (s.blotch(9, 3) - .5) * .12, 0, 1), pal('c8b894', 'e4d8b8', 'f6efdc', 'fffaee'), .3)
+    e = np.minimum(np.minimum(s.x, 95 - s.x), np.minimum(s.y, 61 - s.y))
+    s.c[(e > 2) & (e < 5)] = pal('b8242a')[0]
+    s.a = np.minimum(np.hypot(s.x - 15, s.y - 4), np.hypot(s.x - 80, s.y - 4)) > 1.6      # two holes for the string
+    s.c[letters(s, 'BACK IN', 48, 20, 19)] = pal('14121a')[0]
+    s.c[letters(s, '5 MINUTES', 48, 42, 16)] = pal('b8242a')[0]
+    s.c[(np.hypot(s.x - 84, s.y - 53) < 4)] = pal('b89a5c')[0]  # and a little mustard
     return s
 
 
@@ -803,7 +805,7 @@ def yoke():
     x, y = s.x - 23.5, s.y
     horn = (abs(abs(x) - 18) < 3.4) & (y < 26) & (y > 1) | (abs(y - 22) < 3.4) & (abs(x) < 19) | (np.hypot(x, y - 22) < 8)
     s.a = horn | (abs(x) < 3.2) & (y > 22)
-    s.tone(np.clip(.75 - y / 90 - .25 * (x % 4 < 1) * (y < 18), 0, 1), pal('0e1014', '1e222a', '363c48', '5c6472', '9aa2ae'), .25)
+    s.tone(np.clip(.75 - y / 90 - .25 * (x % 4 < 1) * (y < 18), 0, 1), pal('3a2418', '6a4228', '9a6a3e', 'c89a62', 'f0d0a0'), .25)
     s.c[np.hypot(x, y - 22) < 5] = RUST_[3]
     s.c[np.hypot(x - 18, y - 4) < 2] = pal('ff5a3c')[0]
     s.glow[np.hypot(x - 18, y - 4) < 2] = 1.2
@@ -931,14 +933,14 @@ class Front(Air):
         hat.c[(abs(hat.y - 11) < 1.2) & hat.a] = pal('d8a83a')[0]
         B('hat', hat, .46, -.20, 1.13, .16)
         self.yokes = [B('yoke', yoke(), X, .40, .52, .05) for X in (-.46, .46)]
-        self.card = B('card', card_break(), 0, 0, -30 * Q, .004)
+        self.card = B('card', card_break(), 0, 0, -31 * Q, .004, pixel=Q / 2)
         self.string = self.pin((-.46, -.262, 1.075))               # round the head of the seat, for everybody who comes in
         self.card.parent = self.string
         for e in (-1, 1):
             q = Skin(1, 14, 2)
             q.c[:] = pal('b8242a')[0]
-            B('cord', q, .07 * e, .0, -.02, .003, turn=0).parent = self.string
-        self.flyer = B('flyer', card_break(), 0, 0, 0, .004)
+            B('cord', q, .138 * e, .0, -.02, .003, turn=0).parent = self.string
+        self.flyer = B('flyer', card_break(), 0, 0, 0, .004, pixel=Q / 2)
         # --- the machine
         B('slot', slot(), 0, .57, .60, .05)
         t = writing(['94'], 3, 52, 58, ink=INK, ground=MARBLE[2:], light=0)
@@ -1037,11 +1039,11 @@ class Front(Air):
         h = step(t)
         self.scene_(t, t + 9, 10 * math.sin(t * .9), .10 + .10 * SM(t / 5))
         a = DO['empty']
-        self.him.show(a.at(t, said('break')), -2.36, .30, .28, turn=-62)
+        self.him.show(a.at(t, said('break')), -2.30, .30, .06, turn=36)
         p, w = SM(t / 1.7), SM((t - 2.45) / .75)
-        at = (-.10 - .20 * p + .06 * w, -2.15 + .78 * p + .92 * w, 1.44 - .06 * p - .02 * w)
-        aim = V((-.12 - .22 * p, .60, 1.04 - .10 * p)).lerp(V((-2.40, .30, 1.14)), w)
-        self.look(at, tuple(aim), 34 + 12 * p + 2 * w, 4.0, roll=11 + 3 * math.sin(t * 2.2), focus=float(np.interp(t, (0, 1.7, 2.45, 3.2), (2.2, 1.15, 1.15, 2.2))), shake=.006, t=t)
+        at = (-.10 - .30 * p + .16 * w, -2.15 + .66 * p + 1.04 * w, 1.44 - .06 * p - .02 * w)
+        aim = V((-.12 - .32 * p, .60, 1.04 - .16 * p)).lerp(V((-2.36, .10, 1.10)), w)
+        self.look(at, tuple(aim), 34 + 12 * p + 2 * w, 4.0, roll=11 + 3 * math.sin(t * 2.2), focus=float(np.interp(t, (0, 1.7, 2.45, 3.2), (2.2, 1.24, 1.24, 2.2))), shake=.006, t=t)
 
     # ---- 5 ----
     def grab(self, t):
@@ -1079,7 +1081,7 @@ class Front(Air):
         o.rotation_euler = (math.radians(-10 * up), 0, math.radians(6 * up))
         if g > 0:
             rest = V((-.20, .26, 1.02))
-            q = rest.lerp(V((.028, .50, .60 + 21 * Q + .02)), g) if up <= 0 else V((.028, .50, .78)).lerp(V((-.235, -.12, 1.125)), up)
+            q = rest.lerp(V((.028, .50, .60 + 21 * Q + .02)), g) if up <= 0 else V((.028, .50, .78)).lerp(V((-.225, -.12, 1.085)), up)
             self.reach(me, tuple(q), (.22, -.30, -.16), (-.35, .9, .30), (-.7, .1, -.6), [.45, .5, .35, .3, .3], 'R')
         p = SM((t - .15) / 1.4)
         aim = V((-.30, .7, 1.12)).lerp(V((-.02, .58, .86)), p).lerp(V((-.27, .10, 1.16)), up)
@@ -1090,6 +1092,8 @@ class Front(Air):
         """There it is. It is not long."""
         h = step(t)
         self.scene_(t, t + 25, 9 * math.sin(t * 2.4) * (1 - t / 6), .0, 'runway')
+        for q in self.puffs:                                       # so near the ground there are no clouds
+            q[0].location.z = -200
         k = 1.05 * math.exp(t * .52)
         self.end.scale = (k, 1, k)
         self.hold(1, 8 * math.sin(h * 9), .9 + .1 * math.sin(h * 13))
@@ -1269,7 +1273,7 @@ class Wing(Air):
         h = step(t)
         for i, k in enumerate(('gran', 'boss', 'kid', 'learner', 'examiner')):
             x = (-3.11, -2.07, 1.05 - .0, 2.09, 3.13)[i]
-            self.who[k].show('clap%d' % (int(h * 5 + i) % 2) if fall < .3 else f'busy{int(h * 1.3 + i) % 2}', x, .86 if k == 'kid' else .60, 1.95)      # so high that the face is in the window
+            self.who[k].show('clap%d' % (int(h * 5 + i) % 2) if fall < .3 else f'busy{int(h * 1.3 + i) % 2}', x, {'kid': .86, 'learner': .44}.get(k, .56), 1.95)      # so high that the face is in the window
 
     # ---- 4 ----
     def break_(self, t):
@@ -1331,6 +1335,7 @@ def above():
             s.tone(np.clip(.95 - abs(y - e * Y - .05) * 2.4, 0, 1), PAINT, .3, pod)
             s.tone(np.clip(.7, 0, 1) * np.ones(x.shape), RUST_, .3, pod & (abs(x - 1.18) < .07))
     s.c[letters(s, 'ALMOST AIR', W * .47, H / 2, 24) & tube_] = SEAT[1]
+    s.c[:] = s.c * np.array((.50, .47, .50)) + .0              # white paint in the evening is not white
     return s
 
 
@@ -1385,7 +1390,7 @@ class Low(town.Town):
     def between(self, t):
         """Sideways, it fits."""
         h = step(t)
-        X = -13.5 + 6.6 * t
+        X = -9.6 + 5.7 * t
         for a in self.who.values():
             a.hide()
         self.view(X)
@@ -1397,12 +1402,12 @@ class Low(town.Town):
             c = math.cos(t * 41 + e)
             o.scale = (1, 1, c if abs(c) > .1 else .1)
             o.location.z = e * 1.0 - .37 * o.scale.z
-        top = (X - .28 + 2.72 * math.sin(math.radians(tip)), z + 2.70)
+        top = (X - .04 + 2.72 * math.sin(math.radians(tip)), z + 2.70)
         self.who['pilot'].show(f'chew{int(h * 4) % 2}', top[0], top[1] - .47, -.40, roll=tip)
         for pin, x, i in self.lines:                           # the washing gets out of the way
             d = X - x
             pin.rotation_euler = (math.radians(-64 * math.exp(-((d - .4) / 1.3) ** 2) + 5 * math.sin(t * 6 + i)), 0, math.radians(10 * math.sin(t * 9 + i) * math.exp(-(d / 2) ** 2)))
-        for i, (k, x) in enumerate((('w_vicar', -9.6), ('w_uncle', -3.0), ('w_gran', 2.6), ('w_niece', 8.6))):
+        for i, (k, x) in enumerate((('w_vicar', -7.9), ('w_uncle', -3.0), ('w_gran', 2.6), ('w_niece', 8.6))):
             q = 'watch' if k in ('w_vicar', 'w_uncle', 'w_niece') else 'turn'
             self.who[k].show(q, x, .14, 1.40, X < x)
         self.leaf_(max(0, t - .2), (X - 2.6, 0, 0))
