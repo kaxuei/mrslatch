@@ -15,6 +15,7 @@ import folk
 import pace
 import props
 import town
+import townsfolk
 import trees
 import voice
 from acting import Act, alive, arm, pose, sit, stand
@@ -117,10 +118,11 @@ def flask():
     return s
 
 
-THINGS = {'vicar': (('book', book),), 'girl': (('card', card), ('cake', slice_)), 'gran': (('wreath', wreath),), 'tall': (('pillow', pillow),), 'you': (('cake', slice_), ('card', card)), 'lady': (('cake', slice_), ('wreath', wreath)), 'uncle': (('cake', slice_),), 'cousin': (('cake', slice_),), 'niece': (('cake', slice_),), 'driver': (('tea', flask),)}
+FRIENDS = 'grandpa', 'punk', 'nurse', 'baker', 'student', 'postie'      # from the town, in black
+THINGS = {'vicar': (('book', book),), 'girl': (('card', card), ('cake', slice_)), 'gran': (('wreath', wreath),), 'tall': (('pillow', pillow),), 'you': (('cake', slice_), ('card', card)), 'lady': (('cake', slice_), ('wreath', wreath)), 'uncle': (('cake', slice_),), 'cousin': (('cake', slice_),), 'niece': (('cake', slice_),), 'driver': (('tea', flask),), **{f'm_{k}': (('cake', slice_),) for k in FRIENDS}}
 SUIT = S(top='suit', coat=BLACK, shirt=WHITE, trousers=pal('0b0b11', '15141c', '24222c', '383442'), shoes=pal('08080c', '16151c', '2e2b36', '6a6474'), smart=True)
 PEOPLE = {
-    'you': S(),
+    'you': S(), **{f'm_{k}': townsfolk.mourning(k) for k in FRIENDS},
     'vicar': {**SUIT, **S(skin='fair', shirt=pal('e8e4da', 'f8f4ea', 'ffffff'), skirt=.95, hair=town.GREY_, locks=folk.bald, glasses=True, age=1, seed=41, body=S(tall=1.10, wide=.92, limb=.90, belly=.5))},
     'girl': S(skin='warm', top='plain', coat=pal('101018', '1c1b27', '2e2b3a', '474252', '6a6276'), shirt=pal('d8d2c4', 'f0ebde', 'ffffff'), hair=pal('2a1008', '54240e', '8a441a', 'be6e2e', 'eaa65a'), locks=folk.bob, skirt=.42, trousers=pal('b0a8a0', 'd2ccc2', 'eee9de', 'ffffff'), smart=True,
               shoes=pal('0b0b10', '1c1a22', '3a3640', '7a7480'), seed=43, head=1.40, body=S(tall=.70, limb=.92)),
@@ -137,7 +139,7 @@ PEOPLE = {
 
 def person(k):
     def make():
-        return Robber(name=k, **PEOPLE[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in THINGS.get(k, ())})
+        return townsfolk.body(PEOPLE[k])(name=k, **PEOPLE[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in THINGS.get(k, ())})
     return cutouts.known(make, PEOPLE[k], THINGS.get(k, ()))
 
 
@@ -241,7 +243,9 @@ DRIVER = {
 
 SELLER = {'look': (stand(1, yaw=-50, look=-10, nod=2, L=arm(6, 8, 30, 12), R=arm(6, 8, 30, 12)), F('confused')),
           'bow': (stand(-1, yaw=-34, nod=30, lean=20, L=arm(30, 6, 104, 52, 20), R=arm(4, 8, 14, 10), lc='rest'), F('sad'))}
-CASTING = {'you': (person('you'), YOU), 'vicar': (person('vicar'), VICAR), 'girl': (person('girl'), GIRL), 'gran': (person('gran'), GRAN), 'tall': (person('tall'), TALL), 'driver': (person('driver'), DRIVER), **{k: (person(k), MOURN) for k in ('lady', 'uncle', 'cousin', 'niece')}}
+CROWD = 'lady', 'm_grandpa', 'cousin', 'm_punk', 'uncle', 'm_nurse', 'm_baker', 'niece', 'm_student', 'm_postie'
+mourner = lambda i: CROWD[i * 3 % len(CROWD)]                  # neighbours are never the same person
+CASTING = {'you': (person('you'), YOU), 'vicar': (person('vicar'), VICAR), 'girl': (person('girl'), GIRL), 'gran': (person('gran'), GRAN), 'tall': (person('tall'), TALL), 'driver': (person('driver'), DRIVER), **{k: (person(k), MOURN) for k in CROWD}}
 for _poses in (YOU, VICAR, GIRL, GRAN, TALL, MOURN, DRIVER, SELLER):
     alive(_poses, *[k for k in _poses if '@' not in k and '_' not in k and not k[-1].isdigit()])
     _all = sorted(_poses.items(), key=lambda q: abs(q[1][0].get('yaw', 0)))      # whoever is drawn first picks the colors for all their pictures: a pose that shows shirt, face and hands
@@ -511,7 +515,6 @@ class Twin(Actor):
         return o
 
 
-CROWD = 'lady', 'uncle', 'cousin', 'niece'
 
 
 class Yard(Stage):
@@ -655,7 +658,7 @@ class Yard(Stage):
         spots = [(x + r.normal() * .07, 2.02 + r.normal() * .05, 0.) for x in np.arange(-1.15, 5.6, .52)] + [(x + r.normal() * .07, 2.42 + r.normal() * .05, 0.) for x in np.arange(-.9, 5.4, .50)]
         spots += [(2.7 + x + r.normal() * .05, 2.84 + .28 * i, .12 * (i + 1)) for i in range(4) for x in np.arange(-1.62 + .17 * i, 1.66 - .17 * i, .48)]
         for i, (x, y, z) in enumerate(spots):
-            k = CROWD[(i * 7 + i // 5) % 4]
+            k = mourner(i)
             self.crowd.append((Twin(self, f'{k}{i + 1}', self.cast[k], first=first[k], pixel=P, size=.95 + .10 * r.random()), x, y, z, r.random()))
         # --- light
         self.lamp('sun', (-7.5, -3.2, 4.4), (1.6, 1.6, .9), .9, 1500, (1, .78, .44))
@@ -1012,7 +1015,7 @@ class Lane(town.Town):
         # --- people
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in {**self.cast, **self.sellers}.items() if k not in CROWD}
         first = {k: Twin(self, f'{k}0', self.cast[k], pixel=P) for k in CROWD}
-        self.many = [Twin(self, f'{CROWD[(i * 7 + i // 5) % 4]}{i + 1}', self.cast[CROWD[(i * 7 + i // 5) % 4]], first=first[CROWD[(i * 7 + i // 5) % 4]], pixel=P, size=.95 + .10 * ((i * 37) % 10) / 10) for i in range(26)]
+        self.many = [Twin(self, f'{mourner(i)}{i + 1}', self.cast[mourner(i)], first=first[mourner(i)], pixel=P, size=.95 + .10 * ((i * 37) % 10) / 10) for i in range(26)]
         self.rims(warm=(1, .74, .42), cold=(.62, .70, 1), face=34, tone=(1, .88, .74))
         self.lamp('head', (0, -1, 1), None, .2, 0, (1, .90, .66))
         self.lamp('crowd', (3.0, -1.9, 3.3), (3.0, 1.6, 1.3), 1.8, 120, (1, .80, .58), True)      # what the street lamps throw back at them
@@ -1061,7 +1064,6 @@ class Lane(town.Town):
         r = .055 * abs(math.sin(h * 1.7 * 2 * math.pi))
         for i, (dx, y) in enumerate(((-2.28, -.46), (-2.95, -.46), (-3.62, -.46), (-2.50, .34), (-3.15, .34), (-3.80, .34))):      # six carry
             q = X + dx
-            k = CROWD[i % 4]
             self.many[i].show(f'carry{int(h * 1.7 * 8 + 1e-4) % 8}', q, .30 * jump(q), y)
         self.bear(t, X - 3.0, -.06, 1.30 + r + .20 * jump(X - 3.0), tip=2.2 * math.sin(h * 10.7))
         g = X - 1.42
@@ -1285,7 +1287,7 @@ class Stairs(Stage):
         self.sparks = [fire.Sparks(f'iron{i}', 60, seed=5 + i, speed=2.4, up=.7, life=.6) for i in range(2)]
         self.who = {k: Actor(self, k, q, pixel=P) for k, q in self.cast.items() if k not in CROWD}
         first = {k: Twin(self, f'{k}0', self.cast[k], pixel=P) for k in CROWD}
-        self.many = [Twin(self, f'{CROWD[(i * 7) % 4]}{i + 1}', self.cast[CROWD[(i * 7) % 4]], first=first[CROWD[(i * 7) % 4]], pixel=P) for i in range(12)]
+        self.many = [Twin(self, f'{mourner(i)}{i + 1}', self.cast[mourner(i)], first=first[mourner(i)], pixel=P) for i in range(12)]
         self.petals = self.scraps('petals', 60, (.94, .60, .66), (0, 0, .2), (.3, .2, .1), ((.8, .4, .5), (-.4, -.1, 1.3)), big=2, g=1.3, drag=2.2, seed=5)
         self.lamp('sun', (-7.5, -5, 6), (0, 1, 0), 1.0, 1300, (1, .78, .44))
         self.lamp('sky', (3, -7, 6), (1, 1, 0), 3.5, 620, (.66, .80, 1))

@@ -9,8 +9,8 @@ import folk
 import town
 from acting import alive
 from pixel import pal, slab
-from robbing_the_bank import Robber
 from stage import N, P, SM, Actor, shine
+from townsfolk import Local, Robber, body
 
 TALK = 'press', 'ah', 'ee', 'oo'
 S = lambda **q: q
@@ -25,10 +25,12 @@ hold = lambda thing, yaw, side='R', at=(0, -.04, .0), tilt=0: S(held={thing: (si
 
 def maker(people, things, cls={}):
     """person(k): how to make somebody. people: {who: what folk.Person needs}. things: {who: ((name, picture), ...)} what they may hold. cls: {who: a class of their own}."""
+    cls = {**{k: body(q) for k, q in people.items() if body(q) is Local}, **cls}
+
     def person(k):
         def make():
             return cls.get(k, Robber)(name=k, **people[k], far=True, things={n: slab(f'{k}_{n}', f(), (0, 0, 0), .012, pixel=.0105) for n, f in things.get(k, ())})
-        return cutouts.known(make, people[k], things.get(k, ()))
+        return cutouts.known(make, {**people[k], 'its class': cls[k]} if k in cls else people[k], things.get(k, ()))      # a change to the class draws them again
     return person
 
 
@@ -76,10 +78,12 @@ class Twin(Actor):
         return o
 
 
-def many(stage, cast, kinds, n, seed=7, spread=.10):
-    """A crowd: n people made of a few kinds, a little taller and smaller than each other."""
-    first = {k: Twin(stage, f'{k}0', cast[k], pixel=P) for k in kinds}
-    pick = [kinds[(i * seed + i // len(kinds)) % len(kinds)] for i in range(n)]
+def many(stage, cast, kinds, n, spread=.10):
+    """A crowd: n people, a little taller and smaller than each other. With enough kinds nobody comes twice; else the same ones stand far apart."""
+    m = len(kinds)
+    far = 1 if n <= m else next(k for k in range(max(1, round(m * .4)), m + 2) if math.gcd(k, m) == 1)
+    pick = [kinds[i * far % m] for i in range(n)]
+    first = {k: Twin(stage, f'{k}0', cast[k], pixel=P) for k in set(pick)}
     return [Twin(stage, f'{k}{i + 1}', cast[k], first=first[k], pixel=P, size=1 - spread / 2 + spread * ((i * 37) % 10) / 10) for i, k in enumerate(pick)]
 
 

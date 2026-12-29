@@ -992,7 +992,8 @@ class Front(Air):
         q = np.hypot((g.x - g.w / 2) / (g.w * .34), (g.y - g.h / 2) / (g.h * .34)) < 1
         g.tone(np.clip(.4 + (g.y % 5 < 2) * .3, 0, 1), METAL, .3, q)
         slab('pod', g, (-3.9, -.45, .46), 1.0, pixel=P)
-        self.him = Actor(self, 'pilot', self.cast['pilot'], pixel=P)
+        near = cutouts.sprites(f'{FILM}_close_pilot', CASTING['pilot'][0], {k: q for k, q in PILOT.items() if k.startswith(('hum', 'break_'))}, P * .62, far=False)      # you sit right behind the glass
+        self.him = Actor(self, 'pilot', near, pixel=P * .62)
         self.blade = [slab('blade', self.blade_(), (0, 0, 0), .02, pixel=P) for _ in range(3)]
         self.hands = [self.hand(), self.hand(left=True)]
         # --- light
@@ -1340,31 +1341,85 @@ class Wing(Air):
 
 # ---------- between the houses ----------
 @town.kept
-def above():
-    """The plane from above, because it lies on its side."""
-    W, H = N(6.2), N(5.5)
+def above(k=.62):
+    """The plane from above, because it lies on its side. k: how big its pixels are."""
+    px = P * k
+    W, H = round(6.7 / px), round(5.5 / px)
     s = Skin(W, H, 3)
-    x, y = (s.x - W * .5) * P, (H / 2 - s.y) * P                 # y: along the wings
-    tube_ = (abs(y) < .46 * np.clip(1 - ((x - .3) / 2.95) ** 6, 0, 1) ** .5 * np.clip((x + 3.2) / 1.9, .28, 1))
-    wing = (abs(y) < 2.70) & (x < .95 - .16 * abs(y)) & (x > -.45 + .16 * abs(y) + .0 * x)
-    tail = (abs(y) < 1.0) & (x < -2.35 - .22 * abs(y)) & (x > -2.95)
+    x, y = (s.x - W * .5) * px, (H / 2 - s.y) * px               # y: along the wings
+    a = abs(y)
+    half = .46 * np.clip(1 - ((x - .3) / 2.95) ** 6, 0, 1) ** .5 * np.clip((x + 3.2) / 1.9, .28, 1)
+    tube_ = a < half
+    wing = (a < 2.70) & (x < .95 - .16 * a) & (x > -.45 + .16 * a)
+    tail = (a < 1.0) & (x < -2.35 - .22 * a) & (x > -2.95)
     s.a = tube_ | wing | tail
-    s.tone(np.clip(.80 + (s.blotch(16, 4) - .5) * .25 - .3 * (s.x % 46 < 1) * wing - .25 * (s.y % 40 < 1), 0, 1), PAINT, .35)
-    s.tone(np.clip(.9 - abs(y - .14) * 1.1, 0, 1), PAINT, .3, tube_)
-    s.tone(np.clip(.6 + (s.blotch(9, 4) - .5) * .3, 0, 1), SEAT, .3, (wing & (abs(y) > 2.1) | tail & (abs(y) > .7)) & s.a)
-    s.tone(np.clip(.7 + (s.blotch(9, 4) - .5) * .3, 0, 1), RUST_, .3, (wing & (abs(abs(y) - 2.02) < .07)) & s.a)
-    q = tube_ & (abs(x - 2.35) < .20) & (abs(y) < .34) & (abs(y) > .03)
-    s.c[q], s.glow[q] = pal('7ac8e0')[0], .3
-    hatch_ = tube_ & (x < 1.9) & (x > -1.6) & (abs(abs(y) - .33) < .05) & (s.x % 26 < 13)
-    s.c[hatch_], s.glow[hatch_] = pal('ffd48a')[0], .8
-    for e in (-1, 1):
-        for Y in (1.0,):
-            pod = (np.hypot((x - .72) / .72, (y - e * Y) / .25) < 1)
-            s.a |= pod
-            s.tone(np.clip(.95 - abs(y - e * Y - .05) * 2.4, 0, 1), PAINT, .3, pod)
-            s.tone(np.clip(.7, 0, 1) * np.ones(x.shape), RUST_, .3, pod & (abs(x - 1.18) < .07))
-    s.c[letters(s, 'ALMOST AIR', W * .47, H / 2, 24) & tube_] = SEAT[1]
-    s.c[:] = s.c * np.array((.50, .47, .50)) + .0              # white paint in the evening is not white
+    u = np.clip((x + .45 - .16 * a) / (1.40 - .32 * a), 0, 1)       # from the back edge of the wing to the front
+    dirt = (s.blotch(26, 4) - .5) * .30 + (s.blotch(7, 6) - .5) * .16
+    s.tone(np.clip(.62 + .34 * np.sin(math.pi * u ** .7) + dirt - .22 * np.clip(1 - (a - half) / .16, 0, 1), 0, 1), PAINT, .35, wing)
+    s.tone(np.clip(.62 + dirt - .4 * (x + 2.95), 0, 1), PAINT, .35, tail)
+    edge = lambda v, w=px * .75: abs(v) < w
+    ink = METAL[1]
+    seam = wing & (edge(x - (-.12 + .10 * a)) | edge(x - (.62 - .10 * a)) | edge((a - .62) % .52 - .26)) | tail & (edge(x + 2.72) | edge(a - .42))
+    flap = wing & (a > .60) & (a < 2.45) & (edge(x - (-.20 + .15 * a), px * 1.3) | edge(abs(a - 1.52) - .90, px * 1.2) & (x < -.20 + .15 * a))
+    s.c[seam & ~tube_] = METAL[3]
+    s.c[flap & ~tube_] = ink
+    dot = lambda q, n=5: q & ((s.x + s.y) % n == 0)
+    s.c[dot(wing & (edge(x - (-.07 + .10 * a)) | edge(x - (.57 - .10 * a))))] = METAL[2]
+    walk = wing & (a > .52) & (a < 1.9) & edge(x - (.44 - .08 * a), .02) & (s.y % 9 < 5)      # where feet may go
+    s.c[walk] = RUST_[2]
+    s.tone(np.clip(.6 + dirt, 0, 1), SEAT, .3, (wing & (a > 2.1) | tail & (a > .7)) & s.a)
+    s.tone(np.clip(.7 + dirt, 0, 1), RUST_, .3, wing & (abs(a - 2.02) < .07))
+    s.c[edge(a - 2.10) & wing] = SEAT[0]
+    r = np.random.default_rng(6)
+    for _ in range(9):                                         # plasters and mended places
+        X, Y = r.uniform(-.1, .5), r.uniform(.7, 1.9) * r.choice((-1, 1))
+        q = (abs(x - X) < r.uniform(.04, .08)) & (abs(y - Y) < r.uniform(.04, .09)) & wing
+        s.tone(np.clip(.55 + dirt, 0, 1), METAL, .2, q)
+        s.c[dot(q & ((abs(abs(x - X) - .03) < px) | (abs(abs(y - Y) - .03) < px)), 3)] = ink
+    # the body: a tube with light on top, rings, a stripe, two rows of windows
+    v = np.clip(y / np.maximum(half, .05), -1, 1)
+    s.tone(np.clip(.90 - .62 * abs(v - .25) ** 1.8 + dirt * .7, 0, 1), PAINT, .35, tube_)
+    s.c[tube_ & edge((x + .1) % .44 - .22)] = METAL[3]
+    s.c[dot(tube_ & (edge((x + .1) % .44 - .22 + px * 2.2)), 4)] = METAL[2]
+    s.tone(np.clip(.62 + dirt - .3 * abs(v), 0, 1), SEAT, .3, tube_ & (abs(v) > .84))
+    s.c[tube_ & (abs(abs(v) - .82) < .035)] = RUST_[2]
+    pane = tube_ & (abs(a - .30) < .050) & (x < 1.80) & (x > -1.62)
+    c = (x + 1.62) % .22
+    s.c[pane & (c < .135)] = METAL[1]
+    q = pane & (c > px * 1.2) & (c < .135 - px * 1.2) & (abs(a - .30) < .050 - px * 1.1)
+    s.c[q], s.glow[q] = pal('ffd48a')[0], .9
+    door = tube_ & (abs(x - 2.0) < .085) & (a > .08) & (half - a > .02)
+    s.c[door & ((abs(abs(x - 2.0) - .080) < px) | (a < .08 + px * 1.5))] = ink
+    s.tone(np.clip(.4 + (x - 2.4) * .6, 0, 1), METAL, .2, tube_ & (x > 2.92))      # the nose
+    s.c[tube_ & edge(x - 2.92)] = ink
+    glass = tube_ & (abs(x - 2.45) < .19 - .12 * a) & (a < .36)
+    s.c[glass] = METAL[0]
+    q = tube_ & (abs(x - 2.45) < .165 - .12 * a) & (a < .33) & (a > .018) & (abs(a - .19) > .012)
+    s.tone(np.clip(.45 + (x - 2.45) * 2 + .5 * (((x + y) % .19) < .05), 0, 1), pal('2a5a78', '4a8cac', '86c4d8', 'd8f0f0'), .2, q)
+    s.glow[q] = .25
+    for X, Y, R in ((.96, .12, .035), (-1.15, -.02, .05), (1.30, -.06, .028)):      # aerials and a beacon
+        q = np.hypot(x - X, y - Y) < R
+        s.c[q] = (pal('c8301c')[0] if R == .05 else ink)
+        s.glow[q] = 1.4 if R == .05 else 0
+    fin = (a < .035) & (x < -1.75) & (x > -2.98)                # the tail fin seen from its edge
+    s.c[fin] = RUST_[2]
+    s.c[(abs(a - .035) < px) & (x < -1.75) & (x > -2.98)] = ink
+    for e in (-1, 1):                                          # engines: a cowl, rings, slots, a spinner, soot behind
+        Y = y - e
+        soot = wing & (abs(Y) < .13 + .05 * (.2 - x)) & (x < .10)
+        s.c[soot] *= (.62 + .38 * np.clip((.12 - x) / .55, 0, 1))[soot][..., None]
+        pod = np.hypot((x - .72) / .72, Y / .25) < 1
+        s.a |= pod
+        s.tone(np.clip(.92 - 1.9 * abs(Y - .07) + dirt * .6, 0, 1), PAINT, .3, pod)
+        s.c[pod & (np.hypot((x - .72) / .72, Y / .25) > .955)] = ink
+        s.c[pod & (edge(x - .55) | edge(x - .95))] = METAL[2]
+        s.tone(np.clip(.75 + dirt, 0, 1), RUST_, .3, pod & (abs(x - 1.16) < .075))
+        s.c[pod & (abs(Y) < .11) & (abs(x - .75) < .12) & ((s.x // 2) % 3 == 0)] = METAL[0]
+        s.c[pod & (abs(abs(Y) - .19) < .022) & (abs(x - .55) < .15)] = METAL[0]
+        s.tone(np.clip(.8 - abs(Y - .03) * 5, 0, 1), METAL, .2, pod & (x > 1.27))
+    s.c[letters(s, 'ALMOST AIR', W * .47, H / 2, round(24 / k)) & tube_] = SEAT[1]
+    s.up = s.up + (pane | walk) * .5 - (seam | flap) * .6 if s.up is not None else s.up
+    s.c[:] = np.clip(s.c, 0, 1) ** 1.18 * np.array((.62, .57, .59))          # white paint in the evening is not white
     return s
 
 
@@ -1382,7 +1437,7 @@ class Low(town.Town):
         put = lambda n, s, x, y, z=0., thick=.05, turn=0., pixel=P: slab(n, s, (x, y, z), thick, turn, pixel=pixel)
         self.ship = bpy.data.objects.new('ship', None)
         bpy.context.scene.collection.objects.link(self.ship)
-        o = put('ship', above(), 0, 0, -2.75, .16)
+        o = put('ship', above(), 0, 0, -2.75, .16, pixel=P * .62)
         o.parent = self.ship
         self.disc = []
         for e in (-1, 1):

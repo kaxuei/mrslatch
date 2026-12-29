@@ -116,8 +116,9 @@ def main(film, frames, out, W=1080, until=0):
     if until:
         end = until
         f.SHOTS = [q for q in f.SHOTS if q[0] < until]
+    top = int(92e6 * 8 / end / 1000) - 200                      # kilobits a second: every app and mail takes a file under 100 MB
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-i', out + '.wav',
-           '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', os.environ.get('CRF', '17'), '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
+           '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', os.environ.get('CRF', '17'), '-maxrate', f'{top}k', '-bufsize', f'{2 * top}k', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
     pipe = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     n = round(end * 24)
     missing = [i for i in range(n) if not os.path.exists(f'{frames}/{i:04d}.png')]

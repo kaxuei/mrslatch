@@ -276,6 +276,8 @@ def told(v):
         return repr(np.round(v, 4).tolist())
     if isinstance(v, dict):
         return repr(sorted((str(k), told(q)) for k, q in v.items()))
+    if isinstance(v, type):                                    # a class of their own: a crown, a missing shoe. Its functions, because the class itself cannot be read when a film is started from outside
+        return repr([(k, told(q)) for k, q in vars(v).items() if k == '__init__' or k[:2] != '__'])
     return inspect.getsource(v) if callable(v) else repr(v)
 
 

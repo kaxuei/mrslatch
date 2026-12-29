@@ -12,6 +12,7 @@ import company
 import folk
 import pace
 import town
+import townsfolk
 import voice
 from acting import Act, arm, pose, seated, stand
 from company import F, S, Line, Twin, cycle, each, hand, hold, step
@@ -329,7 +330,7 @@ class Tower:
 THINGS = {'gran': (('knit', knitting),), 'girl': (('knit', knitting),)}
 PEOPLE = {
     'you': S(), 'chief': WHO['chief'], 'cop': WHO['cop'], 'cop2': WHO['cop2'], 'gran': WHO['gran'],
-    'cop3': {**WHO['cop2'], 'skin': 'fair', 'hair': pal('4a2408', '8a4a10', 'c67a1c', 'eea83a', 'ffd880'), 'locks': folk.tousled, 'moustache': True, 'seed': 41, 'body': S(tall=.90, belly=.8, wide=1.14, limb=1.05)},
+    **townsfolk.FOLK, **townsfolk.POLICE,
     'girl': {**WHO['kid'], 'coat': WHO['gran']['coat'], 'shirt': WHO['gran']['shirt'], 'hair': town.GREY_, 'locks': folk.bun, 'glasses': True, 'skirt': .62, 'trousers': WHO['gran']['trousers'], 'shoes': WHO['gran']['shoes'], 'seed': 51},
     'boss': WHO['boss'], 'red': WHO['red'], 'learner': WHO['learner'], 'examiner': WHO['examiner']}
 del PEOPLE['girl']['hat']
@@ -377,12 +378,13 @@ GIRL = {**{f'knit{i}': ({**KNIT(i, top=SEAT, floor=None, tall=.68), **_kn}, F('c
         'smile': (stand(1, yaw=14, nod=0, tilt=8, L=arm(10, 8, 70, 30, 20), R=arm(10, 8, 74, 30, 20)), F('kind', 'smile'))}
 MASKED = lambda f: {**f, 'mask': 1.}
 QUEUE = {'wait': (stand(1, yaw=72, nod=2), MASKED(F('calm'))), 'wait2': (stand(-1, yaw=60, look=-20, nod=4, L=arm(30, 10, 104, 40, 20), R=arm(26, 10, 100, 36, 20)), MASKED(F('calm'))), 'watch': (stand(1, yaw=34, nod=-18, lean=-3), MASKED(F('calm')))}
-CASTING = {'you': (person('you'), YOU), 'chief': (person('chief'), CHIEF), 'cop': (person('cop'), OFFICER), 'cop2': (person('cop2'), COP(F('scared', 'gasp'))), 'cop3': (person('cop3'), COP(F('terror'))),
-           'gran': (person('gran'), GRAN), 'girl': (person('girl'), GIRL), **{k: (person(k), dict(QUEUE)) for k in ('boss', 'red', 'learner', 'examiner')}}
+LINE = 'boss', 'lady', 'builder', 'grandpa', 'red', 'student', 'punk', 'examiner', 'baker', 'learner', 'nurse'      # in front of the bank
+CASTING = {'you': (person('you'), YOU), 'chief': (person('chief'), CHIEF), 'cop': (person('cop'), OFFICER), 'cop2': (person('cop2'), COP(F('scared', 'gasp'))), 'cop3': (person('cop3'), COP(F('terror'))), 'cop4': (person('cop4'), COP(F('panic', 'grit'))), 'cop5': (person('cop5'), COP(F('shock', 'gasp'))), 'cop6': (person('cop6'), COP(F('scared', 'grit'))),
+           'gran': (person('gran'), GRAN), 'girl': (person('girl'), GIRL), **{k: (person(k), dict(QUEUE)) for k in LINE}}
 company.breathe(CASTING)
 SEATED = {'gran': [(SEAT, 0., 34, ('knit0', 'knit1'))], 'girl': [(SEAT, None, 34, ('knit0', 'knit1', 'look'))]}
 tall_of = lambda who: PEOPLE[who].get('body', {}).get('tall', 1.)
-COPS = 'cop2', 'cop3', 'cop', 'cop2', 'cop3'
+COPS = 'cop2', 'cop4', 'cop5', 'cop3', 'cop6', 'cop'
 # the hours of the day: color and strength of the big lamp, where it stands (from the middle of the picture), the sky lamp, the air, the grade
 HOURS = {
     'dusk': ((1, .60, .34), 760, (7.5, -4.6, 3.0), (.56, .66, 1), 560, (.085, .072, .112), ('1a1030', '7a5a72', 'ffcf9a', .15)),
@@ -462,8 +464,8 @@ class Street(town.Town):
         self.flakes, self.flake = Bits('flakes', 320, (.95, .97, 1), .5), np.random.default_rng(5).random((320, 5))
         # --- people
         self.who = {k: Actor(self, k, self.cast[k], pixel=P) for k in ('you', 'chief', 'cop', 'gran', 'girl')}
-        self.cops = company.many(self, self.cast, COPS[:3], 50)
-        self.line = company.many(self, self.cast, ('boss', 'red', 'learner', 'examiner'), 11)
+        self.cops = company.many(self, self.cast, COPS, 50)
+        self.line = company.many(self, self.cast, LINE, 11)
         self.rims(warm=(1, .74, .46), cold=(.58, .72, 1), face=92, tone=(1, .92, .84))
         self.lamp('spot', (0, -5, 7), (0, 1, 7), 1.8, 0, (1, .86, .66))      # on its face
         self.grit = self.scraps('grit', 60, (.74, .66, .58), (0, 0, 0), (.10, .05, .16), ((.10, .05, .2), (0, 0, -.2)), big=2, g=2.0, drag=.6)
