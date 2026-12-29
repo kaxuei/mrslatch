@@ -25,6 +25,11 @@
 | Voices too loud against the place | Two places in one shot | `ROOMS`, one name for each place |
 | The computer kills a program | Four film programs take 11 GB of 16 | `film.py` gives its pictures to the others and goes on. `look.py`, `people.py` and `test_moments.py` refuse to start beside a film (`spare.py`): write the next film's file meanwhile. Never read the whole chat log into memory |
 | Somebody has grey hands or a grey shirt on small pictures | The first pose of a person picks the colors for all of them, and it showed the back | Put the pose that faces the camera first in the list of poses (`late_funeral.py` sorts them) |
+| A pitch-black figure stands in the middle of the picture and covers everything | All poses of somebody lie on top of each other at the zero point: the copies of a crowd were never put into the scene, or never hidden | `Twin` in `late_funeral.py`: link the copy to the scene, and the one the others copy never comes out itself |
+| Somebody seen close by suddenly wears a white mask on their hair | A loop showed all of their parts again, the pushed-up mask too | `for k, q in who.parts.items(): q.o.hide_render = k == 'mask'` |
+| The same scene is lit differently from one run to the next | A lamp was moved in one scene and never put back. Each program draws other scenes | Put every lamp you move back in `clear()` |
+| A face is hidden in the wildest pose | The body turns one way, the head the other, and the hair flies in front | Try five or six versions of the pose side by side and keep the one with the readable face |
+| A sign or a card cannot be read close by | It was painted with as few pixels as far away | A second, finer picture for the close view: `card(4)` in `late_funeral.py` |
 | The street goes dark when a car drives off | `view(x)` moves the sun and the sky with the car | Give `view()` the place of whoever stays: `min(X, 3.0)` |
 | Somebody carried on a back seems to stand behind it | Their legs are hidden behind the carrier | Show the near leg a second time in front: `near_leg` in `driving_test.py`, for the poses in between too |
 | `'float' object is not iterable` in a move between two poses | `lc='flat'` is a number, the other hand shapes are lists | `lc=0.` in place of `'flat'` |
