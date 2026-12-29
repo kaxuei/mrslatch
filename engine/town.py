@@ -792,8 +792,8 @@ class Town(Stage):
 
     def more(self):
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
-        self.cuts = dict(post=c('street_lamp_01', size=3.3), bin=c('metal_trash_can', size=.80), hydrant=c('fire_hydrant', size=.62), bags=c('trashbag', size=.50), crate=c('wooden_crate_01', wide=.55), box=c('power_box_01', size=1.0),
-                         pot=c('potted_plant_02', size=.75), pot2=c('potted_plant_04', size=.85), planter=c('planter_box_02', wide=.95), bench=c('painted_wooden_bench', wide=1.5), cart=c('CoffeeCart_01', size=1.9), ac=c('exterior_aircon_unit', wide=.66),
+        self.cuts = dict(post=c('street_lamp_01', size=3.3), bin=c('metal_trash_can', size=.80), hydrant=c('fire_hydrant', size=.62, part='aged'), bags=c('trashbag', size=.50), crate=c('wooden_crate_01', wide=.55), box=c('power_box_01', size=1.0),
+                         pot=c('potted_plant_02', size=.75), pot2=c('potted_plant_04', size=.85), planter=c('planter_box_02', wide=.95), bench=c('painted_wooden_bench', wide=1.5), cart=c('CoffeeCart_01', size=1.9), ac=c('exterior_aircon_unit', wide=.66, part='rusted'),
                          apples=c('plastic_crate_01', wide=.5), tyre=c('old_tyre', size=.55), cone=c('WetFloorSign_01', size=.6))
 
         self.wood = trees.pictures(1, 'rust', house=True), trees.pictures(2, 'olive'), trees.pictures(5, 'plum', scarf=True)

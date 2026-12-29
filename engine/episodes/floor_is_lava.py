@@ -69,7 +69,7 @@ def lava(w, h, seed=1, size=52):
     s.tone(np.clip(.4 + (s.blotch(6, 4) - .5) * .8 + (who - .5) * .5, 0, 1), CRUST, .4)
     q = heat > .10
     s.tone(np.clip(heat, 0, 1), MOLTEN, .4, q)
-    s.glow[:] = np.where(q, .18 + .85 * np.clip(heat, 0, 1) ** 1.6, 0)
+    s.glow[:] = np.where(q, .12 + .32 * np.clip(heat, 0, 1) ** 1.6, 0)
     s.rough[:] = .5
     return s
 
@@ -102,11 +102,11 @@ def wave(seed=1, w=380, h=300):
     R = np.hypot((x - .80) / .21, (y - .47) / .27)
     t = np.sin(R * 15 + a * 2.0 - seed * 2.1 + 3 * s.blotch(26, seed + 2)) * .5 + .5
     v = .30 + .45 * t * np.clip(y * 1.6 + .2, 0, 1) + .35 * np.clip((y - .72) / .2, 0, 1) + (s.blotch(9, 4) - .5) * .4
-    v = v + .4 * np.clip(1 - abs(R - 1.08) / .10, 0, 1)
-    s.tone(np.clip(v, 0, 1), MOLTEN, .5)
+    v = v + .3 * np.clip(1 - abs(R - 1.08) / .10, 0, 1)
+    s.tone(np.clip(v * .92, 0, .96), MOLTEN[:5], .5)
     dark = (s.blotch(22, 9) > .66) & (y < .55)
     s.tone(np.clip(.5 + (s.blotch(5, 3) - .5), 0, 1), CRUST, .4, dark)
-    s.glow[:] = np.where(dark, .1, .22 + .80 * np.clip(v, 0, 1) ** 1.6)
+    s.glow[:] = np.where(dark, .04, .05 + .13 * np.clip(v, 0, 1) ** 1.6)
     return s
 
 
@@ -118,12 +118,12 @@ def bubble(k):
         r = (9, 15, 20, 24)[k]
         d = np.hypot(x / r, y / (r * .86))
         s.a = d < 1
-        s.tone(np.clip(.95 - np.hypot(x + r * .35, y - r * .6) / r * .55, 0, 1), MOLTEN[1:], .3)
-        s.glow[:] = .55
+        s.tone(np.clip(.90 - np.hypot(x + r * .35, y - r * .6) / r * .62, 0, 1), MOLTEN[1:5], .3)
+        s.glow[:] = .26
     else:
         s.a = (abs(np.hypot(x / 24, (y - 4) / 5) - 1) < .22) | (abs(abs(x) - 17) < 2) & (y < 16) | (abs(x) < 2) & (y > 14) & (y < 24)
-        s.tone(np.clip(.7 + (s.blotch(5, 3) - .5), 0, 1), MOLTEN[2:], .3)
-        s.glow[:] = .9
+        s.tone(np.clip(.7 + (s.blotch(5, 3) - .5), 0, 1), MOLTEN[2:5], .3)
+        s.glow[:] = .45
     return s
 
 
@@ -194,17 +194,46 @@ def bus():
             s.c[(x >= x0 - 2) & (x < x1 + 2) & (y >= a - 2) & (y < b + 2) & ~q] = pal('0e2c30')[0]
             if (i * 3 + f) % 5 == 4:
                 continue
-            cx, skin, hair = (x0 + x1) / 2 + r.integers(-3, 4), pal('8a5638', 'c48a62', 'e8b48c')[r.integers(3)], pal('2a1a16', '6a3a1c', 'a8a4a0', '8a2e1c')[r.integers(4)]
-            coat = pal('3a4a6a', '6a3a4a', '4a5a3a', '6a5a3a')[r.integers(4)]
-            sh = q & (y > b - 15) & (abs(x - cx) < 13)
-            s.c[sh] = coat
-            hd = q & (np.hypot((x - cx) / 8, (y - b + 23) / 10) < 1)
+            j = i + 6 * f
+            cx = (x0 + x1) / 2 + (-2, 3, 0, -4, 2, 1, 4, -3, 1, 0, -1, 2)[j] - 5
+            skin = pal('8a5638', 'e8b48c', 'c48a62', '5e3a28', 'f0c8a4', 'a8704a')[(j * 5 + f) % 6]
+            hair = pal('2a1a16', '8a2e1c', 'a8a4a0', '6a3a1c', 'd8b05a', '1c1420', '3a7a6a')[(j * 3 + 1) % 7]
+            coat = pal('3a4a6a', '8a3a4a', '4a6a3a', 'b8843a', '6a4a7a', 'c8c0ac', '2a6a72')[(j * 2 + f) % 7]
+            tall = (0, 5, 2, 8, 3, 6, 1, 4, 7, 0, 5, 2)[j]
+            s.c[q & (y > b - 14 - tall) & (abs(x - cx) < 11 + tall % 4)] = coat
+            top = b - 22 - tall
+            hd = q & (np.hypot((x - cx) / 7.5, (y - top) / 9.5) < 1)
             s.c[hd] = skin
-            s.c[hd & (y < b - 27)] = hair
-            pa = q & (abs(x - cx - 6) < 12) & (y > b - 21) & (y < b - 3)      # the paper
-            s.c[pa] = pal('e8e4d8')[0]
-            s.c[pa & (y % 3 == 0) & (abs(x - cx - 6) < 10)] = pal('9a988e')[0]
-            s.c[pa & (abs(x - cx - 6) < 1)] = pal('b8b4a8')[0]
+            how = j % 6
+            if how == 0:                                           # short hair
+                s.c[hd & (y < top - 3)] = hair
+            elif how == 1:                                         # long hair
+                s.c[q & (np.hypot((x - cx) / 10, (y - top) / 11) < 1) & ((y < top - 4) | (abs(x - cx) > 5.5))] = hair
+                s.c[q & (abs(abs(x - cx) - 7.5) < 2.5) & (y > top) & (y < top + 14)] = hair
+            elif how == 2:                                         # a hat with a brim
+                s.c[q & (abs(x - cx) < 12) & (abs(y - top + 5) < 1.5) | q & (abs(x - cx) < 7) & (y < top - 5) & (y > top - 15)] = coat * .6
+            elif how == 3:                                         # a bun
+                s.c[hd & (y < top - 3) | q & (np.hypot(x - cx, y - top + 12) < 5)] = hair
+            elif how == 4:                                         # nothing on top, all of it underneath
+                s.c[hd & (y > top + 3)] = hair
+            else:                                                  # a cap
+                s.c[q & (np.hypot((x - cx) / 8.5, (y - top + 3) / 8) < 1) & (y < top - 2) | q & (abs(x - cx - 7) < 5) & (abs(y - top + 3) < 1.3)] = hair
+            s.c[hd & (abs(y - top - 1) < 1) & (abs(x - cx - 3) < 1)] = pal('1a1018')[0]
+            what = (j * 7 + 2) % 5
+            mid, low_ = cx + 11, b - 12 - tall // 2
+            if what in (0, 3):                                     # a newspaper
+                pa = q & (abs(x - mid) < 11) & (abs(y - low_) < 9)
+                s.c[pa] = pal('e8e4d8', 'e4c8b4')[what // 3]
+                s.c[pa & (y % 3 == 0) & (abs(x - mid) < 9)] = pal('9a988e')[0]
+                s.c[pa & (abs(x - mid) < 1)] = pal('b8b4a8')[0]
+            elif what in (1, 4):                                   # a book
+                pa = q & (abs(x - mid + 3) < 7) & (abs(y - low_) < 5)
+                s.c[pa] = pal('a83a2c', '2c5a8a')[what // 4]
+                s.c[pa & (abs(y - low_ + 4) < 1)] = pal('f0e8d4')[0]
+            else:                                                  # a map, held up high
+                pa = q & (abs(x - mid) < 9) & (abs(y - low_ + 3) < 10)
+                s.c[pa] = pal('c8d8a8')[0]
+                s.c[pa & ((abs(x - mid - 3 * np.sin(y * .5)) < 1) | (abs(y - low_ + 6 - (x - mid) * .4) < .8))] = pal('c0483a')[0]
     q = (x > w - 12) & (y > N(2.0)) & (y < N(2.6))                  # the driver's window
     s.c[q] = pal('b4d0d0')[0]
     s.c[(x > w - 7) & (abs(y - N(2.92)) < 5)] = pal('fff0b8')[0]
@@ -487,7 +516,7 @@ def strip(s, a, b):
 
 LIGHT = {                                                      # sun: color and strength, sky lamp, air, grade, how much the lava shines
     'day': ((1, .95, .84), 700, (.72, .86, 1), 1000, (.215, .235, .255), ('1c2c44', '6e8898', 'fff6dc', .16)),
-    'hot': ((1, .70, .46), 260, (1, .66, .50), 220, (.150, .080, .050), ('2a0e14', '8a4a34', 'ffd89a', .22)),
+    'hot': ((1, .74, .50), 430, (1, .72, .60), 420, (.150, .080, .050), ('2a0e14', '8a4a34', 'ffd89a', .22)),
     'cold': ((.80, .90, 1), 340, (.70, .84, 1), 420, (.120, .140, .165), ('141c2c', '5c7080', 'f0f4ea', .20))}
 FRONT, DEEP, PX = -7.4, 9.8, .018                              # the lava: where it begins, how far it goes, the size of its pixels
 LONG, MIDDLE = 34., 4.
@@ -536,7 +565,7 @@ class Day(town.Town):
         for o in self.wheels:
             o.data.transform(Matrix.Translation((0, 0, -37 * P)))
         stop = town.signpost(['TOWN', 'AND BACK'], big='9', w=70, size=13, post=170)
-        self.stop = put('busstop', stop, -5.35, .95, 0, .04)
+        self.pole = put('busstop', stop, -5.35, .95, 0, .04)
         self.pram, self.box = put('pram', pram(), 5.55, .15, .30, .30), put('podium', town.plate(N(1.6), N(.30), pal('5a1018', '96202a', 'd04038'), 3, (0, 0), .4, .6), 5.55, .0, 0, .7)
         self.toys = [put('toys', town.shop_sign('TOY SHOP', N(2.6), pal('3a1a5a', '5a2e8a', '8a58bc'), pal('ffe48a')[0], 26, 34), 4.85, 2.34, 1.98, .08), put('toyboard', town.aboard(['BY ORDER', 'OF ANYBODY', 'UNDER TEN'], '3a1a5a', gold=(2,), w=82), 6.55, 1.64)]
         # --- a week without a Monday
@@ -573,6 +602,19 @@ class Day(town.Town):
         self.heat = [shine(f'heat{i}', np.clip(v, 0, 1)[..., None] ** 2.0 * A((1, .36, .08)), (0, y, 0), (24, hh), k, flat=True, steps=0) for i, (y, hh, k) in enumerate(((-2.2, 2.4, .20), (1.9, 3.6, .34)))]
         self.embers, self.ember = Bits('embers', 150, (1, .50, .12), 7.), np.random.default_rng(4).random((150, 5))
         # --- people
+        for o in bpy.data.objects:
+            if o.name.startswith('treeC'):                         # it stood in front of the phone box
+                o.location.x += 3.3
+            elif o.name.startswith('bunting') and o.location.x > 12:      # and these hung in front of your face
+                o.location.z += 40
+        self.trees[2].x += 3.3
+        r_ = town.road(38, -14, zebra=town.ZEBRA)                  # the pavement goes on towards us
+        k, m = N(1.0), N(8.0)
+        fore = Skin(r_.w, m, 1)
+        way = r_.h - k + np.arange(m) % k
+        fore.c, fore.up, fore.rough = r_.c[way], r_.up[way], r_.rough[way]
+        fore = slab('fore', fore, (5, -13.2, -.02), .02, pixel=P, tile=.004)
+        fore.rotation_euler = (math.radians(-90), 0, 0)
         self.who = {k: Actor(self, k, self.cast[k], pixel=P) for k in ('you', 'kid', 'girl', 'gran', 'chief')}
         self.crowd = company.many(self, self.cast, CROWD, 18)
         self.near_ = {k: Actor(self, f'near_{k}', self.fine[k], pixel=FINE) for k in ('you', 'kid')}
@@ -593,6 +635,14 @@ class Day(town.Town):
         self.dustup = self.scraps('dustup', 70, (.74, .70, .62), (0, 0, .05), (.9, .3, .04), ((1.4, .3, .4), (0, -.1, .5)), big=4, g=.8, drag=2., seed=6)
         self.sparkle = self.scraps('sparkle', 40, (1, .9, .55), (0, 0, 0), (1.4, .2, .8), ((.5, .1, .5), (0, 0, .3)), glow=3., big=2, g=.4, drag=1.6, seed=9)
 
+    def follow(self, x, y=0., z=0.):
+        """The lamp for the faces goes along when they stand high up."""
+        super().follow(x, y, z)
+        o = self.lamps['face'][0]
+        o.location = x - 1.2, min(y, 0) - 2.6, 2.2 + z
+        o.data.energy = self.lamps['face'][1] * (2.6 if z > 2 else 1.3)
+        aim(o, (x, y, 1.0 + z))
+
     def light(self, k, x, mix=0., to='hot', shade=1.):
         a, b = LIGHT[k], LIGHT[to]
         m = lambda i: tuple(np.array(a[i]) * (1 - mix) + np.array(b[i]) * mix) if isinstance(a[i], tuple) and not isinstance(a[i][0], str) else a[i] * (1 - mix) + b[i] * mix if np.isscalar(a[i]) else (b[i] if mix > .5 else a[i])
@@ -608,7 +658,7 @@ class Day(town.Town):
         for o in (*self.halos, *self.beacons[1::2]):               # the crossing on this side would stand in the picture
             o.hide_render = True
         for o in self.beacons[::2]:
-            o.hide_render = 1. < x < 5.
+            o.hide_render = bool(1. < x < 5.)
         for n, (o, e) in self.lamps.items():
             if n.startswith(('shop', 'post')):
                 o.data.energy = e * .15
@@ -647,9 +697,9 @@ class Day(town.Town):
         k = much * (.86 + .10 * math.sin(T_ * 3.1) + .05 * math.sin(T_ * 7.7))
         for i in range(4):
             o = self.lamps[f'lava{i}'][0]
-            o.data.energy, o.location = 46 * k, (x + (-3.6, -1.2, 1.2, 3.6)[i], -1.6, z + .12)
+            o.data.energy, o.location = 30 * k, (x + (-3.6, -1.2, 1.2, 3.6)[i], -1.9, z + .12)
         o = self.lamps['lavab'][0]
-        o.data.energy, o.location = 170 * k, (x, .9, z + .14)
+        o.data.energy, o.location = 78 * k, (x, .3, z + .14)
         for i, o in enumerate(self.heat):
             o.hide_render, o.location = False, (x, o.location.y, z + (1.2, 1.8)[i])
             power(o, (.12, .22)[i] * k)
@@ -669,7 +719,7 @@ class Day(town.Town):
     PERCH = [                                                      # who, where from, where to: right, deep, high, how they stand there
         (0, 6.2, 6.55, 1.62, 1.06, 'hop'), (1, 8.4, 7.35, 1.40, .62, 'perch'), (2, 7.7, 8.36, 1.30, 1.50, 'cling'), (3, 4.2, 5.02, 1.12, 1.10, 'perch'), (4, 10.6, 11.35, 1.92, 1.98, 'perch'), (5, 12.0, 11.2, 1.90, .98, 'hop'),
         (6, None, 8.0, 2.62, 5.90, 'turn'), (7, None, 9.4, 2.62, 5.90, 'perch'), (8, None, 6.05, 2.62, 7.52, 'turn'), (9, None, 3.9, 2.62, 7.52, 'turn'), (10, None, 1.1, 2.62, 5.90, 'turn'), (11, None, 12.6, 2.62, 6.10, 'perch'), (12, None, 15.2, 2.62, 7.52, 'turn'),
-        (13, -.9, .10, 1.86, 1.42, 'hop'), (14, None, 2.1, 2.62, 5.90, 'perch'), (15, None, -4.4, 1.98, 4.6, 'turn'), (16, None, -2.4, 1.98, 4.6, 'perch')]
+        (13, -.9, .10, 1.86, 1.42, 'hop'), (14, None, 2.1, 2.62, 5.90, 'perch'), (15, None, -4.4, 1.98, 4.40, 'turn'), (16, None, -2.4, 1.98, 4.40, 'perch')]
 
     def refuge(self, t, start=None, stare=False):
         """Everybody is up on something. start: the second at which they notice; they have practised this."""
@@ -871,6 +921,7 @@ class Day(town.Town):
         self.who['you'].show(a['you'].at(t), 5.02, 1.07, .72, left=True)
         self.who['kid'].show(a['kid'].at(t), 3.95, 1.41, .52, left=True)
         self.drips(t - .95, (4.36, .66, 2.32))
+        self.lamps['lavab'][0].data.energy *= .35                  # the pillar box stands right next to it
         self.follow(4.6, .6, 1.2)
         k = SM(t / 2.6)
         self.look((4.50, -3.9 + .7 * k, 2.30), (4.48, .6, 2.32), 44, 4.2, focus=4.5 - .7 * k, shake=.003, t=t)
@@ -905,7 +956,6 @@ class Day(town.Town):
         self.case.location, self.case.rotation_euler = (sx(min(t, go)) + 1.6 * f, -.05, top - .03 + .6 * f - 4.6 * f ** 2 if t > go else 3.02 - .03 + .05 * math.sin(t * 9)), (0, math.radians(4 * math.sin(t * 7) + 150 * f), 0)
         self.splash[0](t - 2.95, (sx(go) + 1.4, -.1, 0)), self.splash[1](t - 2.5, (12.4, -.4, .6)), self.splash[2](t - 2.62, (13.3, -.5, .3)), self.splash[3](t - .02, (4.6, -.4, 1.2)), self.splash[4](t - .8, (7.0, -.4, 1.6)), self.splash[5](t - 1.6, (9.6, -.4, 1.8))
         self.follow(x, .2, 2.6)
-        self.lamps['lavab'][0].data.energy *= 1.4
         k = SM((t - 2.35) / 1.1)
         self.look((x - .1, -8.3 + 4.4 * k, 2.6 + .55 * k), (x + .30 * k, .4 + 1.2 * k, 2.55 + .68 * k), 36 + 8 * k, 5.6, focus=8.4 - 2.8 * k, shake=.018 * (1 - k) + .003, roll=2.0 * math.sin(t * 1.7) * (1 - k), t=t)
 
@@ -1166,7 +1216,7 @@ DO = {
     'ten': dict(mom=Act(MOMS['mom'][1], (0, 'ten_'), (6.05, 'peek', 4)))}
 
 T, SHOTS = [0], []
-for _long, _place, _what in ((3.3, Day, 'town_'), (2.1, Day, 'polite'), (1.5, Park, 'pond'), (4.0, Day, 'monday'), (4.1, Day, 'letterbox'), (3.7, Day, 'lava'), (1.5, Day, 'slipper'), (3.4, Day, 'again'), (1.6, Day, 'stop'), (3.4, Day, 'catch'),
+for _long, _place, _what in ((3.3, Day, 'town_'), (2.1, Day, 'polite'), (1.5, Park, 'pond'), (3.8, Day, 'monday'), (4.1, Day, 'letterbox'), (3.5, Day, 'lava'), (1.5, Day, 'slipper'), (3.4, Day, 'again'), (1.6, Day, 'stop'), (3.2, Day, 'catch'),
                              (2.0, Day, 'nobody'), (2.9, Day, 'soup'), (4.7, Day, 'wave_'), (2.4, Day, 'crossed'), (2.5, Day, 'worst'), (1.7, Day, 'mom_'), (2.3, Day, 'cold'), (4.7, Day, 'church'), (2.0, Inside, 'hide'), (6.7, Day, 'ten')):
     SHOTS.append((T[-1], round(T[-1] + _long, 3), _place, _what))
     T.append(SHOTS[-1][1])
@@ -1176,7 +1226,7 @@ SHOTS = PACE.shots(SHOTS)
 
 say = lambda shot, t, *a, **k: voice.say(AT[shot] + t, *a, **k)
 LINES = PACE.lines([
-    say('town_', .20, 'town', 'WHATEVER A KID SAYS|COMES TRUE.', .20, 'near'),
+    say('town_', .20, 'town', 'WHATEVER|A KID SAYS|COMES TRUE.', .20, 'near'),
     say('polite', .10, 'polite', 'SO WE ARE VERY,|VERY POLITE.', .20, 'near'),
     say('monday', .10, 'monday', 'A BOY|CANCELLED MONDAY.', .20, 'near'),
     say('letterbox', .10, 'letterbox', 'GET OFF|MY LETTERBOX.', .20, 'near'),
@@ -1185,14 +1235,15 @@ LINES = PACE.lines([
     say('stop', .12, 'stop', 'MAKE IT STOP!', .20, 'near', db=2),
     say('catch', .35, 'catch', 'CATCH ME FIRST!', .20, 'near', db=2),
     say('nobody', .10, 'nobody', 'NOBODY MOVE!', .20, 'near', db=1),
-    say('soup', .10, 'soup', 'I TRIED ICE CREAM.|IT TURNED INTO SOUP.', .20, 'near'),
+    say('soup', .10, 'soup', '', .20, 'near'),
     say('wave_', 2.75, 'got', 'GOT YOU!', .20, 'near', db=1),
     say('crossed', .30, 'crossed', 'MY FINGERS|WERE CROSSED.', .20, 'near', db=1),
-    say('worst', .15, 'worst', 'THE WORST THING|A GROWN-UP CAN SAY.', .20, 'near'),
+    say('worst', .15, 'worst', 'THE WORST THING|A GROWN-UP|CAN SAY.', .20, 'near'),
     say('mom_', .30, 'mom', "I'M TELLING|YOUR MOM.", .20, 'near', db=1),
     say('church', .30, 'church', "OKAY. SHE'S BIGGER|THAN THE CHURCH.", .20, 'near', db=1),
     say('hide', .30, 'hide', 'HIDE.', .20, 'ear', db=2),
     say('ten', 1.30, 'ten', 'TEN.|NINE.', .20, 'near', db=3, words=(0, 2.6))])
+WORDS = [(AT['soup'] + .13, AT['soup'] + 1.40, 'I TRIED|ICE CREAM.', .20, [0, .22, .52, .70], False), (AT['soup'] + 1.42, AT['soup'] + 2.88, 'IT TURNED|INTO SOUP.', .20, [0, .16, .52, .84], False)]      # two halves of one line
 NAMES = {q['name']: i for i, q in enumerate(LINES)}
 ROOMS = {'Day': 'street', 'Park': 'street', 'Inside': 'street'}
 
@@ -1206,7 +1257,7 @@ def cues():
     out = [b('town', 'town_', 'pond', -46), b('e_wind', 'pond', 'monday', -42), b('town', 'monday', 'lava', -50), b('room', 'lava', 'slipper', -52), b('lava', 'slipper', 'worst', -35), b('crackle', 'slipper', 'worst', -44),
            b('lava', 'worst', 'cold', -42), b('e_wind', 'cold', 'hide', -46), b('room', 'hide', 'ten', -44), b('e_wind', 'ten', None, -42)]
     out += [at('town_', .12, 'truck_1', 'vehicle', -5, anchor='start', cut=1.9, fade_out=.5, label='the bus'), at('town_', .42, 'gravel_2', 'foley', -9, cut=.5, label='it leaves the ground'), at('town_', 1.15, 'whoosh_2', 'whoosh', -3, pitch=-4, label='up it goes'), at('town_', 2.35, 'whoosh_4', 'whoosh', -8, pitch=-5, label='over the roofs'),
-            *(foot('town_', .10 + .30 * i, -11 + .8 * i) for i in range(5))]
+            *(foot('town_', .95 + .30 * i, -11 + .8 * i) for i in range(3))]
     out += [at('polite', .40, 'cloth_1', 'foley', -8, cut=.3, label='a bow'), at('polite', .86, 'cloth_1', 'foley', -10, cut=.3, pitch=-3, label='another bow'), at('polite', 1.12, 'e_slap', 'foley', -12, cut=.2, label='the salute'), at('polite', 1.35, 'giggle_1', 'foley', -9, pitch=4, label='the baby is pleased')]
     out += [at('pond', .10, 'gulls', 'foley', -14, anchor='start', cut=1.2, fade_out=.3, label='gulls'), at('pond', .45, 'whoosh_2', 'whoosh', -6, pitch=-5, label='the bus over the park')]
     out += [foot('monday', .12 + .42 * i, -13) for i in range(3)] + [at('monday', 1.75, 'crumple_2', 'foley', -13, cut=.5, fade_out=.2, label='burnt paper in the wind'), at('monday', 2.3, 'e_wind', 'foley', -9, anchor='start', cut=1.6, fade_in=.4, fade_out=.3, label='the hole')]

@@ -542,19 +542,19 @@ class Yard(Stage):
         s = Skin(900, 700, 3)
         k = s.y / 700 / .62
         long = np.repeat(Skin(101, 700, 5).blotch(12, 6), 9, 1)[:, :900]
-        s.tone(np.clip(k + (s.blotch(60, 4) - .5) * .12, 0, 1), pal('3e6470', '5c8284', '88a094', 'b8b898', 'dcca94', 'f4de9e', 'ffefc0'), .8)
+        s.tone(np.clip(k + (s.blotch(60, 4) - .5) * .12, 0, 1), pal('3e6470', '56808a', '7a9a94', 'a4ac90', 'c8b47e', 'e0bc78', 'ecca88'), .8)
         c = np.clip((long - .55) * 6, 0, 1) * np.clip(1.2 - k, 0, 1)
-        q = Skin(900, 700, 6).tone(np.clip(k + .28, 0, 1), pal('8a9a94', 'b8b49a', 'e0c894', 'f8dc9a', 'fff0c4'), .7)
+        q = Skin(900, 700, 6).tone(np.clip(k + .28, 0, 1), pal('8a9a94', 'b8b49a', 'dcc08a', 'f0d08c', 'fbe2a8'), .7)
         m = c > town.BAYER_(s)
         s.c[m] = q.c[m]
-        s.glow[:] = .50
+        s.glow[:] = .38
         slab('sky', s, (2, 26, -6), .01, pixel=.044)
         hills = Skin(900, 150, 4)
         hills.a = hills.y > 70 + 26 * np.sin(hills.x / 90) + 14 * np.sin(hills.x / 37 + 1) + 5 * hills.blotch(6, 4)
         hills.tone(np.clip(.4 + (hills.blotch(9, 3) - .5) * .7 + hills.y / 400, 0, 1), pal('7a8a72', '92997a', 'aca884', 'c8bc8e'), .5)
         hills.glow[:] = .24
         slab('hills', hills, (1, 17, -.6), .05, pixel=.030)
-        self.sun_ = self.halo(-4.6, 15.5, 4.2, 7.0, .42, (1, .80, .44)), self.halo(-4.6, 15.4, 4.2, 1.9, 1.1, (1, .92, .70))
+        self.sun_ = self.halo(-4.6, 15.5, 4.2, 7.0, .26, (1, .76, .40)), self.halo(-4.6, 15.4, 4.2, 1.9, 1.1, (1, .92, .70))
         # --- the church
         X, Y = 2.7, 4.3
         slab('front', front(N(5.2), N(6.5)), (X, Y, .60), .35, pixel=P)

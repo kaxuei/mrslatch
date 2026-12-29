@@ -10,7 +10,7 @@ sys.path[:0] = [HERE, f'{HERE}/episodes', f'{HERE}/tests/looks']
 import acting
 import folk
 
-FILMS = ('driving_test', 'late_funeral', 'pilot_break', 'open_wide', 'on_a_hook', 'ran_past')
+FILMS = ('driving_test', 'late_funeral', 'pilot_break', 'open_wide', 'on_a_hook', 'ran_past', 'floor_is_lava')
 deg = lambda a, b: math.degrees(math.acos(np.clip(np.dot(folk.unit(a), folk.unit(b)), -1, 1)))
 
 

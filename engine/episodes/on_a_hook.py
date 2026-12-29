@@ -949,7 +949,7 @@ class Roof(Stage):
     def more(self):
         self.cast = company.load(FILM, {k: CASTING[k] for k in ('you', 'man')}, P)
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
-        self.cuts = dict(ac=c('exterior_aircon_unit', wide=.95), crate=c('wooden_crate_01', wide=.55), pot=c('potted_plant_02', size=.62), tyre=c('old_tyre', size=.5), bags=c('trashbag', size=.42))
+        self.cuts = dict(ac=c('exterior_aircon_unit', wide=.80, part='rusted'), crate=c('wooden_crate_01', wide=.55), pot=c('potted_plant_02', size=.62), tyre=c('old_tyre', size=.5), bags=c('trashbag', size=.42))
 
     def build(self):
         from late_funeral import wash
