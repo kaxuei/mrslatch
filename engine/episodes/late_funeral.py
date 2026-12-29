@@ -109,7 +109,7 @@ def flask():
     return s
 
 
-THINGS = {'vicar': (('book', book),), 'girl': (('card', card), ('cake', slice_)), 'gran': (('wreath', wreath),), 'tall': (('pillow', pillow),), 'you': (('cake', slice_), ('card', card)), 'lady': (('cake', slice_), ('wreath', wreath)), 'uncle': (('cake', slice_),), 'driver': (('tea', flask),)}
+THINGS = {'vicar': (('book', book),), 'girl': (('card', card), ('cake', slice_)), 'gran': (('wreath', wreath),), 'tall': (('pillow', pillow),), 'you': (('cake', slice_), ('card', card)), 'lady': (('cake', slice_), ('wreath', wreath)), 'uncle': (('cake', slice_),), 'cousin': (('cake', slice_),), 'niece': (('cake', slice_),), 'driver': (('tea', flask),)}
 SUIT = S(top='suit', coat=BLACK, shirt=WHITE, trousers=pal('0b0b11', '15141c', '24222c', '383442'), shoes=pal('08080c', '16151c', '2e2b36', '6a6474'), smart=True)
 PEOPLE = {
     'you': S(),
@@ -215,7 +215,7 @@ MOURN = {
     'ring': (stand(1, yaw=-20, lean=8, nod=6, **FOLDED), F('wrong')), 'ring2': (stand(-1, yaw=24, lean=8, nod=6, tilt=8, **FOLDED), F('wrong')),
     'watch': (stand(-1, yaw=-20, nod=22, lean=4, **WATCH), F('strict')),
     'sad': (stand(1, yaw=-20, nod=14, tilt=8, slope=5, L=arm(4, 8, 14, 10), R=arm(4, 8, 14, 10)), F('sad')),
-    'eat': (stand(1, yaw=20, nod=8, L=arm(36, 8, 92, 26, -60), R=arm(50, 10, 124, 30, 20), lc=.3, rc='pinch', held={}), F('happy', 'press'))}
+    'eat': (stand(1, yaw=20, nod=8, L=arm(36, 8, 92, 26, -60), R=arm(50, 10, 124, 30, 20), lc=.3, rc='pinch', held={'cake': ('L', (0, -.05, .0), -20, 0)}), F('happy', 'press'))}
 
 tea = lambda yaw: {'tea': ('LR', (0, -.04, .02), -yaw, 0)}
 DRIVER = {
