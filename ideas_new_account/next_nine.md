@@ -9,15 +9,15 @@ Written December 29, 2026. **Approved on December 29, 2026: all nine stories and
 | 1 | You're already home | Tue, December 29 | yes | yes | sent | |
 | 2 | The wrong suitcase | Wed, December 30 | yes | yes | sent | |
 | 3 | Everyone's robbing the bank | Fri, January 1 | yes | yes | sent | |
-| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent | sent December 29, new version with music follows | |
+| 4 | Getaway driving test | Sat, January 2 | yes, recorded | sent | **done**, new version with music sent December 29 | |
 | 5 | Late for your funeral | Sun, January 3 | yes, recorded | checked | sent December 29, new version with music and the card fixed follows | |
-| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | checked | waiting its turn | |
+| 6 | The pilot's on his break | Mon, January 4 | yes, recorded | checked | **done**, sent December 29 | |
 | 7 | Open wide | Tue, January 5 | yes, recorded | checked | waiting its turn | |
 | 8 | Suitcase on a hook | Wed, January 6 | yes, recorded | checked in pictures | waiting its turn | |
 | 9 | Police ran past you | Thu, January 7 | yes, recorded | checked in pictures | waiting its turn | |
 | 10 | In this town, whatever a kid says comes true | Fri, January 8 | new version, yes, recorded | checked in pictures | waiting its turn | |
 | 11 | In this town, you pay with minutes of your life | Sat, January 9 | new version, yes, recorded | checked in pictures | waiting its turn | |
-| 12 | In this town, we only exist while you're watching | Sun, January 10 | new version, yes, recorded | being checked |  | |
+| 12 | In this town, we only exist while you're watching | Sun, January 10 | new version, yes, recorded | checked in pictures | waiting its turn | |
 
 ## 4. Getaway driving test
 

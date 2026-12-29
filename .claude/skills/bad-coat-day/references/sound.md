@@ -52,6 +52,6 @@ def music():
 - `end='stop'`: somebody pulls the plug, half a second of slowing down. For the moment everybody looks at you. `end='cut'`: dead, only the room rings. For a door, a blow, a scare. `end='fade'`: the story goes on.
 - `how='speaker'`: out of a box in the ceiling (the plane). `how='far'`: behind a wall, or a memory. `backwards=True`: when the story runs backwards.
 - Two to seven pieces a film, one feeling each. Neighbouring films don't share their main piece.
-- The music is at -25 dB, voices at -19, and it steps back 7.5 dB for every word by itself.
+- The music is at -25 dB, voices at -19, and it steps back 13 dB for every word by itself (the rooms and streets do, too). At 7.5 dB two quiet lines of film 11 could no longer be understood.
 - New pieces: archive.org, albums by Komiku, Monplaisir or Loyalty Freak Music with licence `publicdomain/zero`. Cut 14 to 34 seconds, start on a beat, peak .8, 48000 Hz, one line in `CREDITS.csv`.
 - `$B soundtrack.py episodes/<film>.py`, then `$B tests/test_films.py`: it checks dead air and that every word stands 8 dB above the music. If the pictures exist already, `$B finish.py episodes/<film>.py <pictures> out.mp4` writes the film again in 2 minutes.
