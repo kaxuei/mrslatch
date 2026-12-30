@@ -221,15 +221,15 @@ def person(k):
 # ---------- how they stand, look up, run and swing ----------
 each = lambda name, p, face, much=1.: folk.talk(name, p, face, TALK, much)
 cycle = lambda name, n, make, face: {f'{name}{i}': (make(i / n), face) for i in range(n)}
-LYING = S(at=(-.28, 0, 0), yaw=78, lean=-39, l=(.10, -.655, .30), r=(-.09, -.635, .27), hips=.47, lt=34, rt=30)
+LYING = S(at=(-.28, 0, 0), yaw=78, lean=-39, l=(.10, -.565, .155), r=(-.09, -.540, .145), hips=.47, lt=18, rt=15)
 hold_ = lambda n, yaw, side='R', off=(0, -.05, .02): {n: (side, off, -yaw, 0)}
 UP2 = S(L=arm(168, 10, 14, 4), R=arm(172, 8, 12, 4), lc='fist', rc='fist')
 
 YOU = {
     'gape': (sit(**{**LYING, 'nod': 2}, L=arm(20, 8, 54, 8, 50), R=arm(16, 10, 58, 8, 50), lc=.8, rc=.8), F('scared', 'ah')),
-    'eye': (sit(**{**LYING, 'nod': 22, 'look': -44}, L=arm(20, 8, 54, 8, 50), R=arm(16, 10, 58, 8, 50), lc=.6, rc=.6), F('suspicious', 'press')),
-    **each('thanks', sit(**{**LYING, 'lean': -30, 'nod': 20, 'look': -40}, L=arm(74, 6, 24, 4, 60, -50), R=arm(16, 10, 58, 8, 50), lc=.05, rc=.5), F('kind'), .5),
-    'pat': (sit(**{**LYING, 'lean': -34, 'nod': 14, 'look': -44, 'tilt': 7}, L=arm(20, 8, 54, 8, 50), R=arm(48, 16, 134, 30, 10), lc=.4, rc=.15), F('kind', 'smile'))}
+    'eye': (sit(**{**LYING, 'nod': 6, 'look': -32}, L=arm(20, 8, 54, 8, 50), R=arm(16, 10, 58, 8, 50), lc=.6, rc=.6), F('suspicious', 'press')),
+    **each('thanks', sit(**{**LYING, 'lean': -30, 'nod': 4, 'look': -31}, L=arm(74, 6, 24, 4, 60, -50), R=arm(16, 10, 58, 8, 50), lc=.05, rc=.5), F('kind'), .5),
+    'pat': (sit(**{**LYING, 'lean': -34, 'nod': 2, 'look': -29, 'tilt': 5}, L=arm(20, 8, 54, 8, 50), R=arm(41, 19, 118, 13, 10), lc=.4, rc=.15), F('kind', 'smile'))}
 SEAT_ = -.46, .30, .40                                          # where the chair is, and where you are in it: to the right, up
 
 DOC_X = .30                                                     # the picture of the dentist is shifted, or the hand with the glass is cut off
@@ -237,7 +237,7 @@ DOC = {
     'offer': (stand(-1, at=(DOC_X, 0, 0), yaw=-66, lean=10, nod=10, L=arm(4, 10, 30, 14), R=arm(72, 6, 26, 6, 0), rc=.6), M('tired')),
     'back': (stand(1, at=(DOC_X, 0, 0), yaw=-58, lean=-6, nod=2, L=arm(4, 10, 30, 14), R=arm(34, 10, 74, 10, 0), rc=.6), M('confused')),
     'shrug': (stand(1, at=(DOC_X, 0, 0), yaw=-30, tilt=9, shrug=.05, nod=0, L=arm(20, 34, 84, -46, -40), R=arm(30, 16, 80, 6, 0), lc=.1, rc=.6), M('tired')),
-    'hear': (stand(-1, at=(DOC_X, 0, 0), yaw=-72, lean=22, nod=14, tilt=-8, L=arm(40, 20, 128, 30, 10), R=arm(8, 10, 60, 10, 0), lc=.1, rc=.6), M('shock'))}
+    'hear': (stand(-1, at=(DOC_X, 0, 0), yaw=-72, lean=22, nod=14, tilt=-8, L=arm(40, 20, 128, 30, 10), R=arm(31, 16, 67, 7, 4), lc=.1, rc=.6), M('shock'))}
 
 BEAR = arm(26, 8, 92, 8, 14, 0)                                    # the umbrella carried up in front, like a lance
 HIGH, UP = arm(170, 9, 10, 4), arm(164, 8, 16, 4)
@@ -289,7 +289,14 @@ def grip(name, side, roll):
     return x * math.cos(a) + z * math.sin(a), z * math.cos(a) - x * math.sin(a)
 
 
-MOUTH_ = .0, 1.0
+def chair_mouth(p):
+    """Match the seated actor's head pivot so the cheer starts at his lips."""
+    yaw = folk.turn_m((0, 0, 1), p['yaw'])
+    neck = folk.spine(A([0, .012, 1.175]), p, folk.PLAIN, .95)
+    pivot = neck + A([0., -.03 * math.sin(math.radians(p['lean'])), .038])
+    head = folk.turn_m((0, 0, 1), p.get('look', 0)) @ folk.turn_m((1, 0, 0), p.get('nod', 0)) @ folk.turn_m((0, 1, 0), p.get('tilt', 0))
+    x, _, z = yaw @ (pivot + head @ A([0., -.133, .052])) + A(p['at'])
+    return x, z
 
 # the rescue: where the floss hangs, how long it is, where the drill comes down
 ROPE, LONG, DRILL, TIP = (-1.62, 4.35), 3.0, .72, 2.58
@@ -1508,7 +1515,8 @@ class Practice(Stage):
         self.cup.location, self.cup.rotation_euler = (dx - DOC_X + g[0], .68, .02 + g[1]), (0, math.radians(3 * math.sin(T_ * 2.3)), 0)
         k = (CHEER < t) * math.exp(-max(t - CHEER, 0) * .9)
         s = np.clip(t - CHEER, 0, None)
-        m = SEAT_[0] + SEAT_[1] + MOUTH_[0], SEAT_[2] + MOUTH_[1]
+        mx, mz = chair_mouth(YOU[you][0])
+        m = SEAT_[0] + SEAT_[1] + mx, SEAT_[2] + mz
         self.tiny.location = (m[0], -.32, m[1])
         power(self.tiny, .8 * k * (.8 + .2 * math.sin(t * 40)))
         r = np.random.default_rng(8).random((26, 4))
@@ -1693,7 +1701,7 @@ DO = {
     'bite': dict(me=_act('me', (0, 'hangup'), (.333, 'drop', 2), (.583, 'land', 2), (.833, 'in*8', 2.2), (2.6, 'peek', 0), (3.55, 'phew', 6))),
     'loom': dict(me=_act('me', (0, 'dryb')), all=_all((0, 'backs'), (.75, 'backs2', 4))),
     'stare': dict(me=_act('me', (0, 'dry'), (.70, 'under', 5)), all=_all((0, 'stare'))),
-    'nothanks': dict(you=_act('you', (0, 'gape'), (.20, 'eye', 4), (.50, 'thanks_', 5), (1.90, 'pat', 6)), doc=_act('doc', (0, 'offer'), (.80, 'back', 5), (1.55, 'shrug', 6), (2.65, 'hear', 6))),
+    'nothanks': dict(you=_act('you', (0, 'gape'), (.20, 'eye', 4), (.50, 'thanks_', 5), (1.90, 'pat', 9)), doc=_act('doc', (0, 'offer'), (.80, 'back', 5), (1.55, 'shrug', 6), (2.65, 'hear', 6))),
     'giant': dict(me=_act('me', (0, 'step0'), (.30, 'stroll*8', 1.0), (1.05, 'lit', 4), (1.45, 'back*8', 1.0), (2.35, 'awe', 5), (3.3, 'awe2', 6), (6.0, 'turn', 8)))}
 
 T, SHOTS = [0], []                                                 # each shot and how long it lasts
