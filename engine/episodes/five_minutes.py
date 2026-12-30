@@ -682,7 +682,7 @@ class Market(town.Town):
         q, T = self.leak, pace.now(t)                          # and it rains on you all the same
         f = (q[:, 0] + T * 1.9) % 1
         top, head = uz + .62, 1.60
-        fall = np.where(f < .62, top - (top - head) * (f / .62) ** 1.4, head - 1.3 * ((f - .62) / .38) ** 1.6)
+        fall = np.where(f < .62, top - (top - head) * (f / .62) ** 1.4, head - 1.3 * (np.maximum(f - .62, 0.) / .38) ** 1.6)
         side = np.where(f < .62, 0, (q[:, 1] - .5) * 1.1 * (f - .62) / .38)
         self.leaky.o.hide_render = False
         self.leaky.put(np.stack([x + ux * .45 + .02 + side + (q[:, 2] - .5) * .035, np.full(26, y - .16), fall], 1), P * .9, P * (2.2 + 2 * q[:, 1]))
