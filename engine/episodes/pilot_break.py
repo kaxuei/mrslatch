@@ -906,6 +906,8 @@ class Front(Air):
 
     def more(self):
         super().pull()
+        # A new close-up clears the Blender scene. Prepare it before building the cockpit.
+        self.near_pilot = cutouts.sprites(f'{FILM}_close_pilot', CASTING['pilot'][0], {k: q for k, q in PILOT.items() if k.startswith(('hum', 'break_'))}, P * .62, far=False)      # you sit right behind the glass
 
     def build(self):
         self.outside(5.)
@@ -992,8 +994,7 @@ class Front(Air):
         q = np.hypot((g.x - g.w / 2) / (g.w * .34), (g.y - g.h / 2) / (g.h * .34)) < 1
         g.tone(np.clip(.4 + (g.y % 5 < 2) * .3, 0, 1), METAL, .3, q)
         slab('pod', g, (-3.9, -.45, .46), 1.0, pixel=P)
-        near = cutouts.sprites(f'{FILM}_close_pilot', CASTING['pilot'][0], {k: q for k, q in PILOT.items() if k.startswith(('hum', 'break_'))}, P * .62, far=False)      # you sit right behind the glass
-        self.him = Actor(self, 'pilot', near, pixel=P * .62)
+        self.him = Actor(self, 'pilot', self.near_pilot, pixel=P * .62)
         self.blade = [slab('blade', self.blade_(), (0, 0, 0), .02, pixel=P) for _ in range(3)]
         self.hands = [self.hand(), self.hand(left=True)]
         # --- light
