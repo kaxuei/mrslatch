@@ -179,8 +179,8 @@ bread = lambda n, yaw, at=(0, -.05, .015): S(held={f'bread{n}': ('R', at, -yaw, 
 PILOT = {
     **{f'hum{i}': (edge(16, 70, lean=-2, nod=-4, tilt=5 - 10 * i, L=arm(-6, 14, 16, 0, 70), R=arm(34, 8, 92, 30, 20), lc=0., rc='pinch', **bread(0, 50)), F('happy', 'smile')) for i in (0, 1)},
     **each('break', edge(-6, 70, twist=-34, lean=0, nod=0, tilt=6, L=arm(30, 34, 80, -50, -50), R=arm(30, 8, 92, 30, 20), lc=.1, rc='pinch', **bread(0, 36)), F('kind')),
-    **{f'bite{i}': (edge(14, lean=6 - 4 * i, nod=10 - 8 * i, L=arm(-6, 16, 14, 0, 70), R=arm(58 - 12 * i, 8, 124 - 14 * i, 34, 20), lc=0., rc='pinch', **bread(i, 30, (0, -.04, .0))), F('happy', ('ah', 'press')[i])) for i in (0, 1)},
-    **{f'chew{i}': (edge(14, lean=1, nod=2 - 6 * i, tilt=4, L=arm(-6, 16, 14, 0, 70), R=arm(30, 8, 84, 26, 20), lc=0., rc='pinch', **bread(1, 30)), F('happy', ('press', 'oo')[i])) for i in (0, 1)},
+    **{f'bite{i}': (edge(14, lean=6 - 4 * i, nod=10 - 8 * i, L=arm(-6, 16, 14, 0, 70), R=arm(58 - 12 * i, 8, 124 - 14 * i, 34, 20), lc=0., rc='pinch', **bread(i + 1, 30, (0, -.04, .0))), F('happy', ('ah', 'press')[i])) for i in (0, 1)},
+    **{f'chew{i}': (edge(14, lean=1, nod=2 - 6 * (i % 2), tilt=4, L=arm(-6, 16, 14, 0, 70), R=arm(30, 8, 84, 26, 20), lc=0., rc='pinch', **bread(1 + i // 2, 30)), F('happy', ('press', 'oo')[i % 2])) for i in range(4)},
     'time': (edge(24, lean=8, nod=20, L=arm(52, 12, 104, 50, 40), R=arm(18, 12, 70, 26, 20), lc='fist', rc='pinch', **bread(1, 30)), F('strict')),
     **each('four', edge(40, twist=-10, lean=3, nod=-2, tilt=-7, L=arm(54, 30, 110, -10, -20), R=arm(18, 12, 70, 26, 20), lc='spread', rc='pinch', **bread(1, 40)), F('kind')),
     'last': (edge(14, lean=5, nod=-10, L=arm(-6, 16, 14, 0, 70), R=arm(60, 8, 132, 34, 20), lc=0., rc='pinch', **bread(2, 30, (0, -.03, .0))), F('happy', 'ah')),
@@ -1494,7 +1494,7 @@ class Low(town.Town):
             o.scale = (1, 1, c if abs(c) > .1 else .1)
             o.location.z = e * 1.0 - .37 * o.scale.z
         top = (X + .03 + 2.72 * math.sin(math.radians(tip)), z + 2.70)
-        self.who['pilot'].show(f'chew{int(h * 4) % 2}', top[0], top[1] - HARD, -.40, roll=tip)
+        self.who['pilot'].show(f'chew{2 + int(h * 4) % 2}', top[0], top[1] - HARD, -.40, roll=tip)
         for pin, x, i in self.lines:                           # the washing gets out of the way
             d = X - x
             pin.rotation_euler = (math.radians(-64 * math.exp(-((d - .4) / 1.3) ** 2) + 5 * math.sin(t * 6 + i)), 0, math.radians(10 * math.sin(t * 9 + i) * math.exp(-(d / 2) ** 2)))
@@ -1517,7 +1517,7 @@ DO = {
     'fly': dict(host=_act('host', (0, 'fly_')), you=_act('you', (0, 'grip'), (.55, 'hear', 4), (1.25, 'grip', 3), (2.6, 'left', 5)), all=None),
     'game': dict(host=_act('host', (0, 'wait'), (1.35, 'point', 4)), you=_act('you', (0, 'left'), (.65, 'right', 5), (1.35, 'hear', 4), (1.85, 'me', 4), (2.45, 'game_', 5), (4.02, 'grip', 4))),
     'empty': _act('pilot', (0, 'hum0'), (2.7, 'hum1', 6), (3.35, 'break_', 6)),
-    'break_': dict(you=_act('you', (0, 'glass_')), pilot=_act('pilot', (0, 'chew0'), (.6, 'chew1', 4), (1.1, 'chew0', 4), (1.55, 'time', 6), (2.70, 'four_', 6), (4.0, 'bite0', 5), (4.35, 'bite1', 3), (4.7, 'chew1', 4))),
+    'break_': dict(you=_act('you', (0, 'glass_')), pilot=_act('pilot', (0, 'chew0'), (.6, 'chew1', 4), (1.1, 'chew0', 4), (1.55, 'time', 6), (2.70, 'four_', 6), (4.0, 'bite0', 5), (4.35, 'bite1', 3), (4.7, 'chew3', 4))),
     'hello': dict(pilot=_act('pilot', (0, 'in0'), (.70, 'in1', 5), (1.45, 'dust0', 4), (1.65, 'dust1', 3), (1.85, 'dust0', 3), (2.05, 'dust1', 3), (2.55, 'hello_', 5), (3.60, 'tick0', 5), (3.85, 'tick1', 3), (4.7, 'fly', 7)),
                   you=_act('you', (0, 'cover'), (.55, 'gape', 5), (3.95, 'cover', 3), (4.55, 'gape', 5), (5.1, 'melt', 8))),
     'again': dict(host=_act('host', (0, 'fly_'), (2.65, 'point', 4)), you=_act('you', (0, 'ear'), (1.3, 'hear', 5), (2.75, 'left', 3), (3.3, 'no', 5)))}
