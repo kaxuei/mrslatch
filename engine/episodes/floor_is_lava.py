@@ -550,7 +550,14 @@ class Day(town.Town):
         self.crates = [put('crate', K['crate'], 5.0, 1.0, 0, .4), put('crate', K['crate'], 5.02, 1.0, .55, .4)]
         cup = mug()
         cup.c = cup.c * np.array((.50, .52, .62))                 # he stands in his own shadow, and so does the mug
-        self.loose = [put('mug_', cup, 0, 0, -9, .05), put('cone_', cone(2), 0, 0, -9, .04)]      # what you let go of
+        # Match the held props in company.maker. Rotate around the body of each
+        # object, not the bottom of its picture, once it leaves the hand.
+        self.loose = []
+        for tag, skin, center in (('mug_', cup, 12), ('cone_', cone(2), 11)):
+            prop = slab(tag, skin, (0, 0, -9), .012, pixel=.0105)
+            for vertex in prop.data.vertices:
+                vertex.co.z -= center * .0105
+            self.loose.append(prop)
         self.mine = put('mine', town.pillar(), 3.95, .50, 0, .45)
         note = Skin(52, 38, 3)
         note.a = (note.x + note.y > 3)
@@ -838,8 +845,10 @@ class Day(town.Town):
         if T >= 0:
             hx, hz = hand(YOU['hop'][0], 'R')
             self.loose[0].hide_render = False
-            self.loose[0].location = (2.88 + hx + .02 + .75 * T, .16, hz + .16 + 1.05 * T - 4.9 * T * T)
-            self.loose[0].rotation_euler = (0, 5.5 * T, 0)
+            release = .30 * math.sin((14 / 12 - 1.02) / .34 * math.pi)
+            self.loose[0].location = (2.88 + hx + .02 + .75 * T, .27 - .15 * T,
+                                      hz + release - .13 + 12 * .0105 + .65 * T - 4.9 * T * T)
+            self.loose[0].rotation_euler = (0, 5.5 * T, math.radians(10))
         self.follow(2.9, .3, -.7)
         self.look((2.62, -1.85, .42), (2.90, .3, .30), 40, 3.2, focus=2.15, shake=.002 + .006 * (t > .5), t=t)
 
@@ -937,8 +946,8 @@ class Day(town.Town):
         if T >= 0:
             hx, hz = hand(YOU['soup'][0], 'R')
             self.loose[1].hide_render = False
-            self.loose[1].location = (5.02 - hx, .64, 1.07 + hz - .16 - 4.9 * T * T)
-            self.loose[1].rotation_euler = (0, -3.0 * T, 0)
+            self.loose[1].location = (5.02 - hx, .69, 1.07 + hz - .16 + 11 * .0105 - 4.9 * T * T)
+            self.loose[1].rotation_euler = (0, -3.0 * T, math.radians(6))
         self.lamps['lavab'][0].data.energy *= .35                  # the pillar box stands right next to it
         self.follow(4.6, .6, 1.2)
         k = SM(t / 2.6)
@@ -1319,3 +1328,4 @@ def music():
     s = lambda shot, t: AT[shot] + t
     return [tune(.05, s('lava', 3.24), 'country', -1, end='cut', room='street'), tune(s('slipper', .02), s('stop', .28), 'boss', 1, end='cut', room='street'), tune(s('catch', .02), s('crossed', 2.35), 'boss', 1, at=12.5, end='stop'),
             tune(s('worst', 1.0), s('mom_', 1.65), 'stare', -5, fade=(.8, .1), end='cut'), tune(s('church', .5), s('church', 3.34), 'country', -4, at=8, end='cut', fade=(.7, .1), room='church'), tune(s('ten', .7), s('ten', 6.0), 'working', -2, fade=(.6, .1), end='stop')]
+
