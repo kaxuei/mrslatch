@@ -282,6 +282,13 @@ def hand(p, side, me=folk.PLAIN):
     return x + g[0] * math.cos(a) - g[1] * math.sin(a), z + g[2]
 
 
+def grip(name, side, roll):
+    """Follow the same rotation around the feet that Actor.show applies."""
+    x, z = hand(ME[name][0], side)
+    a = math.radians(roll)
+    return x * math.cos(a) + z * math.sin(a), z * math.cos(a) - x * math.sin(a)
+
+
 MOUTH_ = .0, 1.0
 
 # the rescue: where the floss hangs, how long it is, where the drill comes down
@@ -972,8 +979,10 @@ class Mouth(Stage):
             self.who[who].show(f'run{int(h * 1.8 * 8 + x * 3) % 8}', x + way * 2.7 * go, .02, y, way > 0)
         Y = .80
         rad = math.radians(ang)
-        high_ = ROPE[1] - .02 - hand(ME['tug0'][0], 'L')[1]    # on foot the hand takes the floss as high as it reaches, and slides down to the loop on the way back
-        far_ = LONG if h >= TURN else min(LONG, high_ / math.cos(rad))
+        # While the feet are planted, intersect the line with the actual hand height.
+        far_ = LONG
+        if ROPE_ <= h < FLY:
+            far_ = min(LONG, (ROPE[1] - .02 - hand(ME[name][0], 'L')[1]) / math.cos(rad))
         end = ROPE[0] + far_ * math.sin(rad), ROPE[1] - far_ * math.cos(rad)
         shake = V((.016 * math.sin(t * 60), 0, .012 * math.sin(t * 47))) * rough
         red = None
@@ -1001,9 +1010,10 @@ class Mouth(Stage):
             red = *q, lerp(h, (FLY, JAM - .1), (26, LEAN))
         else:                                                  # both hands on the handle, and it holds
             fall = SM((h - JAM) / .17)
-            g = hand(ME[name][0], 'R')
-            me.show(name, HANDLE[0] - g[0] + shake.x, HANDLE[1] - g[1] - .02 * fall + shake.z, Y - .04, roll=rough * 5 * math.sin(t * 9) + 2.5 * math.exp(-max(t - STOP, 0)) * math.sin(t * 3.1) * out)
+            roll = rough * 5 * math.sin(t * 9) + 2.5 * math.exp(-max(t - STOP, 0)) * math.sin(t * 3.1) * out
             red = HANDLE[0] + shake.x, HANDLE[1] + shake.z - .02 * fall, LEAN + rough * 2.0 * math.sin(t * 53)
+            g = grip(name, 'R', roll)
+            me.show(name, red[0] - g[0], red[1] - g[1], Y - .04, roll=roll)
             for i, q in enumerate(self.spark):
                 s = t - JAM - .33 * i
                 q.put(s % .99 if 0 < s < STOP - JAM - .15 else -1, (DRILL + .12, .92, TOUCH), floor=.03)
@@ -1030,16 +1040,19 @@ class Mouth(Stage):
         on = None if t < BITE else -1 if t < LIGHT else 1.5 if t < LIGHT + .65 else 2.4
         flick = t > LIGHT and int((t - LIGHT) * 24) in (2, 3, 6)
         door = 1. if t < IN else 1 - SM((t - IN) / .09) if t < PEEK - .3 else .72 * SM((t - PEEK + .3) / .45)
-        self.base(t, t + 21, light=.95 * (1 - .5 * down) * (1 - dark), on=-1 if flick else on, tool=None if t > BITE else (DRILL, 1.0, TIP - .03), door=door, umbrella=False, stuck=True, down=down + .03 * math.sin(min(max(t - BITE, 0) / .25, 1) * math.pi))
+        self.base(t, t + 21, light=.95 * (1 - .5 * down) * (1 - dark), on=-1 if flick else on, tool=None if t >= BITE else (DRILL, 1.0, TIP - .03), door=door, umbrella=False, stuck=True, down=down + .03 * math.sin(min(max(t - BITE, 0) / .25, 1) * math.pi))
         self.tool.rotation_euler = (0, math.radians(-3.5), 0)
-        Y, red = .76, (*HANDLE, LEAN)
-        if h < LET:
-            g = hand(ME[name][0], 'R')
-            me.show(name, HANDLE[0] - g[0], HANDLE[1] - g[1] - .02, Y, roll=1.5 * math.sin(t * 3))
-        elif h < LAND:
-            g = hand(ME['hangup'][0], 'R')
-            u = (h - LET + 1 / 12) / (LAND - LET)
-            me.show(name, HANDLE[0] - g[0] + .10 * u, max(.02, (HANDLE[1] - g[1]) * (1 - u * u)), Y)
+        Y, red = .76, (HANDLE[0], HANDLE[1] - .02, LEAN)
+        # Keep the grip across the cut, then carry the hips onto the landing mark.
+        sway = lambda s: 2.5 * math.exp(-.65 - s) * math.sin((5.4 + s) * 3.1)
+        if t < LET:
+            roll = sway(t)
+            g = grip(name, 'R', roll)
+            me.show(name, red[0] - g[0], red[1] - g[1], Y, roll=roll)
+        elif t < LAND:
+            g = grip('hangup', 'R', sway(LET))
+            u = (t - LET) / (LAND - LET)
+            me.show(name, (red[0] - g[0]) * (1 - u) + .46 * u, .02 + (red[1] - g[1] - .02) * (1 - u * u), Y, roll=sway(LET) * (1 - u))
         elif h < IN + .05:
             u = SM((h - DASH) / (IN - DASH))
             me.show(name, .46 + .24 * u, .02 + .02 * u, Y + (1.255 - Y) * u)
@@ -1054,15 +1067,13 @@ class Mouth(Stage):
             top.hide_render = s > 1.0
             top.location, top.rotation_euler = (DRILL, 1.0, TIP - .03 + 1.6 * SM((s - .25) / .6)), (0, 0, 0)
             u = max(s - .10, 0)
-            z = TIP - 4.9 * u * u
-            down_ = z < .13
-            low.hide_render, self.rest.hide_render = down_, not down_
-            low.location, low.rotation_euler = (DRILL - .55 * u, .62, z), (0, math.radians(160 * u), 0)
-            z2 = red[1] - 4.9 * u * u
-            if z2 > .2:
-                self.hold(red[0] - .25 * u, z2, .70, red[2] + 120 * u)
-            else:
-                self.hold(-.25, .10, .56, 86)
+            # The last moving frame and the resting prop must share a transform.
+            v = min(1., u / math.sqrt((TIP - .03 - .13) / 4.9))
+            low.hide_render, self.rest.hide_render = v >= 1., v < 1.
+            low.location = (DRILL + (.02 - DRILL) * v, 1.0 - .38 * v, .13 + (TIP - .03 - .13) * (1 - v * v))
+            low.rotation_euler = (0, math.radians(-3.5 + 87.5 * v), 0)
+            w = min(1., u / math.sqrt((red[1] - .10) / 4.9))
+            self.hold(red[0] - (.25 + red[0]) * w, .10 + (red[1] - .10) * (1 - w * w), .90 - .34 * w, red[2] + (86 - red[2]) * w)
             self.chips(s * .7, (.4, .6, 2.2))
         L = self.lamps['home'][0]
         if t > BITE:
