@@ -951,7 +951,7 @@ class Roof(Stage):
     def more(self):
         self.cast = company.load(FILM, {k: CASTING[k] for k in ('you', 'man')}, P)
         c = lambda n, **q: cutouts.cut(n, pixel=P, **q)
-        self.cuts = dict(ac=c('exterior_aircon_unit', wide=.80, part='rusted'), crate=c('wooden_crate_01', wide=.55), pot=c('potted_plant_02', size=.62), tyre=c('old_tyre', size=.5), bags=c('trashbag', size=.42))
+        self.cuts = dict(ac=c('exterior_aircon_unit', wide=.66, part='rusted'), crate=c('wooden_crate_01', wide=.55), pot=c('potted_plant_02', size=.62), tyre=c('old_tyre', size=.5), bags=c('trashbag', size=.42))
 
     def build(self):
         from late_funeral import wash
@@ -983,7 +983,8 @@ class Roof(Stage):
             q.a = abs(q.x - 11.5) < 8 + 2 * (q.y < 6)
             q.tone(np.clip(.8 - q.x / 26 + (q.blotch(5, 3) - .5) * .3, 0, 1), pal('4a1c10', '8a3c22', 'c0643c', 'e89a6c'), .3)
             put('clay', q, X, 1.3, 2.47, .3)
-        put('ac', K['ac'], -2.55, 2.0, 0, .3), put('pot', K['pot'], .32, 1.55, 0, .1), put('tyre', K['tyre'], 3.55, .9, 0, .2), put('bags', K['bags'], -3.3, 1.5, 0, .2)
+        # Use the town's packed rusted unit at the original rooftop width.
+        put('ac', K['ac'], -2.55, 2.0, 0, .3, k=.80 / .66), put('pot', K['pot'], .32, 1.55, 0, .1), put('tyre', K['tyre'], 3.55, .9, 0, .2), put('bags', K['bags'], -3.3, 1.5, 0, .2)
         tank = Skin(110, 150, 3)
         x = abs(tank.x - 54.5)
         tank.a = (x < 50) & (tank.y > 16) & (tank.y < 104) | (x < 54 - (16 - tank.y) * 3.0) & (tank.y <= 16) | (abs(x - 40) < 3) & (tank.y > 100) | (abs((tank.y - 104) - (tank.x - 14) * .5) < 1.5) & (tank.y > 104) & (x < 40)
