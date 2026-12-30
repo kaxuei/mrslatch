@@ -109,7 +109,7 @@ def thumb():
     s = Skin(w, h, 7)
     x, y = (s.x - w / 2 + .5) / (w / 2), s.y
     top = 118.
-    half = np.where(y < top, np.sqrt(np.clip(1 - ((top - y) / top) ** 2.3, 0, 1)) * .97, .97 - .07 * np.exp(-((y - 205) / 26.) ** 2) + .02 * np.sin(y * .02))
+    half = np.where(y < top, np.sqrt(np.clip(1 - (np.maximum(top - y, 0.) / top) ** 2.3, 0, 1)) * .97, .97 - .07 * np.exp(-((y - 205) / 26.) ** 2) + .02 * np.sin(y * .02))
     s.a = abs(x) < half
     v = .84 - .46 * (abs(x) / np.maximum(half, .05)) ** 4 - .20 * np.clip((y - 150) / 170, 0, 1) + .06 * np.exp(-(np.hypot(x / .5, (y - 262) / 40.)) ** 2) + (s.blotch(26, 4) - .5) * .10
     s.tone(np.clip(v, 0, 1), pal('4a2430', '7c4444', 'ac6e62', 'd09a84', 'e8bfa6', 'f8dcc8'), .25)
@@ -1257,3 +1257,4 @@ def music():
     return [tune(s('town_', .48), s('above', .05), 'mascot', 0, fade=(.02, .1), end='cut', room='street'), tune(s('above', .10), s('above', 3.5), 'mascot', -5, at=2.6, how='far', fade=(.4, .1), end='cut', room='street'), tune(s('bakery', .02), s('swipe', .05), 'mascot', -1, at=6.2, end='stop'),
             tune(s('gave', .02), s('seen', 1.42), 'rock', 1, end='stop'), tune(s('enough', .02), s('enough', 1.95), 'final', 1, end='stop'), tune(s('climb', .02), s('hi', .02), 'facing', 1, at=1., end='cut', room='field'),
             tune(s('scrolling', .5), s('again', .10), 'piano', -1, fade=(1.2, .1), end='cut', room='street'), tune(s('again', .75), s('again', 2.42), 'mascot', 0, end='stop')]
+
