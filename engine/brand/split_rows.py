@@ -1,9 +1,12 @@
-"""Run after stage.py brand/rows.py out/street.png 3240 1920 12 0 1 2."""
+"""Run after stage.py brand/rows.py out/street.png 3240 1920 36 0 1 2."""
 from pathlib import Path
+import sys
 import cv2
 import numpy as np
 
 out = Path(__file__).resolve().parents[1] / 'out'
+if len(sys.argv) > 1:
+    out = Path(sys.argv[1])
 dest = out / 'covers'
 dest.mkdir(exist_ok=True)
 profile = []
